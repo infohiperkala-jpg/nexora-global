@@ -41,3 +41,15 @@ NEXORA GLOBAL is planned as a multilingual, multi-currency marketplace with vend
 ## Delivery approach
 
 Build and verify one bounded phase at a time. See [the roadmap](docs/ROADMAP.md). Do not treat this repository as production-ready until security review, automated tests, operational configuration and provider certification are complete.
+
+
+## Shared hosting
+
+The initial deployment target includes standard PHP/MySQL shared hosting (cPanel/DirectAdmin), without a required Redis service, Docker, Node build step, or persistent queue worker.
+
+- See [Shared Hosting Installation](docs/SHARED_HOSTING_INSTALLATION.md) before selecting a host.
+- See [Account and Database Foundation](docs/ACCOUNT_AND_DATABASE.md) for migrations and first administrator provisioning.
+- The preferred setup keeps the application outside the public web root and points the domain to the Laravel `public/` directory.
+- A host with PHP 8.3+, required extensions, MySQL 8.x, HTTPS, and writable Laravel runtime directories is required for the current Laravel 13 baseline.
+
+This is source code and installation documentation only; the repository has not yet been installed or tested on a live hosting account.

@@ -81,6 +81,25 @@
             @if($product->track_inventory)
                 <p><span class="stock">{{ $product->stock_quantity > 0 ? 'In stock' : 'Currently out of stock' }}</span></p>
             @endif
+            @auth
+                @if($product->prices->isNotEmpty() && (!$product->track_inventory || $product->stock_quantity > 0))
+                    <div style="display:grid;gap:12px;margin-top:18px">
+                        @foreach($product->prices as $price)
+                            <form method="post" action="{{ route('cart.items.add') }}" style="display:flex;align-items:end;gap:9px;flex-wrap:wrap;border-top:1px solid #e8edf2;padding-top:12px">
+                                @csrf
+                                <input type="hidden" name="product_id" value="{{ $product->id }}">
+                                <input type="hidden" name="currency" value="{{ $price->currency_code }}">
+                                <label style="font-size:13px">Quantity
+                                    <input type="number" name="quantity" min="{{ $price->minimum_order_quantity }}" step="{{ $price->quantity_step }}" value="{{ $price->minimum_order_quantity }}" required style="display:block;width:120px;padding:9px;border:1px solid #cbd5e1;border-radius:8px">
+                                </label>
+                                <button class="button" type="submit">Add {{ $price->currency_code }} option to cart</button>
+                            </form>
+                        @endforeach
+                    </div>
+                @endif
+            @else
+                <p class="detail-meta"><a href="{{ route('login') }}">Sign in</a> to add this product to your cart.</p>
+            @endauth
             @if($product->product_type === 'physical' && $product->weight_kg)
                 <p class="detail-meta">Weight: {{ number_format((float) $product->weight_kg, 3) }} kg</p>
             @endif

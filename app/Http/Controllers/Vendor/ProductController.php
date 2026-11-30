@@ -9,6 +9,7 @@ use App\Models\Category;
 use App\Models\CategoryAttributeDefinition;
 use App\Models\Product;
 use App\Models\ProductImage;
+use App\Models\PlatformCurrency;
 use App\Models\ProductPrice;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -36,6 +37,7 @@ class ProductController extends Controller
         return view('vendor.products.form', [
             'product' => new Product(),
             'categories' => Category::query()->with('attributeDefinitions')->where('status', 'active')->orderBy('sort_order')->orderBy('name')->get(),
+            'currencies' => PlatformCurrency::query()->where('is_active', true)->orderByDesc('is_default')->orderBy('code')->get(),
             'mode' => 'create',
         ]);
     }
@@ -152,7 +154,7 @@ class ProductController extends Controller
             'attributes' => ['nullable', 'array'],
             'attributes_json' => ['nullable', 'string', 'max:12000'],
             'prices' => ['required', 'array', 'min:1', 'max:10'],
-            'prices.*.currency_code' => ['required', 'string', 'size:3', 'regex:/^[A-Z]{3}$/'],
+            'prices.*.currency_code' => ['required', 'string', 'size:3', 'regex:/^[A-Z]{3}$/', Rule::exists('platform_currencies', 'code')->where(fn ($query) => $query->where('is_active', true))],
             'prices.*.amount' => ['required', 'numeric', 'gt:0', 'max:999999999999'],
             'prices.*.compare_at_amount' => ['nullable', 'numeric', 'gt:0'],
             'images' => ['nullable', 'array', 'max:8'],

@@ -60,13 +60,10 @@ class CatalogController extends Controller
         ]);
     }
 
-    public function show(string $slug): View
+    public function show(Product $product): View
     {
-        $product = Product::query()
-            ->published()
-            ->with(['store.vendorProfile', 'category', 'images', 'prices', 'translations'])
-            ->where('slug', $slug)
-            ->firstOrFail();
+        abort_unless($product->status === 'active' && $product->visibility === 'public' && $product->published_at && $product->published_at->lte(now()), 404);
+        $product->load(['store.vendorProfile', 'category', 'images', 'prices', 'translations']);
 
         return view('catalog.show', ['product' => $product]);
     }

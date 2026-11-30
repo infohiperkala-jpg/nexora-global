@@ -1,42 +1,49 @@
 # Account and Database Foundation
 
-## Included in this stage
+## Included
 
-- Laravel migrations for users, roles, user-role assignments, vendor profiles, and stores.
-- Initial roles: `buyer`, `vendor`, and `super-admin`.
-- User and role Eloquent models with role relationships.
+- Laravel migrations for users, roles, user-role assignments, vendor profiles, stores, and administrative audit logs.
+- Initial roles: \`buyer\`, \`vendor\`, and \`super-admin\`.
 - Session-based registration, login, logout, and current-user routes.
-- Public registration assigns only the buyer role. It cannot grant vendor or administrator privileges.
-- Login is rate-limited and rotates the session identifier.
-- Passwords are stored through Laravel's hashed password cast and require a minimum length and mixed character classes.
+- Public registration assigns only the buyer role.
+- Vendor applications start as pending; only an administrator can approve them and grant the vendor role.
+- Administrative actions are written to the audit log.
 
 ## Routes
 
 | Method | Path | Access |
 |---|---|---|
-| POST | `/register` | Guest |
-| POST | `/login` | Guest, rate-limited |
-| POST | `/logout` | Authenticated |
-| GET | `/me` | Authenticated |
+| POST | \`/register\` | Guest |
+| POST | \`/login\` | Guest, rate-limited |
+| POST | \`/logout\` | Authenticated |
+| GET | \`/me\` | Authenticated |
+| POST | \`/vendor/apply\` | Authenticated |
+| GET | \`/admin\` | Super admin |
+| POST | \`/admin/vendors/{vendor}/approve\` | Super admin |
+| POST | \`/admin/vendors/{vendor}/reject\` | Super admin |
 
-These endpoints return JSON. Since they use Laravel's web/session middleware, browser clients must retain the session cookie and send a valid CSRF token for state-changing requests.
+Browser clients must retain the session cookie and send a valid CSRF token for state-changing requests.
 
-## Important production work still required
+## Create the first administrator
 
-- Email verification workflow and verified-email enforcement for sensitive actions.
-- Password reset and account recovery.
-- Multi-factor authentication for administrators.
-- Admin-controlled vendor onboarding and approval workflow.
-- Authorization policies and permission matrix; role labels alone are not authorization.
-- Automated feature tests, migration tests, and security review.
-- Localization, privacy/consent records, audit logs, and account lifecycle handling.
+Run this command over SSH/terminal on the server:
 
-## Applying migrations
+\`\`\`bash
+php artisan nexora:make-admin
+\`\`\`
 
-Back up the database first. Configure the database in `.env`, then run:
+It prompts for name, email, and a strong password. Administrator creation is intentionally not exposed through a public web form. If the hosting plan has no CLI access, arrange temporary SSH/CLI access with the hosting provider or use a trusted deployment environment; do not install a public admin-creation script.
 
-```bash
-php artisan migrate
-```
+## Apply migrations
+
+Back up the database first, configure \`.env\`, then run:
+
+\`\`\`bash
+php artisan migrate --force
+\`\`\`
 
 Do not import the earlier standalone SQL baseline into the same database before running these Laravel migrations; the two schemas are separate starting artifacts and may overlap in table names.
+
+## Remaining production work
+
+Email verification, password reset, administrator MFA, detailed permission policies, vendor identity checks, account lifecycle, and security testing are still required before public launch.

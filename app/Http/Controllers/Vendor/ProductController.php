@@ -74,6 +74,7 @@ class ProductController extends Controller
         return view('vendor.products.form', [
             'product' => $product,
             'categories' => Category::query()->with('attributeDefinitions')->where('status', 'active')->orderBy('sort_order')->orderBy('name')->get(),
+            'currencies' => PlatformCurrency::query()->where('is_active', true)->orderByDesc('is_default')->orderBy('code')->get(),
             'mode' => 'edit',
         ]);
     }

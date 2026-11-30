@@ -6,6 +6,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Category;
 use App\Models\Product;
+use App\Models\ProductPrice;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -16,7 +17,7 @@ class CatalogController extends Controller
         $locale = app()->getLocale();
         $query = Product::query()
             ->published()
-            ->with(['store.vendorProfile', 'category', 'images', 'prices'])
+            ->with(['store.vendorProfile', 'category.translations', 'images', 'prices', 'translations'])
             ->when($request->filled('q'), function ($builder) use ($request): void {
                 $term = trim((string) $request->query('q'));
                 $builder->where(function ($nested) use ($term): void {
@@ -45,12 +46,20 @@ class CatalogController extends Controller
                 });
             });
 
-        match ($request->query('sort')) {
-            'price_low' => $query->withMin('prices', 'amount')->orderBy('prices_min_amount'),
-            'price_high' => $query->withMax('prices', 'amount')->orderByDesc('prices_max_amount'),
-            'oldest' => $query->oldest(),
-            default => $query->latest('published_at'),
-        };
+        if ($request->query('sort') === 'price_low' || $request->query('sort') === 'price_high') {
+            $direction = $request->query('sort') === 'price_high' ? 'desc' : 'asc';
+            $priceSubquery = ProductPrice::query()
+                ->select('amount')
+                ->whereColumn('product_id', 'products.id')
+                ->when($request->filled('currency'), fn ($prices) => $prices->where('currency_code', strtoupper((string) $request->query('currency'))))
+                ->orderBy('amount', $direction)
+                ->limit(1);
+            $query->orderBy($priceSubquery, $direction);
+        } elseif ($request->query('sort') === 'oldest') {
+            $query->oldest();
+        } else {
+            $query->latest('published_at');
+        }
 
         return view('catalog.index', [
             'products' => $query->paginate(18)->withQueryString(),

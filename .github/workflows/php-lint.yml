@@ -29,6 +29,8 @@ jobs:
           php -l artisan
       - name: Install Composer dependencies
         run: composer install --no-interaction --prefer-dist --no-progress
+      - name: Prepare environment file
+        run: cp .env.example .env
       - name: Generate application key
         run: php artisan key:generate --force
       - name: Verify database migrations on SQLite

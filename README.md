@@ -24,6 +24,7 @@ NEXORA GLOBAL is planned as a multilingual, multi-currency marketplace with vend
 - docs/SHARED_HOSTING_INSTALLATION.md — cPanel/DirectAdmin deployment guide.
 - docs/ACCOUNT_AND_DATABASE.md — account roles, migrations and first administrator provisioning.
 - docs/CATALOG_MODULE.md — dynamic product catalog and category-defined attributes.
+- docs/DYNAMIC_PLATFORM_CONFIGURATION.md — database-backed platform settings and safe configuration boundaries.
 - database/migrations/ — versioned Laravel schema migrations.
 - database/sql/INSTALL_ALL.sql — complete initial MySQL schema for phpMyAdmin; import only into an empty database.
 - database/schema/001_core_schema.sql — earlier planning baseline only; do not import alongside the complete installer or Laravel migrations.

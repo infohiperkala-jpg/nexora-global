@@ -11,6 +11,7 @@ use App\Models\PlatformLocale;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\View\View;
 use Illuminate\Validation\Rule;
 
@@ -38,6 +39,9 @@ class LocaleCurrencyController extends Controller
             $this->audit($request, 'locale.created', $locale);
         });
 
+        Cache::forget('nexora.active_locales');
+        Cache::forget('nexora.default_locale');
+
         return back()->with('status', 'Language added. Translation content must still be supplied for each language.');
     }
 
@@ -59,6 +63,9 @@ class LocaleCurrencyController extends Controller
             }
             $this->audit($request, 'locale.updated', $locale);
         });
+
+        Cache::forget('nexora.active_locales');
+        Cache::forget('nexora.default_locale');
 
         return back()->with('status', 'Language settings updated.');
     }

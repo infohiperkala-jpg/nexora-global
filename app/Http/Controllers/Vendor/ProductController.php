@@ -20,7 +20,7 @@ class ProductController extends Controller
 {
     public function index(Request $request): View
     {
-        $store = $request->user()->vendorProfile->stores()->firstOrFail();
+        $store = $this->approvedStore($request);
 
         return view('vendor.products.index', [
             'products' => $store->products()->with('prices', 'images')->latest()->paginate(15),

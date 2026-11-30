@@ -51,12 +51,12 @@ Use the actual account path shown by the host. Never put \`.env\`, \`vendor/\`, 
 
 ## Shared-hosting defaults
 
-- Database-backed sessions and cache are used; Redis is not required.
+- File-based sessions and cache are the defaults; Redis and database-backed session tables are not required.
 - The initial product does not depend on queue workers or scheduled daemons.
 - For scheduled tasks, use the hosting control panel's cron feature only when a later feature requires it.
 - Email should use the host's authenticated SMTP settings.
-- Large media should be constrained and validated; storage strategy will be finalized in the product/media phase.
-- If symlinks are disabled, the deployment guide will provide a non-symlink public upload strategy.
+- Product images are validated and stored in `public/uploads/products`; a storage symlink is not required. Keep this folder writable by PHP and retain its `.htaccess` protection.
+- Product image upload limits are 4 MB per file and up to eight images per product; confirm the host's `upload_max_filesize` and `post_max_size` settings.
 
 ## Important limitations
 

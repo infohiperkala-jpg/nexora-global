@@ -30,6 +30,8 @@
             @endforeach
             <a href="{{ route('catalog.index') }}">@if(in_array(substr(app()->getLocale(),0,2),['fa','ar'],true)) محصولات @else Products @endif</a>
             @auth
+                <a href="{{ route('cart.index') }}">Cart</a>
+                <a href="{{ route('orders.index') }}">My orders</a>
                 @if(auth()->user()->hasRole('super-admin'))<a href="{{ route('admin.dashboard') }}">Admin</a>
                 @elseif(auth()->user()->hasRole('vendor'))<a href="{{ route('vendor.products.index') }}">Seller center</a>@endif
             @else

@@ -27,6 +27,11 @@ class Category extends Model
         return $this->hasMany(Product::class);
     }
 
+    public function attributeDefinitions(): HasMany
+    {
+        return $this->hasMany(CategoryAttributeDefinition::class)->orderBy('sort_order');
+    }
+
     public function translations(): HasMany
     {
         return $this->hasMany(CategoryTranslation::class);

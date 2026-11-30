@@ -28,6 +28,7 @@ NEXORA GLOBAL is planned as a multilingual, multi-currency marketplace with vend
 - docs/LOCALE_AND_CURRENCY.md — active locales, language switching, enabled currencies and manual-rate boundaries.
 - docs/DYNAMIC_CMS.md — database-managed pages, banners and navigation.
 - docs/MEDIA_LIBRARY.md — shared-hosting media upload and storage safety.
+- docs/STOREFRONT.md — public homepage, CMS navigation, banners and catalog display.
 - database/migrations/ — versioned Laravel schema migrations.
 - database/sql/INSTALL_ALL.sql — complete initial MySQL schema for phpMyAdmin; import only into an empty database.
 - database/schema/001_core_schema.sql — earlier planning baseline only; do not import alongside the complete installer or Laravel migrations.
@@ -81,3 +82,11 @@ Build and verify one bounded phase at a time. Do not treat this repository as pr
 - Uploads accept JPG, PNG, WebP and GIF images (up to 5 MB each, 12 per request); executable formats and SVG are rejected.
 - Vendor product uploads support up to eight images per product.
 - See `docs/MEDIA_LIBRARY.md` for hosting requirements and current limitations.
+
+
+## Public storefront
+
+- The homepage at `/` now renders active CMS hero banners, dynamic header/footer menus, active root categories and recently published products.
+- The searchable and filterable catalog remains available at `/products`.
+- Homepage product visibility follows the same published-product rules as the catalog; inactive currencies and unapproved listings are not exposed.
+- See `docs/STOREFRONT.md` for current behavior and limitations.

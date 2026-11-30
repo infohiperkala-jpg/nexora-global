@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Product review — NEXORA GLOBAL</title>
+<style>body{font-family:system-ui,sans-serif;background:#f4f6f9;color:#182230;margin:0}header{background:#152238;color:white;padding:18px 5%}header a{color:white}main{max-width:1100px;margin:28px auto;padding:0 18px}.panel{background:white;border:1px solid #e3e8ef;border-radius:10px;padding:18px;margin:14px 0}.item{border-bottom:1px solid #e8edf2;padding:16px 0}.muted{color:#667085}.btn{padding:8px 12px;border:0;border-radius:6px;background:#1d5eaa;color:white;cursor:pointer}.danger{background:#a83232}input{padding:8px;border:1px solid #cbd5e1;border-radius:6px;width:min(100%,300px)}.status{padding:12px;background:#e8f5ed;border-radius:8px}</style></head>
+<body><header><strong>NEXORA GLOBAL / Admin</strong> · <a href="{{ route('admin.dashboard') }}">Dashboard</a></header><main>
+<h1>Product moderation</h1><p class="muted">Only approved products are visible in the public marketplace.</p>
+@if(session('status'))<p class="status">{{ session('status') }}</p>@endif
+<section class="panel">
+@forelse($products as $product)
+<article class="item"><h2>{{ $product->name }}</h2><p class="muted">Seller: {{ $product->store->vendorProfile->user->email }} · Store: {{ $product->store->name }} · Category: {{ $product->category?->name ?? '—' }}</p>
+<p>{{ $product->short_description }}</p>
+<p>@foreach($product->prices as $price){{ $price->currency_code }} {{ number_format((float)$price->amount,2) }}@if(!$loop->last) · @endif @endforeach</p>
+@if($product->images->first())<img src="{{ asset($product->images->first()->path) }}" alt="" style="max-width:130px;max-height:100px;object-fit:cover">@endif
+<div style="margin-top:12px"><form method="post" action="{{ route('admin.products.approve',$product) }}" style="display:inline">@csrf<button class="btn" type="submit">Approve and publish</button></form>
+<form method="post" action="{{ route('admin.products.reject',$product) }}" style="display:inline">@csrf<input name="reason" minlength="5" maxlength="1000" required placeholder="Reason for rejection"><button class="btn danger" type="submit">Reject</button></form></div>
+</article>
+@empty<p class="muted">No products waiting for review.</p>@endforelse
+{{ $products->links() }}
+</section></main></body></html>

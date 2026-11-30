@@ -9,12 +9,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Store extends Model
 {
-    protected $fillable = [
-        'vendor_profile_id',
-        'name',
-        'slug',
-        'default_currency',
-    ];
+    protected $fillable = ['vendor_profile_id', 'name', 'slug', 'default_currency'];
 
     public function vendorProfile(): BelongsTo
     {

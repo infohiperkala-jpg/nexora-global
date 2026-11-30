@@ -50,7 +50,13 @@ class CatalogController extends Controller
 
         $query = Product::query()
             ->published()
-            ->with(['store.vendorProfile', 'category.translations', 'images', 'prices', 'translations'])
+            ->with([
+                'store.vendorProfile',
+                'category.translations',
+                'images',
+                'prices' => fn ($prices) => $prices->whereIn('currency_code', PlatformCurrency::query()->where('is_active', true)->select('code')),
+                'translations',
+            ])
             ->when($request->filled('q'), function ($builder) use ($request): void {
                 $term = trim((string) $request->query('q'));
                 $builder->where(function ($nested) use ($term): void {

@@ -11,6 +11,8 @@ use App\Http\Controllers\Admin\VendorReviewController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\CatalogController;
+use App\Http\Controllers\LocaleController;
+use App\Http\Controllers\Admin\LocaleCurrencyController;
 use App\Http\Controllers\Vendor\ApplicationController;
 use App\Http\Controllers\Vendor\ProductController as VendorProductController;
 use Illuminate\Support\Facades\Route;
@@ -18,6 +20,7 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', [CatalogController::class, 'index'])->name('home');
 Route::get('/products', [CatalogController::class, 'index'])->name('catalog.index');
 Route::get('/products/{product}', [CatalogController::class, 'show'])->whereNumber('product')->name('catalog.show');
+Route::post('/locale', [LocaleController::class, 'switch'])->name('locale.switch');
 
 Route::middleware('guest')->group(function (): void {
     Route::get('/login', fn () => view('auth.login'))->name('login');
@@ -54,6 +57,11 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:super-admin'])
     Route::get('/settings', [PlatformSettingController::class, 'index'])->name('settings.index');
     Route::post('/settings', [PlatformSettingController::class, 'store'])->name('settings.store');
     Route::put('/settings/{setting}', [PlatformSettingController::class, 'update'])->name('settings.update');
+    Route::get('/locales-currencies', [LocaleCurrencyController::class, 'index'])->name('locales-currencies.index');
+    Route::post('/locales', [LocaleCurrencyController::class, 'storeLocale'])->name('locales.store');
+    Route::put('/locales/{locale}', [LocaleCurrencyController::class, 'updateLocale'])->name('locales.update');
+    Route::post('/currencies', [LocaleCurrencyController::class, 'storeCurrency'])->name('currencies.store');
+    Route::put('/currencies/{currency}', [LocaleCurrencyController::class, 'updateCurrency'])->name('currencies.update');
     Route::post('/vendors/{vendor}/approve', [VendorReviewController::class, 'approve'])
         ->name('vendors.approve');
     Route::post('/vendors/{vendor}/reject', [VendorReviewController::class, 'reject'])

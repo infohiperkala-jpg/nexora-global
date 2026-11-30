@@ -65,7 +65,15 @@
                         @foreach($filterDefinitions as $field)
                             <div class="field">
                                 <label for="filter-{{ $field->code }}">{{ $field->label }}</label>
-                                @if(in_array($field->field_type, ['select', 'multiselect'], true))
+                                @if($field->field_type === 'multiselect')
+                                    @php($selectedOptions = (array) data_get($filters, 'attributes.'.$field->code, []))
+                                    <select id="filter-{{ $field->code }}" name="attributes[{{ $field->code }}][]" multiple size="4" aria-describedby="hint-{{ $field->code }}">
+                                        @foreach($field->options ?? [] as $option)
+                                            <option value="{{ $option }}" @selected(in_array($option, $selectedOptions, true))>{{ $option }}</option>
+                                        @endforeach
+                                    </select>
+                                    <small id="hint-{{ $field->code }}">You can select more than one option.</small>
+                                @elseif($field->field_type === 'select')
                                     <select id="filter-{{ $field->code }}" name="attributes[{{ $field->code }}]">
                                         <option value="">Any option</option>
                                         @foreach($field->options ?? [] as $option)

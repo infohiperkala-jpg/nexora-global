@@ -49,7 +49,7 @@ Route::prefix('vendor')->name('vendor.')->middleware(['auth', 'role:vendor'])->g
 });
 
 Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:super-admin'])->group(function (): void {
-    Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
+    Route::get('/', [DashboardController::class, 'index'])->name('dashboard');\n    Route::get('/settings', [PlatformSettingController::class, 'index'])->name('settings.index');\n    Route::post('/settings', [PlatformSettingController::class, 'store'])->name('settings.store');\n    Route::put('/settings/{setting}', [PlatformSettingController::class, 'update'])->name('settings.update');
     Route::post('/vendors/{vendor}/approve', [VendorReviewController::class, 'approve'])
         ->name('vendors.approve');
     Route::post('/vendors/{vendor}/reject', [VendorReviewController::class, 'reject'])

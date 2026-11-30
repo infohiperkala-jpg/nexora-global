@@ -61,6 +61,7 @@ body{font-family:system-ui,sans-serif;background:#f4f6f9;color:#182230;margin:0}
 <div id="prices">
 @php($defaultCurrency = $currencies->first()?->code ?? 'USD')
 @php($existingPrices = old('prices', $product->exists ? $product->prices->map(fn($p)=>['currency_code'=>$p->currency_code,'amount'=>$p->amount,'compare_at_amount'=>$p->compare_at_amount])->toArray() : [['currency_code'=>$defaultCurrency,'amount'=>'','compare_at_amount'=>'']]))
+<datalist id="active-currencies">@foreach($currencies as $currency)<option value="{{ $currency->code }}" label="{{ $currency->name }}">@endforeach</datalist>
 @foreach($existingPrices as $i=>$price)
 <div class="price-row">
 <div><label>Currency (ISO)</label><input list="active-currencies" name="prices[{{ $i }}][currency_code]" maxlength="3" pattern="[A-Z]{3}" required value="{{ $price['currency_code'] }}"></div>

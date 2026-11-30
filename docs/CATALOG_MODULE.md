@@ -8,6 +8,8 @@ The first catalog iteration is database-driven and includes:
 - Vendor-owned products scoped to the vendor's active store.
 - Product types (physical, digital, service) and conditions (new, used, refurbished).
 - Flexible product attributes stored as JSON key/value data.
+- Administrator-defined per-category field schemas (text, number, single choice, multiple choice, boolean), including required/visible/filterable flags and option lists.
+- Seller product forms automatically render the fields defined for the selected category; submitted values are validated against that schema.
 - Up to ten distinct ISO currency prices per product, with decimal precision.
 - Stock quantity and inventory tracking.
 - Product image uploads (JPG, PNG, WebP; up to eight images, 4 MB each).
@@ -43,7 +45,7 @@ The host's PHP upload limits must allow at least 4 MB per file and the configure
 
 ## Dynamic data model
 
-Product-specific specifications are held in a JSON object, not hard-coded columns. Example:
+Product-specific specifications are held in a JSON object, not hard-coded columns. Category-specific field definitions are managed separately in `category_attribute_definitions`, so an administrator can add a field to a category without altering PHP or running a new migration. Example:
 
 \`\`\`json
 {

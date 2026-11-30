@@ -14,13 +14,14 @@ use App\Http\Controllers\Admin\VendorReviewController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\CatalogController;
+use App\Http\Controllers\StorefrontController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\Admin\LocaleCurrencyController;
 use App\Http\Controllers\Vendor\ApplicationController;
 use App\Http\Controllers\Vendor\ProductController as VendorProductController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', [CatalogController::class, 'index'])->name('home');
+Route::get('/', [StorefrontController::class, 'index'])->name('home');
 Route::get('/products', [CatalogController::class, 'index'])->name('catalog.index');
 Route::get('/products/{product}', [CatalogController::class, 'show'])->whereNumber('product')->name('catalog.show');
 Route::post('/locale', [LocaleController::class, 'switch'])->name('locale.switch');

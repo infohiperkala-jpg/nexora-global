@@ -77,7 +77,7 @@
                 <p class="detail-meta">Contact the seller for pricing information.</p>
             @endif
 
-            <p class="detail-meta">Seller: {{ $product->store->name ?? 'Marketplace seller' }} · {{ $product->store->vendorProfile->country_code ?? 'International' }}</p>
+            <p class="detail-meta">Seller: {{ $product->store->name ?? 'Marketplace seller' }} · {{ $product->store?->vendorProfile?->country_code ?? 'International' }}</p>
             @if($product->track_inventory)
                 <p><span class="stock">{{ $product->stock_quantity > 0 ? 'In stock' : 'Currently out of stock' }}</span></p>
             @endif

@@ -121,7 +121,7 @@ CREATE TABLE products (
     slug VARCHAR(210) NOT NULL,
     sku VARCHAR(100) NULL,
     product_type VARCHAR(24) NOT NULL DEFAULT 'physical',
-    condition VARCHAR(24) NOT NULL DEFAULT 'new',
+    `condition` VARCHAR(24) NOT NULL DEFAULT 'new',
     short_description TEXT NULL,
     description LONGTEXT NULL,
     attributes JSON NULL,

@@ -11,12 +11,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class VendorProfile extends Model
 {
     protected $fillable = [
-        'user_id',
-        'business_name',
-        'legal_name',
-        'country_code',
-        'verification_status',
-        'verification_notes',
+        'user_id', 'business_name', 'legal_name', 'country_code',
+        'verification_status', 'verification_notes',
     ];
 
     public function user(): BelongsTo

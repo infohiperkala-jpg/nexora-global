@@ -14,7 +14,8 @@ The first catalog iteration is database-driven and includes:
 - Stock quantity and inventory tracking.
 - Product image uploads (JPG, PNG, WebP; up to eight images, 4 MB each).
 - Product and category translation tables with locale-aware display fallback.
-- Public catalog search by name/SKU/short description, category, currency, price range, and sorting.
+- Public catalog search by name/SKU/short description, nested category, currency-specific price range, and sorting.
+- Public attribute filters are generated from each selected category's filterable field definitions; select, multiselect, text, number, and boolean values are checked against the live category schema.
 - Seller edits return the product to moderation.
 - New products remain pending until an administrator approves them.
 - Administrator approval/rejection actions are written to the audit log.

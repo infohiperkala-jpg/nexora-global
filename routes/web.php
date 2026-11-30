@@ -3,19 +3,18 @@
 declare(strict_types=1);
 
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\ProductReviewController;
 use App\Http\Controllers\Admin\VendorReviewController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\RegisteredUserController;
+use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\Vendor\ApplicationController;
+use App\Http\Controllers\Vendor\ProductController as VendorProductController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return response()->json([
-        'application' => config('app.name'),
-        'status' => 'foundation-ready',
-        'message' => 'NEXORA GLOBAL application foundation is running.',
-    ]);
-})->name('home');
+Route::get('/', [CatalogController::class, 'index'])->name('home');
+Route::get('/products', [CatalogController::class, 'index'])->name('catalog.index');
+Route::get('/products/{product}', [CatalogController::class, 'show'])->whereNumber('product')->name('catalog.show');
 
 Route::middleware('guest')->group(function (): void {
     Route::get('/login', fn () => view('auth.login'))->name('login');
@@ -43,10 +42,17 @@ Route::middleware('auth')->group(function (): void {
         ->name('vendor.apply');
 });
 
+Route::prefix('vendor')->name('vendor.')->middleware(['auth', 'role:vendor'])->group(function (): void {
+    Route::resource('products', VendorProductController::class)->except(['show']);
+});
+
 Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:super-admin'])->group(function (): void {
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
     Route::post('/vendors/{vendor}/approve', [VendorReviewController::class, 'approve'])
         ->name('vendors.approve');
     Route::post('/vendors/{vendor}/reject', [VendorReviewController::class, 'reject'])
         ->name('vendors.reject');
+    Route::get('/products', [ProductReviewController::class, 'index'])->name('products.index');
+    Route::post('/products/{product}/approve', [ProductReviewController::class, 'approve'])->name('products.approve');
+    Route::post('/products/{product}/reject', [ProductReviewController::class, 'reject'])->name('products.reject');
 });

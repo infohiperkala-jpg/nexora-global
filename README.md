@@ -100,3 +100,11 @@ Build and verify one bounded phase at a time. Do not treat this repository as pr
 - Price filtering and price sorting require an explicit active currency; cross-currency comparison is not performed.
 - Product detail pages show the primary image first, remaining gallery images, active-currency prices, seller details, stock status and specifications.
 - See `docs/CATALOG_MODULE.md` for current behavior and remaining work.
+
+ 
+## Cart and order foundation
+
+- Authenticated customers can manage persistent, currency-specific carts at `/cart` and view orders at `/account/orders`.
+- Checkout revalidates catalog state and prices, records immutable line snapshots, uses a database transaction and reserves tracked inventory.
+- Unpaid pending orders can be cancelled by their owner to release reserved stock. Payment, shipping, tax and automatic expiry are not connected in this phase.
+- See `docs/CART_AND_ORDERS.md` for workflow, constraints and remaining production requirements.

@@ -90,3 +90,13 @@ Build and verify one bounded phase at a time. Do not treat this repository as pr
 - The searchable and filterable catalog remains available at `/products`.
 - Homepage product visibility follows the same published-product rules as the catalog; inactive currencies and unapproved listings are not exposed.
 - See `docs/STOREFRONT.md` for current behavior and limitations.
+
+
+## Catalog experience
+
+- Catalog and product detail pages use the shared responsive storefront layout and locale-aware CMS navigation.
+- Search includes current-locale translated product names and short descriptions.
+- Category-defined filters support validated single-choice, multi-choice, text, number and boolean values.
+- Price filtering and price sorting require an explicit active currency; cross-currency comparison is not performed.
+- Product detail pages show the primary image first, remaining gallery images, active-currency prices, seller details, stock status and specifications.
+- See `docs/CATALOG_MODULE.md` for current behavior and remaining work.

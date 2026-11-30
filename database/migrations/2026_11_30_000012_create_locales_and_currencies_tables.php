@@ -32,6 +32,7 @@ return new class extends Migration
             $table->timestamp('rate_updated_at')->nullable();
             $table->boolean('is_active')->default(true);
             $table->boolean('is_default')->default(false);
+            $table->unsignedInteger('sort_order')->default(0);
             $table->timestamps();
             $table->index(['is_active', 'sort_order']);
         });

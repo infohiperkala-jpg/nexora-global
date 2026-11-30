@@ -69,7 +69,7 @@ class CategoryController extends Controller
         $slug = $base;
         $counter = 2;
 
-        while (Category::query()->where('slug', $slug)->when($ignoreId, fn ($query) => $query->whereKeyNot($ignoreId))->exists()) {
+        while (Category::query()->where('slug', $slug)->when($ignoreId, fn ($query) => $query->where('id', '!=', $ignoreId))->exists()) {
             $slug = $base.'-'.$counter++;
         }
 

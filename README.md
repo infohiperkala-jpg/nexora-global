@@ -53,3 +53,8 @@ The initial deployment target includes standard PHP/MySQL shared hosting (cPanel
 - A host with PHP 8.3+, required extensions, MySQL 8.x, HTTPS, and writable Laravel runtime directories is required for the current Laravel 13 baseline.
 
 This is source code and installation documentation only; the repository has not yet been installed or tested on a live hosting account.
+
+
+## Dynamic product catalog
+
+See [Dynamic Product Catalog](docs/CATALOG_MODULE.md) for seller product management, dynamic attributes, multiple currency prices, categories, moderation, and public search.

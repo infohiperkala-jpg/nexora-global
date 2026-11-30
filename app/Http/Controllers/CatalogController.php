@@ -55,7 +55,9 @@ class CatalogController extends Controller
                 'store.vendorProfile',
                 'category.translations',
                 'images',
-                'prices' => fn ($prices) => $prices->whereIn('currency_code', PlatformCurrency::query()->where('is_active', true)->select('code')),
+                'prices' => fn ($prices) => $prices
+                    ->whereIn('currency_code', PlatformCurrency::query()->where('is_active', true)->select('code'))
+                    ->orderByDesc('is_default'),
                 'translations',
             ])
             ->when($request->filled('q'), function ($builder) use ($request): void {
@@ -66,7 +68,10 @@ class CatalogController extends Controller
                         ->orWhere('short_description', 'like', '%'.$term.'%')
                         ->orWhereHas('translations', function ($translations) use ($term): void {
                             $translations->where('locale', app()->getLocale())
-                                ->where('name', 'like', '%'.$term.'%');
+                                ->where(function ($localized) use ($term): void {
+                                    $localized->where('name', 'like', '%'.$term.'%')
+                                        ->orWhere('short_description', 'like', '%'.$term.'%');
+                                });
                         });
                 });
             })
@@ -124,7 +129,7 @@ class CatalogController extends Controller
             }
         }
 
-        if ($request->query('sort') === 'price_low' || $request->query('sort') === 'price_high') {
+        if (in_array($request->query('sort'), ['price_low', 'price_high'], true)) {
             $direction = $request->query('sort') === 'price_high' ? 'desc' : 'asc';
             $priceSubquery = ProductPrice::query()
                 ->select('amount')
@@ -132,22 +137,29 @@ class CatalogController extends Controller
                 ->where('currency_code', strtoupper((string) $request->query('currency')))
                 ->orderBy('amount', $direction)
                 ->limit(1);
-            $query->orderBy($priceSubquery, $direction);
+            $query->orderBy($priceSubquery, $direction)->orderByDesc('published_at');
         } elseif ($request->query('sort') === 'oldest') {
             $query->oldest();
         } else {
             $query->latest('published_at');
         }
 
+        $products = $query->paginate(18)->withQueryString();
+
         return view('catalog.index', [
-            'products' => $query->paginate(18)->withQueryString(),
-            'categories' => Category::query()->with(['translations', 'parent'])->where('status', 'active')->orderBy('sort_order')->orderBy('name')->get(),
+            'products' => $products,
+            'categories' => Category::query()->with(['translations', 'parent'])
+                ->where('status', 'active')
+                ->orderBy('sort_order')
+                ->orderBy('name')
+                ->get(),
             'currencies' => PlatformCurrency::query()->where('is_active', true)->orderByDesc('is_default')->orderBy('code')->get(),
             'locales' => PlatformLocale::query()->where('is_active', true)->orderByDesc('is_default')->orderBy('sort_order')->get(),
             'filterDefinitions' => $filterDefinitions,
             'selectedCategory' => $selectedCategory,
             'filters' => $request->only(['q', 'category', 'currency', 'min_price', 'max_price', 'sort', 'attributes']),
             'locale' => app()->getLocale(),
+            'resultCount' => $products->total(),
         ] + CmsPublicData::forLocale(app()->getLocale()));
     }
 
@@ -158,6 +170,7 @@ class CatalogController extends Controller
 
         while ($frontier !== []) {
             $children = Category::query()
+                ->where('status', 'active')
                 ->whereIn('parent_id', $frontier)
                 ->pluck('id')
                 ->map(fn ($id) => (int) $id)
@@ -173,11 +186,14 @@ class CatalogController extends Controller
     public function show(Product $product): View
     {
         abort_unless($product->status === 'active' && $product->visibility === 'public' && $product->published_at && $product->published_at->lte(now()), 404);
+
+        $currencies = PlatformCurrency::query()->where('is_active', true)->pluck('code');
+
         $product->load([
             'store.vendorProfile',
             'category.translations',
             'images',
-            'prices' => fn ($prices) => $prices->whereIn('currency_code', PlatformCurrency::query()->where('is_active', true)->select('code')),
+            'prices' => fn ($prices) => $prices->whereIn('currency_code', $currencies)->orderByDesc('is_default'),
             'translations',
         ]);
 

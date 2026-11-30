@@ -2,9 +2,12 @@
 
 declare(strict_types=1);
 
-use App\\Http\\Controllers\\Auth\\AuthenticatedSessionController;
-use App\\Http\\Controllers\\Auth\\RegisteredUserController;
-use Illuminate\\Support\\Facades\\Route;
+use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\VendorReviewController;
+use App\Http\Controllers\Auth\AuthenticatedSessionController;
+use App\Http\Controllers\Auth\RegisteredUserController;
+use App\Http\Controllers\Vendor\ApplicationController;
+use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
     return response()->json([
@@ -33,4 +36,16 @@ Route::middleware('auth')->group(function (): void {
             'roles' => $user->roles()->pluck('slug'),
         ]);
     })->name('me');
+
+    Route::post('/vendor/apply', [ApplicationController::class, 'store'])
+        ->middleware('throttle:3,60')
+        ->name('vendor.apply');
+});
+
+Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:super-admin'])->group(function (): void {
+    Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
+    Route::post('/vendors/{vendor}/approve', [VendorReviewController::class, 'approve'])
+        ->name('vendors.approve');
+    Route::post('/vendors/{vendor}/reject', [VendorReviewController::class, 'reject'])
+        ->name('vendors.reject');
 });

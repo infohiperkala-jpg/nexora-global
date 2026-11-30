@@ -15,7 +15,7 @@ body{font-family:system-ui,sans-serif;background:#f4f6f9;color:#182230;margin:0}
 <section class="panel"><h2>Product details</h2>
 <label for="name">Product name *</label><input id="name" name="name" maxlength="190" required value="{{ old('name',$product->name) }}">
 <div class="grid">
-<div><label for="category_id">Category</label><select id="category_id" name="category_id"><option value="">Select category</option>@foreach($categories as $category)<option value="{{ $category->id }}" @selected(old('category_id',$product->category_id)==$category->id)>{{ $category->name }}</option>@endforeach</select></div>
+<div><label for="category_id">Category</label><select id="category_id" name="category_id"><option value="">Select category</option>@foreach($categories as $category)<option value="{{ $category->id }}" @selected(old('category_id',$product->category_id)==$category->id) >{{ $category->localized_name }}</option>@endforeach</select></div>
 <div><label for="sku">SKU / product code</label><input id="sku" name="sku" maxlength="100" value="{{ old('sku',$product->sku) }}"></div>
 <div><label for="product_type">Product type</label><select id="product_type" name="product_type">@foreach(['physical'=>'Physical','digital'=>'Digital','service'=>'Service'] as $value=>$label)<option value="{{ $value }}" @selected(old('product_type',$product->product_type ?: 'physical')===$value)>{{ $label }}</option>@endforeach</select></div>
 <div><label for="condition">Condition</label><select id="condition" name="condition">@foreach(['new'=>'New','used'=>'Used','refurbished'=>'Refurbished'] as $value=>$label)<option value="{{ $value }}" @selected(old('condition',$product->condition ?: 'new')===$value)>{{ $label }}</option>@endforeach</select></div>

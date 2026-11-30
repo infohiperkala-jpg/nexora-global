@@ -31,4 +31,9 @@ class Category extends Model
     {
         return $this->hasMany(CategoryTranslation::class);
     }
+
+    public function getLocalizedNameAttribute(): string
+    {
+        return $this->translations->firstWhere('locale', app()->getLocale())?->name ?? $this->name;
+    }
 }

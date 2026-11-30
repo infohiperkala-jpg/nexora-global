@@ -9,7 +9,7 @@
 <form class="filters" method="get" action="{{ route('catalog.index') }}">
 <input name="q" value="{{ $filters['q'] ?? '' }}" placeholder="Search products or SKU">
 <select name="category"><option value="">All categories</option>@foreach($categories as $category)<option value="{{ $category->id }}" @selected(($filters['category'] ?? '')==$category->id)>{{ $category->name }}</option>@endforeach</select>
-<input name="currency" maxlength="3" value="{{ $filters['currency'] ?? '' }}" placeholder="Currency e.g. USD">
+<input name="currency" maxlength="3" value="{{ $filters['currency'] ?? '' }}" placeholder="Currency e.g. USD"><span class="muted">@error('currency'){{ $message }}@enderror</span>
 <input name="min_price" type="number" step="0.01" value="{{ $filters['min_price'] ?? '' }}" placeholder="Min price">
 <input name="max_price" type="number" step="0.01" value="{{ $filters['max_price'] ?? '' }}" placeholder="Max price">
 <button class="btn" type="submit">Filter</button>

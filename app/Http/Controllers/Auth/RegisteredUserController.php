@@ -24,9 +24,8 @@ class RegisteredUserController extends Controller
 
         $user = DB::transaction(function () use ($validated): User {
             $user = User::create($validated);
-            $buyerRole = Role::query()->where('slug', 'buyer')->firstOrFail();
-            $user->roles()->attach($buyerRole->id, ['assigned_at' => now()]);
-
+            $buyer = Role::query()->where('slug', 'buyer')->firstOrFail();
+            $user->roles()->attach($buyer->id, ['assigned_at' => now()]);
             return $user;
         });
 

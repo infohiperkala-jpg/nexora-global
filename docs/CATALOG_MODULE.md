@@ -16,7 +16,7 @@ The catalog is database-driven and includes:
 - Product and category translation tables with locale-aware display fallback.
 - Public catalog search by product name, SKU, short description and current-locale translated name/short description.
 - Nested category filtering, currency-specific price ranges and deterministic price/date sorting.
-- Public attribute filters generated from the selected category's filterable field definitions; values are validated against the live category schema.
+- Public attribute filters generated from the selected category's filterable field definitions; values are validated against the live category schema, including multi-select values with OR matching.
 - Responsive product cards and product detail layout using the shared storefront shell.
 - Product detail image gallery, seller/location summary, inventory indicator, product specifications and active-currency price rows.
 - Seller edits return the product to moderation.

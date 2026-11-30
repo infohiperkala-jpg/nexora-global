@@ -9,7 +9,7 @@
 <section class="panel"><h2>Existing categories</h2>
 @foreach($categories as $category)
 <form class="row" method="post" action="{{ route('admin.categories.update',$category) }}">@csrf @method('PUT')
-<div><label>Name</label><input name="name" value="{{ $category->name }}" required maxlength="160"></div>
+<div><label>Name</label><input name="name" value="{{ $category->name }}" required maxlength="160"><a href="{{ route('admin.categories.attributes.index',$category) }}">Dynamic fields</a></div>
 <div><label>Parent</label><select name="parent_id"><option value="">Top level</option>@foreach($parents as $parent)@if($parent->id !== $category->id)<option value="{{ $parent->id }}" @selected($category->parent_id===$parent->id)>{{ $parent->name }}</option>@endif @endforeach</select></div>
 <div><label>Description</label><input name="description" value="{{ $category->description }}"></div>
 <div><label>Status</label><select name="status"><option value="active" @selected($category->status==='active')>Active</option><option value="inactive" @selected($category->status==='inactive')>Inactive</option></select></div>

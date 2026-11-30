@@ -8,6 +8,7 @@ use App\Models\Category;
 use App\Models\Product;
 use App\Models\ProductPrice;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
@@ -16,10 +17,13 @@ class CatalogController extends Controller
     public function index(Request $request): View
     {
         $request->validate([
+            'q' => ['nullable', 'string', 'max:120'],
+            'category' => ['nullable', 'integer', Rule::exists('categories', 'id')->where(fn ($query) => $query->where('status', 'active'))],
             'currency' => ['nullable', 'string', 'size:3', 'regex:/^[A-Za-z]{3}$/'],
             'min_price' => ['nullable', 'numeric', 'min:0'],
             'max_price' => ['nullable', 'numeric', 'min:0'],
             'sort' => ['nullable', 'in:price_low,price_high,oldest,newest'],
+            'attributes' => ['nullable', 'array'],
         ]);
 
         if (($request->filled('min_price') || $request->filled('max_price') || in_array($request->query('sort'), ['price_low', 'price_high'], true)) && ! $request->filled('currency')) {
@@ -28,7 +32,20 @@ class CatalogController extends Controller
             ]);
         }
 
-        $locale = app()->getLocale();
+        if ($request->filled('min_price') && $request->filled('max_price') && (float) $request->query('min_price') > (float) $request->query('max_price')) {
+            throw ValidationException::withMessages([
+                'max_price' => 'Maximum price must be greater than or equal to minimum price.',
+            ]);
+        }
+
+        $selectedCategory = $request->filled('category')
+            ? Category::query()->with('attributeDefinitions')->where('status', 'active')->findOrFail((int) $request->query('category'))
+            : null;
+
+        $filterDefinitions = $selectedCategory
+            ? $selectedCategory->attributeDefinitions->where('is_filterable', true)->where('is_visible', true)->values()
+            : collect();
+
         $query = Product::query()
             ->published()
             ->with(['store.vendorProfile', 'category.translations', 'images', 'prices', 'translations'])
@@ -37,20 +54,22 @@ class CatalogController extends Controller
                 $builder->where(function ($nested) use ($term): void {
                     $nested->where('name', 'like', '%'.$term.'%')
                         ->orWhere('sku', 'like', '%'.$term.'%')
-                        ->orWhere('short_description', 'like', '%'.$term.'%');
+                        ->orWhere('short_description', 'like', '%'.$term.'%')
+                        ->orWhereHas('translations', function ($translations) use ($term): void {
+                            $translations->where('locale', app()->getLocale())
+                                ->where('name', 'like', '%'.$term.'%');
+                        });
                 });
             })
-            ->when($request->filled('category'), function ($builder) use ($request): void {
-                $builder->whereIn('category_id', $this->categoryTreeIds((int) $request->query('category')));
+            ->when($selectedCategory, function ($builder) use ($selectedCategory): void {
+                $builder->whereIn('category_id', $this->categoryTreeIds($selectedCategory->id));
             })
             ->when($request->filled('currency'), function ($builder) use ($request): void {
                 $builder->whereHas('prices', fn ($prices) => $prices->where('currency_code', strtoupper((string) $request->query('currency'))));
             })
             ->when($request->filled('min_price') || $request->filled('max_price'), function ($builder) use ($request): void {
                 $builder->whereHas('prices', function ($prices) use ($request): void {
-                    if ($request->filled('currency')) {
-                        $prices->where('currency_code', strtoupper((string) $request->query('currency')));
-                    }
+                    $prices->where('currency_code', strtoupper((string) $request->query('currency')));
                     if ($request->filled('min_price')) {
                         $prices->where('amount', '>=', (float) $request->query('min_price'));
                     }
@@ -60,12 +79,48 @@ class CatalogController extends Controller
                 });
             });
 
+        foreach ($filterDefinitions as $definition) {
+            $value = $request->input('attributes.'.$definition->code);
+            if ($value === null || $value === '') {
+                continue;
+            }
+
+            $jsonPath = 'attributes->'.$definition->code;
+            $options = $definition->options ?? [];
+
+            if ($definition->field_type === 'text') {
+                if (! is_string($value) || mb_strlen($value) > 120) {
+                    throw ValidationException::withMessages(['attributes.'.$definition->code => 'Enter up to 120 characters.']);
+                }
+                $query->where($jsonPath, 'like', '%'.$value.'%');
+            } elseif ($definition->field_type === 'number') {
+                if (! is_numeric($value)) {
+                    throw ValidationException::withMessages(['attributes.'.$definition->code => 'Enter a valid number.']);
+                }
+                $query->where($jsonPath, (float) $value);
+            } elseif ($definition->field_type === 'select' || $definition->field_type === 'multiselect') {
+                if (! is_string($value) || ! in_array($value, $options, true)) {
+                    throw ValidationException::withMessages(['attributes.'.$definition->code => 'Choose a valid option.']);
+                }
+                if ($definition->field_type === 'multiselect') {
+                    $query->whereJsonContains($jsonPath, $value);
+                } else {
+                    $query->where($jsonPath, $value);
+                }
+            } elseif ($definition->field_type === 'boolean') {
+                if (! in_array((string) $value, ['0', '1'], true)) {
+                    throw ValidationException::withMessages(['attributes.'.$definition->code => 'Choose yes or no.']);
+                }
+                $query->where($jsonPath, $value === '1');
+            }
+        }
+
         if ($request->query('sort') === 'price_low' || $request->query('sort') === 'price_high') {
             $direction = $request->query('sort') === 'price_high' ? 'desc' : 'asc';
             $priceSubquery = ProductPrice::query()
                 ->select('amount')
                 ->whereColumn('product_id', 'products.id')
-                ->when($request->filled('currency'), fn ($prices) => $prices->where('currency_code', strtoupper((string) $request->query('currency'))))
+                ->where('currency_code', strtoupper((string) $request->query('currency')))
                 ->orderBy('amount', $direction)
                 ->limit(1);
             $query->orderBy($priceSubquery, $direction);
@@ -78,8 +133,10 @@ class CatalogController extends Controller
         return view('catalog.index', [
             'products' => $query->paginate(18)->withQueryString(),
             'categories' => Category::query()->with(['translations', 'parent'])->where('status', 'active')->orderBy('sort_order')->orderBy('name')->get(),
-            'filters' => $request->only(['q', 'category', 'currency', 'min_price', 'max_price', 'sort']),
-            'locale' => $locale,
+            'filterDefinitions' => $filterDefinitions,
+            'selectedCategory' => $selectedCategory,
+            'filters' => $request->only(['q', 'category', 'currency', 'min_price', 'max_price', 'sort', 'attributes']),
+            'locale' => app()->getLocale(),
         ]);
     }
 

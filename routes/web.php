@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Http\Controllers\Admin\CmsController;
+use App\Http\Controllers\Admin\MediaLibraryController;
 use App\Http\Controllers\CmsPageController;
 use App\Http\Controllers\Admin\CategoryAttributeController;
 use App\Http\Controllers\Admin\CategoryController;
@@ -60,6 +61,10 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:super-admin'])
     Route::get('/settings', [PlatformSettingController::class, 'index'])->name('settings.index');
     Route::post('/settings', [PlatformSettingController::class, 'store'])->name('settings.store');
     Route::put('/settings/{setting}', [PlatformSettingController::class, 'update'])->name('settings.update');
+    Route::get('/media', [MediaLibraryController::class, 'index'])->name('media.index');
+    Route::post('/media', [MediaLibraryController::class, 'store'])->name('media.store');
+    Route::put('/media/{media}', [MediaLibraryController::class, 'update'])->name('media.update');
+    Route::delete('/media/{media}', [MediaLibraryController::class, 'destroy'])->name('media.destroy');
     Route::get('/content-studio', [CmsController::class, 'index'])->name('cms.index');
     Route::post('/content/pages', [CmsController::class, 'storePage'])->name('cms.pages.store');
     Route::put('/content/pages/{page}', [CmsController::class, 'updatePage'])->name('cms.pages.update');

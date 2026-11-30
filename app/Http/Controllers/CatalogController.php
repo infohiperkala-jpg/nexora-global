@@ -111,7 +111,7 @@ class CatalogController extends Controller
                 if (! in_array((string) $value, ['0', '1'], true)) {
                     throw ValidationException::withMessages(['attributes.'.$definition->code => 'Choose yes or no.']);
                 }
-                $query->where($jsonPath, $value === '1');
+                $query->where($jsonPath, $value === '1' ? 'true' : 'false');
             }
         }
 

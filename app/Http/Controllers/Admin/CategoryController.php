@@ -10,6 +10,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class CategoryController extends Controller
@@ -36,6 +37,7 @@ class CategoryController extends Controller
     public function update(Request $request, Category $category): RedirectResponse
     {
         $data = $this->validated($request, $category);
+        $this->assertNoParentCycle($category, $data['parent_id'] ?? null);
         $category->update([
             ...$data,
             'slug' => $this->uniqueSlug($data['name'], $category->id),
@@ -61,6 +63,19 @@ class CategoryController extends Controller
             'status' => ['required', 'in:active,inactive'],
             'sort_order' => ['required', 'integer', 'min:0', 'max:100000'],
         ]);
+    }
+
+    private function assertNoParentCycle(Category $category, ?int $parentId): void
+    {
+        while ($parentId) {
+            if ($parentId === $category->id) {
+                throw ValidationException::withMessages([
+                    'parent_id' => 'A category cannot be nested under itself or one of its descendants.',
+                ]);
+            }
+
+            $parentId = Category::query()->whereKey($parentId)->value('parent_id');
+        }
     }
 
     private function uniqueSlug(string $name, ?int $ignoreId = null): string

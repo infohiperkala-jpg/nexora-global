@@ -71,3 +71,10 @@ Build and verify one bounded phase at a time. Do not treat this repository as pr
 - Super Admin manages pages, translations, banner placements and navigation at `/admin/content-studio`.
 - Public published pages render at `/pages/{slug}` using allowlisted structured content blocks; HTML/scripts are not executed.
 - See `docs/DYNAMIC_CMS.md`.
+
+## Media library
+
+- Super Admin media library: `/admin/media`.
+- Uploads accept JPG, PNG, WebP and GIF images (up to 5 MB each, 12 per request); executable formats and SVG are rejected.
+- Vendor product uploads support up to eight images per product.
+- See `docs/MEDIA_LIBRARY.md` for hosting requirements and current limitations.

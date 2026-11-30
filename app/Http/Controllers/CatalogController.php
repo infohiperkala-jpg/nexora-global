@@ -7,6 +7,8 @@ namespace App\Http\Controllers;
 use App\Models\Category;
 use App\Models\Product;
 use App\Models\ProductPrice;
+use App\Models\PlatformCurrency;
+use App\Models\PlatformLocale;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -19,7 +21,7 @@ class CatalogController extends Controller
         $request->validate([
             'q' => ['nullable', 'string', 'max:120'],
             'category' => ['nullable', 'integer', Rule::exists('categories', 'id')->where(fn ($query) => $query->where('status', 'active'))],
-            'currency' => ['nullable', 'string', 'size:3', 'regex:/^[A-Za-z]{3}$/'],
+            'currency' => ['nullable', 'string', 'size:3', 'regex:/^[A-Za-z]{3}$/', Rule::exists('platform_currencies', 'code')->where(fn ($query) => $query->where('is_active', true))],
             'min_price' => ['nullable', 'numeric', 'min:0'],
             'max_price' => ['nullable', 'numeric', 'min:0'],
             'sort' => ['nullable', 'in:price_low,price_high,oldest,newest'],
@@ -133,6 +135,8 @@ class CatalogController extends Controller
         return view('catalog.index', [
             'products' => $query->paginate(18)->withQueryString(),
             'categories' => Category::query()->with(['translations', 'parent'])->where('status', 'active')->orderBy('sort_order')->orderBy('name')->get(),
+            'currencies' => PlatformCurrency::query()->where('is_active', true)->orderByDesc('is_default')->orderBy('code')->get(),
+            'locales' => PlatformLocale::query()->where('is_active', true)->orderByDesc('is_default')->orderBy('sort_order')->get(),
             'filterDefinitions' => $filterDefinitions,
             'selectedCategory' => $selectedCategory,
             'filters' => $request->only(['q', 'category', 'currency', 'min_price', 'max_price', 'sort', 'attributes']),
@@ -162,8 +166,17 @@ class CatalogController extends Controller
     public function show(Product $product): View
     {
         abort_unless($product->status === 'active' && $product->visibility === 'public' && $product->published_at && $product->published_at->lte(now()), 404);
-        $product->load(['store.vendorProfile', 'category.translations', 'images', 'prices', 'translations']);
+        $product->load([
+            'store.vendorProfile',
+            'category.translations',
+            'images',
+            'prices' => fn ($prices) => $prices->whereIn('currency_code', PlatformCurrency::query()->where('is_active', true)->select('code')),
+            'translations',
+        ]);
 
-        return view('catalog.show', ['product' => $product]);
+        return view('catalog.show', [
+            'product' => $product,
+            'locales' => PlatformLocale::query()->where('is_active', true)->orderByDesc('is_default')->orderBy('sort_order')->get(),
+        ]);
     }
 }

@@ -65,3 +65,9 @@ Build and verify one bounded phase at a time. Do not treat this repository as pr
 - Product and category translation records are stored separately; new languages are not auto-translated.
 - Currency exchange reference rates are explicitly manual until a real provider is configured.
 - See `docs/LOCALE_AND_CURRENCY.md`.
+
+## Dynamic content studio
+
+- Super Admin manages pages, translations, banner placements and navigation at `/admin/content-studio`.
+- Public published pages render at `/pages/{slug}` using allowlisted structured content blocks; HTML/scripts are not executed.
+- See `docs/DYNAMIC_CMS.md`.

@@ -181,8 +181,11 @@ class ProductController extends Controller
                     if ($definition->field_type === 'text' && (! is_string($value) || mb_strlen($value) > 500)) {
                         throw ValidationException::withMessages([$key => $definition->label.' must be text up to 500 characters.']);
                     }
-                    if ($definition->field_type === 'number' && ! is_numeric($value)) {
-                        throw ValidationException::withMessages([$key => $definition->label.' must be numeric.']);
+                    if ($definition->field_type === 'number') {
+                        if (! is_numeric($value)) {
+                            throw ValidationException::withMessages([$key => $definition->label.' must be numeric.']);
+                        }
+                        $value = str_contains((string) $value, '.') ? (float) $value : (int) $value;
                     }
                     if ($definition->field_type === 'select' && ! in_array((string) $value, $definition->options ?? [], true)) {
                         throw ValidationException::withMessages([$key => 'Choose a valid '.$definition->label.' option.']);

@@ -59,6 +59,7 @@ return new class extends Migration
             $table->decimal('quantity', 14, 3);
             $table->decimal('unit_price', 20, 6);
             $table->decimal('line_total', 24, 9);
+            $table->boolean('inventory_reserved')->default(false);
             $table->char('currency_code', 3);
             $table->timestamps();
             $table->index(['order_id', 'store_id']);

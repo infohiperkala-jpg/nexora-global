@@ -5,6 +5,20 @@
 SET NAMES utf8mb4;
 SET FOREIGN_KEY_CHECKS = 0;
 
+CREATE TABLE platform_settings (
+    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    setting_key VARCHAR(120) NOT NULL,
+    group_name VARCHAR(60) NOT NULL DEFAULT 'general',
+    setting_value JSON NULL,
+    value_type VARCHAR(20) NOT NULL DEFAULT 'string',
+    is_public TINYINT(1) NOT NULL DEFAULT 0,
+    created_at TIMESTAMP NULL DEFAULT NULL,
+    updated_at TIMESTAMP NULL DEFAULT NULL,
+    PRIMARY KEY (id),
+    UNIQUE KEY platform_settings_setting_key_unique (setting_key),
+    KEY platform_settings_group_name_index (group_name)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE migrations (
     id INT UNSIGNED NOT NULL AUTO_INCREMENT,
     migration VARCHAR(255) NOT NULL,
@@ -239,6 +253,7 @@ INSERT INTO migrations (migration, batch) VALUES
 ('2026_11_30_000007_create_product_prices_table', 1),
 ('2026_11_30_000008_create_product_images_table', 1),
 ('2026_11_30_000009_create_catalog_translations_table', 1),
-('2026_11_30_000010_create_category_attribute_definitions_table', 1);
+('2026_11_30_000010_create_category_attribute_definitions_table', 1),
+('2026_11_30_000011_create_platform_settings_table', 1);
 
 SET FOREIGN_KEY_CHECKS = 1;

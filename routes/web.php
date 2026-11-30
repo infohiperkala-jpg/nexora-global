@@ -14,6 +14,7 @@ use App\Http\Controllers\Admin\VendorReviewController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\CatalogController;
+use App\Http\Controllers\CartController;
 use App\Http\Controllers\StorefrontController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\Admin\LocaleCurrencyController;
@@ -37,6 +38,14 @@ Route::middleware('guest')->group(function (): void {
 
 Route::middleware('auth')->group(function (): void {
     Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])->name('logout');
+    Route::get('/cart', [CartController::class, 'index'])->name('cart.index');
+    Route::post('/cart/items', [CartController::class, 'add'])->name('cart.items.add');
+    Route::put('/cart/items/{item}', [CartController::class, 'update'])->name('cart.items.update');
+    Route::delete('/cart/items/{item}', [CartController::class, 'remove'])->name('cart.items.remove');
+    Route::post('/cart/checkout', [CartController::class, 'checkout'])->middleware('throttle:5,1')->name('cart.checkout');
+    Route::get('/account/orders', [CartController::class, 'orders'])->name('orders.index');
+    Route::get('/account/orders/{order}', [CartController::class, 'showOrder'])->whereNumber('order')->name('orders.show');
+    Route::post('/account/orders/{order}/cancel', [CartController::class, 'cancel'])->whereNumber('order')->middleware('throttle:5,1')->name('orders.cancel');
     Route::get('/me', function () {
         $user = request()->user();
 

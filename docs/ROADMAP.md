@@ -38,10 +38,10 @@ Status: [x] implemented and CI-checked; [~] partial foundation; [ ] not implemen
 **Acceptance:** price values are stored as decimals and each price retains its currency code. Currency conversion, source/timestamp provenance for automated rates, and rounding tests remain future work.
 
 ## Phase 4 — Cart, checkout and orders
-- [ ] Cart and checkout orchestration.
-- [ ] Immutable order and line-item snapshots.
-- [ ] Order status state machine, cancellations and returns.
-- [ ] Inventory reservation and release.
+- [~] Authenticated currency-specific cart and transactional checkout foundation; guest carts and full address/shipping workflow remain outstanding.
+- [~] Immutable order and line-item snapshots with currency and seller references.
+- [~] Initial pending-payment/cancelled transitions and status history; fulfillment, returns and refunds remain outstanding.
+- [~] Tracked inventory decrement at order placement and buyer cancellation release; automatic expiry and stock ledger remain outstanding.
 - [ ] Notifications through configured adapters.
 
 **Acceptance:** checkout is transactional and duplicate submissions do not create duplicate orders or reservations.

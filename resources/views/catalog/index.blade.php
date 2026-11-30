@@ -59,8 +59,8 @@
 @endforeach
 </section><div class="pagination">{{ $products->links() }}</div>
 @endif
-@if($footerPages->isNotEmpty())
-<footer style="border-top:1px solid #e3e8ef;padding:22px 0;margin-top:30px"><strong>Information</strong><nav style="display:flex;gap:14px;flex-wrap:wrap;margin-top:8px">
+@if($footerPages->isNotEmpty() || $footerMenu->isNotEmpty())
+<footer style="border-top:1px solid #e3e8ef;padding:22px 0;margin-top:30px"><strong>Information</strong><nav style="display:flex;gap:14px;flex-wrap:wrap;margin-top:8px">@foreach($footerMenu as $menuItem)<a href="{{ $menuItem->url }}">{{ $menuItem->label }}</a>@endforeach
 @foreach($footerPages as $footerPage)
 @php($footerTranslation = $footerPage->translations->firstWhere('locale', app()->getLocale()) ?? $footerPage->translations->firstWhere('locale', $fallbackLocale))
 @if($footerTranslation)<a href="{{ route('cms.pages.show',$footerPage->slug) }}">{{ $footerTranslation->title }}</a>@endif

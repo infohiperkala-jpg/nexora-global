@@ -2,33 +2,49 @@
 
 A modular, international multi-vendor marketplace foundation for B2C, B2B, C2C and C2B commerce.
 
-> **Project status:** Foundation / Phase 0. This repository contains planning and the first database baseline. It is not yet a production-ready marketplace.
+> **Project status:** Initial application implementation. The repository now includes a Laravel 13 application foundation, role-based access, vendor onboarding, dynamic product catalog, administrator moderation, and shared-hosting deployment files. It is not yet production-ready.
 
 ## Product vision
 
-NEXORA GLOBAL is planned as a multilingual, multi-currency marketplace with vendor storefronts, product catalogs, flexible price lists, order management, payment-provider integrations, logistics integrations, accounting, and administrative controls.
+NEXORA GLOBAL is planned as a multilingual, multi-currency marketplace with vendor storefronts, product catalogs, flexible product attributes and price lists, order management, payment-provider integrations, logistics integrations, accounting, and administrative controls.
 
 ## Technology direction
 
-- Backend: PHP with Laravel, using Composer and PSR standards.
-- Database: MySQL (administrable through phpMyAdmin).
-- Frontend: server-rendered, accessible interfaces initially; API-ready boundaries for future clients.
+- Backend: PHP 8.3+ with Laravel 13, Composer and PSR standards.
+- Database: MySQL 8.x (administrable through phpMyAdmin).
+- Frontend: server-rendered Blade interfaces; no Node.js build step is required for the initial shared-hosting release.
 - Architecture: modular monolith first, with explicit domain boundaries and the option to extract services later.
-- Compatibility: target actively supported PHP and Laravel releases. Runtime compatibility is governed by the selected framework release and its Composer constraints; never bypass those constraints. Upgrade PHP/framework in a separate tested change.
+- Shared hosting: file sessions/cache, synchronous queue, Apache rewrite rules, and public product image uploads protected against PHP execution.
+- Compatibility: never bypass framework PHP constraints. Upgrade PHP/framework in a separate tested change.
 
 ## Repository map
 
-- `docs/ARCHITECTURE.md` — system boundaries, modules, security and integration principles.
-- `docs/ROADMAP.md` — phased delivery plan and acceptance criteria.
-- `database/schema/001_core_schema.sql` — initial MySQL schema baseline for core identity, localization, catalog and vendor data.
+- docs/ARCHITECTURE.md — system boundaries, modules, security and integration principles.
+- docs/ROADMAP.md — phased delivery plan and acceptance criteria.
+- docs/SHARED_HOSTING_INSTALLATION.md — cPanel/DirectAdmin deployment guide.
+- docs/ACCOUNT_AND_DATABASE.md — account roles, migrations and first administrator provisioning.
+- docs/CATALOG_MODULE.md — dynamic product catalog and category-defined attributes.
+- database/migrations/ — versioned Laravel schema migrations.
+- database/sql/INSTALL_ALL.sql — complete initial MySQL schema for phpMyAdmin; import only into an empty database.
+- database/schema/001_core_schema.sql — earlier planning baseline only; do not import alongside the complete installer or Laravel migrations.
 
-## Local setup (planned application phase)
+## Installation overview
 
-1. Install a currently supported PHP release that satisfies the selected Laravel version.
-2. Install Composer and MySQL.
-3. Create a database and import the SQL baseline using phpMyAdmin or the MySQL CLI.
-4. Copy `.env.example` to `.env` once the application scaffold is added; never commit real secrets.
-5. Install dependencies with `composer install` after the Laravel application scaffold and lockfile are introduced.
+1. Confirm the host supports PHP 8.3+, required Laravel extensions, MySQL 8.x and HTTPS.
+2. Upload the source into a private directory outside the public web root where possible.
+3. Install dependencies with composer install --no-dev --optimize-autoloader.
+4. Copy .env.example to .env, configure the database and production URL, and generate a unique APP_KEY.
+5. Create the database schema using one method: import database/sql/INSTALL_ALL.sql through phpMyAdmin, or run php artisan migrate --force through SSH/CLI. Do not use both on the same empty database.
+6. Create the first super administrator with php artisan nexora:make-admin over a trusted CLI session.
+7. Point the domain document root to public/, configure writable runtime directories, and verify the site over HTTPS.
+
+Read the full shared-hosting installation guide before deploying.
+
+## Dynamic catalog
+
+Categories, product prices, stock, images and product moderation are database-driven. Super admins can define category-specific fields (text, number, single-choice, multiple-choice and boolean). Seller forms render and validate those fields automatically; adding a field does not require changing PHP or adding a database column.
+
+See docs/CATALOG_MODULE.md.
 
 ## Important integration rules
 
@@ -36,25 +52,8 @@ NEXORA GLOBAL is planned as a multilingual, multi-currency marketplace with vend
 - Never store card numbers or CVV. Use hosted/tokenized payment flows from compliant providers.
 - Financial operations must be auditable, idempotent where appropriate, and represented with immutable ledger entries.
 - Secrets, production data and personal data must not be committed to this repository.
-- SQL files are versioned schema baselines; production changes should use reviewed Laravel migrations.
+- Production schema changes should use reviewed Laravel migrations; the phpMyAdmin installer is only for a new initial database.
 
 ## Delivery approach
 
-Build and verify one bounded phase at a time. See [the roadmap](docs/ROADMAP.md). Do not treat this repository as production-ready until security review, automated tests, operational configuration and provider certification are complete.
-
-
-## Shared hosting
-
-The initial deployment target includes standard PHP/MySQL shared hosting (cPanel/DirectAdmin), without a required Redis service, Docker, Node build step, or persistent queue worker.
-
-- See [Shared Hosting Installation](docs/SHARED_HOSTING_INSTALLATION.md) before selecting a host.
-- See [Account and Database Foundation](docs/ACCOUNT_AND_DATABASE.md) for migrations and first administrator provisioning.
-- The preferred setup keeps the application outside the public web root and points the domain to the Laravel `public/` directory.
-- A host with PHP 8.3+, required extensions, MySQL 8.x, HTTPS, and writable Laravel runtime directories is required for the current Laravel 13 baseline.
-
-This is source code and installation documentation only; the repository has not yet been installed or tested on a live hosting account.
-
-
-## Dynamic product catalog
-
-See [Dynamic Product Catalog](docs/CATALOG_MODULE.md) for seller product management, dynamic attributes, multiple currency prices, categories, moderation, and public search.
+Build and verify one bounded phase at a time. Do not treat this repository as production-ready until security review, automated tests, MySQL/hosting validation, operational configuration and provider certification are complete.

@@ -27,6 +27,9 @@ If the control panel supports changing the domain document root, point it direct
 If the host requires \`public_html\`, upload the contents of the Laravel \`public/\` directory there. Update the two bootstrap paths in \`public_html/index.php\` to point to the private application directory, for example:
 
 \`\`\`php
+if (file_exists($maintenance = __DIR__.'/../nexora_app/storage/framework/maintenance.php')) {
+    require $maintenance;
+}
 require __DIR__.'/../nexora_app/vendor/autoload.php';
 $app = require_once __DIR__.'/../nexora_app/bootstrap/app.php';
 \`\`\`

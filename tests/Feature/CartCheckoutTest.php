@@ -69,7 +69,7 @@ class CartCheckoutTest extends TestCase
 
     private function createMarketplaceFixture(): array
     {
-        PlatformCurrency::create([
+        PlatformCurrency::query()->updateOrCreate(['code' => 'USD'], [
             'code' => 'USD',
             'name' => 'US Dollar',
             'symbol' => '$',

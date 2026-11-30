@@ -26,14 +26,12 @@ class AuthenticatedSessionController extends Controller
         }
 
         $request->session()->regenerate();
-
         $user = $request->user();
 
         if ($user->status !== 'active') {
             Auth::logout();
             $request->session()->invalidate();
             $request->session()->regenerateToken();
-
             return response()->json(['message' => 'This account is not active.'], 403);
         }
 
@@ -53,7 +51,6 @@ class AuthenticatedSessionController extends Controller
         Auth::guard('web')->logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
-
         return response()->json(['message' => 'Signed out successfully.']);
     }
 }

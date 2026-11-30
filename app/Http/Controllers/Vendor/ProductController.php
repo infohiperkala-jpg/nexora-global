@@ -173,7 +173,7 @@ class ProductController extends Controller
                     $value = $request->boolean($key);
                 }
 
-                if ($definition->is_required && ($value === null || $value === '' || $value === [])) {
+                if ($definition->is_required && ($value === null || $value === '' || $value === [] || ($definition->field_type === 'boolean' && $value !== true))) {
                     throw ValidationException::withMessages([$key => $definition->label.' is required.']);
                 }
 

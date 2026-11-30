@@ -275,27 +275,7 @@ INSERT INTO platform_locales (code, native_name, english_name, is_active, is_def
 VALUES ('en', 'English', 'English', 1, 1, 0, NOW(), NOW());
 
 INSERT INTO platform_currencies (code, name, symbol, decimal_places, manual_rate_to_base, rate_source, rate_updated_at, is_active, is_default, sort_order, created_at, updated_at)
-VALUES ('USD', 'US Dollar', '
-('Buyer', 'buyer', 'Standard marketplace customer', NOW(), NOW()),
-('Vendor', 'vendor', 'Approved marketplace seller', NOW(), NOW()),
-('Super Admin', 'super-admin', 'Platform-wide administrator', NOW(), NOW());
-
-INSERT INTO migrations (migration, batch) VALUES
-('2026_11_30_000001_create_users_table', 1),
-('2026_11_30_000002_create_roles_table', 1),
-('2026_11_30_000003_create_vendor_profiles_and_stores_tables', 1),
-('2026_11_30_000004_create_audit_logs_table', 1),
-('2026_11_30_000005_create_categories_table', 1),
-('2026_11_30_000006_create_products_table', 1),
-('2026_11_30_000007_create_product_prices_table', 1),
-('2026_11_30_000008_create_product_images_table', 1),
-('2026_11_30_000009_create_catalog_translations_table', 1),
-('2026_11_30_000010_create_category_attribute_definitions_table', 1),
-('2026_11_30_000011_create_platform_settings_table', 1),
-('2026_11_30_000012_create_locales_and_currencies_tables', 1);
-
-SET FOREIGN_KEY_CHECKS = 1;
-, 2, 1.000000000000, 'base', NOW(), 1, 1, 0, NOW(), NOW());
+VALUES ('USD', 'US Dollar', '$', 2, '1.000000000000', 'base', NOW(), 1, 1, 0, NOW(), NOW());
 
 INSERT INTO roles (name, slug, description, created_at, updated_at) VALUES
 ('Buyer', 'buyer', 'Standard marketplace customer', NOW(), NOW()),

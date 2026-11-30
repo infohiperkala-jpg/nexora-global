@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Vendor;
 
 use App\Http\Controllers\Controller;
 use App\Models\Category;
+use App\Models\CategoryAttributeDefinition;
 use App\Models\Product;
 use App\Models\ProductImage;
 use App\Models\ProductPrice;
@@ -34,7 +35,7 @@ class ProductController extends Controller
 
         return view('vendor.products.form', [
             'product' => new Product(),
-            'categories' => Category::query()->where('status', 'active')->orderBy('sort_order')->orderBy('name')->get(),
+            'categories' => Category::query()->with('attributeDefinitions')->where('status', 'active')->orderBy('sort_order')->orderBy('name')->get(),
             'mode' => 'create',
         ]);
     }
@@ -148,6 +149,7 @@ class ProductController extends Controller
             'stock_quantity' => ['required', 'integer', 'min:0'],
             'track_inventory' => ['nullable', 'boolean'],
             'weight_kg' => ['nullable', 'numeric', 'min:0', 'max:99999999'],
+            'attributes' => ['nullable', 'array'],
             'attributes_json' => ['nullable', 'string', 'max:12000'],
             'prices' => ['required', 'array', 'min:1', 'max:10'],
             'prices.*.currency_code' => ['required', 'string', 'size:3', 'regex:/^[A-Z]{3}$/'],
@@ -158,13 +160,53 @@ class ProductController extends Controller
         ]);
 
         $attributes = [];
+        $category = ! empty($data['category_id'])
+            ? Category::query()->with('attributeDefinitions')->find($data['category_id'])
+            : null;
+
+        if ($category) {
+            foreach ($category->attributeDefinitions->where('is_visible', true) as $definition) {
+                $key = 'attributes.'.$definition->code;
+                $value = $request->input($key);
+
+                if ($definition->field_type === 'boolean') {
+                    $value = $request->boolean($key);
+                }
+
+                if ($definition->is_required && ($value === null || $value === '' || $value === [])) {
+                    throw ValidationException::withMessages([$key => $definition->label.' is required.']);
+                }
+
+                if ($value !== null && $value !== '') {
+                    if ($definition->field_type === 'text' && (! is_string($value) || mb_strlen($value) > 500)) {
+                        throw ValidationException::withMessages([$key => $definition->label.' must be text up to 500 characters.']);
+                    }
+                    if ($definition->field_type === 'number' && ! is_numeric($value)) {
+                        throw ValidationException::withMessages([$key => $definition->label.' must be numeric.']);
+                    }
+                    if ($definition->field_type === 'select' && ! in_array((string) $value, $definition->options ?? [], true)) {
+                        throw ValidationException::withMessages([$key => 'Choose a valid '.$definition->label.' option.']);
+                    }
+                    if ($definition->field_type === 'multiselect') {
+                        if (! is_array($value) || count(array_diff($value, $definition->options ?? [])) > 0) {
+                            throw ValidationException::withMessages([$key => 'Choose valid options for '.$definition->label.'.']);
+                        }
+                    }
+                    $attributes[$definition->code] = $value;
+                } elseif ($definition->field_type === 'boolean') {
+                    $attributes[$definition->code] = false;
+                }
+            }
+        }
+
         if (! empty($data['attributes_json'])) {
-            $attributes = json_decode($data['attributes_json'], true);
-            if (! is_array($attributes) || array_is_list($attributes)) {
+            $extraAttributes = json_decode($data['attributes_json'], true);
+            if (! is_array($extraAttributes) || array_is_list($extraAttributes)) {
                 throw ValidationException::withMessages([
-                    'attributes_json' => 'Attributes must be a JSON object containing key/value pairs.',
+                    'attributes_json' => 'Additional attributes must be a JSON object containing key/value pairs.',
                 ]);
             }
+            $attributes = array_merge($extraAttributes, $attributes);
         }
 
         $prices = array_values($data['prices']);

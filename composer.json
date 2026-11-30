@@ -3,7 +3,11 @@
   "name": "nexora/global-marketplace",
   "type": "project",
   "description": "NEXORA GLOBAL international multi-vendor marketplace",
-  "keywords": ["marketplace", "laravel", "ecommerce"],
+  "keywords": [
+    "marketplace",
+    "laravel",
+    "ecommerce"
+  ],
   "license": "proprietary",
   "require": {
     "php": "^8.3",
@@ -24,7 +28,8 @@
   },
   "scripts": {
     "post-autoload-dump": [
-      "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump"
+      "Illuminate\\\\Foundation\\\\ComposerScripts::postAutoloadDump",
+      "@php artisan package:discover --ansi"
     ],
     "test": "php artisan test"
   },

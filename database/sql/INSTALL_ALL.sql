@@ -370,6 +370,93 @@ CREATE TABLE media_assets (
  CONSTRAINT media_assets_uploader_fk FOREIGN KEY (uploaded_by) REFERENCES users(id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+
+CREATE TABLE carts (
+ id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+ user_id BIGINT UNSIGNED NOT NULL,
+ currency_code CHAR(3) NOT NULL,
+ status VARCHAR(20) NOT NULL DEFAULT 'active',
+ created_at TIMESTAMP NULL,
+ updated_at TIMESTAMP NULL,
+ PRIMARY KEY (id),
+ UNIQUE KEY carts_user_currency_status_unique (user_id, currency_code, status),
+ KEY carts_user_status_index (user_id, status),
+ CONSTRAINT carts_user_fk FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE cart_items (
+ id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+ cart_id BIGINT UNSIGNED NOT NULL,
+ product_id BIGINT UNSIGNED NOT NULL,
+ product_price_id BIGINT UNSIGNED NOT NULL,
+ quantity DECIMAL(14,3) NOT NULL DEFAULT 1,
+ created_at TIMESTAMP NULL,
+ updated_at TIMESTAMP NULL,
+ PRIMARY KEY (id),
+ UNIQUE KEY cart_items_cart_price_unique (cart_id, product_price_id),
+ KEY cart_items_product_index (product_id),
+ CONSTRAINT cart_items_cart_fk FOREIGN KEY (cart_id) REFERENCES carts(id) ON DELETE CASCADE,
+ CONSTRAINT cart_items_product_fk FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE CASCADE,
+ CONSTRAINT cart_items_price_fk FOREIGN KEY (product_price_id) REFERENCES product_prices(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE orders (
+ id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+ order_number VARCHAR(40) NOT NULL,
+ user_id BIGINT UNSIGNED NOT NULL,
+ currency_code CHAR(3) NOT NULL,
+ status VARCHAR(30) NOT NULL DEFAULT 'pending_payment',
+ subtotal DECIMAL(24,9) NOT NULL,
+ shipping_total DECIMAL(20,6) NOT NULL DEFAULT 0,
+ tax_total DECIMAL(20,6) NOT NULL DEFAULT 0,
+ grand_total DECIMAL(24,9) NOT NULL,
+ idempotency_key VARCHAR(64) NOT NULL,
+ placed_at TIMESTAMP NULL,
+ cancelled_at TIMESTAMP NULL,
+ created_at TIMESTAMP NULL,
+ updated_at TIMESTAMP NULL,
+ PRIMARY KEY (id),
+ UNIQUE KEY orders_order_number_unique (order_number),
+ UNIQUE KEY orders_user_idempotency_unique (user_id, idempotency_key),
+ KEY orders_user_status_created_index (user_id, status, created_at),
+ CONSTRAINT orders_user_fk FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE order_items (
+ id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+ order_id BIGINT UNSIGNED NOT NULL,
+ product_id BIGINT UNSIGNED NULL,
+ store_id BIGINT UNSIGNED NULL,
+ product_name VARCHAR(190) NOT NULL,
+ sku VARCHAR(100) NULL,
+ quantity DECIMAL(14,3) NOT NULL,
+ unit_price DECIMAL(20,6) NOT NULL,
+ line_total DECIMAL(24,9) NOT NULL,
+ currency_code CHAR(3) NOT NULL,
+ created_at TIMESTAMP NULL,
+ updated_at TIMESTAMP NULL,
+ PRIMARY KEY (id),
+ KEY order_items_order_store_index (order_id, store_id),
+ CONSTRAINT order_items_order_fk FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE CASCADE,
+ CONSTRAINT order_items_product_fk FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE SET NULL,
+ CONSTRAINT order_items_store_fk FOREIGN KEY (store_id) REFERENCES stores(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE order_status_histories (
+ id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+ order_id BIGINT UNSIGNED NOT NULL,
+ from_status VARCHAR(30) NULL,
+ to_status VARCHAR(30) NOT NULL,
+ actor_user_id BIGINT UNSIGNED NULL,
+ note VARCHAR(500) NULL,
+ created_at TIMESTAMP NULL,
+ updated_at TIMESTAMP NULL,
+ PRIMARY KEY (id),
+ KEY order_status_histories_order_created_index (order_id, created_at),
+ CONSTRAINT order_status_histories_order_fk FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE CASCADE,
+ CONSTRAINT order_status_histories_actor_fk FOREIGN KEY (actor_user_id) REFERENCES users(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 INSERT INTO platform_locales (code, native_name, english_name, is_active, is_default, sort_order, created_at, updated_at)
 VALUES ('en', 'English', 'English', 1, 1, 0, NOW(), NOW());
 
@@ -395,6 +482,7 @@ INSERT INTO migrations (migration, batch) VALUES
 ('2026_11_30_000011_create_platform_settings_table', 1),
 ('2026_11_30_000012_create_locales_and_currencies_tables', 1),
 ('2026_11_30_000013_create_cms_content_tables', 1),
-('2026_11_30_000014_create_media_assets_table', 1);
+('2026_11_30_000014_create_media_assets_table', 1),
+('2026_11_30_000015_create_cart_and_order_tables', 1);
 
 SET FOREIGN_KEY_CHECKS = 1;

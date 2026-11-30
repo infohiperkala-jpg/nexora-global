@@ -24,7 +24,7 @@ class VendorReviewController extends Controller
                 ['vendor_profile_id' => $vendor->id],
                 [
                     'name' => $vendor->business_name,
-                    'slug' => Str::slug($vendor->business_name).'-'.$vendor->id,
+                    'slug' => (Str::slug($vendor->business_name) ?: 'store').'-'.$vendor->id,
                     'status' => 'active',
                 ]
             );

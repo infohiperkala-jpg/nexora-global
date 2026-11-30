@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use App\Http\Controllers\Admin\CmsController;
+use App\Http\Controllers\CmsPageController;
 use App\Http\Controllers\Admin\CategoryAttributeController;
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\DashboardController;
@@ -21,6 +23,7 @@ Route::get('/', [CatalogController::class, 'index'])->name('home');
 Route::get('/products', [CatalogController::class, 'index'])->name('catalog.index');
 Route::get('/products/{product}', [CatalogController::class, 'show'])->whereNumber('product')->name('catalog.show');
 Route::post('/locale', [LocaleController::class, 'switch'])->name('locale.switch');
+Route::get('/pages/{slug}', [CmsPageController::class, 'show'])->where('slug', '[a-z0-9-]+')->name('cms.pages.show');
 
 Route::middleware('guest')->group(function (): void {
     Route::get('/login', fn () => view('auth.login'))->name('login');
@@ -57,6 +60,13 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:super-admin'])
     Route::get('/settings', [PlatformSettingController::class, 'index'])->name('settings.index');
     Route::post('/settings', [PlatformSettingController::class, 'store'])->name('settings.store');
     Route::put('/settings/{setting}', [PlatformSettingController::class, 'update'])->name('settings.update');
+    Route::get('/content-studio', [CmsController::class, 'index'])->name('cms.index');
+    Route::post('/content/pages', [CmsController::class, 'storePage'])->name('cms.pages.store');
+    Route::put('/content/pages/{page}', [CmsController::class, 'updatePage'])->name('cms.pages.update');
+    Route::post('/content/banners', [CmsController::class, 'storeBanner'])->name('cms.banners.store');
+    Route::put('/content/banners/{banner}', [CmsController::class, 'updateBanner'])->name('cms.banners.update');
+    Route::post('/content/menus', [CmsController::class, 'storeMenuItem'])->name('cms.menus.store');
+    Route::put('/content/menus/{menuItem}', [CmsController::class, 'updateMenuItem'])->name('cms.menus.update');
     Route::get('/locales-currencies', [LocaleCurrencyController::class, 'index'])->name('locales-currencies.index');
     Route::post('/locales', [LocaleCurrencyController::class, 'storeLocale'])->name('locales.store');
     Route::put('/locales/{locale}', [LocaleCurrencyController::class, 'updateLocale'])->name('locales.update');

@@ -1,0 +1,73 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Controllers;
+
+use App\Models\Category;
+use App\Models\Product;
+use Illuminate\Http\Request;
+use Illuminate\View\View;
+
+class CatalogController extends Controller
+{
+    public function index(Request $request): View
+    {
+        $locale = app()->getLocale();
+        $query = Product::query()
+            ->published()
+            ->with(['store.vendorProfile', 'category', 'images', 'prices'])
+            ->when($request->filled('q'), function ($builder) use ($request): void {
+                $term = trim((string) $request->query('q'));
+                $builder->where(function ($nested) use ($term): void {
+                    $nested->where('name', 'like', '%'.$term.'%')
+                        ->orWhere('sku', 'like', '%'.$term.'%')
+                        ->orWhere('short_description', 'like', '%'.$term.'%');
+                });
+            })
+            ->when($request->filled('category'), function ($builder) use ($request): void {
+                $builder->where('category_id', (int) $request->query('category'));
+            })
+            ->when($request->filled('currency'), function ($builder) use ($request): void {
+                $builder->whereHas('prices', fn ($prices) => $prices->where('currency_code', strtoupper((string) $request->query('currency'))));
+            })
+            ->when($request->filled('min_price') || $request->filled('max_price'), function ($builder) use ($request): void {
+                $builder->whereHas('prices', function ($prices) use ($request): void {
+                    if ($request->filled('currency')) {
+                        $prices->where('currency_code', strtoupper((string) $request->query('currency')));
+                    }
+                    if ($request->filled('min_price')) {
+                        $prices->where('amount', '>=', (float) $request->query('min_price'));
+                    }
+                    if ($request->filled('max_price')) {
+                        $prices->where('amount', '<=', (float) $request->query('max_price'));
+                    }
+                });
+            });
+
+        match ($request->query('sort')) {
+            'price_low' => $query->withMin('prices', 'amount')->orderBy('prices_min_amount'),
+            'price_high' => $query->withMax('prices', 'amount')->orderByDesc('prices_max_amount'),
+            'oldest' => $query->oldest(),
+            default => $query->latest('published_at'),
+        };
+
+        return view('catalog.index', [
+            'products' => $query->paginate(18)->withQueryString(),
+            'categories' => Category::query()->where('status', 'active')->orderBy('sort_order')->orderBy('name')->get(),
+            'filters' => $request->only(['q', 'category', 'currency', 'min_price', 'max_price', 'sort']),
+            'locale' => $locale,
+        ]);
+    }
+
+    public function show(string $slug): View
+    {
+        $product = Product::query()
+            ->published()
+            ->with(['store.vendorProfile', 'category', 'images', 'prices', 'translations'])
+            ->where('slug', $slug)
+            ->firstOrFail();
+
+        return view('catalog.show', ['product' => $product]);
+    }
+}

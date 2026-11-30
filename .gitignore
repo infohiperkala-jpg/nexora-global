@@ -20,3 +20,6 @@
 
 /public/uploads/products/*
 !/public/uploads/products/.htaccess
+
+/public/uploads/media/*
+!/public/uploads/media/.htaccess

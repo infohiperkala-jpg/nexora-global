@@ -90,7 +90,11 @@ body{font-family:system-ui,sans-serif;background:#f4f6f9;color:#182230;margin:0}
  const categorySelect=document.getElementById('category_id');
  const groups=document.querySelectorAll('.dynamic-attribute-group');
  function syncAttributeGroups(){
-  groups.forEach(group=>{group.hidden=group.dataset.categoryId!==categorySelect.value;});
+  groups.forEach(group=>{
+   const active=group.dataset.categoryId===categorySelect.value;
+   group.hidden=!active;
+   group.querySelectorAll('input,select,textarea').forEach(field=>{field.disabled=!active;});
+  });
  }
  categorySelect.addEventListener('change',syncAttributeGroups);
  syncAttributeGroups();

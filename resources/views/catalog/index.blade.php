@@ -8,8 +8,29 @@
 <main><section class="hero"><h1>Discover products worldwide</h1><p class="muted">Explore products from independent stores and international sellers.</p></section>
 <form class="filters" method="get" action="{{ route('catalog.index') }}">
 <input name="q" value="{{ $filters['q'] ?? '' }}" placeholder="Search products or SKU">
-<select name="category"><option value="">All categories</option>@foreach($categories as $category)<option value="{{ $category->id }}" @selected(($filters['category'] ?? '')==$category->id)>{{ $category->parent ? "— " : "" }}{{ $category->localized_name }}</option>@endforeach</select>
+<select name="category" onchange="this.form.submit()"><option value="">All categories</option>@foreach($categories as $category)<option value="{{ $category->id }}" @selected(($filters['category'] ?? '')==$category->id)>{{ $category->parent ? "— " : "" }}{{ $category->localized_name }}</option>@endforeach</select>
 <input name="currency" maxlength="3" value="{{ $filters['currency'] ?? '' }}" placeholder="Currency e.g. USD"><span class="muted">@error('currency'){{ $message }}@enderror</span>
+@if($filterDefinitions->isNotEmpty())
+@foreach($filterDefinitions as $field)
+<div class="dynamic-filter">
+<label for="filter-{{ $field->code }}">{{ $field->label }}</label>
+@if(in_array($field->field_type,['select','multiselect'],true))
+<select id="filter-{{ $field->code }}" name="attributes[{{ $field->code }}]">
+<option value="">Any</option>
+@foreach($field->options ?? [] as $option)<option value="{{ $option }}" @selected(data_get($filters,'attributes.'.$field->code)===$option)>{{ $option }}</option>@endforeach
+</select>
+@elseif($field->field_type === 'boolean')
+<select id="filter-{{ $field->code }}" name="attributes[{{ $field->code }}]">
+<option value="">Any</option><option value="1" @selected(data_get($filters,'attributes.'.$field->code)==='1')>Yes</option><option value="0" @selected(data_get($filters,'attributes.'.$field->code)==='0')>No</option>
+</select>
+@elseif($field->field_type === 'number')
+<input id="filter-{{ $field->code }}" type="number" step="any" name="attributes[{{ $field->code }}]" value="{{ data_get($filters,'attributes.'.$field->code) }}" placeholder="{{ $field->label }}">
+@else
+<input id="filter-{{ $field->code }}" type="text" name="attributes[{{ $field->code }}]" value="{{ data_get($filters,'attributes.'.$field->code) }}" placeholder="{{ $field->label }}">
+@endif
+</div>
+@endforeach
+@endif
 <input name="min_price" type="number" step="0.01" value="{{ $filters['min_price'] ?? '' }}" placeholder="Min price">
 <input name="max_price" type="number" step="0.01" value="{{ $filters['max_price'] ?? '' }}" placeholder="Max price">
 <button class="btn" type="submit">Filter</button>

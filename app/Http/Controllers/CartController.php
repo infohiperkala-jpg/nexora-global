@@ -128,7 +128,11 @@ class CartController extends Controller
             if ($existingOrder) {
                 return $existingOrder;
             }
-            $lockedCart = Cart::query()->where('user_id', $request->user()->id)->where('status', 'active')->whereHas('items')->lockForUpdate()->firstOrFail();
+            $lockedCart = Cart::query()->where('user_id', $request->user()->id)->where('status', 'active')->lockForUpdate()->firstOrFail();
+            $existingOrder = Order::query()->where('user_id', $request->user()->id)->where('idempotency_key', $data['idempotency_key'])->lockForUpdate()->first();
+            if ($existingOrder) {
+                return $existingOrder;
+            }
             $items = CartItem::query()->where('cart_id', $lockedCart->id)->orderBy('id')->lockForUpdate()->get();
             if ($items->isEmpty()) {
                 throw ValidationException::withMessages(['cart' => 'Your cart is empty.']);

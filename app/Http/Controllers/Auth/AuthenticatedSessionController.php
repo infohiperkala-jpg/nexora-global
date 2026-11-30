@@ -6,13 +6,14 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\ValidationException;
 
 class AuthenticatedSessionController extends Controller
 {
-    public function store(Request $request): JsonResponse
+    public function store(Request $request): JsonResponse|RedirectResponse
     {
         $credentials = $request->validate([
             'email' => ['required', 'email'],
@@ -20,9 +21,13 @@ class AuthenticatedSessionController extends Controller
         ]);
 
         if (! Auth::attempt($credentials, $request->boolean('remember'))) {
-            throw ValidationException::withMessages([
-                'email' => ['The provided credentials are incorrect.'],
-            ]);
+            if ($request->expectsJson()) {
+                throw ValidationException::withMessages([
+                    'email' => ['The provided credentials are incorrect.'],
+                ]);
+            }
+
+            return back()->withErrors(['email' => 'The provided credentials are incorrect.'])->onlyInput('email');
         }
 
         $request->session()->regenerate();
@@ -32,25 +37,39 @@ class AuthenticatedSessionController extends Controller
             Auth::logout();
             $request->session()->invalidate();
             $request->session()->regenerateToken();
-            return response()->json(['message' => 'This account is not active.'], 403);
+
+            if ($request->expectsJson()) {
+                return response()->json(['message' => 'This account is not active.'], 403);
+            }
+
+            return redirect()->route('login')->withErrors(['email' => 'This account is not active.']);
         }
 
-        return response()->json([
-            'message' => 'Signed in successfully.',
-            'user' => [
-                'id' => $user->id,
-                'name' => $user->name,
-                'email' => $user->email,
-                'roles' => $user->roles()->pluck('slug'),
-            ],
-        ]);
+        if ($request->expectsJson()) {
+            return response()->json([
+                'message' => 'Signed in successfully.',
+                'user' => [
+                    'id' => $user->id,
+                    'name' => $user->name,
+                    'email' => $user->email,
+                    'roles' => $user->roles()->pluck('slug'),
+                ],
+            ]);
+        }
+
+        return redirect()->intended(route('home'));
     }
 
-    public function destroy(Request $request): JsonResponse
+    public function destroy(Request $request): JsonResponse|RedirectResponse
     {
         Auth::guard('web')->logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
-        return response()->json(['message' => 'Signed out successfully.']);
+
+        if ($request->expectsJson()) {
+            return response()->json(['message' => 'Signed out successfully.']);
+        }
+
+        return redirect()->route('home');
     }
 }

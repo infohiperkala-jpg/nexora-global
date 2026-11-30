@@ -6,6 +6,8 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\MediaAsset;
+use App\Models\CmsBanner;
+use App\Models\ProductImage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -105,6 +107,15 @@ class MediaLibraryController extends Controller
     public function destroy(MediaAsset $media): RedirectResponse
     {
         abort_unless(str_starts_with($media->path, 'uploads/media/'), 404);
+
+        $isReferenced = CmsBanner::query()->where('image_path', $media->path)->exists()
+            || ProductImage::query()->where('path', $media->path)->exists()
+            || DB::table('cms_pages')->where('content_blocks', 'like', '%'.$media->path.'%')->exists();
+
+        if ($isReferenced) {
+            return back()->withErrors(['media' => 'This asset is referenced by catalog or CMS content and cannot be deleted yet.']);
+        }
+
         $path = public_path($media->path);
         DB::transaction(fn () => $media->delete());
         if (is_file($path)) @unlink($path);

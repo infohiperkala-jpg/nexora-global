@@ -7,7 +7,7 @@
 <section class="panel"><h2>Add field</h2><form method="post" action="{{ route('admin.categories.attributes.store',$category) }}">@csrf
 <div class="grid"><div><label>Field code</label><input name="code" maxlength="80" pattern="[A-Za-z0-9_-]+" required placeholder="screen_size"></div><div><label>Label</label><input name="label" maxlength="160" required placeholder="Screen size"></div><div><label>Input type</label><select name="field_type"><option value="text">Text</option><option value="number">Number</option><option value="select">Single choice</option><option value="multiselect">Multiple choice</option><option value="boolean">Yes / No</option></select></div><div><label>Sort order</label><input type="number" min="0" name="sort_order" value="0"></div></div>
 <label>Options (for choice fields; one per line or comma-separated)</label><textarea name="options_text" rows="3" placeholder="Small&#10;Medium&#10;Large"></textarea>
-<p><label><input style="width:auto" type="checkbox" name="is_required" value="1"> Required</label> <label><input style="width:auto" type="checkbox" name="is_filterable" value="1"> Use as catalog filter (filter UI will be enabled in a later iteration)</label> <label><input style="width:auto" type="checkbox" name="is_visible" value="1" checked> Visible</label></p>
+<p><label><input style="width:auto" type="checkbox" name="is_required" value="1"> Required</label> <label><input style="width:auto" type="checkbox" name="is_filterable" value="1"> Show this field in public catalog filters</label> <label><input style="width:auto" type="checkbox" name="is_visible" value="1" checked> Visible</label></p>
 <button class="btn">Add field</button></form></section>
 <section class="panel"><h2>Existing fields</h2>
 @forelse($definitions as $field)

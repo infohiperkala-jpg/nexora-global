@@ -432,6 +432,7 @@ CREATE TABLE order_items (
  quantity DECIMAL(14,3) NOT NULL,
  unit_price DECIMAL(20,6) NOT NULL,
  line_total DECIMAL(24,9) NOT NULL,
+ inventory_reserved TINYINT(1) NOT NULL DEFAULT 0,
  currency_code CHAR(3) NOT NULL,
  created_at TIMESTAMP NULL,
  updated_at TIMESTAMP NULL,

@@ -347,6 +347,29 @@ CREATE TABLE cms_menu_items (
  CONSTRAINT cms_menu_parent_fk FOREIGN KEY (parent_id) REFERENCES cms_menu_items(id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE media_assets (
+ id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+ uploaded_by BIGINT UNSIGNED NULL,
+ disk VARCHAR(40) NOT NULL DEFAULT 'public',
+ path VARCHAR(500) NOT NULL,
+ original_name VARCHAR(255) NULL,
+ mime_type VARCHAR(100) NOT NULL,
+ size_bytes BIGINT UNSIGNED NOT NULL,
+ width INT UNSIGNED NULL,
+ height INT UNSIGNED NULL,
+ alt_text VARCHAR(190) NULL,
+ collection VARCHAR(60) NOT NULL DEFAULT 'general',
+ sha256 CHAR(64) NOT NULL,
+ created_at TIMESTAMP NULL,
+ updated_at TIMESTAMP NULL,
+ PRIMARY KEY (id),
+ UNIQUE KEY media_assets_path_unique (path),
+ KEY media_assets_collection_index (collection),
+ KEY media_assets_sha256_index (sha256),
+ KEY media_assets_mime_created_index (mime_type, created_at),
+ CONSTRAINT media_assets_uploader_fk FOREIGN KEY (uploaded_by) REFERENCES users(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 INSERT INTO platform_locales (code, native_name, english_name, is_active, is_default, sort_order, created_at, updated_at)
 VALUES ('en', 'English', 'English', 1, 1, 0, NOW(), NOW());
 
@@ -371,6 +394,7 @@ INSERT INTO migrations (migration, batch) VALUES
 ('2026_11_30_000010_create_category_attribute_definitions_table', 1),
 ('2026_11_30_000011_create_platform_settings_table', 1),
 ('2026_11_30_000012_create_locales_and_currencies_tables', 1),
-('2026_11_30_000013_create_cms_content_tables', 1);
+('2026_11_30_000013_create_cms_content_tables', 1),
+('2026_11_30_000014_create_media_assets_table', 1);
 
 SET FOREIGN_KEY_CHECKS = 1;

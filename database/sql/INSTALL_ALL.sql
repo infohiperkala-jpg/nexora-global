@@ -238,6 +238,39 @@ CREATE TABLE category_attribute_definitions (
     CONSTRAINT category_attribute_definitions_category_fk FOREIGN KEY (category_id) REFERENCES categories(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE platform_locales (
+    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    code VARCHAR(12) NOT NULL,
+    native_name VARCHAR(100) NOT NULL,
+    english_name VARCHAR(100) NOT NULL,
+    is_active TINYINT(1) NOT NULL DEFAULT 1,
+    is_default TINYINT(1) NOT NULL DEFAULT 0,
+    sort_order INT UNSIGNED NOT NULL DEFAULT 0,
+    created_at TIMESTAMP NULL,
+    updated_at TIMESTAMP NULL,
+    PRIMARY KEY (id),
+    UNIQUE KEY platform_locales_code_unique (code)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE platform_currencies (
+    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    code CHAR(3) NOT NULL,
+    name VARCHAR(100) NOT NULL,
+    symbol VARCHAR(12) NULL,
+    decimal_places TINYINT UNSIGNED NOT NULL DEFAULT 2,
+    manual_rate_to_base DECIMAL(24,12) NULL,
+    rate_source VARCHAR(30) NOT NULL DEFAULT 'manual',
+    rate_updated_at TIMESTAMP NULL,
+    is_active TINYINT(1) NOT NULL DEFAULT 1,
+    is_default TINYINT(1) NOT NULL DEFAULT 0,
+    sort_order INT UNSIGNED NOT NULL DEFAULT 0,
+    created_at TIMESTAMP NULL,
+    updated_at TIMESTAMP NULL,
+    PRIMARY KEY (id),
+    UNIQUE KEY platform_currencies_code_unique (code),
+    KEY platform_currencies_active_order_idx (is_active, sort_order)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 INSERT INTO roles (name, slug, description, created_at, updated_at) VALUES
 ('Buyer', 'buyer', 'Standard marketplace customer', NOW(), NOW()),
 ('Vendor', 'vendor', 'Approved marketplace seller', NOW(), NOW()),
@@ -254,6 +287,7 @@ INSERT INTO migrations (migration, batch) VALUES
 ('2026_11_30_000008_create_product_images_table', 1),
 ('2026_11_30_000009_create_catalog_translations_table', 1),
 ('2026_11_30_000010_create_category_attribute_definitions_table', 1),
-('2026_11_30_000011_create_platform_settings_table', 1);
+('2026_11_30_000011_create_platform_settings_table', 1),
+('2026_11_30_000012_create_locales_and_currencies_tables', 1);
 
 SET FOREIGN_KEY_CHECKS = 1;

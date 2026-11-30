@@ -18,7 +18,6 @@ class VendorReviewController extends Controller
     {
         DB::transaction(function () use ($request, $vendor): void {
             $vendor->update(['verification_status' => 'approved']);
-
             $role = Role::query()->where('slug', 'vendor')->firstOrFail();
             $vendor->user->roles()->syncWithoutDetaching([
                 $role->id => ['assigned_at' => now()],

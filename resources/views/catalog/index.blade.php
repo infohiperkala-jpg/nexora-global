@@ -20,8 +20,8 @@
 <section class="products">
 @foreach($products as $product)
 <article class="card"><a href="{{ route('catalog.show',$product) }}">
-@if($product->images->first())<img src="{{ asset($product->images->first()->path) }}" alt="{{ $product->images->first()->alt_text ?? $product->name }}" loading="lazy">@else<div class="placeholder">No image yet</div>@endif
-<div class="info"><strong>{{ $product->name }}</strong><div class="muted">{{ $product->store->name ?? 'Marketplace seller' }} · {{ $product->category?->name ?? 'General' }}</div>
+@if($product->images->first())<img src="{{ asset($product->images->first()->path) }}" alt="{{ $product->images->first()->alt_text ?? $product->localized_name }}" loading="lazy">@else<div class="placeholder">No image yet</div>@endif
+<div class="info"><strong>{{ $product->localized_name }}</strong><div class="muted">{{ $product->store->name ?? 'Marketplace seller' }} · {{ $product->category?->localized_name ?? 'General' }}</div>
 @if($product->prices->isNotEmpty())<div class="price">@foreach($product->prices as $price){{ $price->currency_code }} {{ number_format((float)$price->amount,2) }}@if(!$loop->last)<br>@endif @endforeach</div>@endif
 </div></a></article>
 @endforeach

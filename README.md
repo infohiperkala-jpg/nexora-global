@@ -2,7 +2,7 @@
 
 A modular, international multi-vendor marketplace foundation for B2C, B2B, C2C and C2B commerce.
 
-> **Project status:** Initial application implementation. The repository now includes a Laravel 13 application foundation, role-based access, vendor onboarding, dynamic product catalog, administrator moderation, and shared-hosting deployment files. It is not yet production-ready.
+> **Project status:** Initial application implementation. The repository now includes a Laravel 13 application foundation, role-based access, vendor onboarding, dynamic product catalog, administrator moderation, database-backed settings, locale/currency management, CMS content studio, media library, and shared-hosting deployment files. It is not yet production-ready.
 
 ## Product vision
 
@@ -25,6 +25,9 @@ NEXORA GLOBAL is planned as a multilingual, multi-currency marketplace with vend
 - docs/ACCOUNT_AND_DATABASE.md — account roles, migrations and first administrator provisioning.
 - docs/CATALOG_MODULE.md — dynamic product catalog and category-defined attributes.
 - docs/DYNAMIC_PLATFORM_CONFIGURATION.md — database-backed platform settings and safe configuration boundaries.
+- docs/LOCALE_AND_CURRENCY.md — active locales, language switching, enabled currencies and manual-rate boundaries.
+- docs/DYNAMIC_CMS.md — database-managed pages, banners and navigation.
+- docs/MEDIA_LIBRARY.md — shared-hosting media upload and storage safety.
 - database/migrations/ — versioned Laravel schema migrations.
 - database/sql/INSTALL_ALL.sql — complete initial MySQL schema for phpMyAdmin; import only into an empty database.
 - database/schema/001_core_schema.sql — earlier planning baseline only; do not import alongside the complete installer or Laravel migrations.

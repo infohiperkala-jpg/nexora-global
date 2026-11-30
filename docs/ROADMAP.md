@@ -2,39 +2,40 @@
 
 The marketplace is intentionally delivered in verifiable phases. A phase is complete only when its acceptance criteria and tests pass.
 
+Status: [x] implemented and CI-checked; [~] partial foundation; [ ] not implemented.
+
 ## Phase 0 — Repository and design baseline
 - [x] Establish project purpose and repository documentation.
 - [x] Define modular-monolith boundaries and provider safety rules.
-- [x] Add an initial MySQL schema baseline for core identity, localization, vendor and catalog entities.
-- [ ] Select the supported PHP/Laravel release pair based on hosting constraints.
-- [ ] Confirm deployment target, supported MySQL version and backup/restore process.
+- [x] Add MySQL 8 schema installer for phpMyAdmin and matching Laravel migrations.
+- [x] Select Laravel 13 with PHP 8.3+ as the current supported baseline.
+- [~] Confirm production host, exact PHP/MySQL patch versions, and backup/restore process.
 
 ## Phase 1 — Application skeleton
-- [ ] Create Laravel application scaffold with Composer.
-- [ ] Add environment example, configuration validation and health endpoint.
-- [ ] Configure code style, static analysis, automated tests and CI.
-- [ ] Add authentication, account lifecycle, roles and permissions.
-- [ ] Add initial Laravel migrations corresponding to the reviewed SQL baseline.
+- [x] Create Laravel application scaffold with Composer.
+- [x] Add environment example, application configuration and health endpoint.
+- [x] Configure PHP lint, Composer validation, route checks, Blade compilation, PHPUnit feature tests and CI.
+- [~] Add authentication, account roles and vendor onboarding; email verification, password recovery, MFA and granular permission policies remain outstanding.
+- [x] Add Laravel migrations and a phpMyAdmin installer for the current initial schema.
 
-**Acceptance:** clean install succeeds from documented steps; migrations run and roll back in a disposable test database; tests and static analysis pass.
+**Acceptance:** automated CI validates PHP, SQLite, MySQL 8 migrations, the phpMyAdmin SQL installer, route registration, Blade compilation and feature tests. A real shared-hosting installation and backup restoration drill are still outstanding.
 
 ## Phase 2 — Vendor and catalog
-- [ ] Vendor onboarding and verification workflow.
-- [ ] Store profiles and vendor team permissions.
-- [ ] Product categories, attributes, variants, media and translations.
-- [ ] Product moderation and publication lifecycle.
-- [ ] Inventory locations and stock movement history.
+- [x] Vendor application, administrator approval and initial store provisioning.
+- [~] Store profiles; vendor teams and delegated staff permissions remain outstanding.
+- [x] Dynamic product categories, per-category attribute definitions, multi-currency prices, image uploads and translation data structures.
+- [x] Product moderation and publication lifecycle.
+- [ ] Product variants, inventory locations and stock movement history.
 
-**Acceptance:** a vendor can create a store and submit a translated product for moderation; unauthorized users cannot edit it.
+**Acceptance:** the initial seller product workflow and administrator moderation are implemented. Translated product editing, variants, stock ledger and production security testing remain outstanding.
 
 ## Phase 3 — Pricing and discovery
-- [ ] Multiple price lists and customer segments.
-- [ ] B2B minimum quantities and quote requests.
-- [ ] Currency display and auditable exchange-rate ingestion.
-- [ ] Search, filters and product comparison.
-- [ ] Tax and shipping quote interfaces.
+- [~] Multiple active currencies and up to ten currency prices per product; customer-segment price lists and negotiated price rules remain outstanding.
+- [~] Currency display and administrator-maintained manual reference rates; verified automated exchange-rate ingestion is not connected.
+- [~] Public search, nested category filters, category-defined attribute filters and price sorting; product comparison is not implemented.
+- [ ] B2B minimum quantities, quote requests, tax and shipping quote interfaces.
 
-**Acceptance:** displayed prices identify currency, source and timestamp; calculations use decimal arithmetic and tests cover rounding.
+**Acceptance:** price values are stored as decimals and each price retains its currency code. Currency conversion, source/timestamp provenance for automated rates, and rounding tests remain future work.
 
 ## Phase 4 — Cart, checkout and orders
 - [ ] Cart and checkout orchestration.
@@ -57,7 +58,7 @@ The marketplace is intentionally delivered in verifiable phases. A phase is comp
 ## Phase 6 — Logistics, messaging and internationalization
 - [ ] Carrier adapters, tracking and delivery events.
 - [ ] Email/SMS/messaging templates and delivery logs.
-- [ ] Locale, time-zone and translation management.
+- [~] Locale management, language switching, translation tables and RTL layout foundation; full translation editing and time-zone management remain outstanding.
 - [ ] Regional tax, address and compliance configuration.
 
 **Acceptance:** provider outages degrade safely; messages and tracking events are auditable.

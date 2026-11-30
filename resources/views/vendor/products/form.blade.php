@@ -59,10 +59,11 @@ body{font-family:system-ui,sans-serif;background:#f4f6f9;color:#182230;margin:0}
 </section>
 <section class="panel"><h2>Pricing — multiple currencies</h2><p class="muted">Enter a separate amount for each currency. Do not convert currencies here; exchange-rate automation will be a separate module.</p>
 <div id="prices">
-@php($existingPrices = old('prices', $product->exists ? $product->prices->map(fn($p)=>['currency_code'=>$p->currency_code,'amount'=>$p->amount,'compare_at_amount'=>$p->compare_at_amount])->toArray() : [['currency_code'=>'USD','amount'=>'','compare_at_amount'=>'']]))
+@php($defaultCurrency = $currencies->first()?->code ?? 'USD')
+@php($existingPrices = old('prices', $product->exists ? $product->prices->map(fn($p)=>['currency_code'=>$p->currency_code,'amount'=>$p->amount,'compare_at_amount'=>$p->compare_at_amount])->toArray() : [['currency_code'=>$defaultCurrency,'amount'=>'','compare_at_amount'=>'']]))
 @foreach($existingPrices as $i=>$price)
 <div class="price-row">
-<div><label>Currency (ISO)</label><input name="prices[{{ $i }}][currency_code]" maxlength="3" pattern="[A-Z]{3}" required value="{{ $price['currency_code'] }}"></div>
+<div><label>Currency (ISO)</label><input list="active-currencies" name="prices[{{ $i }}][currency_code]" maxlength="3" pattern="[A-Z]{3}" required value="{{ $price['currency_code'] }}"></div>
 <div><label>Price *</label><input type="number" step="0.000001" min="0.000001" name="prices[{{ $i }}][amount]" required value="{{ $price['amount'] }}"></div>
 <div><label>Compare-at price</label><input type="number" step="0.000001" min="0.000001" name="prices[{{ $i }}][compare_at_amount]" value="{{ $price['compare_at_amount'] ?? '' }}"></div>
 <button type="button" class="btn" onclick="this.parentElement.remove()">Remove</button>
@@ -102,7 +103,7 @@ body{font-family:system-ui,sans-serif;background:#f4f6f9;color:#182230;margin:0}
  document.getElementById('add-price').addEventListener('click',function(){
   if(document.querySelectorAll('#prices .price-row').length>=10){alert('Maximum 10 currencies per product.');return;}
   const row=document.createElement('div');row.className='price-row';
-  row.innerHTML='<div><label>Currency (ISO)</label><input name="prices['+nextIndex+'][currency_code]" maxlength="3" pattern="[A-Z]{3}" required placeholder="EUR"></div><div><label>Price *</label><input type="number" step="0.000001" min="0.000001" name="prices['+nextIndex+'][amount]" required></div><div><label>Compare-at price</label><input type="number" step="0.000001" min="0.000001" name="prices['+nextIndex+'][compare_at_amount]"></div><button type="button" class="btn">Remove</button>';
+  row.innerHTML='<div><label>Currency (ISO)</label><input list="active-currencies" name="prices['+nextIndex+'][currency_code]" maxlength="3" pattern="[A-Z]{3}" required placeholder="EUR"></div><div><label>Price *</label><input type="number" step="0.000001" min="0.000001" name="prices['+nextIndex+'][amount]" required></div><div><label>Compare-at price</label><input type="number" step="0.000001" min="0.000001" name="prices['+nextIndex+'][compare_at_amount]"></div><button type="button" class="btn">Remove</button>';
   row.querySelector('button').addEventListener('click',()=>row.remove());
   document.getElementById('prices').appendChild(row);nextIndex++;
  });

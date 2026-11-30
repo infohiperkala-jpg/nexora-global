@@ -112,14 +112,26 @@ class CatalogController extends Controller
                     throw ValidationException::withMessages(['attributes.'.$definition->code => 'Enter a valid number.']);
                 }
                 $query->where($jsonPath, (float) $value);
-            } elseif ($definition->field_type === 'select' || $definition->field_type === 'multiselect') {
+            } elseif ($definition->field_type === 'select') {
                 if (! is_string($value) || ! in_array($value, $options, true)) {
                     throw ValidationException::withMessages(['attributes.'.$definition->code => 'Choose a valid option.']);
                 }
-                if ($definition->field_type === 'multiselect') {
-                    $query->whereJsonContains($jsonPath, $value);
-                } else {
-                    $query->where($jsonPath, $value);
+                $query->where($jsonPath, $value);
+            } elseif ($definition->field_type === 'multiselect') {
+                if (! is_array($value) || count($value) > count($options)) {
+                    throw ValidationException::withMessages(['attributes.'.$definition->code => 'Choose one or more valid options.']);
+                }
+                foreach ($value as $selectedOption) {
+                    if (! is_string($selectedOption) || ! in_array($selectedOption, $options, true)) {
+                        throw ValidationException::withMessages(['attributes.'.$definition->code => 'Choose only valid options.']);
+                    }
+                }
+                if ($value !== []) {
+                    $query->where(function ($attributeQuery) use ($jsonPath, $value): void {
+                        foreach ($value as $selectedOption) {
+                            $attributeQuery->orWhereJsonContains($jsonPath, $selectedOption);
+                        }
+                    });
                 }
             } elseif ($definition->field_type === 'boolean') {
                 if (! in_array((string) $value, ['0', '1'], true)) {

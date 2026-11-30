@@ -271,6 +271,82 @@ CREATE TABLE platform_currencies (
     KEY platform_currencies_active_order_idx (is_active, sort_order)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE cms_pages (
+ id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+ slug VARCHAR(190) NOT NULL,
+ status VARCHAR(20) NOT NULL DEFAULT 'draft',
+ show_in_footer TINYINT(1) NOT NULL DEFAULT 0,
+ sort_order INT UNSIGNED NOT NULL DEFAULT 0,
+ created_by BIGINT UNSIGNED NULL,
+ created_at TIMESTAMP NULL,
+ updated_at TIMESTAMP NULL,
+ PRIMARY KEY (id),
+ UNIQUE KEY cms_pages_slug_unique (slug),
+ KEY cms_pages_status_index (status),
+ CONSTRAINT cms_pages_creator_fk FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE cms_page_translations (
+ id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+ page_id BIGINT UNSIGNED NOT NULL,
+ locale VARCHAR(12) NOT NULL,
+ title VARCHAR(190) NOT NULL,
+ meta_title VARCHAR(190) NULL,
+ meta_description VARCHAR(320) NULL,
+ content_blocks JSON NULL,
+ created_at TIMESTAMP NULL,
+ updated_at TIMESTAMP NULL,
+ PRIMARY KEY (id),
+ UNIQUE KEY cms_page_translation_unique (page_id, locale),
+ CONSTRAINT cms_page_translation_page_fk FOREIGN KEY (page_id) REFERENCES cms_pages(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE cms_banners (
+ id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+ placement VARCHAR(60) NOT NULL DEFAULT 'home.hero',
+ image_path VARCHAR(500) NULL,
+ target_url VARCHAR(1000) NULL,
+ status VARCHAR(20) NOT NULL DEFAULT 'draft',
+ sort_order INT UNSIGNED NOT NULL DEFAULT 0,
+ starts_at TIMESTAMP NULL,
+ ends_at TIMESTAMP NULL,
+ created_at TIMESTAMP NULL,
+ updated_at TIMESTAMP NULL,
+ PRIMARY KEY (id),
+ KEY cms_banners_placement_index (placement),
+ KEY cms_banners_status_index (status)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE cms_banner_translations (
+ id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+ banner_id BIGINT UNSIGNED NOT NULL,
+ locale VARCHAR(12) NOT NULL,
+ title VARCHAR(190) NULL,
+ subtitle VARCHAR(320) NULL,
+ button_label VARCHAR(80) NULL,
+ created_at TIMESTAMP NULL,
+ updated_at TIMESTAMP NULL,
+ PRIMARY KEY (id),
+ UNIQUE KEY cms_banner_translation_unique (banner_id, locale),
+ CONSTRAINT cms_banner_translation_banner_fk FOREIGN KEY (banner_id) REFERENCES cms_banners(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE cms_menu_items (
+ id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+ menu_location VARCHAR(60) NOT NULL DEFAULT 'header',
+ parent_id BIGINT UNSIGNED NULL,
+ label VARCHAR(120) NOT NULL,
+ url VARCHAR(1000) NOT NULL,
+ locale VARCHAR(12) NULL,
+ is_active TINYINT(1) NOT NULL DEFAULT 1,
+ sort_order INT UNSIGNED NOT NULL DEFAULT 0,
+ created_at TIMESTAMP NULL,
+ updated_at TIMESTAMP NULL,
+ PRIMARY KEY (id),
+ KEY cms_menu_location_active_order_idx (menu_location, is_active, sort_order),
+ CONSTRAINT cms_menu_parent_fk FOREIGN KEY (parent_id) REFERENCES cms_menu_items(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 INSERT INTO platform_locales (code, native_name, english_name, is_active, is_default, sort_order, created_at, updated_at)
 VALUES ('en', 'English', 'English', 1, 1, 0, NOW(), NOW());
 
@@ -294,6 +370,7 @@ INSERT INTO migrations (migration, batch) VALUES
 ('2026_11_30_000009_create_catalog_translations_table', 1),
 ('2026_11_30_000010_create_category_attribute_definitions_table', 1),
 ('2026_11_30_000011_create_platform_settings_table', 1),
-('2026_11_30_000012_create_locales_and_currencies_tables', 1);
+('2026_11_30_000012_create_locales_and_currencies_tables', 1),
+('2026_11_30_000013_create_cms_content_tables', 1);
 
 SET FOREIGN_KEY_CHECKS = 1;

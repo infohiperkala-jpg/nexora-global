@@ -110,7 +110,7 @@ class MediaLibraryController extends Controller
 
         $isReferenced = CmsBanner::query()->where('image_path', $media->path)->exists()
             || ProductImage::query()->where('path', $media->path)->exists()
-            || DB::table('cms_pages')->where('content_blocks', 'like', '%'.$media->path.'%')->exists();
+            || DB::table('cms_page_translations')->where('content_blocks', 'like', '%'.$media->path.'%')->exists();
 
         if ($isReferenced) {
             return back()->withErrors(['media' => 'This asset is referenced by catalog or CMS content and cannot be deleted yet.']);

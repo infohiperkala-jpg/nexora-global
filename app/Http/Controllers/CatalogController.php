@@ -9,6 +9,7 @@ use App\Models\Product;
 use App\Models\ProductPrice;
 use App\Models\PlatformCurrency;
 use App\Models\PlatformLocale;
+use App\Support\CmsPublicData;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -147,7 +148,7 @@ class CatalogController extends Controller
             'selectedCategory' => $selectedCategory,
             'filters' => $request->only(['q', 'category', 'currency', 'min_price', 'max_price', 'sort', 'attributes']),
             'locale' => app()->getLocale(),
-        ]);
+        ] + CmsPublicData::forLocale(app()->getLocale()));
     }
 
     private function categoryTreeIds(int $categoryId): array
@@ -183,6 +184,6 @@ class CatalogController extends Controller
         return view('catalog.show', [
             'product' => $product,
             'locales' => PlatformLocale::query()->where('is_active', true)->orderByDesc('is_default')->orderBy('sort_order')->get(),
-        ]);
+        ] + CmsPublicData::forLocale(app()->getLocale()));
     }
 }

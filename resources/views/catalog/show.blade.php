@@ -1,17 +1,107 @@
-<!doctype html>
-<html lang="{{ str_replace('_','-',app()->getLocale()) }}" dir="{{ in_array(substr(app()->getLocale(),0,2),['fa','ar','he','ur'],true) ? 'rtl' : 'ltr' }}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{{ $product->meta_title ?: $product->localized_name }} — NEXORA GLOBAL</title>
-<style>body{font-family:system-ui,sans-serif;margin:0;background:#f6f8fb;color:#182230}header{background:#142238;color:white;padding:18px 5%}header a{color:white}main{max-width:1100px;margin:30px auto;padding:0 18px}.layout{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(280px,.9fr);gap:28px}.panel{background:white;border:1px solid #e3e8ef;border-radius:12px;padding:20px}.gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.gallery img{width:100%;height:230px;object-fit:cover;border-radius:8px;background:#eef2f6}.muted{color:#667085}.price{font-size:22px;font-weight:700;margin:14px 0}.attrs{display:grid;grid-template-columns:1fr 1fr;gap:10px}.attrs div{background:#f6f8fb;padding:10px;border-radius:7px}@media(max-width:700px){.layout{grid-template-columns:1fr}}</style></head>
-<body><header><strong>NEXORA GLOBAL</strong> · <a href="{{ route('catalog.index') }}">Back to catalog</a> @auth @if(auth()->user()->hasRole('super-admin')) · <a href="{{ route('admin.dashboard') }}">Admin</a> @elseif(auth()->user()->hasRole('vendor')) · <a href="{{ route('vendor.products.index') }}">Seller center</a> @endif @endauth
-@foreach($headerMenu as $menuItem) · <a href="{{ $menuItem->url }}">{{ $menuItem->label }}</a>@endforeach
-<form method="post" action="{{ route('locale.switch') }}" style="display:inline"> @csrf <select name="locale" aria-label="Language" onchange="this.form.submit()">@foreach($locales as $locale)<option value="{{ $locale->code }}" @selected(app()->getLocale()===$locale->code)>{{ $locale->native_name }}</option>@endforeach</select></form></header><main>
-<div class="layout"><section class="panel"><div class="gallery">@forelse($product->images as $image)<img src="{{ asset($image->path) }}" alt="{{ $image->alt_text ?? $product->name }}">@empty<div class="muted">No product images available.</div>@endforelse</div></section>
-<section class="panel"><p class="muted">{{ $product->category?->localized_name ?? 'Marketplace product' }} · {{ $product->condition }}</p><h1>{{ $product->localized_name }}</h1><p>{{ $product->translations->firstWhere('locale', app()->getLocale())?->short_description ?? $product->short_description }}</p>
-<div class="price">@foreach($product->prices as $price)<div>{{ $price->currency_code }} {{ number_format((float)$price->amount,2) }} @if($price->compare_at_amount)<small class="muted"><s>{{ number_format((float)$price->compare_at_amount,2) }}</s></small>@endif</div>@endforeach</div>
-<p class="muted">Seller: {{ $product->store->name }} · {{ $product->store->vendorProfile->country_code ?? 'International' }}</p>
-@if($product->track_inventory)<p class="muted">{{ $product->stock_quantity > 0 ? 'In stock' : 'Currently out of stock' }}</p>@endif
-</section></div>
-<section class="panel" style="margin-top:20px"><h2>Product description</h2><div style="white-space:pre-line">{{ $product->localized_description }}</div>
-@if(is_array($product->attributes) && count($product->attributes))<h2>Specifications</h2><div class="attrs">@foreach($product->attributes as $key=>$value)<div><strong>{{ str_replace('_',' ',ucfirst($key)) }}</strong><br>{{ is_scalar($value) ? $value : json_encode($value) }}</div>@endforeach</div>@endif
-</section>
-@if($footerPages->isNotEmpty() || $footerMenu->isNotEmpty())<footer class="panel" style="margin-top:20px"><strong>Information</strong><p>@foreach($footerMenu as $menuItem)<a href="{{ $menuItem->url }}">{{ $menuItem->label }}</a> · @endforeach @foreach($footerPages as $footerPage)@php($footerTranslation = $footerPage->translations->firstWhere('locale', app()->getLocale()) ?? $footerPage->translations->firstWhere('locale', $fallbackLocale))@if($footerTranslation)<a href="{{ route('cms.pages.show',$footerPage->slug) }}">{{ $footerTranslation->title }}</a> · @endif @endforeach</p></footer>@endif
-</main></body></html>
+@extends('storefront.layout')
+
+@section('title', ($product->meta_title ?: $product->localized_name).' — NEXORA GLOBAL')
+
+@push('meta')
+    @if($product->meta_description)<meta name="description" content="{{ $product->meta_description }}">@endif
+@endpush
+
+@push('styles')
+<style>
+.breadcrumbs{padding:20px 0;color:#6b788b;font-size:13px}.breadcrumbs a{text-decoration:underline}
+.product-detail{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(300px,.9fr);gap:22px;align-items:start;padding-bottom:25px}
+.panel{background:#fff;border:1px solid #e3e8ef;border-radius:14px;padding:20px;min-width:0}
+.gallery-main{width:100%;height:min(54vw,480px);min-height:260px;object-fit:contain;background:#f3f5f8;border-radius:10px}
+.gallery-thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:9px;margin-top:12px}
+.gallery-thumbs img{width:100%;height:76px;object-fit:cover;border:1px solid #e2e8f0;border-radius:8px;background:#f3f5f8}
+.no-image{min-height:320px;display:grid;place-items:center;background:#f3f5f8;border-radius:10px;color:#718096}
+.product-category{color:#66778d;font-size:13px}.product-title{font-size:clamp(25px,4vw,36px);line-height:1.2;margin:9px 0 12px}.short-description{color:#59697e}
+.price-list{display:grid;gap:10px;margin:20px 0}.price-row{display:flex;justify-content:space-between;gap:12px;padding:12px;background:#f6f8fb;border-radius:9px}.price-value{font-size:18px;font-weight:750}.compare-price{color:#8491a2;font-size:13px;font-weight:400}.detail-meta{font-size:13px;color:#68778a;margin-top:13px}.stock{display:inline-block;background:#e8f5ed;color:#17663a;padding:5px 9px;border-radius:20px;font-size:12px;font-weight:650}
+.spec-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:15px}.spec{padding:12px;background:#f6f8fb;border-radius:9px;overflow-wrap:anywhere}.spec strong{display:block;font-size:12px;color:#68778a;margin-bottom:4px}.description{white-space:pre-line;overflow-wrap:anywhere;line-height:1.8}
+@media(max-width:760px){.product-detail{grid-template-columns:1fr}.gallery-main{height:340px}.panel{padding:15px}}
+@media(max-width:440px){.spec-grid{grid-template-columns:1fr}.gallery-main{height:270px;min-height:220px}}
+</style>
+@endpush
+
+@section('content')
+<main class="container">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <a href="{{ route('home') }}">Home</a> /
+        <a href="{{ route('catalog.index') }}">Products</a> /
+        <span>{{ $product->localized_name }}</span>
+    </nav>
+
+    <div class="product-detail">
+        <section class="panel" aria-label="Product images">
+            @if($product->images->isNotEmpty())
+                <img class="gallery-main" src="{{ asset($product->images->first()->path) }}" alt="{{ $product->images->first()->alt_text ?? $product->localized_name }}">
+                @if($product->images->count() > 1)
+                    <div class="gallery-thumbs">
+                        @foreach($product->images->skip(1) as $image)
+                            <img src="{{ asset($image->path) }}" alt="{{ $image->alt_text ?? $product->localized_name }}" loading="lazy">
+                        @endforeach
+                    </div>
+                @endif
+            @else
+                <div class="no-image">No product images available</div>
+            @endif
+        </section>
+
+        <section class="panel">
+            <div class="product-category">{{ $product->category?->localized_name ?? 'Marketplace product' }} · {{ ucfirst(str_replace('_', ' ', $product->condition)) }}</div>
+            <h1 class="product-title">{{ $product->localized_name }}</h1>
+            @php($localized = $product->translations->firstWhere('locale', app()->getLocale()))
+            @if($localized?->short_description || $product->short_description)
+                <p class="short-description">{{ $localized?->short_description ?? $product->short_description }}</p>
+            @endif
+
+            @if($product->prices->isNotEmpty())
+                <div class="price-list" aria-label="Available prices">
+                    @foreach($product->prices as $price)
+                        <div class="price-row">
+                            <div><strong>{{ $price->currency_code }}</strong>
+                                @if($price->minimum_order_quantity > 1)
+                                    <div class="detail-meta">Minimum order: {{ rtrim(rtrim(number_format((float) $price->minimum_order_quantity, 3), '0'), '.') }}</div>
+                                @endif
+                            </div>
+                            <div class="price-value">
+                                {{ number_format((float) $price->amount, 2) }}
+                                @if($price->compare_at_amount && (float) $price->compare_at_amount > (float) $price->amount)
+                                    <div class="compare-price"><s>{{ number_format((float) $price->compare_at_amount, 2) }}</s></div>
+                                @endif
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+            @else
+                <p class="detail-meta">Contact the seller for pricing information.</p>
+            @endif
+
+            <p class="detail-meta">Seller: {{ $product->store->name ?? 'Marketplace seller' }} · {{ $product->store->vendorProfile->country_code ?? 'International' }}</p>
+            @if($product->track_inventory)
+                <p><span class="stock">{{ $product->stock_quantity > 0 ? 'In stock' : 'Currently out of stock' }}</span></p>
+            @endif
+            @if($product->product_type === 'physical' && $product->weight_kg)
+                <p class="detail-meta">Weight: {{ number_format((float) $product->weight_kg, 3) }} kg</p>
+            @endif
+        </section>
+    </div>
+
+    <section class="panel">
+        <h2>Product description</h2>
+        <div class="description">{{ $product->localized_description ?: 'No detailed description has been provided.' }}</div>
+
+        @if(is_array($product->attributes) && count($product->attributes))
+            <h2 style="margin-top:26px">Specifications</h2>
+            <div class="spec-grid">
+                @foreach($product->attributes as $key => $value)
+                    <div class="spec">
+                        <strong>{{ str_replace('_', ' ', ucfirst($key)) }}</strong>
+                        {{ is_scalar($value) ? $value : json_encode($value, JSON_UNESCAPED_UNICODE) }}
+                    </div>
+                @endforeach
+            </div>
+        @endif
+    </section>
+</main>
+@endsection

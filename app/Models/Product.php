@@ -61,4 +61,14 @@ class Product extends Model
     {
         return $this->hasMany(ProductTranslation::class);
     }
+
+    public function getLocalizedNameAttribute(): string
+    {
+        return $this->translations->firstWhere('locale', app()->getLocale())?->name ?? $this->name;
+    }
+
+    public function getLocalizedDescriptionAttribute(): ?string
+    {
+        return $this->translations->firstWhere('locale', app()->getLocale())?->description ?? $this->description;
+    }
 }

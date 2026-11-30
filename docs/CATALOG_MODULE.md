@@ -29,6 +29,7 @@ The first catalog iteration is database-driven and includes:
 | \`/vendor/products/create\` | Approved vendor | Add product |
 | \`/vendor/products/{product}/edit\` | Product owner | Edit product |
 | \`/admin/categories\` | Super admin | Manage categories |
+| \`/admin/categories/{category}/attributes\` | Super admin | Define dynamic category-specific fields |
 | \`/admin/products\` | Super admin | Review product submissions |
 
 ## Product status lifecycle

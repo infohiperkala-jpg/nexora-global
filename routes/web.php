@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\ProductReviewController;
 use App\Http\Controllers\Admin\VendorReviewController;
@@ -53,6 +54,10 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:super-admin'])
     Route::post('/vendors/{vendor}/reject', [VendorReviewController::class, 'reject'])
         ->name('vendors.reject');
     Route::get('/products', [ProductReviewController::class, 'index'])->name('products.index');
+    Route::get('/categories', [CategoryController::class, 'index'])->name('categories.index');
+    Route::post('/categories', [CategoryController::class, 'store'])->name('categories.store');
+    Route::put('/categories/{category}', [CategoryController::class, 'update'])->name('categories.update');
+    Route::delete('/categories/{category}', [CategoryController::class, 'destroy'])->name('categories.destroy');
     Route::post('/products/{product}/approve', [ProductReviewController::class, 'approve'])->name('products.approve');
     Route::post('/products/{product}/reject', [ProductReviewController::class, 'reject'])->name('products.reject');
 });

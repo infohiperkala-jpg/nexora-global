@@ -17,3 +17,6 @@
 .DS_Store
 .idea
 .vscode
+
+/public/uploads/products/*
+!/public/uploads/products/.htaccess

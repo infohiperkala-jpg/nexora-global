@@ -41,7 +41,7 @@ class CatalogController extends Controller
                 });
             })
             ->when($request->filled('category'), function ($builder) use ($request): void {
-                $builder->where('category_id', (int) $request->query('category'));
+                $builder->whereIn('category_id', $this->categoryTreeIds((int) $request->query('category')));
             })
             ->when($request->filled('currency'), function ($builder) use ($request): void {
                 $builder->whereHas('prices', fn ($prices) => $prices->where('currency_code', strtoupper((string) $request->query('currency'))));
@@ -81,6 +81,25 @@ class CatalogController extends Controller
             'filters' => $request->only(['q', 'category', 'currency', 'min_price', 'max_price', 'sort']),
             'locale' => $locale,
         ]);
+    }
+
+    private function categoryTreeIds(int $categoryId): array
+    {
+        $ids = [$categoryId];
+        $frontier = [$categoryId];
+
+        while ($frontier !== []) {
+            $children = Category::query()
+                ->whereIn('parent_id', $frontier)
+                ->pluck('id')
+                ->map(fn ($id) => (int) $id)
+                ->all();
+
+            $frontier = array_values(array_diff($children, $ids));
+            $ids = array_merge($ids, $frontier);
+        }
+
+        return $ids;
     }
 
     public function show(Product $product): View

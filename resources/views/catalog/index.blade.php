@@ -8,7 +8,7 @@
 <main><section class="hero"><h1>Discover products worldwide</h1><p class="muted">Explore products from independent stores and international sellers.</p></section>
 <form class="filters" method="get" action="{{ route('catalog.index') }}">
 <input name="q" value="{{ $filters['q'] ?? '' }}" placeholder="Search products or SKU">
-<select name="category" onchange="this.form.submit()"><option value="">All categories</option>@foreach($categories as $category)<option value="{{ $category->id }}" @selected(($filters['category'] ?? '')==$category->id)>{{ $category->parent ? "— " : "" }}{{ $category->localized_name }}</option>@endforeach</select>
+<select name="category"><option value="">All categories</option>@foreach($categories as $category)<option value="{{ $category->id }}" @selected(($filters['category'] ?? '')==$category->id)>{{ $category->parent ? "— " : "" }}{{ $category->localized_name }}</option>@endforeach</select>
 <input name="currency" maxlength="3" value="{{ $filters['currency'] ?? '' }}" placeholder="Currency e.g. USD"><span class="muted">@error('currency'){{ $message }}@enderror</span>
 @if($filterDefinitions->isNotEmpty())
 @foreach($filterDefinitions as $field)
@@ -48,4 +48,17 @@
 @endforeach
 </section><div class="pagination">{{ $products->links() }}</div>
 @endif
-</main></body></html>
+</main>
+<script>
+(function(){
+ const category=document.querySelector('select[name="category"]');
+ if(!category)return;
+ category.addEventListener('change',function(){
+  document.querySelectorAll('[name^="attributes["]').forEach(field=>{
+   if(field.tagName==='SELECT')field.selectedIndex=0;else field.value='';
+  });
+  category.form.submit();
+ });
+})();
+</script>
+</body></html>

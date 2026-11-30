@@ -8,15 +8,15 @@ Pages have draft, published and archived states. A public page is available at `
 
 ## Banners and navigation
 
-Banners are grouped by a placement key such as `home.hero`, have locale-specific text, and support draft/active/inactive states. Menu links are grouped by location (header/footer) and can be locale-specific. Only trusted administrators may manage these records.
+Banners are grouped by a placement key such as `home.hero`, have locale-specific text, and support draft/active/inactive states. The active `home.hero` banner is rendered on the public catalog home page. Header and footer menu links are grouped by location and can be locale-specific; published footer pages are also listed in the footer. Only trusted administrators may manage these records.
 
 ## Safe content rules
 
 - Never render user-managed HTML with `{!! !!}`.
-- URLs are restricted to local paths or HTTPS for page blocks; menu URLs are validated as local/http/https.
-- Banner image paths should refer to approved uploaded media or trusted HTTPS assets.
+- URLs are restricted to local paths or HTTPS for page blocks; menu, banner image and target URLs are restricted to local paths or HTTPS.
+- Banner image paths should refer to media uploaded through the protected media library or trusted HTTPS assets.
 - Do not store scripts, inline event handlers, credentials or executable templates in CMS fields.
-- Add an explicit upload validation and image-processing policy before enabling arbitrary file uploads.
+- The media library currently accepts validated raster images only; image transformations and CDN delivery remain future work.
 
 ## Shared hosting
 

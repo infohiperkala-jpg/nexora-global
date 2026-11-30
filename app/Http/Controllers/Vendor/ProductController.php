@@ -132,10 +132,15 @@ class ProductController extends Controller
 
     private function validated(Request $request, ?Product $product = null): array
     {
+        $skuRule = Rule::unique('products', 'sku')->where('store_id', $this->approvedStore($request)->id);
+        if ($product) {
+            $skuRule->ignore($product->id);
+        }
+
         $data = $request->validate([
             'name' => ['required', 'string', 'max:190'],
             'category_id' => ['nullable', 'integer', Rule::exists('categories', 'id')->where(fn ($query) => $query->where('status', 'active'))],
-            'sku' => ['nullable', 'string', 'max:100', Rule::unique('products', 'sku')->where('store_id', $this->approvedStore($request)->id)->ignore($product?->id)],
+            'sku' => ['nullable', 'string', 'max:100', $skuRule],
             'product_type' => ['required', 'in:physical,digital,service'],
             'condition' => ['required', 'in:new,used,refurbished'],
             'short_description' => ['nullable', 'string', 'max:1000'],

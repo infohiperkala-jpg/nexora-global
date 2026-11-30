@@ -26,6 +26,7 @@
 </header>
 <main>
     <h1>Administration dashboard</h1>
+    <p><a href="{{ route('admin.products.index') }}">Review products</a> · <a href="{{ route('admin.categories.index') }}">Manage categories</a></p>
     <p class="muted">Platform overview and vendor application review.</p>
     @if (session('status')) <div class="status">{{ session('status') }}</div> @endif
     <section class="grid">

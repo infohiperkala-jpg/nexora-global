@@ -1,0 +1,228 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Controllers\Vendor;
+
+use App\Http\Controllers\Controller;
+use App\Models\Category;
+use App\Models\Product;
+use App\Models\ProductImage;
+use App\Models\ProductPrice;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
+use Illuminate\View\View;
+
+class ProductController extends Controller
+{
+    public function index(Request $request): View
+    {
+        $store = $request->user()->vendorProfile->stores()->firstOrFail();
+
+        return view('vendor.products.index', [
+            'products' => $store->products()->with('prices', 'images')->latest()->paginate(15),
+        ]);
+    }
+
+    public function create(Request $request): View
+    {
+        $this->approvedStore($request);
+
+        return view('vendor.products.form', [
+            'product' => new Product(),
+            'categories' => Category::query()->where('status', 'active')->orderBy('sort_order')->orderBy('name')->get(),
+            'mode' => 'create',
+        ]);
+    }
+
+    public function store(Request $request): RedirectResponse
+    {
+        $store = $this->approvedStore($request);
+        $data = $this->validated($request);
+
+        $product = DB::transaction(function () use ($request, $store, $data): Product {
+            $product = $store->products()->create([
+                ...$data['product'],
+                'slug' => $this->uniqueSlug($store->id, $data['product']['name']),
+                'attributes' => $data['attributes'],
+                'status' => 'pending_review',
+                'visibility' => 'public',
+            ]);
+
+            $this->savePrices($product, $data['prices']);
+            $this->saveImages($request, $product);
+
+            return $product;
+        });
+
+        return redirect()->route('vendor.products.index')
+            ->with('status', 'Product submitted for review. It will appear in the public catalog after approval.');
+    }
+
+    public function edit(Request $request, Product $product): View
+    {
+        $this->assertOwnsProduct($request, $product);
+        $product->load('prices', 'images');
+
+        return view('vendor.products.form', [
+            'product' => $product,
+            'categories' => Category::query()->where('status', 'active')->orderBy('sort_order')->orderBy('name')->get(),
+            'mode' => 'edit',
+        ]);
+    }
+
+    public function update(Request $request, Product $product): RedirectResponse
+    {
+        $this->assertOwnsProduct($request, $product);
+        $data = $this->validated($request);
+
+        DB::transaction(function () use ($request, $product, $data): void {
+            $product->update([
+                ...$data['product'],
+                'attributes' => $data['attributes'],
+                'status' => 'pending_review',
+            ]);
+
+            $product->prices()->delete();
+            $this->savePrices($product, $data['prices']);
+            $this->saveImages($request, $product);
+        });
+
+        return redirect()->route('vendor.products.index')
+            ->with('status', 'Product changes saved and submitted for review.');
+    }
+
+    public function destroy(Request $request, Product $product): RedirectResponse
+    {
+        $this->assertOwnsProduct($request, $product);
+        $product->delete();
+
+        return back()->with('status', 'Product deleted.');
+    }
+
+    private function approvedStore(Request $request)
+    {
+        $profile = $request->user()->vendorProfile;
+
+        abort_unless($profile && $profile->verification_status === 'approved', 403, 'An approved vendor profile is required.');
+        $store = $profile->stores()->where('status', 'active')->first();
+
+        abort_unless($store, 403, 'Your store is not active yet.');
+
+        return $store;
+    }
+
+    private function assertOwnsProduct(Request $request, Product $product): void
+    {
+        $store = $this->approvedStore($request);
+        abort_unless((int) $product->store_id === (int) $store->id, 404);
+    }
+
+    private function validated(Request $request): array
+    {
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:190'],
+            'category_id' => ['nullable', 'integer', 'exists:categories,id'],
+            'sku' => ['nullable', 'string', 'max:100'],
+            'product_type' => ['required', 'in:physical,digital,service'],
+            'condition' => ['required', 'in:new,used,refurbished'],
+            'short_description' => ['nullable', 'string', 'max:1000'],
+            'description' => ['nullable', 'string', 'max:30000'],
+            'stock_quantity' => ['required', 'integer', 'min:0'],
+            'track_inventory' => ['nullable', 'boolean'],
+            'weight_kg' => ['nullable', 'numeric', 'min:0', 'max:99999999'],
+            'attributes_json' => ['nullable', 'string', 'max:12000'],
+            'prices' => ['required', 'array', 'min:1', 'max:10'],
+            'prices.*.currency_code' => ['required', 'string', 'size:3', 'regex:/^[A-Z]{3}$/'],
+            'prices.*.amount' => ['required', 'numeric', 'gt:0', 'max:999999999999'],
+            'prices.*.compare_at_amount' => ['nullable', 'numeric', 'gt:0'],
+            'images' => ['nullable', 'array', 'max:8'],
+            'images.*' => ['image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
+        ]);
+
+        $attributes = [];
+        if (! empty($data['attributes_json'])) {
+            $attributes = json_decode($data['attributes_json'], true);
+            if (! is_array($attributes) || array_is_list($attributes)) {
+                throw ValidationException::withMessages([
+                    'attributes_json' => 'Attributes must be a JSON object containing key/value pairs.',
+                ]);
+            }
+        }
+
+        $prices = $data['prices'];
+        $currencies = array_column($prices, 'currency_code');
+        if (count($currencies) !== count(array_unique($currencies))) {
+            throw ValidationException::withMessages([
+                'prices' => 'Each currency may appear only once for a product.',
+            ]);
+        }
+
+        return [
+            'product' => [
+                'name' => $data['name'],
+                'category_id' => $data['category_id'] ?? null,
+                'sku' => $data['sku'] ?? null,
+                'product_type' => $data['product_type'],
+                'condition' => $data['condition'],
+                'short_description' => $data['short_description'] ?? null,
+                'description' => $data['description'] ?? null,
+                'stock_quantity' => $data['stock_quantity'],
+                'track_inventory' => $request->boolean('track_inventory'),
+                'weight_kg' => $data['weight_kg'] ?? null,
+            ],
+            'attributes' => $attributes,
+            'prices' => $prices,
+        ];
+    }
+
+    private function savePrices(Product $product, array $prices): void
+    {
+        foreach ($prices as $index => $price) {
+            $product->prices()->create([
+                'currency_code' => strtoupper($price['currency_code']),
+                'amount' => $price['amount'],
+                'compare_at_amount' => $price['compare_at_amount'] ?? null,
+                'is_default' => $index === 0,
+            ]);
+        }
+    }
+
+    private function saveImages(Request $request, Product $product): void
+    {
+        $directory = public_path('uploads/products');
+        if (! is_dir($directory) && ! mkdir($directory, 0755, true) && ! is_dir($directory)) {
+            throw new \RuntimeException('Product image directory could not be created.');
+        }
+
+        foreach ($request->file('images', []) as $index => $image) {
+            $filename = Str::uuid().'.'.$image->extension();
+            $image->move($directory, $filename);
+
+            ProductImage::create([
+                'product_id' => $product->id,
+                'disk' => 'public',
+                'path' => 'uploads/products/'.$filename,
+                'alt_text' => $product->name,
+                'sort_order' => (int) $product->images()->count() + $index,
+                'is_primary' => ! $product->images()->exists(),
+            ]);
+        }
+    }
+
+    private function uniqueSlug(int $storeId, string $name): string
+    {
+        $base = Str::slug($name) ?: 'product';
+        $slug = $base;
+        $counter = 2;
+
+        while (Product::query()->where('store_id', $storeId)->where('slug', $slug)->exists()) {
+            $slug = $base.'-'.$counter++;
+        }
+
+        return $slug;
+    }
+}

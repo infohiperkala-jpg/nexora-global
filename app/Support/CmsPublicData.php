@@ -29,6 +29,20 @@ class CmsPublicData
                 ?? $items->firstWhere('locale', null)
         )->filter()->values();
 
+        $footerMenuGroups = CmsMenuItem::query()
+            ->where('menu_location', 'footer')
+            ->where('is_active', true)
+            ->where(fn ($query) => $query->whereNull('locale')->orWhereIn('locale', $locales))
+            ->orderBy('sort_order')
+            ->get()
+            ->groupBy(fn (CmsMenuItem $item) => ($item->parent_id ?? 0).'|'.$item->url);
+
+        $footerMenu = $footerMenuGroups->map(
+            fn ($items) => $items->firstWhere('locale', $locale)
+                ?? $items->firstWhere('locale', $fallback)
+                ?? $items->firstWhere('locale', null)
+        )->filter()->values();
+
         $footerPages = CmsPage::query()
             ->where('status', 'published')
             ->where('show_in_footer', true)
@@ -51,6 +65,7 @@ class CmsPublicData
         return [
             'headerMenu' => $headerMenu,
             'footerPages' => $footerPages,
+            'footerMenu' => $footerMenu,
             'heroBanner' => $heroBanner,
             'heroBannerTranslation' => $heroBannerTranslation,
             'fallbackLocale' => $fallback,

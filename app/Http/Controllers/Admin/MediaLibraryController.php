@@ -48,7 +48,8 @@ class MediaLibraryController extends Controller
         $stored = [];
         $createdIds = [];
         try {
-            foreach ($request->file('files', []) as $file) {
+            DB::transaction(function () use ($request, $data, $directory, &$stored): void {
+                foreach ($request->file('files', []) as $file) {
                 $mime = $file->getMimeType() ?: 'application/octet-stream';
                 $extension = match ($mime) {
                     'image/jpeg' => 'jpg',
@@ -77,7 +78,8 @@ class MediaLibraryController extends Controller
                     'collection' => $data['collection'],
                     'sha256' => hash_file('sha256', $absolutePath),
                 ]);
-            }
+                }
+            });
         } catch (\Throwable $exception) {
             foreach ($stored as $path) {
                 $absolutePath = public_path($path);

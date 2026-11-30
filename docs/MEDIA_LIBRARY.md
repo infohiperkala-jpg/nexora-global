@@ -9,7 +9,7 @@ The Super Admin media library is available at `/admin/media`.
 - Random UUID filenames are generated; the client-supplied filename is metadata only.
 - Stores files under `public/uploads/media`, with an Apache `.htaccess` rule disabling directory indexes and denying script extensions.
 - Records MIME type, byte size, image dimensions, SHA-256 checksum, uploader, collection and alt text in `media_assets`.
-- Deletion is restricted to paths within the media upload directory.
+- Deletion is restricted to paths within the media upload directory and blocked when the file is referenced by catalog or CMS content.
 
 ## Product images
 

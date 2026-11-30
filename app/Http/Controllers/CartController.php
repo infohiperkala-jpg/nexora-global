@@ -6,12 +6,11 @@ namespace App\Http\Controllers;
 
 use App\Models\Cart;
 use App\Models\CartItem;
-use App\ModelsOrder;
+use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\PlatformCurrency;
 use App\Models\Product;
 use App\Models\ProductPrice;
-use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;

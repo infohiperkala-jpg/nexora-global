@@ -23,6 +23,40 @@ body{font-family:system-ui,sans-serif;background:#f4f6f9;color:#182230;margin:0}
 <label for="short_description">Short description</label><textarea id="short_description" name="short_description" maxlength="1000">{{ old('short_description',$product->short_description) }}</textarea>
 <label for="description">Full description</label><textarea id="description" name="description" maxlength="30000">{{ old('description',$product->description) }}</textarea>
 </section>
+<section class="panel" id="dynamic-attributes"><h2>Category-specific specifications</h2>
+<p class="muted">These fields are configured by the administrator for each category. Select a category to load its own specification form.</p>
+@foreach($categories as $category)
+<div class="dynamic-attribute-group" data-category-id="{{ $category->id }}" hidden>
+<h3>{{ $category->localized_name }}</h3>
+@if($category->attributeDefinitions->isEmpty())
+<p class="muted">No extra specifications are configured for this category.</p>
+@endif
+<div class="grid">
+@foreach($category->attributeDefinitions->where('is_visible',true) as $field)
+@php($attributeValue = old('attributes.'.$field->code, data_get($product->attributes, $field->code)))
+<div>
+<label>{{ $field->label }} @if($field->is_required)*@endif</label>
+@if($field->field_type === 'select')
+<select name="attributes[{{ $field->code }}]" @required($field->is_required)>
+<option value="">Choose...</option>
+@foreach($field->options ?? [] as $option)<option value="{{ $option }}" @selected((string)$attributeValue===(string)$option)>{{ $option }}</option>@endforeach
+</select>
+@elseif($field->field_type === 'multiselect')
+<select name="attributes[{{ $field->code }}][]" multiple @required($field->is_required)>
+@foreach($field->options ?? [] as $option)<option value="{{ $option }}" @selected(in_array($option, is_array($attributeValue) ? $attributeValue : [], true))>{{ $option }}</option>@endforeach
+</select>
+@elseif($field->field_type === 'boolean')
+<input type="hidden" name="attributes[{{ $field->code }}]" value="0">
+<label><input style="width:auto" type="checkbox" name="attributes[{{ $field->code }}]" value="1" @checked((bool)$attributeValue)> Yes</label>
+@else
+<input type="{{ $field->field_type === 'number' ? 'number' : 'text' }}" name="attributes[{{ $field->code }}]" value="{{ $attributeValue }}" @required($field->is_required) @if($field->field_type === 'number') step="any" @endif>
+@endif
+</div>
+@endforeach
+</div>
+</div>
+@endforeach
+</section>
 <section class="panel"><h2>Pricing — multiple currencies</h2><p class="muted">Enter a separate amount for each currency. Do not convert currencies here; exchange-rate automation will be a separate module.</p>
 <div id="prices">
 @php($existingPrices = old('prices', $product->exists ? $product->prices->map(fn($p)=>['currency_code'=>$p->currency_code,'amount'=>$p->amount,'compare_at_amount'=>$p->compare_at_amount])->toArray() : [['currency_code'=>'USD','amount'=>'','compare_at_amount'=>'']]))
@@ -42,9 +76,9 @@ body{font-family:system-ui,sans-serif;background:#f4f6f9;color:#182230;margin:0}
 <div><label for="weight_kg">Weight (kg)</label><input id="weight_kg" type="number" min="0" step="0.0001" name="weight_kg" value="{{ old('weight_kg',$product->weight_kg) }}"></div>
 </div>
 <label><input style="width:auto" type="checkbox" name="track_inventory" value="1" @checked(old('track_inventory',$product->track_inventory ?? true))> Track inventory</label>
-<label for="attributes_json">Flexible attributes (JSON object)</label>
+<label for="attributes_json">Additional attributes (optional JSON object)</label>
 <textarea id="attributes_json" name="attributes_json" placeholder='{"color":"Black","material":"Aluminium","warranty_months":12}'>{{ old('attributes_json', $product->attributes ? json_encode($product->attributes, JSON_PRETTY_PRINT|JSON_UNESCAPED_UNICODE) : '') }}</textarea>
-<p class="muted">Attributes are stored as structured JSON, so each product category can have different fields without changing the database schema.</p>
+<p class="muted">Category-specific fields above are validated against the administrator's field definitions. This JSON box is for additional key/value specifications.</p>
 <label for="images">Product images (JPG, PNG, WebP; up to 8 files, 4 MB each)</label><input id="images" type="file" name="images[]" accept=".jpg,.jpeg,.png,.webp" multiple>
 @if($product->exists && $product->images->isNotEmpty())<p class="muted">Existing images are retained. Newly uploaded images are added.</p>@endif
 </section>
@@ -53,6 +87,13 @@ body{font-family:system-ui,sans-serif;background:#f4f6f9;color:#182230;margin:0}
 </form></main>
 <script>
 (function(){
+ const categorySelect=document.getElementById('category_id');
+ const groups=document.querySelectorAll('.dynamic-attribute-group');
+ function syncAttributeGroups(){
+  groups.forEach(group=>{group.hidden=group.dataset.categoryId!==categorySelect.value;});
+ }
+ categorySelect.addEventListener('change',syncAttributeGroups);
+ syncAttributeGroups();
  let nextIndex=document.querySelectorAll('#prices .price-row').length;
  document.getElementById('add-price').addEventListener('click',function(){
   if(document.querySelectorAll('#prices .price-row').length>=10){alert('Maximum 10 currencies per product.');return;}

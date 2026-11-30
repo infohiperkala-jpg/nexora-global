@@ -13,6 +13,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
@@ -77,7 +78,7 @@ class ProductController extends Controller
     public function update(Request $request, Product $product): RedirectResponse
     {
         $this->assertOwnsProduct($request, $product);
-        $data = $this->validated($request);
+        $data = $this->validated($request, $product);
 
         DB::transaction(function () use ($request, $product, $data): void {
             $product->update([
@@ -98,6 +99,14 @@ class ProductController extends Controller
     public function destroy(Request $request, Product $product): RedirectResponse
     {
         $this->assertOwnsProduct($request, $product);
+        foreach ($product->images as $image) {
+            if (str_starts_with($image->path, 'uploads/products/')) {
+                $file = public_path($image->path);
+                if (is_file($file)) {
+                    @unlink($file);
+                }
+            }
+        }
         $product->delete();
 
         return back()->with('status', 'Product deleted.');
@@ -121,12 +130,12 @@ class ProductController extends Controller
         abort_unless((int) $product->store_id === (int) $store->id, 404);
     }
 
-    private function validated(Request $request): array
+    private function validated(Request $request, ?Product $product = null): array
     {
         $data = $request->validate([
             'name' => ['required', 'string', 'max:190'],
-            'category_id' => ['nullable', 'integer', 'exists:categories,id'],
-            'sku' => ['nullable', 'string', 'max:100'],
+            'category_id' => ['nullable', 'integer', Rule::exists('categories', 'id')->where(fn ($query) => $query->where('status', 'active'))],
+            'sku' => ['nullable', 'string', 'max:100', Rule::unique('products', 'sku')->where('store_id', $this->approvedStore($request)->id)->ignore($product?->id)],
             'product_type' => ['required', 'in:physical,digital,service'],
             'condition' => ['required', 'in:new,used,refurbished'],
             'short_description' => ['nullable', 'string', 'max:1000'],
@@ -153,7 +162,7 @@ class ProductController extends Controller
             }
         }
 
-        $prices = $data['prices'];
+        $prices = array_values($data['prices']);
         $currencies = array_column($prices, 'currency_code');
         if (count($currencies) !== count(array_unique($currencies))) {
             throw ValidationException::withMessages([
@@ -198,7 +207,8 @@ class ProductController extends Controller
             throw new \RuntimeException('Product image directory could not be created.');
         }
 
-        foreach ($request->file('images', []) as $index => $image) {
+        $nextSort = (int) $product->images()->count();
+        foreach ($request->file('images', []) as $image) {
             $filename = Str::uuid().'.'.$image->extension();
             $image->move($directory, $filename);
 
@@ -207,7 +217,7 @@ class ProductController extends Controller
                 'disk' => 'public',
                 'path' => 'uploads/products/'.$filename,
                 'alt_text' => $product->name,
-                'sort_order' => (int) $product->images()->count() + $index,
+                'sort_order' => $nextSort++,
                 'is_primary' => ! $product->images()->exists(),
             ]);
         }

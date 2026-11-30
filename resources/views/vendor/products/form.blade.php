@@ -77,7 +77,7 @@ body{font-family:system-ui,sans-serif;background:#f4f6f9;color:#182230;margin:0}
 </div>
 <label><input style="width:auto" type="checkbox" name="track_inventory" value="1" @checked(old('track_inventory',$product->track_inventory ?? true))> Track inventory</label>
 <label for="attributes_json">Additional attributes (optional JSON object)</label>
-<textarea id="attributes_json" name="attributes_json" placeholder='{"color":"Black","material":"Aluminium","warranty_months":12}'>{{ old('attributes_json', $product->attributes ? json_encode($product->attributes, JSON_PRETTY_PRINT|JSON_UNESCAPED_UNICODE) : '') }}</textarea>
+<textarea id="attributes_json" name="attributes_json" placeholder='{"color":"Black","material":"Aluminium","warranty_months":12}'>{{ old('attributes_json', '') }}</textarea>
 <p class="muted">Category-specific fields above are validated against the administrator's field definitions. This JSON box is for additional key/value specifications.</p>
 <label for="images">Product images (JPG, PNG, WebP; up to 8 files, 4 MB each)</label><input id="images" type="file" name="images[]" accept=".jpg,.jpeg,.png,.webp" multiple>
 @if($product->exists && $product->images->isNotEmpty())<p class="muted">Existing images are retained. Newly uploaded images are added.</p>@endif

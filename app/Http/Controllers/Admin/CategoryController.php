@@ -37,7 +37,7 @@ class CategoryController extends Controller
     public function update(Request $request, Category $category): RedirectResponse
     {
         $data = $this->validated($request, $category);
-        $this->assertNoParentCycle($category, $data['parent_id'] ?? null);
+        $this->assertNoParentCycle($category, isset($data['parent_id']) ? (int) $data['parent_id'] : null);
         $category->update([
             ...$data,
             'slug' => $this->uniqueSlug($data['name'], $category->id),

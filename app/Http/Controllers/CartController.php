@@ -124,10 +124,12 @@ class CartController extends Controller
             return redirect()->route('orders.show', $existing);
         }
 
-        $cart = Cart::query()->where('user_id', $request->user()->id)->where('status', 'active')->whereHas('items')->lockForUpdate()->firstOrFail();
-
-        $order = DB::transaction(function () use ($request, $data, $cart): Order {
-            $lockedCart = Cart::query()->whereKey($cart->id)->lockForUpdate()->firstOrFail();
+        $order = DB::transaction(function () use ($request, $data): Order {
+            $existingOrder = Order::query()->where('user_id', $request->user()->id)->where('idempotency_key', $data['idempotency_key'])->first();
+            if ($existingOrder) {
+                return $existingOrder;
+            }
+            $lockedCart = Cart::query()->where('user_id', $request->user()->id)->where('status', 'active')->whereHas('items')->lockForUpdate()->firstOrFail();
             $items = CartItem::query()->where('cart_id', $lockedCart->id)->orderBy('id')->lockForUpdate()->get();
             if ($items->isEmpty()) {
                 throw ValidationException::withMessages(['cart' => 'Your cart is empty.']);
@@ -167,6 +169,7 @@ class CartController extends Controller
                     'unit_price' => number_format($unitPrice, 6, '.', ''),
                     'line_total' => number_format($lineTotal, 9, '.', ''),
                     'currency_code' => $lockedCart->currency_code,
+                    'inventory_reserved' => (bool) $product->track_inventory,
                 ];
             }
 
@@ -189,7 +192,7 @@ class CartController extends Controller
                 'actor_user_id' => $request->user()->id,
                 'note' => 'Order placed; payment provider is not connected by this phase.',
             ]);
-            $lockedCart->update(['status' => 'converted']);
+            $lockedCart->items()->delete();
 
             return $order;
         }, 3);
@@ -223,7 +226,7 @@ class CartController extends Controller
                     continue;
                 }
                 $product = Product::query()->lockForUpdate()->find($item->product_id);
-                if ($product && $product->track_inventory) {
+                if ($product && $item->inventory_reserved) {
                     $product->increment('stock_quantity', (int) $item->quantity);
                 }
             }

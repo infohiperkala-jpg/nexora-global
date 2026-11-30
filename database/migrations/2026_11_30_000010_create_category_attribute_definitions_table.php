@@ -23,7 +23,7 @@ return new class extends Migration
             $table->unsignedInteger('sort_order')->default(0);
             $table->timestamps();
             $table->unique(['category_id', 'code']);
-            $table->index(['category_id', 'is_visible', 'sort_order']);
+            $table->index(['category_id', 'is_visible', 'sort_order'], 'cat_attr_visibility_order_idx');
         });
     }
 

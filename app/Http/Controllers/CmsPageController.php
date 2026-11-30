@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Models\CmsPage;
+use App\Models\PlatformLocale;
+use App\Support\CmsPublicData;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -24,6 +26,10 @@ class CmsPageController extends Controller
 
         abort_unless($translation, 404);
 
-        return view('cms.page', ['page' => $page, 'translation' => $translation]);
+        return view('cms.page', [
+            'page' => $page,
+            'translation' => $translation,
+            'locales' => PlatformLocale::query()->where('is_active', true)->orderByDesc('is_default')->orderBy('sort_order')->get(),
+        ] + CmsPublicData::forLocale($locale));
     }
 }

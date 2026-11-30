@@ -57,6 +57,14 @@ class AuthenticatedSessionController extends Controller
             ]);
         }
 
+        if ($user->hasRole('super-admin')) {
+            return redirect()->route('admin.dashboard');
+        }
+
+        if ($user->hasRole('vendor')) {
+            return redirect()->route('vendor.products.index');
+        }
+
         return redirect()->intended(route('home'));
     }
 

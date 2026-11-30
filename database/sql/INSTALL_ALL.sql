@@ -220,7 +220,7 @@ CREATE TABLE category_attribute_definitions (
     updated_at TIMESTAMP NULL,
     PRIMARY KEY (id),
     UNIQUE KEY category_attribute_definitions_category_code_unique (category_id, code),
-    KEY category_attribute_definitions_visibility_order_index (category_id, is_visible, sort_order),
+    KEY cat_attr_visibility_order_idx (category_id, is_visible, sort_order),
     CONSTRAINT category_attribute_definitions_category_fk FOREIGN KEY (category_id) REFERENCES categories(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 

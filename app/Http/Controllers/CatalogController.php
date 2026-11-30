@@ -77,7 +77,7 @@ class CatalogController extends Controller
 
         return view('catalog.index', [
             'products' => $query->paginate(18)->withQueryString(),
-            'categories' => Category::query()->with('translations')->where('status', 'active')->orderBy('sort_order')->orderBy('name')->get(),
+            'categories' => Category::query()->with(['translations', 'parent'])->where('status', 'active')->orderBy('sort_order')->orderBy('name')->get(),
             'filters' => $request->only(['q', 'category', 'currency', 'min_price', 'max_price', 'sort']),
             'locale' => $locale,
         ]);

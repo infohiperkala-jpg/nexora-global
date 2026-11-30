@@ -50,12 +50,15 @@ class CategoryAttributeController extends Controller
 
     private function validated(Request $request, Category $category, ?CategoryAttributeDefinition $attribute = null): array
     {
+        $uniqueCode = Rule::unique('category_attribute_definitions', 'code')->where('category_id', $category->id);
+        if ($attribute) {
+            $uniqueCode->ignore($attribute->id);
+        }
+
         $validator = Validator::make($request->all(), [
             'code' => [
                 'required', 'alpha_dash', 'max:80',
-                Rule::unique('category_attribute_definitions', 'code')
-                    ->where('category_id', $category->id)
-                    ->ignore($attribute?->id),
+                $uniqueCode,
             ],
             'label' => ['required', 'string', 'max:160'],
             'field_type' => ['required', Rule::in(['text', 'number', 'select', 'multiselect', 'boolean'])],

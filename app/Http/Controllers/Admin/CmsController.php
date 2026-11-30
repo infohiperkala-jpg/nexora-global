@@ -130,7 +130,7 @@ class CmsController extends Controller
             if (isset($block['text']) && (!is_string($block['text']) || mb_strlen($block['text']) > 5000)) {
                 throw ValidationException::withMessages(['content_blocks_json' => 'Block text must be at most 5000 characters.']);
             }
-            if (isset($block['url']) && (!is_string($block['url']) || !(str_starts_with($block['url'], '/') || str_starts_with($block['url'], 'https://')))) {
+            if (isset($block['url']) && (!is_string($block['url']) || !$this->isSafePublicUrl($block['url']))) {
                 throw ValidationException::withMessages(['content_blocks_json' => 'Block URLs must be local paths or HTTPS URLs.']);
             }
         }
@@ -146,10 +146,10 @@ class CmsController extends Controller
 
     private function bannerData(Request $request): array
     {
-        return $request->validate([
+        $data = $request->validate([
             'placement' => ['required','alpha_dash:ascii','max:60'],
             'image_path' => ['nullable','string','max:500'],
-            'target_url' => ['nullable','url','max:1000'],
+            'target_url' => ['nullable','string','max:1000'],
             'status' => ['required','in:draft,active,inactive'],
             'sort_order' => ['required','integer','min:0','max:100000'],
             'locale' => ['required','string','max:12','exists:platform_locales,code'],
@@ -157,18 +157,38 @@ class CmsController extends Controller
             'subtitle' => ['nullable','string','max:320'],
             'button_label' => ['nullable','string','max:80'],
         ]);
+
+        foreach (['image_path', 'target_url'] as $urlField) {
+            if (! empty($data[$urlField]) && ! $this->isSafePublicUrl($data[$urlField])) {
+                throw ValidationException::withMessages([$urlField => 'Use a local path or an HTTPS URL.']);
+            }
+        }
+
+        return $data;
     }
 
     private function menuData(Request $request, ?CmsMenuItem $item = null): array
     {
-        return $request->validate([
+        $data = $request->validate([
             'menu_location' => ['required','alpha_dash:ascii','max:60'],
             'parent_id' => ['nullable','integer','exists:cms_menu_items,id', $item ? 'not_in:'.$item->id : ''],
             'label' => ['required','string','max:120'],
-            'url' => ['required','string','max:1000','starts_with:/,https://,http://'],
+            'url' => ['required','string','max:1000'],
             'locale' => ['nullable','string','max:12'],
             'sort_order' => ['required','integer','min:0','max:100000'],
         ]);
+
+        if (! $this->isSafePublicUrl($data['url'])) {
+            throw ValidationException::withMessages(['url' => 'Use a local path or an HTTPS URL.']);
+        }
+
+        return $data;
+    }
+
+    private function isSafePublicUrl(string $url): bool
+    {
+        return str_starts_with($url, 'https://')
+            || (str_starts_with($url, '/') && ! str_starts_with($url, '//'));
     }
 
     private function audit(Request $request, string $action, object $subject): void

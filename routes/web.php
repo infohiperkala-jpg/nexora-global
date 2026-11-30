@@ -53,7 +53,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:super-admin'])
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
     Route::get('/settings', [PlatformSettingController::class, 'index'])->name('settings.index');
     Route::post('/settings', [PlatformSettingController::class, 'store'])->name('settings.store');
-    Route::put('/settings/{setting}', [PlatformSettingController::class, 'update'])->name('settings.update');\n    Route::get('/settings', [PlatformSettingController::class, 'index'])->name('settings.index');\n    Route::post('/settings', [PlatformSettingController::class, 'store'])->name('settings.store');\n    Route::put('/settings/{setting}', [PlatformSettingController::class, 'update'])->name('settings.update');
+    Route::put('/settings/{setting}', [PlatformSettingController::class, 'update'])->name('settings.update');
     Route::post('/vendors/{vendor}/approve', [VendorReviewController::class, 'approve'])
         ->name('vendors.approve');
     Route::post('/vendors/{vendor}/reject', [VendorReviewController::class, 'reject'])

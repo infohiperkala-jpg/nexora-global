@@ -2,7 +2,8 @@
 
 ## Included
 
-- Laravel migrations for users, roles, user-role assignments, vendor profiles, stores, and administrative audit logs.
+- Laravel migrations for users, roles, user-role assignments, vendor profiles, stores, audit logs, categories, products, prices, images, translations, and category-specific attribute definitions.
+- A matching initial MySQL installer at database/sql/INSTALL_ALL.sql for phpMyAdmin.
 - Initial roles: \`buyer\`, \`vendor\`, and \`super-admin\`.
 - Session-based registration, login, logout, and current-user routes.
 - Public registration assigns only the buyer role.
@@ -42,7 +43,7 @@ Back up the database first, configure \`.env\`, then run:
 php artisan migrate --force
 \`\`\`
 
-Do not import the earlier standalone SQL baseline into the same database before running these Laravel migrations; the two schemas are separate starting artifacts and may overlap in table names.
+Do not import the earlier planning baseline database/schema/001_core_schema.sql. Never import INSTALL_ALL.sql and then try to run the same initial migrations against a separate migrations table; the complete installer already records them as applied.
 
 ## Remaining production work
 

@@ -16,38 +16,31 @@ class CmsPublicData
         $locales = array_values(array_unique([$locale, $fallback]));
 
         $menuGroups = CmsMenuItem::query()
-            ->where('menu_location', 'header')
+            ->whereIn('menu_location', ['header', 'footer'])
             ->where('is_active', true)
             ->where(fn ($query) => $query->whereNull('locale')->orWhereIn('locale', $locales))
             ->orderBy('sort_order')
+            ->orderBy('id')
             ->get()
-            ->groupBy(fn (CmsMenuItem $item) => ($item->parent_id ?? 0).'|'.$item->url);
+            ->groupBy(fn (CmsMenuItem $item) => $item->menu_location.'|'.($item->parent_id ?? 0).'|'.$item->url);
 
-        $headerMenu = $menuGroups->map(
+        $menus = $menuGroups->map(
             fn ($items) => $items->firstWhere('locale', $locale)
                 ?? $items->firstWhere('locale', $fallback)
                 ?? $items->firstWhere('locale', null)
         )->filter()->values();
 
-        $footerMenuGroups = CmsMenuItem::query()
-            ->where('menu_location', 'footer')
-            ->where('is_active', true)
-            ->where(fn ($query) => $query->whereNull('locale')->orWhereIn('locale', $locales))
-            ->orderBy('sort_order')
-            ->get()
-            ->groupBy(fn (CmsMenuItem $item) => ($item->parent_id ?? 0).'|'.$item->url);
-
-        $footerMenu = $footerMenuGroups->map(
-            fn ($items) => $items->firstWhere('locale', $locale)
-                ?? $items->firstWhere('locale', $fallback)
-                ?? $items->firstWhere('locale', null)
-        )->filter()->values();
+        $allMenus = $menus->groupBy('menu_location');
+        $headerMenu = $allMenus->get('header', collect())->values();
+        $headerMenus = $headerMenu->whereNull('parent_id')->values();
+        $footerMenus = $allMenus->get('footer', collect())->whereNull('parent_id')->values();
 
         $footerPages = CmsPage::query()
             ->where('status', 'published')
             ->where('show_in_footer', true)
             ->with(['translations' => fn ($query) => $query->whereIn('locale', $locales)])
             ->orderBy('sort_order')
+            ->orderBy('id')
             ->get();
 
         $heroBanner = CmsBanner::query()
@@ -64,8 +57,10 @@ class CmsPublicData
 
         return [
             'headerMenu' => $headerMenu,
+            'headerMenus' => $headerMenus,
+            'footerMenus' => $footerMenus,
+            'allMenus' => $allMenus,
             'footerPages' => $footerPages,
-            'footerMenu' => $footerMenu,
             'heroBanner' => $heroBanner,
             'heroBannerTranslation' => $heroBannerTranslation,
             'fallbackLocale' => $fallback,

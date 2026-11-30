@@ -110,7 +110,13 @@
                     @foreach($filters as $key => $value)
                         @if(is_array($value))
                             @foreach($value as $nestedKey => $nestedValue)
-                                <input type="hidden" name="{{ $key }}[{{ $nestedKey }}]" value="{{ $nestedValue }}">
+                                @if(is_array($nestedValue))
+                                    @foreach($nestedValue as $selectedValue)
+                                        <input type="hidden" name="{{ $key }}[{{ $nestedKey }}][]" value="{{ $selectedValue }}">
+                                    @endforeach
+                                @else
+                                    <input type="hidden" name="{{ $key }}[{{ $nestedKey }}]" value="{{ $nestedValue }}">
+                                @endif
                             @endforeach
                         @elseif($value !== null && $value !== '')
                             <input type="hidden" name="{{ $key }}" value="{{ $value }}">

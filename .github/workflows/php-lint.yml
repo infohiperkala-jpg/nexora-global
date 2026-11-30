@@ -54,7 +54,7 @@ jobs:
           php artisan migrate --force
           php artisan route:list --except-vendor
           php artisan view:cache
-          php artisan test
+          vendor/bin/phpunit
 
       - name: Verify MySQL migrations and phpMyAdmin installer
         env:

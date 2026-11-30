@@ -52,7 +52,7 @@ class LocaleCurrencyController extends Controller
         DB::transaction(function () use ($request, $locale, $data): void {
             $locale->update($data + ['is_active' => $request->boolean('is_active')]);
             if ($request->boolean('is_default')) {
-                PlatformLocale::query()->whereKeyNot($locale->id)->update(['is_default' => false]);
+                PlatformLocale::query()->where('id', '<>', $locale->id)->update(['is_default' => false]);
                 $locale->update(['is_active' => true, 'is_default' => true]);
             } elseif ($locale->is_default) {
                 $locale->update(['is_default' => false]);
@@ -100,7 +100,7 @@ class LocaleCurrencyController extends Controller
             $data['is_active'] = $request->boolean('is_active');
             $currency->update($data);
             if ($request->boolean('is_default')) {
-                PlatformCurrency::query()->whereKeyNot($currency->id)->update(['is_default' => false]);
+                PlatformCurrency::query()->where('id', '<>', $currency->id)->update(['is_default' => false]);
                 $currency->update(['is_active' => true, 'is_default' => true]);
             } elseif ($currency->is_default) {
                 $currency->update(['is_default' => false]);

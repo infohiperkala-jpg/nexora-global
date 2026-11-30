@@ -58,3 +58,10 @@ See docs/CATALOG_MODULE.md.
 ## Delivery approach
 
 Build and verify one bounded phase at a time. Do not treat this repository as production-ready until security review, automated tests, MySQL/hosting validation, operational configuration and provider certification are complete.
+
+## Dynamic internationalization
+
+- Super Admin can manage active locales and currencies at `/admin/locales-currencies`.
+- Product and category translation records are stored separately; new languages are not auto-translated.
+- Currency exchange reference rates are explicitly manual until a real provider is configured.
+- See `docs/LOCALE_AND_CURRENCY.md`.

@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\DB;
 
 return new class extends Migration
 {
@@ -37,6 +38,33 @@ return new class extends Migration
             $table->index(['is_active', 'sort_order']);
         });
     }
+
+
+        DB::table('platform_locales')->insert([
+            'code' => 'en',
+            'native_name' => 'English',
+            'english_name' => 'English',
+            'is_active' => true,
+            'is_default' => true,
+            'sort_order' => 0,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        DB::table('platform_currencies')->insert([
+            'code' => 'USD',
+            'name' => 'US Dollar',
+            'symbol' => '$',
+            'decimal_places' => 2,
+            'manual_rate_to_base' => '1.000000000000',
+            'rate_source' => 'base',
+            'rate_updated_at' => now(),
+            'is_active' => true,
+            'is_default' => true,
+            'sort_order' => 0,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
 
     public function down(): void
     {

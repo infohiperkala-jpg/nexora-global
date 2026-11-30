@@ -46,6 +46,7 @@ class MediaLibraryController extends Controller
         }
 
         $stored = [];
+        $createdIds = [];
         try {
             foreach ($request->file('files', []) as $file) {
                 $mime = $file->getMimeType() ?: 'application/octet-stream';
@@ -63,7 +64,7 @@ class MediaLibraryController extends Controller
                 $absolutePath = $directory.DIRECTORY_SEPARATOR.$filename;
                 $dimensions = @getimagesize($absolutePath);
 
-                MediaAsset::create([
+                $asset = MediaAsset::create([
                     'uploaded_by' => $request->user()->id,
                     'disk' => 'public',
                     'path' => $path,

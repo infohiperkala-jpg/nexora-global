@@ -9,6 +9,7 @@ use App\Models\AccountingBankAccount;
 use App\Models\AccountingFiscalYear;
 use App\Models\AccountingPeriod;
 use App\Models\BankReconciliation;
+use App\Models\BankStatementLine;
 use App\Models\User;
 use App\Services\Accounting\BankStatementImportService;
 use Illuminate\Foundation\Testing\RefreshDatabase;

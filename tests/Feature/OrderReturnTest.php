@@ -2,23 +2,23 @@
 
 declare(strict_types=1);
 
-namespace Tests\\Feature;
+namespace Tests\Feature;
 
-use App\\Models\\Order;
-use App\\Models\\OrderItem;
-use App\\Models\\OrderReturnRequest;
-use App\\Models\\PaymentAttempt;
-use App\\Models\\PaymentMethod;
-use App\\Models\\Store;
-use App\\Models\\User;
-use App\\Models\\VendorFulfillment;
-use App\\Models\\VendorProfile;
-use App\\Services\\OrderReturnService;
-use Illuminate\\Foundation\\Testing\\RefreshDatabase;
-use Illuminate\\Support\\Facades\\Hash;
-use Illuminate\\Support\\Str;
-use Illuminate\\Validation\\ValidationException;
-use Tests\\TestCase;
+use App\Models\Order;
+use App\Models\OrderItem;
+use App\Models\OrderReturnRequest;
+use App\Models\PaymentAttempt;
+use App\Models\PaymentMethod;
+use App\Models\Store;
+use App\Models\User;
+use App\Models\VendorFulfillment;
+use App\Models\VendorProfile;
+use App\Services\OrderReturnService;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
+use Tests\TestCase;
 
 class OrderReturnTest extends TestCase
 {

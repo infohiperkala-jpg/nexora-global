@@ -88,6 +88,9 @@ class ProductController extends Controller
 
         DB::transaction(function () use ($request, $product, $data, $inventory): void {
             $stockTarget = (int) $data['product']['stock_quantity'];
+            if ($product->variants()->exists() && $stockTarget !== (int) $product->stock_quantity) {
+                throw ValidationException::withMessages(['stock_quantity' => 'Manage stock through product variants; aggregate stock cannot be edited directly.']);
+            }
             $stockNote = trim((string) ($data['stock_adjustment_note'] ?? ''));
             if ($stockTarget !== (int) $product->stock_quantity && trim($stockNote) === '') {
                 throw ValidationException::withMessages(['stock_adjustment_note' => 'A reason is required when changing stock.']);

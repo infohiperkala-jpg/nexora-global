@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\AccountingAccount;
+use App\Models\AuditLog;
 use App\Models\CreditApplication;
 use App\Models\CreditContract;
 use App\Models\CreditProduct;
@@ -59,13 +60,15 @@ class CreditController extends Controller
         abort_unless($mapping[$data['loan_receivable_account_id']]->account_class === 'asset', 422, 'Loan receivable account must be an asset.');
         abort_unless($mapping[$data['cash_account_id']]->account_class === 'asset', 422, 'Cash/bank account must be an asset.');
         abort_unless($mapping[$data['interest_income_account_id']]->account_class === 'revenue', 422, 'Interest account must be revenue.');
-        CreditProduct::query()->create($data + ['is_active' => true, 'created_by' => $request->user()->id]);
+        $product = CreditProduct::query()->create($data + ['is_active' => true, 'created_by' => $request->user()->id]);
+        AuditLog::query()->create(['actor_user_id' => $request->user()->id, 'action' => 'credit.product.created', 'subject_type' => CreditProduct::class, 'subject_id' => $product->id, 'metadata' => ['code' => $product->code, 'currency_code' => $product->currency_code, 'monthly_interest_bps' => $product->monthly_interest_bps], 'ip_address' => $request->ip(), 'created_at' => now()]);
         return back()->with('status','Credit product created.');
     }
 
     public function toggleProduct(CreditProduct $product): RedirectResponse
     {
         $product->forceFill(['is_active' => ! $product->is_active])->save();
+        AuditLog::query()->create(['actor_user_id' => request()->user()->id, 'action' => 'credit.product.status_changed', 'subject_type' => CreditProduct::class, 'subject_id' => $product->id, 'metadata' => ['is_active' => $product->is_active], 'ip_address' => request()->ip(), 'created_at' => now()]);
         return back()->with('status', 'Credit product status updated.');
     }
 

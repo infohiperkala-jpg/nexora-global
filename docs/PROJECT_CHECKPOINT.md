@@ -99,7 +99,8 @@ Phase 047 verification: application workflow run `46695699784` succeeded with 11
 - [x] Allow browser resume using server-reported received chunk indexes and local session metadata.
 - [x] Verify completed archives with the Phase 048 signed manifest and ZIP inspector; no extraction or activation.
 - [x] Add a browser upload interface with a 1 MiB default chunk size and configurable application limits.
-- [ ] Add scheduled expiry cleanup and operational recovery for interrupted assembly sessions.
+- [x] Add an hourly bounded Artisan command to expire stale upload sessions and delete their private chunks; cPanel scheduler cron still must be configured.
+- [ ] Add operational recovery for interrupted assembly sessions.
 - [ ] Verify CI, MySQL 8 SQL import and PHP 8.4 cPanel package.
 
 The 2 GiB configured total size is an application ceiling only. It is not a guarantee of effective PHP, POST, proxy, web-server, temporary-space or cPanel quota limits. The release page displays the configured chunk/total ceilings and existing PHP diagnostics. A configured out-of-band RSA public key and PHP ext-zip are required before the browser upload control is enabled. Verified archives remain private and are not installed.

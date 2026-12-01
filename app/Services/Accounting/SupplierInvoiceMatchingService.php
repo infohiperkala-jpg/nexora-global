@@ -24,6 +24,18 @@ use RuntimeException;
 
 final class SupplierInvoiceMatchingService
 {
+    private function rateAtCostPrecision(string $rate): string
+    {
+        $normalized = DecimalAmount::normalize($rate, 12);
+        [$whole, $fraction] = explode('.', $normalized, 2);
+        $rounded = $whole.'.'.substr($fraction, 0, 9);
+        if ((int) $fraction[9] >= 5) {
+            $rounded = DecimalAmount::add($rounded, '0.000000001', 9);
+        }
+
+        return $rounded;
+    }
+
     public function createDraft(array $header, array $lines, int $actorId): SupplierInvoice
     {
         if ($lines === []) {
@@ -159,7 +171,7 @@ final class SupplierInvoiceMatchingService
                 }
             }
 
-            $invoiceBaseTotal = DecimalAmount::multiply((string) $locked->subtotal, (string) $locked->exchange_rate_to_base, 9);
+            $invoiceBaseTotal = DecimalAmount::multiply((string) $locked->subtotal, $this->rateAtCostPrecision((string) $locked->exchange_rate_to_base), 9);
             if (DecimalAmount::compare($invoiceBaseTotal, '0') <= 0 || DecimalAmount::compare($grniBaseTotal, '0') <= 0) {
                 throw ValidationException::withMessages(['invoice' => 'مبلغ پایه فاکتور و GRNI باید مثبت باشند.']);
             }

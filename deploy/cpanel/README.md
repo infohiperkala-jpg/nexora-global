@@ -60,3 +60,8 @@ nexora_app/storage/app/private/release-staging/UPLOAD_UUID/extracted/
 The extraction service rechecks the whole-archive SHA-256 and trusted signed manifest, revalidates every extracted file's byte count and SHA-256, rejects symlinks and special files, and writes files with private permissions. A separate temporary directory is atomically renamed into place only after extraction succeeds. Repeated extraction checks the existing tree against the signed inventory.
 
 This is an isolated private staging tree only. It does not copy files into the Laravel application, public_html, or any live path; it does not execute uploaded PHP, run migrations, enter maintenance mode, back up the database, activate a release, or provide rollback. Extraction is a web request and can still be interrupted by host execution-time or disk-quota limits; an interrupted temporary tree is discarded on retry. Do not manually copy staged files into the live application.
+
+
+## Read-only release change preview
+
+After a verified package has been extracted to private staging, the Super Admin version-updates page can compare its signed file inventory with the current application. It reports added, replaced and unchanged files, including current and release SHA-256 values, and paginates large inventories. The preview validates the staged tree and does not write to the live application. It does not infer deletions, reserve target files, create backups, replace files, run migrations, activate releases or provide rollback. It is not a deploy operation.

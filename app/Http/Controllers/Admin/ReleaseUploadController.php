@@ -50,6 +50,7 @@ class ReleaseUploadController extends Controller
             'chunk_count' => $record->chunk_count,
             'received_bytes' => $record->received_bytes,
             'total_bytes' => $record->total_bytes,
+            'received_indices' => $record->chunks()->orderBy('chunk_index')->pluck('chunk_index')->all(),
             'expires_at' => $record->expires_at->toIso8601String(),
             'version' => $record->verified_manifest['version'] ?? null,
         ]);

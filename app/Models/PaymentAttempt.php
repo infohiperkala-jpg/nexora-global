@@ -20,4 +20,5 @@ class PaymentAttempt extends Model
     public function order(): BelongsTo { return $this->belongsTo(Order::class); }
     public function paymentMethod(): BelongsTo { return $this->belongsTo(PaymentMethod::class); }
     public function webhookEvents(): HasMany { return $this->hasMany(PaymentWebhookEvent::class); }
+    public function refundAttempts(): HasMany { return $this->hasMany(RefundAttempt::class); }
 }

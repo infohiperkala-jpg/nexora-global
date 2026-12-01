@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>General ledger — NEXORA GLOBAL</title>
+<style>body{font-family:system-ui,sans-serif;background:#f4f6f9;color:#182230;margin:0}header{background:#152238;color:white;padding:18px 5%}main{max-width:1250px;margin:28px auto;padding:0 18px}.panel{background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:18px;margin:16px 0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}input,select{box-sizing:border-box;width:100%;padding:9px;border:1px solid #cbd5e1;border-radius:6px;margin:5px 0 12px}button{padding:9px 13px;border:0;border-radius:6px;background:#1d5eaa;color:white;cursor:pointer}table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:9px;border-bottom:1px solid #e8edf2;font-size:13px}.muted{color:#667085}.summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}.tile{background:#f8fafc;padding:12px;border-radius:8px}.amount{font-variant-numeric:tabular-nums;white-space:nowrap}.scroll{overflow-x:auto}a{color:#1d5eaa}</style></head>
+<body><header><strong>NEXORA GLOBAL / General ledger</strong> · <a style="color:white" href="{{ route('admin.accounting.index') }}">Accounting</a> · <a style="color:white" href="{{ route('admin.dashboard') }}">Dashboard</a></header><main>
+<h1>General ledger — account activity</h1><p class="muted">Posted journals only. Opening and running balances use exact stored base-currency decimal values; original transaction currency and exchange-rate snapshots remain visible.</p>
+<section class="panel"><form method="get" action="{{ route('admin.accounting.general-ledger') }}"><div class="grid">
+<label>Posting account<select name="account_id" required>@foreach($accounts as $item)<option value="{{ $item->id }}" @selected($item->id === $account->id)>{{ $item->code }} — {{ $item->name }}</option>@endforeach</select></label>
+<label>From date<input type="date" name="from" value="{{ $from }}"></label><label>To date<input type="date" name="to" value="{{ $to }}"></label>
+</div><button type="submit">Show ledger</button></form></section>
+<section class="panel"><h2>{{ $account->code }} — {{ $account->name }}</h2><p class="muted">Class: {{ $account->account_class }} · Normal balance: {{ $account->normal_balance }} · Dates: {{ $from ?: 'Beginning' }} to {{ $to ?: 'Latest posted entry' }}</p>
+<div class="summary">
+<div class="tile"><small>Opening balance</small><div class="amount"><strong>{{ $opening_balance }}</strong> {{ $opening_side === 'balanced' ? '' : strtoupper($opening_side) }}</div><small>Dr {{ $opening_debit }} / Cr {{ $opening_credit }}</small></div>
+<div class="tile"><small>Period debits</small><div class="amount"><strong>{{ $period_debit }}</strong></div></div>
+<div class="tile"><small>Period credits</small><div class="amount"><strong>{{ $period_credit }}</strong></div></div>
+<div class="tile"><small>Closing balance</small><div class="amount"><strong>{{ $closing_balance }}</strong> {{ $closing_side === 'balanced' ? '' : strtoupper($closing_side) }}</div></div>
+</div>
+<div class="scroll"><table><thead><tr><th>Date</th><th>Journal</th><th>Memo</th><th>Currency</th><th>Debit</th><th>Credit</th><th>Base debit</th><th>Base credit</th><th>Rate</th><th>Running balance</th></tr></thead><tbody>
+@forelse($rows as $row)<tr><td>{{ $row->accounting_date }}</td><td>{{ $row->journal_number }}</td><td>{{ $row->line_description ?: $row->journal_description }}</td><td>{{ $row->currency_code }}</td><td class="amount">{{ $row->debit }}</td><td class="amount">{{ $row->credit }}</td><td class="amount">{{ $row->base_debit }}</td><td class="amount">{{ $row->base_credit }}</td><td class="amount">{{ $row->exchange_rate }}</td><td class="amount">{{ $row->running_balance }} {{ $row->running_balance_side === 'balanced' ? '' : strtoupper($row->running_balance_side) }}</td></tr>@empty<tr><td colspan="10">No posted journal lines match this account and date range.</td></tr>@endforelse
+</tbody></table></div></section>
+</main></body></html>

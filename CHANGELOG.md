@@ -29,5 +29,5 @@
 - Added manual partial and final supplier invoice payments with invoice-scoped idempotency and overpayment protection.
 - Added immutable payment records and balanced native accounts-payable / bank-account journal posting.
 - Added basic supplier invoice due, overdue, paid and outstanding views with isolated admin CSS.
-- Added the supplier payment table to the phpMyAdmin installer. CI verification is pending.
+- Added the supplier payment table to the phpMyAdmin installer.\n- Verified in GitHub Actions run 46678374590: 101 tests, 448 assertions, SQLite and MySQL migrations plus phpMyAdmin installer import.
 - See `docs/SUPPLIER_INVOICE_PAYMENTS.md` for currency restrictions and operational boundaries.

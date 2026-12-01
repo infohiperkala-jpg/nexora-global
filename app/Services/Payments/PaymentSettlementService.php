@@ -9,7 +9,8 @@ use App\Models\LedgerTransaction;
 use App\Models\OrderStatusHistory;
 use App\Models\PaymentAttempt;
 use App\Models\PaymentWebhookEvent;
-use App\Services\VendorFulfillmentService;\nuse App\Services\OrderWorkflowAdapter;
+use App\Services\VendorFulfillmentService;
+use App\Services\OrderWorkflowAdapter;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -69,6 +70,7 @@ class PaymentSettlementService
             ]);
             $lockedEvent->update(['processing_status' => 'processed', 'payment_attempt_id' => $payment->id, 'processed_at' => now()]);
             $fulfillments->createForPaidOrder($order);
+            DB::afterCommit(fn () => app(OrderWorkflowAdapter::class)->sync($order->id, null, 'Payment confirmed by a verified provider webhook.'));
         }, 3);
     }
 

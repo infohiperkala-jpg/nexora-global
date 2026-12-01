@@ -5,11 +5,12 @@
 Migration: `2026_12_01_000025_create_digital_archive_and_accounting_parties`.
 
 - `documents` stores a controlled record link (allowlisted entity key + numeric ID), title, original filename, category, document date, description, uploader, MIME type, extension, size, SHA-256 checksum, visibility and private storage path.
-- `document_folders` provides customer-owned folder structure and parent-folder support. The current admin customer profile can create private folders and file documents into them.
+- `document_folders` provides customer-owned nested folder structure and parent-folder support. The admin customer profile can create private root/subfolders, see document counts, and file documents into them; parent-folder ownership is checked.
 - Files use Laravel's `local` disk, whose configured root is `storage/app/private`; they are not published under `public/uploads` and are served only through authenticated download routes.
 - Accepted file formats are PDF, JPG/JPEG, PNG, WebP, DOC/DOCX, XLS/XLSX, CSV and TXT, maximum 20 MB per file. SVG and executable files are not accepted.
 - The browser registration page at `/register` accepts up to five optional `documents[]` uploads and the JSON registration endpoint retains the same capability. They are saved as registration records in the new customer's digital file; a failed DB operation removes uploaded files.
 - Admin users can attach files to customer profiles, orders, payment attempts, return requests, support tickets, vendor profiles, vendor withdrawal requests and native accounting journals. Vendor withdrawal requests accept evidence at submission and administrators can attach the final bank payout receipt when marking a request paid; both are stored on that exact withdrawal record. The accounting journal attachment panel is intended for bank deposit/withdrawal slips, receipts, invoices and supporting evidence.
+- Return requests accept customer evidence at submission and display it in both the admin return-review queue and Customer 360. Vendor withdrawal requests accept evidence at submission and admins can attach the final bank payout proof when recording payment.
 - Customer-shared files are downloadable by the owning customer only. Private files are staff-only. Admin archive search is available at `/admin/documents`; customer-facing shared documents are listed at `/account/documents`.
 - A SHA-256 checksum is stored for traceability. This is not a digital signature or proof of authenticity.
 

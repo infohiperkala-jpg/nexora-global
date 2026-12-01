@@ -35,6 +35,7 @@ class CreditController extends Controller
             'requested_principal' => ['required', 'numeric', 'gt:0'],
             'requested_term_months' => ['required', 'integer', 'min:1', 'max:120'],
             'purpose' => ['required', 'string', 'min:5', 'max:500'],
+            'file' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png,webp,doc,docx,xls,xlsx,csv,txt', 'max:20480'],
         ]);
         $product = CreditProduct::query()->where('is_active', true)->findOrFail($data['credit_product_id']);
         $principal = \App\Support\DecimalAmount::normalize((string) $data['requested_principal']);
@@ -51,6 +52,26 @@ class CreditController extends Controller
             'purpose' => $data['purpose'],
             'status' => 'submitted',
         ]);
+        if ($request->hasFile('file')) {
+            $file = $request->file('file');
+            $path = $file->store('documents/credit/'.date('Y/m'), 'local');
+            abort_unless($path, 500, 'Document storage failed.');
+            try {
+                Document::query()->create([
+                    'documentable_type' => 'credit_application', 'documentable_id' => $requestRecord->id,
+                    'uploaded_by' => $request->user()->id, 'title' => 'Credit application evidence',
+                    'original_name' => mb_substr($file->getClientOriginalName(), 0, 255),
+                    'storage_disk' => 'local', 'storage_path' => $path,
+                    'mime_type' => $file->getMimeType() ?: 'application/octet-stream',
+                    'extension' => strtolower($file->getClientOriginalExtension()),
+                    'size_bytes' => (int) $file->getSize(), 'sha256' => hash_file('sha256', $file->getRealPath()),
+                    'category' => 'credit_application', 'visibility' => 'customer_shared',
+                ]);
+            } catch (\\Throwable $exception) {
+                Storage::disk('local')->delete($path);
+                throw $exception;
+            }
+        }
         return redirect()->route('account.credit.index')->with('status', 'Credit application submitted for review: '.$requestRecord->application_number);
     }
 

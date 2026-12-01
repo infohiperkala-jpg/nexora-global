@@ -34,6 +34,32 @@ final class DecimalAmount
         return self::fromMinor($sum, $scale);
     }
 
+    public static function subtract(string $left, string $right, int $scale = 9): string
+    {
+        $a = self::minor(self::normalize($left, $scale), $scale);
+        $b = self::minor(self::normalize($right, $scale), $scale);
+        if (self::compareInteger($a, $b) < 0) {
+            throw new InvalidArgumentException('Decimal subtraction cannot produce a negative amount.');
+        }
+        return self::fromMinor(self::subtractInteger($a, $b), $scale);
+    }
+
+    public static function divideByInteger(string $value, int $divisor, int $scale = 9): string
+    {
+        if ($divisor < 1) {
+            throw new InvalidArgumentException('Divisor must be a positive integer.');
+        }
+        $digits = self::minor(self::normalize($value, $scale), $scale);
+        $remainder = 0;
+        $quotient = '';
+        for ($i = 0, $length = strlen($digits); $i < $length; $i++) {
+            $current = ($remainder * 10) + (int) $digits[$i];
+            $quotient .= (string) intdiv($current, $divisor);
+            $remainder = $current % $divisor;
+        }
+        return self::fromMinor(ltrim($quotient, '0') ?: '0', $scale);
+    }
+
     public static function multiply(string $left, string $right, int $scale = 9): string
     {
         $a = self::normalize($left, $scale);
@@ -73,6 +99,18 @@ final class DecimalAmount
         while ($i >= 0 || $j >= 0 || $carry) {
             $sum = ($i >= 0 ? (int) $a[$i--] : 0) + ($j >= 0 ? (int) $b[$j--] : 0) + $carry;
             $out = (string) ($sum % 10).$out; $carry = intdiv($sum, 10);
+        }
+        return ltrim($out, '0') ?: '0';
+    }
+
+    private static function subtractInteger(string $a, string $b): string
+    {
+        $i = strlen($a) - 1; $j = strlen($b) - 1; $borrow = 0; $out = '';
+        while ($i >= 0) {
+            $digit = (int) $a[$i--] - $borrow - ($j >= 0 ? (int) $b[$j--] : 0);
+            $borrow = $digit < 0 ? 1 : 0;
+            if ($borrow) $digit += 10;
+            $out = (string) $digit.$out;
         }
         return ltrim($out, '0') ?: '0';
     }

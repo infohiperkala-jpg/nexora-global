@@ -76,6 +76,7 @@ class ReleaseBackupService
                 }
 
                 $files = [];
+                $totalSourceBytes = 0;
                 $seen = [];
                 foreach ($plan->preview['changes'] as $change) {
                     if (! is_array($change) || ! is_string($change['path'] ?? null) || ! is_string($change['action'] ?? null)) {
@@ -91,6 +92,17 @@ class ReleaseBackupService
                     $file = $this->assertOperationState($root, $change);
                     if ($file !== null) {
                         $files[] = $file;
+                        $totalSourceBytes += $file['size'];
+                        if (count($files) > max(1, (int) config('release.backup.max_files', 10000))
+                            || $totalSourceBytes > max(1, (int) config('release.backup.max_total_bytes', 2147483648))) {
+                            throw new RuntimeException('The required file backup exceeds configured file-count or size limits.');
+                        }
+                    }
+                }
+                $availableBytes = disk_free_space($parent);
+                if (is_float($availableBytes) || is_int($availableBytes)) {
+                    if ($availableBytes < $totalSourceBytes + 16 * 1024 * 1024) {
+                        throw new RuntimeException('Insufficient reported free disk space for a safe private file backup.');
                     }
                 }
 

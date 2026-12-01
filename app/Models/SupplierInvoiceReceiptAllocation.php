@@ -17,7 +17,8 @@ class SupplierInvoiceReceiptAllocation extends Model
     protected static function booted(): void
     {
         static::creating(function (self $allocation): void {
-            if ($allocation->invoiceLine()->whereHas('invoice', fn ($query) => $query->where('status', '!=', 'draft'))->exists()) {
+            $invoiceLine = SupplierInvoiceLine::query()->with('invoice')->findOrFail($allocation->supplier_invoice_line_id);
+            if (! $invoiceLine->invoice || $invoiceLine->invoice->status !== 'draft') {
                 throw new RuntimeException('Allocations can only be created while the supplier invoice is a draft.');
             }
         });

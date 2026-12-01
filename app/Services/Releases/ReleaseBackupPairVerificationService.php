@@ -281,7 +281,7 @@ class ReleaseBackupPairVerificationService
 
     private function isSafeBackupPath(string $path): bool
     {
-        if ($path === '' || strlen($path) > 1024 || str_contains($path, '\\\\')
+        if ($path === '' || strlen($path) > 1024 || str_contains($path, chr(92))
             || str_contains($path, chr(0)) || preg_match('/[\\x00-\\x1F\\x7F]/', $path)
             || str_starts_with($path, '/') || preg_match('/^[A-Za-z]:/', $path)) {
             return false;

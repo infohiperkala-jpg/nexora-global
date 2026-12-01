@@ -38,7 +38,8 @@ class VendorFulfillmentTest extends TestCase
 
         $fulfillments->confirmDelivered($fulfillment, $admin->id, 'Carrier proof checked', app(VendorFinanceService::class));
 
-        $this->assertSame('delivered', $fulfillment->fresh()->status);\n        $this->assertSame('delivered', $order->fresh()->status);
+        $this->assertSame('delivered', $fulfillment->fresh()->status);
+        $this->assertSame('delivered', $order->fresh()->status);
         $this->assertSame('112.500000000', app(VendorFinanceService::class)->balance($vendor, 'USD'));
         $this->assertDatabaseCount('ledger_transactions', 1);
         $entries = LedgerTransaction::query()->firstOrFail()->entries()->with('account')->get();
@@ -62,7 +63,8 @@ class VendorFulfillmentTest extends TestCase
     public function test_fulfillment_settlement_is_blocked_if_shipping_or_tax_is_not_allocated(): void
     {
         [$order, $vendor, $store, $admin] = $this->createPaidOrder();
-        $order->update(['grand_total' => '130.000000000']);\n        PaymentAttempt::query()->where('order_id', $order->id)->update(['amount' => '130.000000000']);
+        $order->update(['grand_total' => '130.000000000']);
+        PaymentAttempt::query()->where('order_id', $order->id)->update(['amount' => '130.000000000']);
         $service = app(VendorFulfillmentService::class);
         $service->createForPaidOrder($order);
         $fulfillment = VendorFulfillment::query()->firstOrFail();

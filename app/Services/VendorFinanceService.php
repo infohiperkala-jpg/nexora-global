@@ -19,28 +19,39 @@ class VendorFinanceService
 {
     public function balance(VendorProfile $vendor, string $currency): string
     {
-        $totals = LedgerEntry::query()
+        $entries = LedgerEntry::query()
             ->join('ledger_accounts', 'ledger_accounts.id', '=', 'ledger_entries.ledger_account_id')
             ->where('ledger_entries.vendor_profile_id', $vendor->id)
             ->where('ledger_entries.currency_code', strtoupper($currency))
             ->where('ledger_accounts.code', 'VENDOR_PAYABLE')
-            ->selectRaw('COALESCE(SUM(ledger_entries.credit), 0) as credits, COALESCE(SUM(ledger_entries.debit), 0) as debits')
-            ->first();
+            ->get(['ledger_entries.debit', 'ledger_entries.credit']);
 
-        return $this->subtract((string) $totals->credits, (string) $totals->debits);
+        $credits = 0;
+        $debits = 0;
+        foreach ($entries as $entry) {
+            $credits += $this->toMinor((string) $entry->credit);
+            $debits += $this->toMinor((string) $entry->debit);
+        }
+
+        return $this->fromMinor(max(0, $credits - $debits));
     }
 
     public function availableBalance(VendorProfile $vendor, string $currency, ?int $ignoreRequestId = null): string
     {
         $balance = $this->balance($vendor, $currency);
-        $reserved = VendorWithdrawalRequest::query()
+        $reservedAmounts = VendorWithdrawalRequest::query()
             ->where('vendor_profile_id', $vendor->id)
             ->where('currency_code', strtoupper($currency))
             ->whereIn('status', ['requested', 'approved'])
             ->when($ignoreRequestId !== null, fn ($query) => $query->where('id', '<>', $ignoreRequestId))
-            ->sum('amount');
+            ->pluck('amount');
 
-        return $this->subtract($balance, (string) $reserved);
+        $reserved = 0;
+        foreach ($reservedAmounts as $reservedAmount) {
+            $reserved += $this->toMinor((string) $reservedAmount);
+        }
+
+        return $this->fromMinor(max(0, $this->toMinor($balance) - $reserved));
     }
 
     public function requestWithdrawal(VendorProfile $vendor, string $amount, string $currency, ?string $note): VendorWithdrawalRequest

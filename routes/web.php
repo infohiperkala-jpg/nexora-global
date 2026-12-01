@@ -53,6 +53,7 @@ Route::middleware('guest')->group(function (): void {
 
 Route::middleware('auth')->group(function (): void {
     Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])->name('logout');
+    Route::get('/account/documents/{document}/download', [DocumentArchiveController::class, 'customerDownload'])->whereNumber('document')->name('account.documents.download');
     Route::get('/cart', [CartController::class, 'index'])->name('cart.index');
     Route::post('/cart/items', [CartController::class, 'add'])->name('cart.items.add');
     Route::put('/cart/items/{item}', [CartController::class, 'update'])->name('cart.items.update');
@@ -93,6 +94,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:super-admin'])
     Route::get('/finance', [AdminFinanceController::class, 'index'])->name('finance.index');
     Route::get('/customers', [CustomerController::class, 'index'])->name('customers.index');
     Route::get('/customers/{customer}', [CustomerController::class, 'show'])->whereNumber('customer')->name('customers.show');
+    Route::post('/customers/{customer}/folders', [DocumentArchiveController::class, 'createCustomerFolder'])->name('customers.folders.store');
     Route::post('/documents', [DocumentArchiveController::class, 'store'])->name('documents.store');
     Route::get('/documents/{document}/download', [DocumentArchiveController::class, 'download'])->name('documents.download');
     Route::delete('/documents/{document}', [DocumentArchiveController::class, 'destroy'])->name('documents.destroy');

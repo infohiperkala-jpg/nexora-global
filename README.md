@@ -135,3 +135,11 @@ Build and verify one bounded phase at a time. Do not treat this repository as pr
 - Seller balances are therefore generated from confirmed delivered order lines, not fabricated or manually edited.
 - Shipping and tax allocation, carrier integrations, buyer proof-of-delivery, refunds and automated payouts remain future work.
 - See `docs/VENDOR_FULFILLMENT_AND_SETTLEMENT.md`.
+
+
+## Returns and refund workflow
+
+- Buyers can request returns for delivered order lines within the database-configured return window.
+- Administrators review requests, confirm returned-item receipt and move eligible cases to refund pending.
+- No refund is marked completed and no refund journal is posted until a future verified provider refund integration exists.
+- See `docs/RETURNS_AND_REFUNDS.md`.

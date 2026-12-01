@@ -551,6 +551,7 @@ CREATE TABLE ledger_entries (
  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
  ledger_transaction_id BIGINT UNSIGNED NOT NULL,
  ledger_account_id BIGINT UNSIGNED NOT NULL,
+ vendor_profile_id BIGINT UNSIGNED NULL,
  currency_code CHAR(3) NOT NULL,
  debit DECIMAL(24,9) NOT NULL DEFAULT 0,
  credit DECIMAL(24,9) NOT NULL DEFAULT 0,
@@ -559,13 +560,61 @@ CREATE TABLE ledger_entries (
  updated_at TIMESTAMP NULL,
  PRIMARY KEY (id),
  KEY ledger_entries_account_currency_index (ledger_account_id, currency_code),
+ KEY ledger_entries_vendor_currency_idx (vendor_profile_id, currency_code),
  CONSTRAINT ledger_entries_transaction_fk FOREIGN KEY (ledger_transaction_id) REFERENCES ledger_transactions(id) ON DELETE CASCADE,
- CONSTRAINT ledger_entries_account_fk FOREIGN KEY (ledger_account_id) REFERENCES ledger_accounts(id) ON DELETE RESTRICT
+ CONSTRAINT ledger_entries_account_fk FOREIGN KEY (ledger_account_id) REFERENCES ledger_accounts(id) ON DELETE RESTRICT,
+ CONSTRAINT ledger_entries_vendor_profile_fk FOREIGN KEY (vendor_profile_id) REFERENCES vendor_profiles(id) ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE vendor_commission_rules (
+ id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+ scope_key VARCHAR(80) NOT NULL,
+ vendor_profile_id BIGINT UNSIGNED NULL,
+ commission_bps SMALLINT UNSIGNED NOT NULL DEFAULT 1000,
+ effective_from TIMESTAMP NULL,
+ is_active TINYINT(1) NOT NULL DEFAULT 1,
+ updated_by BIGINT UNSIGNED NULL,
+ created_at TIMESTAMP NULL,
+ updated_at TIMESTAMP NULL,
+ PRIMARY KEY (id),
+ UNIQUE KEY vendor_commission_scope_unique (scope_key),
+ KEY vendor_commission_lookup_idx (vendor_profile_id, is_active, effective_from),
+ CONSTRAINT vendor_commission_vendor_fk FOREIGN KEY (vendor_profile_id) REFERENCES vendor_profiles(id) ON DELETE CASCADE,
+ CONSTRAINT vendor_commission_updated_by_fk FOREIGN KEY (updated_by) REFERENCES users(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE vendor_withdrawal_requests (
+ id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+ request_number VARCHAR(50) NOT NULL,
+ vendor_profile_id BIGINT UNSIGNED NOT NULL,
+ amount DECIMAL(24,9) NOT NULL,
+ currency_code CHAR(3) NOT NULL,
+ status VARCHAR(24) NOT NULL DEFAULT 'requested',
+ vendor_note VARCHAR(500) NULL,
+ admin_note VARCHAR(500) NULL,
+ reviewed_by BIGINT UNSIGNED NULL,
+ reviewed_at TIMESTAMP NULL,
+ payout_reference VARCHAR(190) NULL,
+ paid_at TIMESTAMP NULL,
+ created_at TIMESTAMP NULL,
+ updated_at TIMESTAMP NULL,
+ PRIMARY KEY (id),
+ UNIQUE KEY vendor_withdrawal_request_number_unique (request_number),
+ KEY vendor_withdrawal_balance_idx (vendor_profile_id, currency_code, status),
+ KEY vendor_withdrawal_review_idx (status, created_at),
+ CONSTRAINT vendor_withdrawal_vendor_fk FOREIGN KEY (vendor_profile_id) REFERENCES vendor_profiles(id) ON DELETE RESTRICT,
+ CONSTRAINT vendor_withdrawal_reviewer_fk FOREIGN KEY (reviewed_by) REFERENCES users(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 
 INSERT INTO ledger_accounts (code, name, account_type, is_system, is_active, created_at, updated_at) VALUES
 ('PAYMENT_CLEARING', 'Payment processor clearing', 'asset', 1, 1, NOW(), NOW()),
-('CUSTOMER_ORDER_LIABILITY', 'Customer order funds held', 'liability', 1, 1, NOW(), NOW());
+('CUSTOMER_ORDER_LIABILITY', 'Customer order funds held', 'liability', 1, 1, NOW(), NOW()),
+('VENDOR_PAYABLE', 'Amounts payable to vendors', 'liability', 1, 1, NOW(), NOW()),
+('VENDOR_WITHDRAWAL_PAYABLE', 'Approved vendor withdrawals payable', 'liability', 1, 1, NOW(), NOW()),
+('PLATFORM_COMMISSION_REVENUE', 'Platform commission revenue', 'revenue', 1, 1, NOW(), NOW());
+
+INSERT INTO vendor_commission_rules (scope_key, vendor_profile_id, commission_bps, effective_from, is_active, created_at, updated_at) VALUES ('platform', NULL, 1000, NOW(), 1, NOW(), NOW());
 
 INSERT INTO platform_locales (code, native_name, english_name, is_active, is_default, sort_order, created_at, updated_at)
 VALUES ('en', 'English', 'English', 1, 1, 0, NOW(), NOW());
@@ -594,6 +643,7 @@ INSERT INTO migrations (migration, batch) VALUES
 ('2026_11_30_000013_create_cms_content_tables', 1),
 ('2026_11_30_000014_create_media_assets_table', 1),
 ('2026_11_30_000015_create_cart_and_order_tables', 1),
-('2026_11_30_000016_create_payment_and_ledger_tables', 1);
+('2026_11_30_000016_create_payment_and_ledger_tables', 1),
+('2026_11_30_000017_create_vendor_finance_tables', 1);
 
 SET FOREIGN_KEY_CHECKS = 1;

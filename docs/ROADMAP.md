@@ -190,7 +190,7 @@ Do not implement fake integrations, fake balances, simulated successful payments
 - [x] Post balanced native journals: debit accounts payable and credit a configured active bank/cash asset account.
 - [x] Keep posted payment records immutable and expose invoice due, overdue, paid and outstanding views.
 - [x] Add payment schema to the phpMyAdmin installer and isolated admin CSS.
-- [ ] Remittance document/evidence capture, supplier statements and automated aging buckets remain outstanding.
+- [~] Basic due/overdue/settled view is present; formal aging buckets and supplier statement reconciliation remain outstanding.
 
 **Acceptance:** tests cover partial and final settlement, exact base-currency posting, duplicate request idempotency, overpayment rejection, closed-period rejection and immutable posted payments. No bank transfer is executed by this module; the administrator records a payment that has already occurred externally.
 
@@ -200,6 +200,6 @@ Do not implement fake integrations, fake balances, simulated successful payments
 - [x] Exact GRNI value allocation across partial invoices, including rounding-residue preservation.
 - [x] Native accounts-payable journal posting with configured purchase-price / FX variance handling.
 - [x] Idempotent journal source linkage, immutable matched invoices, isolated admin styling and phpMyAdmin schema.
-- [~] Tax accounting, separate FX gain/loss, supplier credit/debit notes, payments, aging, remittance and supplier statement reconciliation remain outstanding.
+- [~] Tax accounting, separate FX gain/loss, supplier credit/debit notes and supplier statement reconciliation remain outstanding; payment recording and remittance evidence are implemented in later phases.
 
 **Acceptance:** supplier invoice tests, SQLite and MySQL migrations, and the phpMyAdmin installer must pass. No tax treatment is assumed.

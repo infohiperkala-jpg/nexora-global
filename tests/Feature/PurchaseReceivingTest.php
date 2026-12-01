@@ -25,6 +25,11 @@ class PurchaseReceivingTest extends TestCase
         $store=Store::query()->create(['vendor_profile_id'=>$profile->id,'name'=>'Receiving Store','slug'=>'receiving-store','status'=>'active']);
         $product=$store->products()->create(['name'=>'Received Item','slug'=>'received-item','sku'=>'RCV-1','product_type'=>'physical','condition'=>'new','stock_quantity'=>4,'track_inventory'=>true,'status'=>'active','visibility'=>'public','published_at'=>now()]);
         $warehouse=Warehouse::query()->create(['store_id'=>$store->id,'code'=>'RCV','name'=>'Receiving Warehouse','is_default'=>true,'is_active'=>true,'timezone'=>'UTC']);
+        $year=AccountingFiscalYear::query()->create(['code'=>'FY-2026','name'=>'FY 2026','base_currency_code'=>'USD','starts_on'=>'2026-01-01','ends_on'=>'2026-12-31','status'=>'open']);
+        AccountingPeriod::query()->create(['fiscal_year_id'=>$year->id,'code'=>'2026-12','name'=>'December 2026','starts_on'=>'2026-12-01','ends_on'=>'2026-12-31','status'=>'open']);
+        $inventory=AccountingAccount::query()->create(['code'=>'1400','name'=>'Inventory','account_class'=>'asset','normal_balance'=>'debit','level'=>1,'allows_posting'=>true,'is_active'=>true]);
+        $grni=AccountingAccount::query()->create(['code'=>'2100','name'=>'Goods Received Not Invoiced','account_class'=>'liability','normal_balance'=>'credit','level'=>1,'allows_posting'=>true,'is_active'=>true]);
+        InventoryAccountMapping::query()->create(['store_id'=>$store->id,'inventory_account_id'=>$inventory->id,'grni_account_id'=>$grni->id,'created_by'=>$user->id,'updated_by'=>$user->id]);
         return [$user,$store,$product,$warehouse];
     }
 

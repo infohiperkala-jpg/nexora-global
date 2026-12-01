@@ -1638,6 +1638,32 @@ CREATE TABLE supplier_invoice_receipt_allocations (
  CONSTRAINT sup_inv_alloc_receipt_fk FOREIGN KEY(purchase_receipt_line_id) REFERENCES purchase_receipt_lines(id) ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE supplier_invoice_payments (
+ id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+ supplier_invoice_id BIGINT UNSIGNED NOT NULL,
+ bank_account_id BIGINT UNSIGNED NOT NULL,
+ accounting_journal_id BIGINT UNSIGNED NULL,
+ payment_reference VARCHAR(100) NOT NULL,
+ payment_method VARCHAR(24) NOT NULL,
+ currency_code CHAR(3) NOT NULL,
+ amount DECIMAL(24,9) NOT NULL,
+ exchange_rate_to_base DECIMAL(24,12) NOT NULL,
+ base_amount DECIMAL(24,9) NOT NULL,
+ payment_date DATE NOT NULL,
+ status VARCHAR(20) NOT NULL DEFAULT 'posted',
+ recorded_by BIGINT UNSIGNED NULL,
+ posted_at TIMESTAMP NULL,
+ created_at TIMESTAMP NULL,
+ updated_at TIMESTAMP NULL,
+ PRIMARY KEY(id),
+ UNIQUE KEY sup_inv_payment_reference_unique(supplier_invoice_id,payment_reference),
+ KEY sup_inv_payment_date_status_idx(payment_date,status),
+ CONSTRAINT sup_inv_pay_invoice_fk FOREIGN KEY(supplier_invoice_id) REFERENCES supplier_invoices(id) ON DELETE RESTRICT,
+ CONSTRAINT sup_inv_pay_bank_fk FOREIGN KEY(bank_account_id) REFERENCES accounting_bank_accounts(id) ON DELETE RESTRICT,
+ CONSTRAINT sup_inv_pay_journal_fk FOREIGN KEY(accounting_journal_id) REFERENCES accounting_journals(id) ON DELETE RESTRICT,
+ CONSTRAINT supplier_invoice_payments_recorded_by_fk FOREIGN KEY(recorded_by) REFERENCES users(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 INSERT INTO migrations (migration, batch) VALUES
 ('2026_11_30_000001_create_users_table', 1),
 ('2026_11_30_000002_create_roles_table', 1),
@@ -1678,6 +1704,7 @@ INSERT INTO migrations (migration, batch) VALUES
 ('2026_12_01_000038_add_weighted_average_inventory_valuation', 1),
 ('2026_12_01_000039_create_inventory_account_mappings_table', 1),
 ('2026_12_01_000040_create_sales_invoice_tables', 1),
-('2026_12_01_000041_create_supplier_invoice_matching_tables', 1);
+('2026_12_01_000041_create_supplier_invoice_matching_tables', 1),
+('2026_12_01_000042_create_supplier_invoice_payments_table', 1);
 
 SET FOREIGN_KEY_CHECKS = 1;

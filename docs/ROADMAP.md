@@ -263,5 +263,5 @@ Do not implement fake integrations, fake balances, simulated successful payments
 - [x] Add a throttled, owner-checked Super Admin endpoint and safe text-only browser rendering.
 - [x] Test replacement classification, no live-file mutation, unexpected staged-file rejection and rendered preview controls.
 - [x] Verify PHP 8.3 / MySQL 8 / phpMyAdmin CI: run `46715311530`, 139 tests / 667 assertions.
-- [x] Build PHP 8.4 cPanel package: run `46715311326`, artifact `15522304648`, 7,524,933 bytes, SHA-256 `d6a825df7785c96985323cdb649d1fe52d411825524980a5a5ac91374bfb3f78`.
+- [x] Build PHP 8.4 cPanel package: run `46715648238`, artifact `15522674362`, 7,525,002 bytes, SHA-256 `37f2e32bb2ddfa79da58148d09ec272b4ea39ede8f65a7970a272de1b7385e01`.
 - [ ] No live files are copied or replaced; no deletion policy, backup, maintenance mode, migration execution, activation, release history or rollback exists yet.

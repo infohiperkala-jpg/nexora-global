@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>فاکتورهای تأمین‌کنندگان | NEXORA GLOBAL</title><link rel="stylesheet" href="{{ asset('css/admin/supplier-invoices.css') }}"></head>
-<body><header><strong>NEXORA GLOBAL / حسابداری خرید</strong><a href="{{ route('admin.accounting.index') }}">حسابداری</a></header><main>
+<body><header><strong>NEXORA GLOBAL / حسابداری خرید</strong><nav><a href="{{ route('admin.supplier-payments.index') }}">پرداختنی تأمین‌کنندگان</a> · <a href="{{ route('admin.accounting.index') }}">حسابداری</a></nav></header><main>
 <h1>فاکتورهای تأمین‌کنندگان</h1>
 <p class="muted">ابتدا فاکتور توسط فروشنده ثبت می‌شود؛ سپس مدیریت آن را با رسیدهای قطعی انبار تطبیق می‌دهد و ثبت حسابداری را انجام می‌دهد. مالیات غیرصفر تا زمان تنظیم حساب و قواعد مالیاتی مسدود است.</p>
 @if(session('status'))<p class="notice">{{ session('status') }}</p>@endif

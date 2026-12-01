@@ -1463,6 +1463,90 @@ CREATE TABLE inventory_account_mappings (
  CONSTRAINT inventory_account_mappings_updated_by_fk FOREIGN KEY(updated_by) REFERENCES users(id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE invoice_profiles (
+ id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+ store_id BIGINT UNSIGNED NOT NULL,
+ country_code CHAR(2) NULL,
+ legal_name VARCHAR(190) NULL,
+ tax_number VARCHAR(100) NULL,
+ registered_address TEXT NULL,
+ invoice_prefix VARCHAR(24) NOT NULL DEFAULT 'INV',
+ next_invoice_number BIGINT UNSIGNED NOT NULL DEFAULT 1,
+ official_enabled TINYINT(1) NOT NULL DEFAULT 0,
+ tax_regime_reference VARCHAR(120) NULL,
+ updated_by BIGINT UNSIGNED NULL,
+ created_at TIMESTAMP NULL,
+ updated_at TIMESTAMP NULL,
+ PRIMARY KEY(id),
+ UNIQUE KEY invoice_profiles_store_unique(store_id),
+ CONSTRAINT invoice_profiles_store_fk FOREIGN KEY(store_id) REFERENCES stores(id) ON DELETE CASCADE,
+ CONSTRAINT invoice_profiles_updated_by_fk FOREIGN KEY(updated_by) REFERENCES users(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE sales_invoices (
+ id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+ store_id BIGINT UNSIGNED NOT NULL,
+ order_id BIGINT UNSIGNED NULL,
+ customer_id BIGINT UNSIGNED NULL,
+ document_type VARCHAR(20) NOT NULL,
+ status VARCHAR(20) NOT NULL DEFAULT 'draft',
+ invoice_number VARCHAR(60) NULL,
+ currency_code CHAR(3) NOT NULL,
+ buyer_name VARCHAR(190) NOT NULL,
+ buyer_email VARCHAR(190) NULL,
+ buyer_address TEXT NULL,
+ buyer_tax_number VARCHAR(100) NULL,
+ seller_legal_name VARCHAR(190) NULL,
+ seller_tax_number VARCHAR(100) NULL,
+ seller_country_code CHAR(2) NULL,
+ seller_address TEXT NULL,
+ subtotal DECIMAL(24,9) NOT NULL DEFAULT 0,
+ tax_total DECIMAL(24,9) NOT NULL DEFAULT 0,
+ grand_total DECIMAL(24,9) NOT NULL DEFAULT 0,
+ tax_status VARCHAR(30) NOT NULL DEFAULT 'not_configured',
+ issue_date DATE NULL,
+ due_date DATE NULL,
+ valid_until DATE NULL,
+ issued_at TIMESTAMP NULL,
+ created_by BIGINT UNSIGNED NULL,
+ issued_by BIGINT UNSIGNED NULL,
+ notes TEXT NULL,
+ void_reason TEXT NULL,
+ created_at TIMESTAMP NULL,
+ updated_at TIMESTAMP NULL,
+ PRIMARY KEY(id),
+ UNIQUE KEY sales_invoice_store_number_unique(store_id,invoice_number),
+ UNIQUE KEY sales_invoice_order_type_unique(store_id,order_id,document_type),
+ KEY sales_invoice_store_status_date_idx(store_id,status,issue_date),
+ KEY sales_invoice_customer_created_idx(customer_id,created_at),
+ CONSTRAINT sales_invoices_store_fk FOREIGN KEY(store_id) REFERENCES stores(id) ON DELETE RESTRICT,
+ CONSTRAINT sales_invoices_order_fk FOREIGN KEY(order_id) REFERENCES orders(id) ON DELETE RESTRICT,
+ CONSTRAINT sales_invoices_customer_fk FOREIGN KEY(customer_id) REFERENCES users(id) ON DELETE SET NULL,
+ CONSTRAINT sales_invoices_created_by_fk FOREIGN KEY(created_by) REFERENCES users(id) ON DELETE SET NULL,
+ CONSTRAINT sales_invoices_issued_by_fk FOREIGN KEY(issued_by) REFERENCES users(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE sales_invoice_lines (
+ id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+ sales_invoice_id BIGINT UNSIGNED NOT NULL,
+ order_item_id BIGINT UNSIGNED NULL,
+ description VARCHAR(190) NOT NULL,
+ sku VARCHAR(100) NULL,
+ quantity DECIMAL(14,3) NOT NULL,
+ unit_price DECIMAL(24,9) NOT NULL,
+ line_subtotal DECIMAL(24,9) NOT NULL,
+ tax_rate DECIMAL(12,6) NULL,
+ tax_amount DECIMAL(24,9) NOT NULL DEFAULT 0,
+ line_total DECIMAL(24,9) NOT NULL,
+ tax_code VARCHAR(80) NULL,
+ created_at TIMESTAMP NULL,
+ updated_at TIMESTAMP NULL,
+ PRIMARY KEY(id),
+ KEY sales_invoice_lines_invoice_id_index(sales_invoice_id),
+ CONSTRAINT sales_invoice_lines_invoice_fk FOREIGN KEY(sales_invoice_id) REFERENCES sales_invoices(id) ON DELETE CASCADE,
+ CONSTRAINT sales_invoice_lines_order_item_fk FOREIGN KEY(order_item_id) REFERENCES order_items(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 INSERT INTO migrations (migration, batch) VALUES
 ('2026_11_30_000001_create_users_table', 1),
 ('2026_11_30_000002_create_roles_table', 1),
@@ -1501,6 +1585,7 @@ INSERT INTO migrations (migration, batch) VALUES
 ('2026_12_01_000036_create_warehouse_cycle_count_tables', 1),
 ('2026_12_01_000037_create_procurement_and_receiving_tables', 1),
 ('2026_12_01_000038_add_weighted_average_inventory_valuation', 1),
-('2026_12_01_000039_create_inventory_account_mappings_table', 1);
+('2026_12_01_000039_create_inventory_account_mappings_table', 1),
+('2026_12_01_000040_create_sales_invoice_tables', 1);
 
 SET FOREIGN_KEY_CHECKS = 1;

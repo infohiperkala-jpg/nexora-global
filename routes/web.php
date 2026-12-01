@@ -62,6 +62,7 @@ Route::middleware('auth')->group(function (): void {
     Route::post('/account/tickets', [SupportTicketController::class, 'store'])->middleware('throttle:5,1')->name('account.tickets.store');
     Route::get('/account/tickets/{ticket}', [SupportTicketController::class, 'show'])->whereNumber('ticket')->name('account.tickets.show');
     Route::post('/account/tickets/{ticket}/reply', [SupportTicketController::class, 'reply'])->whereNumber('ticket')->middleware('throttle:10,1')->name('account.tickets.reply');
+    Route::post('/account/tickets/{ticket}/documents', [SupportTicketController::class, 'attachDocument'])->whereNumber('ticket')->middleware('throttle:5,1')->name('account.tickets.documents.store');
     Route::get('/account/documents/{document}/download', [DocumentArchiveController::class, 'customerDownload'])->whereNumber('document')->name('account.documents.download');
     Route::get('/cart', [CartController::class, 'index'])->name('cart.index');
     Route::post('/cart/items', [CartController::class, 'add'])->name('cart.items.add');

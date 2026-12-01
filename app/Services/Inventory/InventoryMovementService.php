@@ -55,8 +55,8 @@ final class InventoryMovementService
                 'quantity_change' => $change,
                 'quantity_before' => $before,
                 'quantity_after' => $targetQuantity,
-                'reference_type' => 'product',
-                'reference_id' => $locked->id,
+                'reference_type' => null,
+                'reference_id' => null,
                 'actor_user_id' => $actorId,
                 'note' => $note,
             ]);

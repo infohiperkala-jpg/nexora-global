@@ -1,6 +1,6 @@
 # NEXORA GLOBAL — Project checkpoint
 
-Current development checkpoint: **Phase 050 — interrupted release assembly recovery** (implementation committed; CI verification pending).
+Current development checkpoint: **Phase 050 — interrupted release assembly recovery** (CI verified).
 
 Repository: https://github.com/infohiperkala-jpg/nexora-global  
 Branch: `main`  
@@ -100,7 +100,7 @@ Phase 047 verification: application workflow run `46695699784` succeeded with 11
 - [x] Verify completed archives with the Phase 048 signed manifest and ZIP inspector; no extraction or activation.
 - [x] Add a browser upload interface with a 1 MiB default chunk size and configurable application limits.
 - [x] Add an hourly bounded Artisan command to expire stale upload sessions and delete their private chunks; cPanel scheduler cron still must be configured.
-- [ ] Add operational recovery for interrupted assembly sessions.
+- [x] Add operational recovery for interrupted assembly sessions.
 - [x] Verify PHP 8.3 application CI, including MySQL 8 migrations and phpMyAdmin SQL import: run `46705631216`, 132 tests / 612 assertions.
 - [x] Build and test the PHP 8.4 cPanel package: run `46705631444`, 132 tests / 612 assertions; artifact `15518132929`, 7,513,040 bytes, SHA-256 `28d1a9e850f5eee1126f2b359cb5673c96f2683e54dd3479f48bc6f32115fea6`, expires 2026-12-15.
 
@@ -109,11 +109,14 @@ The 2 GiB configured total size is an application ceiling only. It is not a guar
 
 Phase 049 verification: application workflow run `46705631216` succeeded with 132 tests / 612 assertions, including MySQL 8 migrations and phpMyAdmin SQL import. PHP 8.4 cPanel package workflow run `46705631444` succeeded with 132 tests / 612 assertions. Artifact `NEXORA-GLOBAL-cPanel-PHP84` ID `15518132929`, size 7,513,040 bytes, SHA-256 `28d1a9e850f5eee1126f2b359cb5673c96f2683e54dd3479f48bc6f32115fea6`, expires 2026-12-15. It is not installed on the live cPanel account. cPanel scheduler cron must be configured by the account owner for hourly expiry cleanup.\n
 
-## Phase 050 — interrupted release assembly recovery (implementation pending CI)
+## Phase 050 — interrupted release assembly recovery (CI verified)
 
 - [x] Serialize live archive assembly and recovery with a private per-upload filesystem lock; a live assembly cannot be reclassified as stale even if it runs longer than the recovery age threshold.
 - [x] Add bounded recovery for stale `assembling` sessions: verify exact archive size, whole-file SHA-256, trusted signed manifest and ZIP inventory before marking verified.
 - [x] Reject and clean up missing, truncated, hash-mismatched or invalid staged archives; preserve verified archives and their audit metadata.
 - [x] Skip active locks and state changes; schedule recovery every ten minutes with a 15-minute inactivity threshold.
 - [x] Add tests for successful recovery of a signed archive, rejection of a truncated archive and skipping an active assembly lock.
-- [ ] Verify PHP 8.3/MySQL 8/phpMyAdmin CI and PHP 8.4 cPanel package build. No extraction, installation, activation, backup or rollback is implemented.
+- [x] Verify PHP 8.3 CI, SQLite migrations, route registration, Blade compilation, PHPUnit (135 tests / 629 assertions), MySQL 8 migrations and phpMyAdmin SQL import: run `46710134191`.
+- [x] Build and test the PHP 8.4 cPanel package (135 tests / 629 assertions): run `46710134265`; artifact `15523165516`, 7,514,629 bytes, SHA-256 `1cd06673f1352864ff8e3f1f6d66ca4c75519f27a0f9f397086dbedcdd873d8c`, expires 2026-12-15.
+
+No extraction, installation, activation, backup or rollback is implemented. The cPanel scheduler cron must be configured by the account owner for both scheduled commands.

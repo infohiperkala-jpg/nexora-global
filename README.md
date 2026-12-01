@@ -166,3 +166,11 @@ Build and verify one bounded phase at a time. Do not treat this repository as pr
 - The first native module adds a hierarchical chart of accounts, fiscal years, accounting periods, journal headers and multi-currency journal lines with historical exchange-rate snapshots.
 - Journal posting is controlled by a dedicated service; only balanced base-currency journals in open periods may be posted. Draft and posted states are distinct.
 - See `docs/NATIVE_ACCOUNTING_CORE.md`. Super Admin can manage the chart of accounts, create fiscal years with monthly periods and enter multi-line draft journals at `/admin/accounting`; automatic FX conversion, approval routing and full financial reports are subsequent modules.
+
+
+## Native general ledger
+
+- The account-level general ledger is available at `/admin/accounting/general-ledger` from the accounting dashboard.
+- It reports opening balances, posted debit/credit activity, original transaction currency, stored base-currency snapshots, exchange rate and exact running balance with optional date filters.
+- Draft journals are excluded. The report uses decimal-string arithmetic and does not convert ledger amounts to floating point.
+- Party-based subsidiary ledgers, financial statements, approval/period closing and large-ledger pagination remain future work.

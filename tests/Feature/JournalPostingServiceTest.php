@@ -7,7 +7,7 @@ namespace Tests\\Feature;
 use App\\Models\\AccountingAccount;
 use App\\Models\\AccountingFiscalYear;
 use App\\Models\\AccountingJournal;
-use App\\Models\\AccountingPeriod;
+use App\\Models\\AccountingPeriod;\nuse App\\Models\\User;
 use App\\Services\\Accounting\\JournalPostingService;
 use Illuminate\\Foundation\\Testing\\RefreshDatabase;
 use RuntimeException;
@@ -38,7 +38,7 @@ class JournalPostingServiceTest extends TestCase
             'is_system' => false, 'is_active' => true,
         ]);
 
-        return [$year, $period, $debit, $credit];
+        $actor = User::query()->create(['name' => 'Accounting Admin', 'email' => 'accounting@example.test', 'password' => 'secret-password']);\n\n        return [$year, $period, $debit, $credit, $actor];
     }
 
     private function header(AccountingPeriod $period): array
@@ -52,19 +52,19 @@ class JournalPostingServiceTest extends TestCase
 
     public function test_balanced_draft_can_be_posted_once(): void
     {
-        [, $period, $debit, $credit] = $this->fixture();
+        [, $period, $debit, $credit, $actor] = $this->fixture();
         $service = app(JournalPostingService::class);
         $journal = $service->createDraft($this->header($period), [
             ['account_id' => $debit->id, 'currency_code' => 'USD', 'debit' => '100', 'credit' => '0', 'base_debit' => '100', 'base_credit' => '0', 'exchange_rate' => '1'],
             ['account_id' => $credit->id, 'currency_code' => 'USD', 'debit' => '0', 'credit' => '100', 'base_debit' => '0', 'base_credit' => '100', 'exchange_rate' => '1'],
         ]);
 
-        $posted = $service->post($journal, 1);
+        $posted = $service->post($journal, $actor->id);
         $this->assertSame('posted', $posted->status);
         $this->assertNotNull($posted->posted_at);
 
         $this->expectException(RuntimeException::class);
-        $service->post($posted, 1);
+        $service->post($posted, $actor->id);
     }
 
     public function test_unbalanced_base_currency_journal_cannot_be_posted(): void
@@ -77,7 +77,7 @@ class JournalPostingServiceTest extends TestCase
         ]);
 
         $this->expectException(RuntimeException::class);
-        $service->post($journal, 1);
+        $service->post($journal, $actor->id);
     }
 
     public function test_closed_period_rejects_new_draft(): void

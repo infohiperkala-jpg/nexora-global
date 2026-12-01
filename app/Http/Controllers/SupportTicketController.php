@@ -1,0 +1,69 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Controllers;
+
+use App\Models\SupportTicket;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+use Illuminate\View\View;
+
+class SupportTicketController extends Controller
+{
+    public function index(Request $request): View
+    {
+        return view('account.tickets.index', [
+            'tickets' => $request->user()->tickets()->latest('updated_at')->paginate(20),
+        ]);
+    }
+
+    public function store(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'subject' => ['required', 'string', 'max:190'],
+            'category' => ['required', 'string', 'max:60'],
+            'priority' => ['required', 'in:low,normal,high,urgent'],
+            'message' => ['required', 'string', 'min:5', 'max:10000'],
+        ]);
+
+        $ticket = DB::transaction(function () use ($request, $data): SupportTicket {
+            $ticket = SupportTicket::query()->create([
+                'ticket_number' => 'NX-TK-'.strtoupper(Str::random(10)),
+                'user_id' => $request->user()->id,
+                'subject' => $data['subject'],
+                'category' => $data['category'],
+                'priority' => $data['priority'],
+                'status' => 'open',
+                'last_reply_at' => now(),
+            ]);
+            $ticket->messages()->create(['sender_user_id' => $request->user()->id, 'body' => $data['message'], 'is_internal' => false]);
+            return $ticket;
+        }, 3);
+
+        return redirect()->route('account.tickets.show', $ticket)->with('status', 'Support ticket created.');
+    }
+
+    public function show(Request $request, SupportTicket $ticket): View
+    {
+        abort_unless((int) $ticket->user_id === (int) $request->user()->id, 404);
+        $ticket->load(['messages' => fn ($query) => $query->where('is_internal', false)->with('sender')->orderBy('created_at')]);
+        return view('account.tickets.show', compact('ticket'));
+    }
+
+    public function reply(Request $request, SupportTicket $ticket): RedirectResponse
+    {
+        abort_unless((int) $ticket->user_id === (int) $request->user()->id, 404);
+        abort_if(in_array($ticket->status, ['closed'], true), 422, 'This ticket is closed.');
+        $data = $request->validate(['message' => ['required', 'string', 'min:2', 'max:10000']]);
+        DB::transaction(function () use ($request, $ticket, $data): void {
+            $locked = SupportTicket::query()->lockForUpdate()->findOrFail($ticket->id);
+            abort_if($locked->status === 'closed', 422, 'This ticket is closed.');
+            $locked->messages()->create(['sender_user_id' => $request->user()->id, 'body' => $data['message'], 'is_internal' => false]);
+            $locked->forceFill(['status' => 'open', 'last_reply_at' => now(), 'resolved_at' => null, 'closed_at' => null])->save();
+        }, 3);
+        return back()->with('status', 'Reply sent.');
+    }
+}

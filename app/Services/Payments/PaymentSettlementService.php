@@ -9,6 +9,7 @@ use App\Models\LedgerTransaction;
 use App\Models\OrderStatusHistory;
 use App\Models\PaymentAttempt;
 use App\Models\PaymentWebhookEvent;
+use App\Services\VendorFulfillmentService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -16,7 +17,7 @@ use RuntimeException;
 
 class PaymentSettlementService
 {
-    public function settleVerifiedSuccess(PaymentAttempt $attempt, PaymentWebhookEvent $event, \\App\\Services\\VendorFulfillmentService $fulfillments): void
+    public function settleVerifiedSuccess(PaymentAttempt $attempt, PaymentWebhookEvent $event, VendorFulfillmentService $fulfillments): void
     {
         DB::transaction(function () use ($attempt, $event, $fulfillments): void {
             $lockedEvent = PaymentWebhookEvent::query()->whereKey($event->id)->lockForUpdate()->firstOrFail();

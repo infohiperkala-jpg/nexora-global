@@ -9,6 +9,7 @@ use App\Models\PaymentMethod;
 use App\Models\PaymentWebhookEvent;
 use App\Services\Payments\PaymentGatewayRegistry;
 use App\Services\Payments\PaymentSettlementService;
+use App\Services\VendorFulfillmentService;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -18,7 +19,7 @@ use Throwable;
 
 class PaymentWebhookController extends Controller
 {
-    public function handle(Request $request, PaymentMethod $paymentMethod, PaymentGatewayRegistry $gateways, PaymentSettlementService $settlement, \\App\\Services\\VendorFulfillmentService $fulfillments)
+    public function handle(Request $request, PaymentMethod $paymentMethod, PaymentGatewayRegistry $gateways, PaymentSettlementService $settlement, VendorFulfillmentService $fulfillments)
     {
         try {
             $gateway = $gateways->resolve($paymentMethod);

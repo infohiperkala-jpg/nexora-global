@@ -661,6 +661,52 @@ CREATE TABLE order_return_requests (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 
+CREATE TABLE refund_attempts (
+ id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+ order_return_request_id BIGINT UNSIGNED NOT NULL,
+ payment_attempt_id BIGINT UNSIGNED NOT NULL,
+ payment_method_id BIGINT UNSIGNED NOT NULL,
+ attempt_number VARCHAR(50) NOT NULL,
+ provider_reference VARCHAR(190) NULL,
+ status VARCHAR(32) NOT NULL DEFAULT 'created',
+ amount DECIMAL(24,9) NOT NULL,
+ currency_code CHAR(3) NOT NULL,
+ idempotency_key VARCHAR(64) NOT NULL,
+ failure_reason VARCHAR(500) NULL,
+ verified_at TIMESTAMP NULL,
+ accounted_at TIMESTAMP NULL,
+ created_at TIMESTAMP NULL,
+ updated_at TIMESTAMP NULL,
+ PRIMARY KEY (id),
+ UNIQUE KEY refund_attempts_attempt_number_unique (attempt_number),
+ UNIQUE KEY refund_return_idempotency_unique (order_return_request_id, idempotency_key),
+ UNIQUE KEY refund_method_reference_unique (payment_method_id, provider_reference),
+ KEY refund_attempts_return_status_index (order_return_request_id, status),
+ KEY refund_attempts_payment_status_index (payment_attempt_id, status),
+ CONSTRAINT refund_attempts_return_fk FOREIGN KEY (order_return_request_id) REFERENCES order_return_requests(id) ON DELETE RESTRICT,
+ CONSTRAINT refund_attempts_payment_fk FOREIGN KEY (payment_attempt_id) REFERENCES payment_attempts(id) ON DELETE RESTRICT,
+ CONSTRAINT refund_attempts_method_fk FOREIGN KEY (payment_method_id) REFERENCES payment_methods(id) ON DELETE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE refund_webhook_events (
+ id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+ payment_method_id BIGINT UNSIGNED NOT NULL,
+ refund_attempt_id BIGINT UNSIGNED NULL,
+ provider_event_id VARCHAR(190) NOT NULL,
+ event_type VARCHAR(100) NOT NULL,
+ processing_status VARCHAR(32) NOT NULL DEFAULT 'received',
+ payload_hash CHAR(64) NOT NULL,
+ failure_reason VARCHAR(500) NULL,
+ processed_at TIMESTAMP NULL,
+ created_at TIMESTAMP NULL,
+ updated_at TIMESTAMP NULL,
+ PRIMARY KEY (id),
+ UNIQUE KEY refund_webhook_method_event_unique (payment_method_id, provider_event_id),
+ KEY refund_webhook_status_created_index (processing_status, created_at),
+ CONSTRAINT refund_webhook_method_fk FOREIGN KEY (payment_method_id) REFERENCES payment_methods(id) ON DELETE RESTRICT,
+ CONSTRAINT refund_webhook_attempt_fk FOREIGN KEY (refund_attempt_id) REFERENCES refund_attempts(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE workflow_definitions (
  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
  code VARCHAR(80) NOT NULL,
@@ -794,6 +840,7 @@ INSERT INTO migrations (migration, batch) VALUES
 ('2026_11_30_000017_create_vendor_finance_tables', 1),
 ('2026_11_30_000018_create_vendor_fulfillments_table', 1),
 ('2026_11_30_000019_create_order_return_requests_table', 1),
-('2026_11_30_000020_create_workflow_engine_tables', 1);
+('2026_11_30_000020_create_workflow_engine_tables', 1),
+('2026_11_30_000021_create_refund_processing_tables', 1);
 
 SET FOREIGN_KEY_CHECKS = 1;

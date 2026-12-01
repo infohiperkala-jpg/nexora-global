@@ -38,3 +38,11 @@
 - Added SHA-256, uploader and payment-date metadata in the digital archive.
 - Added payment-level evidence links and isolated admin UI styling.
 - Supplier statement reconciliation remains a separate future phase. Verified in CI run 46680926574: 102 tests, 454 assertions, PHP lint, SQLite/MySQL migrations and phpMyAdmin SQL import.
+
+## Unreleased — 2026-12-01 — Phase 044
+
+- Added manual supplier statement records with period, currency and opening/closing balances.
+- Added exact matching of supplier invoice and payment lines using reference, date, currency and amount.
+- Prevented reusing posted invoices/payments across statements and added exact closing-balance proof.
+- Locked matched lines and completed statements; added admin UI, isolated CSS, tests and phpMyAdmin schema.
+- CSV/OFX/MT940 import, automated suggestions and discrepancy journals remain future work. CI verification pending.

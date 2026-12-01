@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-namespace App\\Services;
+namespace App\Services;
 
-use App\\Models\\Order;
-use App\\Models\\OrderItem;
-use App\\Models\\OrderReturnRequest;
-use App\\Models\\PlatformSetting;
-use App\\Models\\User;
-use Illuminate\\Support\\Facades\\DB;
-use Illuminate\\Support\\Str;
-use Illuminate\\Validation\\ValidationException;
+use App\Models\Order;
+use App\Models\OrderItem;
+use App\Models\OrderReturnRequest;
+use App\Models\PlatformSetting;
+use App\Models\User;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 class OrderReturnService
 {
@@ -118,7 +118,7 @@ class OrderReturnService
 
     private function quantityToMilli(string $value): int
     {
-        if (! preg_match('/^\\d+(?:\\.\\d{1,3})?$/', $value)) {
+        if (! preg_match('/^\d+(?:\.\d{1,3})?$/', $value)) {
             throw ValidationException::withMessages(['quantity' => 'Enter a valid quantity with up to three decimal places.']);
         }
         [$whole, $fraction] = array_pad(explode('.', $value, 2), 2, '');

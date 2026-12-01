@@ -80,8 +80,8 @@ class ReleaseDatabaseBackupService
                 try {
                     $databaseName = (string) $this->fetchColumn($pdo, 'SELECT DATABASE()');
                     $serverVersion = (string) $this->fetchColumn($pdo, 'SELECT VERSION()');
-                    if ($databaseName === '') {
-                        throw new RuntimeException('The active MySQL database name could not be resolved.');
+                    if ($databaseName === '' || preg_match('/^8\\./', $serverVersion) !== 1) {
+                        throw new RuntimeException('A MySQL 8 server and an active database are required for this snapshot.');
                     }
 
                     $unsupported = [

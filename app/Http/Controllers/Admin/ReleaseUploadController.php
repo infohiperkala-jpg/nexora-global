@@ -14,6 +14,7 @@ use App\Services\Releases\ReleaseUpdatePlanService;
 use App\Services\Releases\ReleaseBackupService;
 use App\Services\Releases\ReleaseBackupDownloadService;
 use App\Services\Releases\ReleaseDatabaseBackupService;
+use App\Services\Releases\ReleaseBackupPairVerificationService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use InvalidArgumentException;
@@ -178,6 +179,29 @@ class ReleaseUploadController extends Controller
         } catch (RuntimeException $exception) {
             return response()->json(['message' => $exception->getMessage()], 409);
         }
+    }
+
+    public function verifyBackupPair(string $plan, Request $request, ReleaseBackupPairVerificationService $verifier): JsonResponse
+    {
+        try {
+            $record = $verifier->verify($plan, $request->user());
+        } catch (RuntimeException $exception) {
+            return response()->json(['message' => $exception->getMessage()], 409);
+        }
+
+        return response()->json([
+            'verification_id' => $record->verification_uuid,
+            'status' => 'verified',
+            'release_id' => $record->release_id,
+            'version' => $record->release_version,
+            'file_archive_sha256' => $record->file_archive_sha256,
+            'database_archive_sha256' => $record->database_archive_sha256,
+            'database_content_sha256' => $record->database_content_sha256,
+            'verification_sha256' => $record->verification_sha256,
+            'verified_at' => $record->verified_at->toIso8601String(),
+            'live_files_changed' => false,
+            'database_restored' => false,
+        ]);
     }
 
     public function createDatabaseBackup(string $plan, Request $request, ReleaseDatabaseBackupService $backups): JsonResponse

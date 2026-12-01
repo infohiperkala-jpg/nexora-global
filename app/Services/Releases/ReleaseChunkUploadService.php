@@ -113,8 +113,15 @@ class ReleaseChunkUploadService
     public function complete(string $uuid, ReleaseArchiveInspector $inspector): ReleaseUpload
     {
         $directory = "release-staging/{$uuid}";
+        $absoluteDirectory = Storage::disk('local')->path($directory);
+        if (is_link($absoluteDirectory)) {
+            throw new RuntimeException('The private release staging directory cannot be a symbolic link.');
+        }
         Storage::disk('local')->makeDirectory($directory);
         $lockPath = Storage::disk('local')->path("{$directory}/assembly.lock");
+        if (is_link($lockPath)) {
+            throw new RuntimeException('The private release assembly lock cannot be a symbolic link.');
+        }
         $lock = fopen($lockPath, 'c+b');
         if ($lock === false) {
             throw new RuntimeException('Unable to open the private release assembly lock.');
@@ -270,6 +277,18 @@ class ReleaseChunkUploadService
                 Storage::disk('local')->makeDirectory($directory);
             }
             $lockPath = Storage::disk('local')->path("{$directory}/assembly.lock");
+            if (is_link($lockPath)) {
+                $rejected = DB::transaction(function () use ($uuid): bool {
+                    $record = ReleaseUpload::query()->where('upload_uuid', $uuid)->lockForUpdate()->first();
+                    if (! $record || $record->status !== 'assembling') {
+                        return false;
+                    }
+                    $record->update(['status' => 'rejected']);
+                    return true;
+                });
+                $result[$rejected ? 'rejected' : 'skipped']++;
+                continue;
+            }
             $lock = @fopen($lockPath, 'c+b');
             if ($lock === false) {
                 $result['skipped']++;

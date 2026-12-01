@@ -21,9 +21,10 @@ From the Super Admin version-updater page:
 
 1. Open the same release preflight plan that was revalidated immediately before backup.
 2. Confirm its status is `fully_backed_up`.
-3. Download the file backup and database backup using their respective download controls.
-4. Save both files outside the cPanel account, in a trusted location with restricted access.
-5. Record the plan ID, release ID/version, download date, file-backup SHA-256, database archive SHA-256 and database content SHA-256. Keep this record separate from the hosting account.
+3. Use **Verify backup pair** and wait for the immutable verification record to be created successfully. This confirms integrity and linkage of the two on-host archives; it does not restore either archive.
+4. Download the file backup and database backup using their respective download controls.
+5. Save both files outside the cPanel account, in a trusted location with restricted access.
+6. Record the plan ID, release ID/version, verification ID, download date, file-backup SHA-256, database archive SHA-256 and database content SHA-256. Keep this record separate from the hosting account.
 
 The application checks the private storage path, expected byte count and archive SHA-256 before streaming each download. That protects the download from a changed/missing on-host file; it does not replace independent verification after transfer.
 

@@ -24,7 +24,9 @@ class PaymentWebhookController extends Controller
             $gateway = $gateways->resolve($paymentMethod);
             $verified = $gateway->verifyWebhook($request, $paymentMethod);
             if (! is_array($verified) || ! isset($verified['event_id'], $verified['event_type'], $verified['provider_reference'], $verified['status'], $verified['amount'], $verified['currency_code']) ||
-                ! is_string($verified['event_id']) || $verified['event_id'] === '' || strlen($verified['event_id']) > 190) {
+                ! is_string($verified['event_id']) || $verified['event_id'] === '' || strlen($verified['event_id']) > 190 ||
+                ! is_string($verified['event_type']) || ! is_string($verified['provider_reference']) ||
+                ! is_string($verified['status']) || ! is_string($verified['amount']) || ! is_string($verified['currency_code'])) {
                 return response()->json(['accepted' => false], 400);
             }
             if (! in_array($verified['status'], ['succeeded', 'failed', 'cancelled'], true)) {
@@ -76,7 +78,7 @@ class PaymentWebhookController extends Controller
 
             return response()->json(['accepted' => true]);
         } catch (Throwable $exception) {
-            report($exception);
+            logger()->warning('Payment webhook rejected.', ['payment_method_id' => $paymentMethod->id, 'exception_class' => $exception::class]);
             return response()->json(['accepted' => false], 400);
         }
     }

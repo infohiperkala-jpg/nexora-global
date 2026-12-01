@@ -48,7 +48,7 @@ return new class extends Migration
             $table->foreignId('matched_by')->nullable()->constrained('users')->nullOnDelete();
             $table->timestamp('matched_at')->nullable();
             $table->timestamps();
-            $table->index(['bank_reconciliation_id', 'transaction_date']);
+            $table->index(['bank_reconciliation_id', 'transaction_date'], 'bank_statement_lines_reconciliation_date_idx');
         });
     }
 

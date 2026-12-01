@@ -16,7 +16,12 @@ use Illuminate\Validation\Rules\Password;
 
 class RegisteredUserController extends Controller
 {
-    public function store(Request $request): JsonResponse
+    public function create(): View
+    {
+        return view('auth.register');
+    }
+
+    public function store(Request $request): JsonResponse|RedirectResponse
     {
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:160'],
@@ -58,6 +63,10 @@ class RegisteredUserController extends Controller
                 Storage::disk('local')->delete($path);
             }
             throw $exception;
+        }
+
+        if (! $request->expectsJson()) {
+            return redirect()->route('login')->with('status', 'Account created. Please verify your email before using restricted account features.');
         }
 
         return response()->json([

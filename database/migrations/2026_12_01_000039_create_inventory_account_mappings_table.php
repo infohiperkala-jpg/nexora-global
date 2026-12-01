@@ -18,7 +18,7 @@ return new class extends Migration
             $table->foreignId('created_by')->nullable()->constrained('users')->nullOnDelete();
             $table->foreignId('updated_by')->nullable()->constrained('users')->nullOnDelete();
             $table->timestamps();
-            $table->index(['inventory_account_id', 'grni_account_id']);
+            $table->index(['inventory_account_id', 'grni_account_id'], 'inv_acct_map_accounts_idx');
         });
     }
 

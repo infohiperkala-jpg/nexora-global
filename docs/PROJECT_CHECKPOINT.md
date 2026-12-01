@@ -213,7 +213,7 @@ This is a file-only recovery snapshot, not a complete system backup. It does not
 This is a logical MySQL dump, not a physical database image. It supports only InnoDB base tables and stops if views, triggers, routines or events exist. It does not include user-uploaded files, private media storage, secrets outside the database, hosting account configuration or external provider state. Restore rehearsal and automatic restoration are not implemented. No live file, database row or release is modified by this backup workflow.
 
 
-## Phase 056 — MySQL snapshot, restore rehearsal and off-host download (CI pending)
+## Phase 056 — MySQL snapshot, restore rehearsal and off-host download (CI verified)
 
 - [x] Add a private MySQL 8 logical snapshot using PDO streaming and gzip; require InnoDB and REPEATABLE READ, and fail closed for views, triggers, routines, events, generated/invisible columns, unsupported engines, and configured size/table/row limits.
 - [x] Verify compressed archive SHA-256 and decompressed SQL content SHA-256; persist table/row counts and a snapshot manifest.
@@ -221,6 +221,7 @@ This is a logical MySQL dump, not a physical database image. It supports only In
 - [x] Add a MySQL integration test that restores the logical dump into a newly created empty database and checks restored table count and a known user row.
 - [x] Add authenticated, creator-owned, rate-limited file/database backup download routes. Recheck private path, byte count and archive SHA-256 before download.
 - [x] Add browser download controls so the operator can copy verified archives off-host.
-- [ ] Verify current PHP 8.3/MySQL 8 CI, phpMyAdmin SQL import, and PHP 8.4 cPanel artifact.
+- [x] PHP 8.3 CI: 154 tests / 770 assertions (1 skipped), MySQL 8 migrations and phpMyAdmin SQL import; MySQL logical restore rehearsal: 1 test / 16 assertions. Run `46724914624`.
+- [x] PHP 8.4 cPanel package: run `46724914681`, artifact `15527349379`, 7,552,077 bytes, SHA-256 `eb8a9569f2f6cf32e4c2de9e542e3bd38abf9150933c27a1979e968f46f95fe6`, expires 2026-12-15.
 
 The logical snapshot includes application database base tables only. It rejects unsupported database objects instead of silently omitting them. It does not include user-uploaded/private media files, hosting account configuration, secrets outside the app database, or external provider state. A successful CI restore rehearsal is not a production restore rehearsal. The operator must download the archives to a separate trusted location; same-host private storage alone is not disaster recovery. No live application files are replaced, no migrations are executed, and activation/rollback remain disabled.

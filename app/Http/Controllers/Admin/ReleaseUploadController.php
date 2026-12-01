@@ -8,6 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Models\ReleaseUpload;
 use App\Services\Releases\ReleaseArchiveInspector;
 use App\Services\Releases\ReleaseChunkUploadService;
+use App\Services\Releases\ReleaseArchiveExtractor;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use InvalidArgumentException;
@@ -94,6 +95,26 @@ class ReleaseUploadController extends Controller
             'version' => $record->verified_manifest['version'] ?? null,
             'release_id' => $record->verified_manifest['release_id'] ?? null,
             'verified_at' => $record->verified_at?->toIso8601String(),
+        ]);
+    }
+
+    public function extract(string $upload, Request $request, ReleaseArchiveExtractor $extractor): JsonResponse
+    {
+        $this->assertOwner($upload, $request);
+
+        try {
+            $record = $extractor->extract($upload);
+        } catch (InvalidArgumentException $exception) {
+            return response()->json(['message' => $exception->getMessage()], 422);
+        }
+
+        return response()->json([
+            'upload_id' => $record->upload_uuid,
+            'status' => $record->status,
+            'version' => $record->verified_manifest['version'] ?? null,
+            'extraction_path' => $record->extraction_path,
+            'extracted_at' => $record->extracted_at?->toIso8601String(),
+            'activated' => false,
         ]);
     }
 

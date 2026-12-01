@@ -148,7 +148,7 @@ class CartCheckoutTest extends TestCase
     }
 
 
-    public function test_warehouse_stock_is_reserved_at_checkout_released_on_cancellation_and_consumed_on_shipment(): void
+    public function test_warehouse_stock_is_reserved_at_checkout_and_consumed_on_shipment(): void
     {
         [$buyer, $product] = $this->createMarketplaceFixture();
         $warehouse = \App\Models\Warehouse::query()->create([
@@ -206,7 +206,7 @@ class CartCheckoutTest extends TestCase
         $this->actingAs($buyer)->post(route('cart.items.add'), [
             'product_id' => $product->id, 'currency' => 'USD', 'quantity' => 2,
         ])->assertRedirect();
-        $orderResponse = $this->post(route('cart.checkout'), ['idempotency_key' => (string) Str::uuid()]);
+        $this->post(route('cart.checkout'), ['idempotency_key' => (string) Str::uuid()])->assertRedirect();
         $order = Order::query()->firstOrFail();
         $this->assertSame(2, (int) $stock->fresh()->reserved_quantity);
 

@@ -110,3 +110,18 @@ Do not implement fake integrations, fake balances, simulated successful payments
 - [ ] Cash/bank, receivables, payables, inventory valuation, fixed assets, tax, cost centers, projects and payroll subledgers.
 
 **Acceptance:** posted journals are immutable, source-idempotent, balanced in base currency, and cannot be posted into a closed period. The native engine remains independent of all external accounting products.
+
+
+## Phase 11 — Digital archive and customer 360
+- [x] Private digital archive records with checksum, categories, dates, uploader and visibility metadata.
+- [x] Customer-owned folder records and private file storage outside the public web root.
+- [x] Registration endpoint supports optional identity/registration document uploads.
+- [x] Admin archive attachments for customer, order, payment attempt, return request, vendor profile, vendor withdrawal and accounting journal records.
+- [x] Secure customer-shared document list/download with owner checks; private files remain staff-only.
+- [x] Global archive search and record-level document panels.
+- [x] Customer 360 directory/profile aggregates existing orders, payments, returns, vendor activity, withdrawals and documents; admin order detail opens from the customer profile.
+- [x] Customer/vendor party dimensions on native journal lines and posted-only subsidiary ledger reports.
+- [~] Separate CSS files for dashboard, accounting, customer and archive modules; remaining legacy module views will be extracted incrementally.
+- [ ] Loan/credit/installment and support-ticket modules, CRM case timeline, customer self-service upload after registration, OCR/antivirus, versioning, legal hold and granular staff permissions.
+
+**Acceptance:** private files are never served from public uploads; registration and customer download boundaries have feature tests; journal party dimensions are validated and reported from posted entries only.

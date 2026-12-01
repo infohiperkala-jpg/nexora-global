@@ -46,7 +46,7 @@ class DocumentArchiveController extends Controller
         $entity = $resolver->resolve($data['documentable_type'], (int) $data['documentable_id']);
         if (! empty($data['folder_id'])) {
             $folder = DocumentFolder::query()->findOrFail($data['folder_id']);
-            abort_unless($folder->owner_user_id === $entity['owner_user_id'], 422, 'Folder owner does not match the record owner.');
+            abort_unless(($folder->owner_user_id === null ? null : (int) $folder->owner_user_id) === $entity['owner_user_id'], 422, 'Folder owner does not match the record owner.');
         }
         $file = $request->file('file');
         $path = $file->store('documents/'.date('Y/m'), 'local');

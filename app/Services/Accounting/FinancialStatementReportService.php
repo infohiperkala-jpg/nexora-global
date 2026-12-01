@@ -102,7 +102,8 @@ final class FinancialStatementReportService
             'assets' => $assets,
             'liabilities' => $liabilities,
             'equity' => $equity,
-            'currentEarnings' => $cumulativeNetIncome,\n            'periodNetIncome' => $netIncome,
+            'currentEarnings' => $cumulativeNetIncome,
+            'periodNetIncome' => $netIncome,
             'equityIncludingCurrentEarnings' => $equityIncludingCurrentEarnings,
             'balanceSheetDifference' => $this->signedSubtract($assets, $this->signedAdd($liabilities, $equityIncludingCurrentEarnings)),
         ];

@@ -12,6 +12,8 @@ use App\Models\PurchaseOrderLine;
 use App\Models\PurchaseReceipt;
 use App\Models\PlatformCurrency;
 use App\Models\Supplier;
+use App\Models\SupplierInvoice;
+use App\Services\Accounting\SupplierInvoiceMatchingService;
 use App\Models\Warehouse;
 use App\Services\Inventory\PurchaseReceivingService;
 use Illuminate\Http\RedirectResponse;
@@ -33,6 +35,7 @@ class PurchaseReceivingController extends Controller
             'warehouses' => Warehouse::query()->where('store_id', $store->id)->where('is_active', true)->orderByDesc('is_default')->get(),
             'orders' => PurchaseOrder::query()->where('store_id', $store->id)->with('supplier', 'lines.product', 'lines.variant')->latest()->limit(50)->get(),
             'receipts' => PurchaseReceipt::query()->where('store_id', $store->id)->with('purchaseOrder.supplier', 'warehouse', 'lines.purchaseOrderLine.product')->latest()->limit(50)->get(),
+            'supplierInvoices' => SupplierInvoice::query()->where('store_id', $store->id)->with('supplier','purchaseOrder','lines.purchaseOrderLine.product')->latest()->limit(50)->get(),
         ]);
     }
 
@@ -138,6 +141,33 @@ class PurchaseReceivingController extends Controller
             }
         },3);
         return back()->with('status','Goods receipt draft created. Post it to update warehouse and product stock.');
+    }
+
+    public function storeSupplierInvoice(Request $request, SupplierInvoiceMatchingService $service): RedirectResponse
+    {
+        $store = $this->approvedStore($request);
+        $data = $request->validate([
+            'purchase_order_id' => ['required','integer',Rule::exists('purchase_orders','id')->where('store_id',$store->id)],
+            'supplier_invoice_number' => ['required','string','max:80'],
+            'invoice_date' => ['required','date'],
+            'due_date' => ['nullable','date','after_or_equal:invoice_date'],
+            'exchange_rate_to_base' => ['required','numeric','gt:0','decimal:0,12'],
+            'lines' => ['required','array','min:1','max:100'],
+            'lines.*.purchase_order_line_id' => ['required','integer','exists:purchase_order_lines,id'],
+            'lines.*.invoiced_quantity' => ['required','integer','min:1'],
+            'lines.*.unit_cost' => ['required','numeric','gt:0','decimal:0,9'],
+        ]);
+        $order = PurchaseOrder::query()->where('store_id',$store->id)->findOrFail($data['purchase_order_id']);
+        $service->createDraft([
+            'purchase_order_id' => $order->id,
+            'supplier_invoice_number' => $data['supplier_invoice_number'],
+            'currency_code' => $order->currency_code,
+            'invoice_date' => $data['invoice_date'],
+            'due_date' => $data['due_date'] ?? null,
+            'exchange_rate_to_base' => $data['exchange_rate_to_base'],
+        ], $data['lines'], (int) $request->user()->id);
+
+        return back()->with('status','Supplier invoice draft submitted for admin matching and accounting review.');
     }
 
     public function postReceipt(Request $request, PurchaseReceipt $receipt, PurchaseReceivingService $service): RedirectResponse

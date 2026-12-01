@@ -13,6 +13,7 @@ use App\Services\Releases\ReleaseDatabaseBackupService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use PDO;
 use Tests\TestCase as BaseTestCase;
 
 class ReleaseDatabaseBackupMySqlTest extends BaseTestCase
@@ -129,7 +130,41 @@ class ReleaseDatabaseBackupMySqlTest extends BaseTestCase
         self::assertSame($backup->content_sha256, hash('sha256', $content));
         self::assertStringContainsString('CREATE TABLE '.chr(96).'users'.chr(96), $content);
         self::assertStringContainsString($this->user->email, $content);
+        $this->assertLogicalDumpRestoresIntoAnEmptyDatabase($content, $backup->table_count, $this->user->email);
         self::assertSame($backup->backup_uuid, app(ReleaseDatabaseBackupService::class)->create($plan->plan_uuid, $this->user)->backup_uuid);
         self::assertDatabaseCount('release_database_backups', 1);
     }
+
+    private function assertLogicalDumpRestoresIntoAnEmptyDatabase(string $sql, int $expectedTables, string $email): void
+    {
+        $connection = config('database.connections.mysql');
+        $database = 'nexora_restore_'.bin2hex(random_bytes(6));
+        $admin = DB::connection()->getPdo();
+        $admin->exec('CREATE DATABASE '.$this->quoteIdentifier($database).' CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci');
+
+        try {
+            $dsn = 'mysql:host='.$connection['host'].';port='.$connection['port'].';dbname='.$database.';charset=utf8mb4';
+            $restore = new PDO($dsn, $connection['username'], $connection['password'], [
+                PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+                PDO::MYSQL_ATTR_MULTI_STATEMENTS => true,
+            ]);
+            $restore->exec($sql);
+            $tables = $restore->query('SHOW TABLES')->fetchAll(PDO::FETCH_COLUMN);
+            self::assertCount($expectedTables, $tables);
+            $query = $restore->prepare('SELECT COUNT(*) FROM users WHERE email = ?');
+            $query->execute([$email]);
+            self::assertSame(1, (int) $query->fetchColumn());
+            $query->closeCursor();
+        } finally {
+            $admin->exec('DROP DATABASE '.$this->quoteIdentifier($database));
+        }
+    }
+
+    private function quoteIdentifier(string $identifier): string
+    {
+        $tick = chr(96);
+        return $tick.str_replace($tick, $tick.$tick, $identifier).$tick;
+    }
+
+
 }

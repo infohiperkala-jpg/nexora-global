@@ -259,6 +259,35 @@ class AccountingController extends Controller
     }
 
 
+    public function cashFlow(Request $request, CashFlowReportService $reports): View
+    {
+        $data = $request->validate([
+            'from' => ['required', 'date'],
+            'to' => ['required', 'date', 'after_or_equal:from'],
+        ]);
+
+        return view('admin.accounting.cash-flow', $reports->build($data['from'], $data['to']));
+    }
+
+    public function storeCashFlowMapping(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'account_id' => ['required', 'integer', 'exists:accounting_accounts,id'],
+            'cash_flow_role' => ['required', Rule::in(['cash', 'operating', 'investing', 'financing', 'excluded'])],
+        ]);
+        $account = AccountingAccount::query()->where('allows_posting', true)->findOrFail((int) $data['account_id']);
+        if ($data['cash_flow_role'] === 'cash' && $account->account_class !== 'asset') {
+            abort(422, 'Only asset accounts can be mapped as cash or cash equivalents.');
+        }
+
+        DB::table('accounting_cash_flow_mappings')->updateOrInsert(
+            ['account_id' => $account->id],
+            ['cash_flow_role' => $data['cash_flow_role'], 'updated_by' => (int) $request->user()->id, 'updated_at' => now(), 'created_at' => now()]
+        );
+
+        return back()->with('status', 'Cash-flow account mapping saved.');
+    }
+
     public function financialStatements(Request $request, FinancialStatementReportService $reports): View
     {
         $data = $request->validate([

@@ -1319,6 +1319,27 @@ CREATE TABLE order_item_warehouse_allocations (
  CONSTRAINT order_item_warehouse_warehouse_fk FOREIGN KEY(warehouse_id) REFERENCES warehouses(id) ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE warehouse_cycle_counts (
+ id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT, store_id BIGINT UNSIGNED NOT NULL, warehouse_id BIGINT UNSIGNED NOT NULL,
+ reference VARCHAR(50) NOT NULL, status VARCHAR(20) NOT NULL DEFAULT 'draft', note TEXT NULL, created_by BIGINT UNSIGNED NULL,
+ completed_by BIGINT UNSIGNED NULL, completed_at TIMESTAMP NULL, created_at TIMESTAMP NULL, updated_at TIMESTAMP NULL,
+ PRIMARY KEY(id), UNIQUE KEY warehouse_cycle_counts_store_reference_unique(store_id,reference), KEY warehouse_cycle_counts_store_status_idx(store_id,status,created_at),
+ CONSTRAINT warehouse_cycle_counts_store_fk FOREIGN KEY(store_id) REFERENCES stores(id) ON DELETE CASCADE,
+ CONSTRAINT warehouse_cycle_counts_warehouse_fk FOREIGN KEY(warehouse_id) REFERENCES warehouses(id) ON DELETE RESTRICT,
+ CONSTRAINT warehouse_cycle_counts_created_by_fk FOREIGN KEY(created_by) REFERENCES users(id) ON DELETE SET NULL,
+ CONSTRAINT warehouse_cycle_counts_completed_by_fk FOREIGN KEY(completed_by) REFERENCES users(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE warehouse_cycle_count_lines (
+ id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT, cycle_count_id BIGINT UNSIGNED NOT NULL, product_id BIGINT UNSIGNED NOT NULL,
+ product_variant_id BIGINT UNSIGNED NULL, stock_key VARCHAR(100) NOT NULL, expected_quantity BIGINT UNSIGNED NOT NULL,
+ counted_quantity BIGINT UNSIGNED NOT NULL, variance BIGINT NOT NULL DEFAULT 0, created_at TIMESTAMP NULL, updated_at TIMESTAMP NULL,
+ PRIMARY KEY(id), UNIQUE KEY warehouse_cycle_count_line_stock_unique(cycle_count_id,stock_key), KEY warehouse_cycle_count_lines_product_idx(product_id,product_variant_id),
+ CONSTRAINT warehouse_cycle_count_lines_count_fk FOREIGN KEY(cycle_count_id) REFERENCES warehouse_cycle_counts(id) ON DELETE CASCADE,
+ CONSTRAINT warehouse_cycle_count_lines_product_fk FOREIGN KEY(product_id) REFERENCES products(id) ON DELETE RESTRICT,
+ CONSTRAINT warehouse_cycle_count_lines_variant_fk FOREIGN KEY(product_variant_id) REFERENCES product_variants(id) ON DELETE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 INSERT INTO migrations (migration, batch) VALUES
 ('2026_11_30_000001_create_users_table', 1),
 ('2026_11_30_000002_create_roles_table', 1),
@@ -1353,6 +1374,7 @@ INSERT INTO migrations (migration, batch) VALUES
 ('2026_12_01_000032_create_inventory_movements_table', 1),
 ('2026_12_01_000033_create_product_variants_table', 1),
 ('2026_12_01_000034_create_multi_warehouse_inventory_tables', 1),
-('2026_12_01_000035_add_order_warehouse_reservations', 1);
+('2026_12_01_000035_add_order_warehouse_reservations', 1),
+('2026_12_01_000036_create_warehouse_cycle_count_tables', 1);
 
 SET FOREIGN_KEY_CHECKS = 1;

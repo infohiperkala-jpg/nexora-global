@@ -8,7 +8,7 @@ Migration: `2026_12_01_000025_create_digital_archive_and_accounting_parties`.
 - `document_folders` provides customer-owned folder structure and parent-folder support. The current admin customer profile can create private folders and file documents into them.
 - Files use Laravel's `local` disk, whose configured root is `storage/app/private`; they are not published under `public/uploads` and are served only through authenticated download routes.
 - Accepted file formats are PDF, JPG/JPEG, PNG, WebP, DOC/DOCX, XLS/XLSX, CSV and TXT, maximum 20 MB per file. SVG and executable files are not accepted.
-- The registration endpoint accepts up to five optional `documents[]` uploads. They are saved as registration records in the new customer's digital file; a failed DB operation removes uploaded files.
+- The browser registration page at `/register` accepts up to five optional `documents[]` uploads and the JSON registration endpoint retains the same capability. They are saved as registration records in the new customer's digital file; a failed DB operation removes uploaded files.
 - Admin users can attach files to customer profiles, orders, payment attempts, return requests, support tickets, vendor profiles, vendor withdrawal requests and native accounting journals. The accounting journal attachment panel is intended for bank deposit/withdrawal slips, receipts, invoices and supporting evidence.
 - Customer-shared files are downloadable by the owning customer only. Private files are staff-only. Admin archive search is available at `/admin/documents`; customer-facing shared documents are listed at `/account/documents`.
 - A SHA-256 checksum is stored for traceability. This is not a digital signature or proof of authenticity.
@@ -17,7 +17,8 @@ Migration: `2026_12_01_000025_create_digital_archive_and_accounting_parties`.
 
 - Admin customer directory: `/admin/customers`.
 - Customer file: `/admin/customers/{customer}`.
-- Existing linked information is consolidated: profile and roles, orders/items, payment attempts, return requests/refund attempts, vendor profile/stores, vendor withdrawals, vendor operational ledger entries and attached documents.
+- Existing linked information is consolidated: profile and roles, orders/items, payment attempts, return requests/refund attempts, support tickets, credit applications/contracts/installments/transactions, vendor profile/stores, vendor withdrawals, vendor operational ledger entries and attached documents.
+- The profile now provides one unified document register across the customer's own registration files and documents attached to each related order, payment, return, ticket, credit application/contract/transaction, vendor profile and withdrawal. Each item retains its original record link and secure download route.
 - Order links open an administrator order detail page containing order items, status history, fulfillments, payment attempts, returns and record-level archive panels.
 - The customer profile links to the native customer subsidiary ledger; vendor accounts also link to a vendor subsidiary ledger.
 - Journal lines now support an optional party dimension: `customer` uses a user ID and `vendor` uses a vendor profile ID. The journal service validates both the type and record existence. Subsidiary reports reuse exact-decimal general-ledger calculations and include posted entries only.
@@ -28,6 +29,8 @@ Migration: `2026_12_01_000025_create_digital_archive_and_accounting_parties`.
 - Admin dashboard: `public/css/admin/dashboard.css`
 - Accounting and ledger screens: `public/css/admin/accounting.css`
 - Customer 360: `public/css/admin/customers.css`
+- Sign-in: `public/css/auth/login.css`
+- Registration: `public/css/auth/register.css`
 - Digital archive panels: `public/css/admin/digital-archive.css`
 
 New modules should add their own stylesheet under `public/css/admin/{module}.css` (or the matching vendor/storefront area) rather than growing a shared global stylesheet. This phase extracts the dashboard and accounting screens and gives customer/archive screens independent styles; remaining legacy views will be migrated module-by-module.

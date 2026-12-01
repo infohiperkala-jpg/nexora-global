@@ -24,6 +24,16 @@ final class SupplierInvoicePaymentService
             if ($invoice->status !== 'posted') {
                 throw ValidationException::withMessages(['supplier_invoice_id' => 'فقط فاکتور ثبت‌شده در حساب پرداختنی قابل پرداخت است.']);
             }
+            $existingPayment = SupplierInvoicePayment::query()->where('supplier_invoice_id', $invoice->id)->where('payment_reference', trim($data['payment_reference']))->first();
+            if ($existingPayment) {
+                $sameRequest = DecimalAmount::compare((string) $existingPayment->amount, (string) $data['amount'], 9) === 0
+                    && (int) $existingPayment->bank_account_id === (int) $data['bank_account_id']
+                    && $existingPayment->payment_date->toDateString() === $data['payment_date'];
+                if ($sameRequest && $existingPayment->status === 'posted') {
+                    return $existingPayment->fresh(['invoice','bankAccount','journal']);
+                }
+                throw ValidationException::withMessages(['payment_reference' => 'این مرجع پرداخت قبلاً برای این فاکتور استفاده شده است.']);
+            }
             $amount = DecimalAmount::normalize((string) $data['amount'], 9);
             if (DecimalAmount::compare($amount, '0') <= 0) {
                 throw ValidationException::withMessages(['amount' => 'مبلغ پرداخت باید مثبت باشد.']);

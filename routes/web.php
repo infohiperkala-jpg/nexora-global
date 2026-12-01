@@ -168,6 +168,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:super-admin'])
     Route::post('/supplier-payments/{payment}/remittance', [SupplierInvoicePaymentController::class, 'uploadRemittance'])->whereNumber('payment')->middleware('throttle:10,1')->name('supplier-payments.remittance.store');
     Route::get('/supplier-statements', [SupplierStatementController::class, 'index'])->name('supplier-statements.index');
     Route::post('/supplier-statements', [SupplierStatementController::class, 'store'])->middleware('throttle:10,1')->name('supplier-statements.store');
+    Route::post('/supplier-statements/import-csv', [SupplierStatementController::class, 'importCsv'])->middleware('throttle:5,1')->name('supplier-statements.import-csv');
     Route::post('/supplier-statements/{statement}/lines', [SupplierStatementController::class, 'addLine'])->whereNumber('statement')->name('supplier-statements.lines.store');
     Route::post('/supplier-statement-lines/{line}/match', [SupplierStatementController::class, 'matchLine'])->whereNumber('line')->name('supplier-statement-lines.match');
     Route::post('/supplier-statements/{statement}/complete', [SupplierStatementController::class, 'complete'])->whereNumber('statement')->name('supplier-statements.complete');

@@ -96,6 +96,7 @@ final class GeneralLedgerReportService
         $scale = 9;
         $a = str_replace('.', '', DecimalAmount::normalize($left, $scale));
         $b = str_replace('.', '', DecimalAmount::normalize($right, $scale));
+        $b = str_pad($b, strlen($a), '0', STR_PAD_LEFT);
         $borrow = 0;
         $result = '';
         for ($i = strlen($a) - 1; $i >= 0; $i--) {

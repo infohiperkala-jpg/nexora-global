@@ -174,11 +174,12 @@ Live deletion execution remains disabled until a separately reviewed backup, rol
 - [x] Expose Super Admin create/revalidate endpoints and the updater preflight button.
 - [x] Mirror the plan table in the phpMyAdmin SQL installer.
 - [x] Add tests for persisted snapshots, successful revalidation, changed live preview and expiry.
-- [ ] Verify PHP 8.3 / MySQL 8 / phpMyAdmin CI and PHP 8.4 cPanel package.
+- [x] Verify PHP 8.3 CI, SQLite migrations, route registration, Blade compilation, PHPUnit (149 tests / 757 assertions), MySQL 8 migrations and phpMyAdmin SQL import: run `46720653210`.
+- [x] Build and test PHP 8.4 cPanel package (149 tests / 757 assertions): run `46720653546`; artifact `15526318125`, 7,538,821 bytes, SHA-256 `438b22760f100bbd6fc8e3f235020b338a882b4402021df8d927902a544748f4`, expires 2026-12-15.
 
 A `ready` plan is only a fresh preflight snapshot, not an approval to execute. There is still no live file copy, replacement, deletion, database backup, migration execution, maintenance mode, activation or rollback. The plan must be revalidated again immediately before any future activation workflow.
 
-## Phase 055 — verified private file backup (CI pending)
+## Phase 055 — verified private file backup (CI verified)
 
 - [x] Add a creator-owned backup record linked one-to-one to a ready release plan.
 - [x] Snapshot only existing files marked replace or explicit delete; new, unchanged and already-absent paths are not copied.

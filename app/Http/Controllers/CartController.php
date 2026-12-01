@@ -12,6 +12,7 @@ use App\Models\PlatformCurrency;
 use App\Models\Product;
 use App\Models\ProductPrice;
 use App\Services\OrderWorkflowAdapter;
+use App\Services\Inventory\InventoryMovementService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -116,7 +117,7 @@ class CartController extends Controller
         return redirect()->route('cart.index', ['currency' => $cart->currency_code])->with('status', 'Item removed.');
     }
 
-    public function checkout(Request $request): RedirectResponse
+    public function checkout(Request $request, InventoryMovementService $inventory): RedirectResponse
     {
         $data = $request->validate(['idempotency_key' => ['required', 'string', 'size:36', 'uuid']]);
         $existing = Order::query()->where('user_id', $request->user()->id)->where('idempotency_key', $data['idempotency_key'])->first();
@@ -124,7 +125,7 @@ class CartController extends Controller
             return redirect()->route('orders.show', $existing);
         }
 
-        $order = DB::transaction(function () use ($request, $data): Order {
+        $order = DB::transaction(function () use ($request, $data, $inventory): Order {
             $existingOrder = Order::query()->where('user_id', $request->user()->id)->where('idempotency_key', $data['idempotency_key'])->first();
             if ($existingOrder) {
                 return $existingOrder;
@@ -159,7 +160,6 @@ class CartController extends Controller
                     if (floor($quantity) !== $quantity || $quantity > (int) $product->stock_quantity) {
                         throw ValidationException::withMessages(['cart' => 'Stock changed for '.$product->name.'. Please review your cart.']);
                     }
-                    $product->decrement('stock_quantity', (int) $quantity);
                 }
                 $unitPrice = (float) $price->amount;
                 $lineTotal = round($unitPrice * $quantity, 9);
@@ -190,6 +190,19 @@ class CartController extends Controller
                 'placed_at' => now(),
             ]);
             $order->items()->createMany($snapshots);
+            foreach ($order->items as $orderItem) {
+                if ($orderItem->inventory_reserved && $orderItem->product_id) {
+                    $inventory->move(
+                        Product::query()->findOrFail($orderItem->product_id),
+                        -((int) $orderItem->quantity),
+                        'order_reserved',
+                        'order_item',
+                        (int) $orderItem->id,
+                        (int) $request->user()->id,
+                        'Stock reserved when order was placed.'
+                    );
+                }
+            }
             $order->statusHistory()->create([
                 'from_status' => null,
                 'to_status' => 'pending_payment',
@@ -218,10 +231,10 @@ class CartController extends Controller
         return view('orders.show', compact('order'));
     }
 
-    public function cancel(Request $request, Order $order): RedirectResponse
+    public function cancel(Request $request, Order $order, InventoryMovementService $inventory): RedirectResponse
     {
         abort_unless($order->user_id === $request->user()->id, 404);
-        DB::transaction(function () use ($request, $order): void {
+        DB::transaction(function () use ($request, $order, $inventory): void {
             $locked = Order::query()->whereKey($order->id)->lockForUpdate()->firstOrFail();
             if ($locked->status !== 'pending_payment') {
                 throw ValidationException::withMessages(['order' => 'Only unpaid pending orders can be cancelled by the buyer.']);
@@ -232,7 +245,7 @@ class CartController extends Controller
                 }
                 $product = Product::query()->lockForUpdate()->find($item->product_id);
                 if ($product && $item->inventory_reserved) {
-                    $product->increment('stock_quantity', (int) $item->quantity);
+                    $inventory->move($product, (int) $item->quantity, 'reservation_released', 'order_item', (int) $item->id, (int) $request->user()->id, 'Reserved stock released after buyer cancellation.');
                 }
             }
             $locked->update(['status' => 'cancelled', 'cancelled_at' => now()]);

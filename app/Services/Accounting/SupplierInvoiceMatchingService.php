@@ -8,6 +8,7 @@ use App\Models\AccountingAccount;
 use App\Models\AccountingFiscalYear;
 use App\Models\AccountingJournal;
 use App\Models\AccountingPeriod;
+use App\Models\InventoryAccountMapping;
 use App\Models\SupplierInvoiceAccountMapping;
 use App\Models\PurchaseOrder;
 use App\Models\PurchaseOrderLine;

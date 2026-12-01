@@ -195,7 +195,7 @@ class CartController extends Controller
                 'actor_user_id' => $request->user()->id,
                 'note' => 'Order placed; payment provider is not connected by this phase.',
             ]);
-            $lockedCart->items()->delete();
+            DB::afterCommit(fn () => app(OrderWorkflowAdapter::class)->sync($order->id, $request->user()->id, 'Order placed.'));\n            $lockedCart->items()->delete();
 
             return $order;
         }, 3);

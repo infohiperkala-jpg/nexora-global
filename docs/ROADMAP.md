@@ -334,13 +334,14 @@ Do not implement fake integrations, fake balances, simulated successful payments
 - [x] Verify embedded ZIP manifest identity, exact archive inventory, every file-entry size/hash, safe paths, duplicate names and ZIP special entries.
 - [x] Verify GZIP through bounded streaming inflate; require the true stream-end marker, exact compressed-byte consumption and configured expanded-content ceiling.
 - [x] Bound ZIP expanded file contents by configured backup file-count and total-byte ceilings, validate integer sizes and SHA-256 syntax, and stop streaming if actual expanded bytes exceed the declared or configured limits.
+- [x] Bound the embedded ZIP manifest to a configurable 16 MiB default, validate its declared size before reading, and stream/hash it instead of loading the entire decompressed manifest into memory.
 - [x] Reject `.env*`, `.htaccess` and `.user.ini` path segments at any depth, including nested paths under `public/`.
 - [x] Cross-check release identity, database content/archive digests, byte counts, file-backup reference and table/row inventory totals.
 - [x] Revalidate locked plan/backup metadata and canonical immutable-record digest before idempotent reuse.
-- [x] Test truncated/trailing-byte/over-limit GZIP, over-limit ZIP expansion, unexpected ZIP entries, ZIP symlink, root `.env.production`, nested `public/assets/.htaccess`, inconsistent table inventory, mismatched backup reference, immutable-record tampering, owner isolation and stale/expired plans.
+- [x] Test truncated/trailing-byte/over-limit GZIP, over-limit ZIP expansion and oversized embedded manifest, unexpected ZIP entries, ZIP symlink, root `.env.production`, nested `public/assets/.htaccess`, inconsistent table inventory, mismatched backup reference, immutable-record tampering, owner isolation and stale/expired plans.
 - [x] MySQL 8 matched-pair restore rehearsal: verify a real snapshot against its file ZIP, extract to a disposable temporary directory and validate file SHA-256, restore SQL into a fresh disposable MySQL database and validate table count plus a known user row.
-- [x] PHP 8.3: 158 tests / 822 assertions (1 skipped); MySQL 8 migrations, phpMyAdmin SQL import and matched-pair restore rehearsal 1 test / 31 assertions: run `46738081548`.
-- [x] PHP 8.4 cPanel package: run `46738081361`, artifact `15535633644`, 7,569,004 bytes, SHA-256 `6e793599cd53f80b54b773cff0dd68b1e58dac6cf5be6026270647fc35888675`, expires 2026-12-15.
+- [x] PHP 8.3: 158 tests / 823 assertions (1 skipped); MySQL 8 migrations, phpMyAdmin SQL import and matched-pair restore rehearsal 1 test / 31 assertions: run `46738596938`.
+- [x] PHP 8.4 cPanel package: run `46738597076`, artifact `15536573603`, 7,569,463 bytes, SHA-256 `b7f57fa5d06be729ab09a8ef877de58fd6a192bc64fb5c287ac1b8960e270064`, expires 2026-12-15.
 - [x] File backup verification rejects unsafe path variants, control characters, Windows drive prefixes, dot/empty segments and protected paths including `.env` variants, `.htaccess`, `vendor`, `config`, private storage and deployment installer assets; `.env.production` adversarial test passes.
-- [x] CI covers commit `dd5f01b`; PHP 8.3 suite and PHP 8.4 cPanel package pass. Further ZIP path-variant/concurrency fault-injection and a host-specific cPanel restore rehearsal remain outstanding.
+- [x] CI covers commit `541ea7a`; PHP 8.3 suite and PHP 8.4 cPanel package pass. Further ZIP path-variant/concurrency fault-injection and a host-specific cPanel restore rehearsal remain outstanding.
 - [ ] Live activation, replacement, migrations and rollback remain disabled.

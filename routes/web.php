@@ -8,6 +8,7 @@ use App\Http\Controllers\CmsPageController;
 use App\Http\Controllers\Admin\CategoryAttributeController;
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\FinanceController as AdminFinanceController;
 use App\Http\Controllers\Admin\ProductReviewController;
 use App\Http\Controllers\Admin\PlatformSettingController;
 use App\Http\Controllers\Admin\VendorReviewController;
@@ -21,6 +22,7 @@ use App\Http\Controllers\StorefrontController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\Admin\LocaleCurrencyController;
 use App\Http\Controllers\Vendor\ApplicationController;
+use App\Http\Controllers\Vendor\FinanceController as VendorFinanceController;
 use App\Http\Controllers\Vendor\ProductController as VendorProductController;
 use Illuminate\Support\Facades\Route;
 
@@ -69,10 +71,16 @@ Route::middleware('auth')->group(function (): void {
 
 Route::prefix('vendor')->name('vendor.')->middleware(['auth', 'role:vendor'])->group(function (): void {
     Route::resource('products', VendorProductController::class)->except(['show']);
+    Route::get('/finance', [VendorFinanceController::class, 'index'])->name('finance.index');
+    Route::post('/finance/withdrawals', [VendorFinanceController::class, 'requestWithdrawal'])->middleware('throttle:5,1')->name('finance.withdrawals.store');
 });
 
 Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:super-admin'])->group(function (): void {
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
+    Route::get('/finance', [AdminFinanceController::class, 'index'])->name('finance.index');
+    Route::post('/finance/commissions', [AdminFinanceController::class, 'saveCommission'])->name('finance.commissions.store');
+    Route::post('/finance/withdrawals/{withdrawal}/review', [AdminFinanceController::class, 'reviewWithdrawal'])->name('finance.withdrawals.review');
+    Route::post('/finance/withdrawals/{withdrawal}/paid', [AdminFinanceController::class, 'markWithdrawalPaid'])->name('finance.withdrawals.paid');
     Route::get('/settings', [PlatformSettingController::class, 'index'])->name('settings.index');
     Route::post('/settings', [PlatformSettingController::class, 'store'])->name('settings.store');
     Route::put('/settings/{setting}', [PlatformSettingController::class, 'update'])->name('settings.update');

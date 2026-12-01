@@ -47,7 +47,7 @@ class RefundService
                     $reserved = DecimalAmount::add($reserved, (string) $prior);
                 }
                 if (DecimalAmount::compare(DecimalAmount::add($reserved, $normalized), $lineCap) > 0) {
-                    throw ValidationException::withMessages(['amount' => 'This refund would exceed the remaining refundable value for this return request.']);
+                    throw ValidationException::withMessages(['amount' => 'This refund would exceed the remaining refundable value for this order line.']);
                 }
             } catch (\InvalidArgumentException) {
                 throw ValidationException::withMessages(['amount' => 'Enter a valid amount with up to nine decimal places.']);

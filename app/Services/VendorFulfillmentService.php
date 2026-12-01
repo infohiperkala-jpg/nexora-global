@@ -20,7 +20,7 @@ class VendorFulfillmentService
     {
         DB::transaction(function () use ($order): void {
             $locked = Order::query()->whereKey($order->id)->lockForUpdate()->firstOrFail();
-            if ($locked->status !== 'paid' || ! $locked->paymentAttempts()->where('status', 'succeeded')->exists()) {
+            if ($locked->status !== 'paid' || ! $locked->paymentAttempts()->where('status', 'succeeded')->where('amount', $locked->grand_total)->where('currency_code', $locked->currency_code)->exists()) {
                 throw ValidationException::withMessages(['order' => 'Fulfillment can only be opened for a paid order.']);
             }
 
@@ -46,7 +46,7 @@ class VendorFulfillmentService
             abort_unless((int) $store->vendor_profile_id === (int) $vendor->id, 404);
             $order = $locked->order()->lockForUpdate()->firstOrFail();
 
-            if ($order->status !== 'paid' || ! $order->paymentAttempts()->where('status', 'succeeded')->exists() || $locked->status !== 'awaiting_shipment') {
+            if ($order->status !== 'paid' || ! $order->paymentAttempts()->where('status', 'succeeded')->where('amount', $order->grand_total)->where('currency_code', $order->currency_code)->exists() || $locked->status !== 'awaiting_shipment') {
                 throw ValidationException::withMessages(['fulfillment' => 'This fulfillment is not ready to be shipped.']);
             }
 

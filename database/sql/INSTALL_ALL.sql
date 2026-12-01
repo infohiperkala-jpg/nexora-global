@@ -1510,6 +1510,8 @@ CREATE TABLE sales_invoices (
  issued_at TIMESTAMP NULL,
  created_by BIGINT UNSIGNED NULL,
  issued_by BIGINT UNSIGNED NULL,
+ voided_by BIGINT UNSIGNED NULL,
+ voided_at TIMESTAMP NULL,
  notes TEXT NULL,
  void_reason TEXT NULL,
  created_at TIMESTAMP NULL,
@@ -1523,7 +1525,8 @@ CREATE TABLE sales_invoices (
  CONSTRAINT sales_invoices_order_fk FOREIGN KEY(order_id) REFERENCES orders(id) ON DELETE RESTRICT,
  CONSTRAINT sales_invoices_customer_fk FOREIGN KEY(customer_id) REFERENCES users(id) ON DELETE SET NULL,
  CONSTRAINT sales_invoices_created_by_fk FOREIGN KEY(created_by) REFERENCES users(id) ON DELETE SET NULL,
- CONSTRAINT sales_invoices_issued_by_fk FOREIGN KEY(issued_by) REFERENCES users(id) ON DELETE SET NULL
+ CONSTRAINT sales_invoices_issued_by_fk FOREIGN KEY(issued_by) REFERENCES users(id) ON DELETE SET NULL,
+ CONSTRAINT sales_invoices_voided_by_fk FOREIGN KEY(voided_by) REFERENCES users(id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE sales_invoice_lines (

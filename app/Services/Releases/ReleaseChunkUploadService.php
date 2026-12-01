@@ -254,7 +254,19 @@ class ReleaseChunkUploadService
         foreach ($uuids as $uuid) {
             $directory = "release-staging/{$uuid}";
             $absoluteDirectory = Storage::disk('local')->path($directory);
-            if (! is_link($absoluteDirectory)) {
+            if (is_link($absoluteDirectory)) {
+                $rejected = DB::transaction(function () use ($uuid): bool {
+                    $record = ReleaseUpload::query()->where('upload_uuid', $uuid)->lockForUpdate()->first();
+                    if (! $record || $record->status !== 'assembling') {
+                        return false;
+                    }
+                    $record->update(['status' => 'rejected']);
+                    return true;
+                });
+                $result[$rejected ? 'rejected' : 'skipped']++;
+                continue;
+            }
+            if (! is_dir($absoluteDirectory)) {
                 Storage::disk('local')->makeDirectory($directory);
             }
             $lockPath = Storage::disk('local')->path("{$directory}/assembly.lock");

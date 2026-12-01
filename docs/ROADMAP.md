@@ -337,8 +337,8 @@ Do not implement fake integrations, fake balances, simulated successful payments
 - [x] Revalidate locked plan/backup metadata and canonical immutable-record digest before idempotent reuse.
 - [x] Test truncated/trailing-byte/over-limit GZIP, unexpected ZIP entries, ZIP symlink, inconsistent table inventory, mismatched backup reference, immutable-record tampering, owner isolation and stale/expired plans.
 - [x] MySQL 8 matched-pair restore rehearsal: verify a real snapshot against its file ZIP, extract to a disposable temporary directory and validate file SHA-256, restore SQL into a fresh disposable MySQL database and validate table count plus a known user row.
-- [x] PHP 8.3: 158 tests / 814 assertions (1 skipped); MySQL 8 migrations, phpMyAdmin SQL import and matched-pair restore rehearsal 1 test / 31 assertions: run `46735775675`.
-- [x] PHP 8.4 cPanel package: run `46735775745`, artifact `15535347038`, 7,569,128 bytes, SHA-256 `c71fdc7fe2f7a4fe939c087bb0acf236a135e0fd2bc5d1cfc7cc43217eaadc6d`, expires 2026-12-15.
-- [x] File backup verification rejects unsafe path variants, control characters, Windows drive prefixes, dot/empty segments and protected paths including `.env`, `vendor`, `config`, private storage and deployment installer assets; `.env` adversarial test passes.
-- [~] CI covers commit `9054b2b`. Further ZIP path-variant/concurrency fault-injection and a host-specific restore rehearsal remain outstanding.
+- [x] PHP 8.3: 158 tests / 814 assertions (1 skipped); MySQL 8 migrations, phpMyAdmin SQL import and matched-pair restore rehearsal 1 test / 31 assertions: run `46736244586`.
+- [x] PHP 8.4 cPanel package: run `46736244520`, artifact `15535872243`, 7,568,660 bytes, SHA-256 `0c5c4871f6cf9d4ead23fa7b3e335417f9f4c1b09eb83a1a5a0ae367b7659572`, expires 2026-12-15.
+- [x] File backup verification rejects unsafe path variants, control characters, Windows drive prefixes, dot/empty segments and protected paths including `.env` variants, `.htaccess`, `vendor`, `config`, private storage and deployment installer assets; `.env.production` adversarial test passes.
+- [~] CI covers commit `4b28622`. Further ZIP path-variant/concurrency fault-injection and a host-specific restore rehearsal remain outstanding.
 - [ ] Live activation, replacement, migrations and rollback remain disabled.

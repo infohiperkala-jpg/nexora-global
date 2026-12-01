@@ -23,6 +23,7 @@ NEXORA GLOBAL is planned as a multilingual, multi-currency marketplace with vend
 - docs/ROADMAP.md — phased delivery plan and acceptance criteria.
 - docs/PROJECT_CHECKPOINT.md — latest verified development checkpoint and resume instructions.
 - docs/CPANEL_INSTALLER_AND_UPDATER.md — security and acceptance specification for the cPanel installer and version updater.
+- docs/CPANEL_NO_SSH_INSTALL_PLAN.md — tailored deployment plan for cPanel without SSH, PHP 8.4 and an undecided domain.
 - docs/SHARED_HOSTING_INSTALLATION.md — cPanel/DirectAdmin deployment guide.
 - docs/ACCOUNT_AND_DATABASE.md — account roles, migrations and first administrator provisioning.
 - docs/CATALOG_MODULE.md — dynamic product catalog and category-defined attributes.
@@ -37,13 +38,9 @@ NEXORA GLOBAL is planned as a multilingual, multi-currency marketplace with vend
 
 ## Installation overview
 
-1. Confirm the host supports PHP 8.3+, required Laravel extensions, MySQL 8.x and HTTPS.
-2. Upload the source into a private directory outside the public web root where possible.
-3. Install dependencies with composer install --no-dev --optimize-autoloader.
-4. Copy .env.example to .env, configure the database and production URL, and generate a unique APP_KEY.
-5. Create the database schema using one method: import database/sql/INSTALL_ALL.sql through phpMyAdmin, or run php artisan migrate --force through SSH/CLI. Do not use both on the same empty database.
-6. Create the first super administrator with php artisan nexora:make-admin over a trusted CLI session.
-7. Point the domain document root to public/, configure writable runtime directories, and verify the site over HTTPS.
+The steps below describe a source deployment and assume Composer/CLI access; they are **not** a ready-to-use no-SSH installer. For cPanel accounts without SSH, use the dedicated [no-SSH PHP 8.4 installation plan](docs/CPANEL_NO_SSH_INSTALL_PLAN.md). A prebuilt production ZIP, browser installer and secure version updater are still required before that route is production-installable.
+
+For CLI-capable hosts, confirm PHP 8.3+, required Laravel extensions, MySQL 8.x and HTTPS; install locked production dependencies; configure a private environment file; create the schema using exactly one supported method; provision the first administrator through a trusted CLI session; and point the document root to `public/`.
 
 Read the full shared-hosting installation guide before deploying.
 

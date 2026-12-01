@@ -1,7 +1,7 @@
 <div class="archive-attachment"><form class="archive-form" method="post" enctype="multipart/form-data" action="{{ route('admin.documents.store') }}">@csrf
 <input type="hidden" name="documentable_type" value="{{ $entityType }}"><input type="hidden" name="documentable_id" value="{{ $entityId }}">
 <label>Document title<input name="title" maxlength="190" required></label>
-<label>Folder<select name="folder_id"><option value="">Unfiled / record root</option>@foreach(($folders ?? collect()) as $folder)<option value="{{ $folder->id }}">{{ $folder->name }}</option>@endforeach</select></label>
+<label>Folder<select name="folder_id"><option value="">Unfiled / record root</option>@foreach(($folders ?? collect()) as $folder)<option value="{{ $folder->id }}">{{ $folder->parent ? $folder->parent->name.' / ' : '' }}{{ $folder->name }}</option>@endforeach</select></label>
 <label>Category<input name="category" value="general" maxlength="60" required></label>
 <label>Visibility<select name="visibility"><option value="private">Private / staff only</option><option value="customer_shared">Customer may view</option></select></label>
 <label>Document date<input type="date" name="document_date"></label>

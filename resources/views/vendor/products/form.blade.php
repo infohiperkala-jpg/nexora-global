@@ -73,6 +73,7 @@ body{font-family:system-ui,sans-serif;background:#f4f6f9;color:#182230;margin:0}
 </div><button type="button" class="btn" id="add-price">+ Add currency</button>
 </section>
 <section class="panel"><h2>Inventory and attributes</h2>
+@if($mode === 'edit')<p><a href="{{ route('vendor.products.variants.index', $product) }}">Manage product variants (color, size, model, SKU and variant stock) →</a></p>@endif
 <div class="grid">
 <div><label for="stock_quantity">Stock quantity</label><input id="stock_quantity" type="number" min="0" name="stock_quantity" value="{{ old('stock_quantity',$product->stock_quantity ?? 0) }}"></div>
 <div><label for="stock_adjustment_note">Stock change reason</label><input id="stock_adjustment_note" name="stock_adjustment_note" maxlength="255" value="{{ old('stock_adjustment_note') }}" placeholder="Opening count, correction, damaged stock..."><small class="muted">Required when changing existing stock; recorded in the inventory ledger.</small></div>

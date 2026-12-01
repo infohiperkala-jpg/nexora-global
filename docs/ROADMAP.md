@@ -52,7 +52,7 @@ Status: [x] implemented and CI-checked; [~] partial foundation; [ ] not implemen
 - [~] Payment attempts, webhook event idempotency and balanced collection journal foundation; refund attempts and verified webhook boundary are modeled, while provider adapters, settlement-aware reversal journals and reconciliation remain outstanding.
 - [~] Return-request lifecycle with no premature refund status or ledger posting; provider-verified refund execution and balanced reversal accounting remain outstanding.
 - [ ] Installment schedules and credit eligibility boundaries.
-- [~] Initial double-entry clearing/liability accounts and payment posting.
+- [~] Initial double-entry clearing/liability accounts and payment posting. Native chart of accounts, fiscal years/monthly periods, immutable posted journals, general/subsidiary ledger reporting and trial balance are implemented; guarded period/year closing with draft-journal checks and actor/timestamp records is now added. Bank reconciliation, recurring journals, opening/closing balance workflows and automated FX sourcing remain outstanding.
 - [~] Commission rules, vendor-dimension ledger entries, delivery-triggered seller earnings/commission accrual, ledger-derived balances and withdrawal request/approval/manual payout journals; refunds, fees, automated provider payouts and reconciliation remain outstanding.
 - [x] No provider marked connected without successful verification.
 

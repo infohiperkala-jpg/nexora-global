@@ -34,3 +34,16 @@ The bridge expects the private directory name \`nexora_app\` as shown above. If 
 ## Static assets
 
 The bridge serves Laravel requests, while static files must physically exist under \`public_html\`. Copy the complete contents of the app's public asset directories, excluding the three bridge files listed above. Re-copy changed assets when applying a future release.
+
+
+## Laravel scheduler for private release-upload cleanup
+
+If you use the Super Admin release-upload page, configure a cPanel Cron Job to run Laravel's scheduler once per minute. In cPanel, use the PHP CLI binary recommended by the hosting provider; the executable path varies between hosts. Example command (replace the account path and PHP binary as needed):
+
+```sh
+/usr/local/bin/php -q /home/CPANEL_USER/nexora_app/artisan schedule:run >/dev/null 2>&1
+```
+
+The application schedules the bounded `releases:prune-uploads` cleanup command hourly. Without the cPanel cron entry, expired upload sessions are not cleaned automatically and private chunks may continue using disk quota.
+
+The release upload control also requires an out-of-band RSA public key in the private `nexora_app/.env` as `NEXORA_RELEASE_PUBLIC_KEY`. Do not copy the trust key from the uploaded ZIP. No release signing keypair or official production release package is provisioned by this repository yet.

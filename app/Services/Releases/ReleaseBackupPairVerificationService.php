@@ -67,11 +67,17 @@ class ReleaseBackupPairVerificationService
             $locked = ReleaseUpdatePlan::query()->whereKey($plan->id)->lockForUpdate()->firstOrFail();
             $lockedFile = $locked->backup()->lockForUpdate()->first();
             $lockedDatabase = $locked->databaseBackup()->lockForUpdate()->first();
-            if ($locked->status !== 'fully_backed_up' || $locked->stale_at !== null
+            if ($locked->status !== 'fully_backed_up' || $locked->expires_at->isPast() || $locked->stale_at !== null
                 || ! $lockedFile || ! $lockedDatabase
                 || $lockedFile->id !== $file->id || $lockedDatabase->id !== $database->id
+                || $lockedFile->release_update_plan_id !== $locked->id
+                || $lockedDatabase->release_update_plan_id !== $locked->id
+                || $lockedFile->created_by !== $user->id || $lockedDatabase->created_by !== $user->id
+                || $lockedFile->status !== 'verified' || $lockedDatabase->status !== 'verified'
                 || $lockedFile->archive_sha256 !== $file->archive_sha256
                 || $lockedDatabase->archive_sha256 !== $database->archive_sha256
+                || $lockedDatabase->content_sha256 !== $database->content_sha256
+                || $lockedFile->manifest !== $file->manifest || $lockedDatabase->manifest !== $database->manifest
                 || $locked->plan_uuid !== $planUuid || $locked->created_by !== $user->id
                 || $this->currentHash($filePath) !== $file->archive_sha256
                 || $this->currentHash($databasePath) !== $database->archive_sha256) {

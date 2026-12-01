@@ -53,7 +53,7 @@ return new class extends Migration
             $table->foreignId('created_by')->nullable()->constrained('users')->nullOnDelete();
             $table->timestamps();
             $table->unique('purchase_receipt_line_id', 'inventory_valuation_receipt_line_unique');
-            $table->index(['warehouse_id', 'product_id', 'product_variant_id']);
+            $table->index(['warehouse_id', 'product_id', 'product_variant_id'], 'inv_valuation_wh_product_idx');
         });
     }
 

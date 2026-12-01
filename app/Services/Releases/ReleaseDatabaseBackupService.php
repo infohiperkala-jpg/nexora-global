@@ -69,7 +69,7 @@ class ReleaseDatabaseBackupService
                 }
 
                 $pdo = DB::connection()->getPdo();
-                $isolation = $pdo->query('SELECT @@transaction_isolation')->fetchColumn();
+                $isolation = $this->fetchColumn($pdo, 'SELECT @@transaction_isolation');
                 if (! is_string($isolation) || strtoupper(str_replace(' ', '-', $isolation)) !== 'REPEATABLE-READ') {
                     throw new RuntimeException('Database snapshot requires REPEATABLE READ transaction isolation.');
                 }
@@ -77,8 +77,8 @@ class ReleaseDatabaseBackupService
                 $originalBuffered = $pdo->getAttribute(PDO::MYSQL_ATTR_USE_BUFFERED_QUERY);
                 $pdo->setAttribute(PDO::MYSQL_ATTR_USE_BUFFERED_QUERY, false);
                 try {
-                    $databaseName = (string) $pdo->query('SELECT DATABASE()')->fetchColumn();
-                    $serverVersion = (string) $pdo->query('SELECT VERSION()')->fetchColumn();
+                    $databaseName = (string) $this->fetchColumn($pdo, 'SELECT DATABASE()');
+                    $serverVersion = (string) $this->fetchColumn($pdo, 'SELECT VERSION()');
                     if ($databaseName === '') {
                         throw new RuntimeException('The active MySQL database name could not be resolved.');
                     }
@@ -90,12 +90,14 @@ class ReleaseDatabaseBackupService
                         'events' => 'SELECT COUNT(*) FROM information_schema.EVENTS WHERE EVENT_SCHEMA = DATABASE()',
                     ];
                     foreach ($unsupported as $kind => $sql) {
-                        if ((int) $pdo->query($sql)->fetchColumn() !== 0) {
+                        if ((int) $this->fetchColumn($pdo, $sql) !== 0) {
                             throw new RuntimeException("Database backup stopped because unsupported schema objects exist ({$kind}).");
                         }
                     }
 
-                    $tables = $pdo->query("SELECT TABLE_NAME, ENGINE FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_TYPE = 'BASE TABLE' ORDER BY TABLE_NAME")->fetchAll(PDO::FETCH_ASSOC);
+                    $tableQuery = $pdo->query("SELECT TABLE_NAME, ENGINE FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_TYPE = 'BASE TABLE' ORDER BY TABLE_NAME");
+                    $tables = $tableQuery->fetchAll(PDO::FETCH_ASSOC);
+                    $tableQuery->closeCursor();
                     $maxTables = max(1, (int) config('release.database_backup.max_tables', 1000));
                     if (! is_array($tables) || count($tables) < 1 || count($tables) > $maxTables) {
                         throw new RuntimeException('The database table count is empty or exceeds the configured backup limit.');
@@ -137,7 +139,9 @@ class ReleaseDatabaseBackupService
                         foreach ($tables as $table) {
                             $tableName = (string) $table['TABLE_NAME'];
                             $quotedTable = $this->quoteIdentifier($tableName);
-                            $create = $pdo->query("SHOW CREATE TABLE {$quotedTable}")->fetch(PDO::FETCH_ASSOC);
+                            $createQuery = $pdo->query("SHOW CREATE TABLE {$quotedTable}");
+                            $create = $createQuery->fetch(PDO::FETCH_ASSOC);
+                            $createQuery->closeCursor();
                             $createSql = $create['Create Table'] ?? null;
                             if (! is_string($createSql) || $createSql === '') {
                                 throw new RuntimeException("Unable to read database table schema [{$tableName}].");
@@ -275,6 +279,18 @@ class ReleaseDatabaseBackupService
             throw $exception;
         }
     }
+
+
+    private function fetchColumn(PDO $pdo, string $sql): mixed
+    {
+        $statement = $pdo->query($sql);
+        try {
+            return $statement->fetchColumn();
+        } finally {
+            $statement->closeCursor();
+        }
+    }
+
 
     private function writeGzip($stream, string $contents): void
     {

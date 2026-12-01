@@ -24,15 +24,16 @@ class VendorFinanceTest extends TestCase
     {
         $vendor = $this->createVendorWithBalance('150.250000000');
         $service = app(VendorFinanceService::class);
-        $request = $service->requestWithdrawal($vendor, '150.25', 'USD', 'Monthly payout');
+        $request = $service->requestWithdrawal($vendor, '100.25', 'USD', 'Monthly payout');
         $this->assertSame('requested', $request->status);
-        $this->assertSame('0.000000000', $service->availableBalance($vendor, 'USD'));
+        $this->assertSame('50.000000000', $service->availableBalance($vendor, 'USD'));
         $service->review($request, $this->adminId(), 'approve', 'Approved');
         $this->assertSame('approved', $request->fresh()->status);
-        $this->assertSame('0.000000000', $service->balance($vendor, 'USD'));
+        $this->assertSame('50.000000000', $service->balance($vendor, 'USD'));
         $service->markPaid($request, $this->adminId(), 'BANK-TRANSFER-2026-001');
         $this->assertSame('paid', $request->fresh()->status);
         $this->assertSame('BANK-TRANSFER-2026-001', $request->fresh()->payout_reference);
+        $this->assertSame('50.000000000', $service->availableBalance($vendor, 'USD'));
         $this->assertDatabaseCount('ledger_transactions', 3);
     }
 

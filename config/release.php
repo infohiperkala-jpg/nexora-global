@@ -4,6 +4,7 @@ return [
     // Configure the PEM-encoded RSA public key out-of-band. Never trust a key
     // supplied by an uploaded package. An empty value deliberately fails closed.
     'public_key' => env('NEXORA_RELEASE_PUBLIC_KEY', ''),
+    'plan_ttl_minutes' => (int) env('NEXORA_RELEASE_PLAN_TTL_MINUTES', 30),
     // Conservative archive limits; these do not guarantee a matching HTTP upload limit.
     'archive' => [
         'max_archive_bytes' => (int) env('NEXORA_RELEASE_MAX_ARCHIVE_BYTES', 2147483648),

@@ -20,7 +20,7 @@ class DigitalArchiveTest extends TestCase
     public function test_registration_can_store_private_identity_documents_in_the_archive(): void
     {
         Storage::fake('local');
-        Role::query()->create(['name' => 'Buyer', 'slug' => 'buyer']);
+        Role::query()->firstOrCreate(['slug' => 'buyer'], ['name' => 'Buyer']);
         $response = $this->postJson('/register', [
             'name' => 'Archive Customer',
             'email' => 'archive-'.Str::random(8).'@example.test',

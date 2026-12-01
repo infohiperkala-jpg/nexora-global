@@ -28,7 +28,7 @@
 <label>Supplier invoice number<input name="supplier_invoice_number" maxlength="80" required></label>
 <label>Invoice date<input type="date" name="invoice_date" value="{{ now()->toDateString() }}" required></label>
 <label>Due date<input type="date" name="due_date"></label>
-<label>FX rate to base currency<input type="number" name="exchange_rate_to_base" min="0.000000000001" step="0.000000000001" value="1" required></label>
+<label>FX rate to base currency<input type="number" name="exchange_rate_to_base" min="0.000000000001" step="0.000000000001" placeholder="Approved invoice-date rate" required></label>
 </div>
 <p class="muted">For the selected purchase order, enter the purchase-order line ID, invoiced quantity and unit cost as printed on the supplier invoice.</p>
 <div class="line"><label>Purchase order line ID<input type="number" min="1" name="lines[0][purchase_order_line_id]" required></label><label>Invoiced quantity<input type="number" min="1" name="lines[0][invoiced_quantity]" required></label><label>Invoice unit cost<input type="number" min="0.000000001" step="0.000000001" name="lines[0][unit_cost]" required></label></div>

@@ -66,7 +66,6 @@ return new class extends Migration
     {
         Schema::dropIfExists('vendor_withdrawal_requests');
         Schema::dropIfExists('vendor_commission_rules');
-        DB::table('ledger_accounts')->whereIn('code', ['VENDOR_PAYABLE', 'VENDOR_WITHDRAWAL_PAYABLE', 'PLATFORM_COMMISSION_REVENUE'])->delete();
         Schema::table('ledger_entries', function (Blueprint $table): void {
             $table->dropIndex('ledger_entries_vendor_currency_idx');
             $table->dropConstrainedForeignId('vendor_profile_id');

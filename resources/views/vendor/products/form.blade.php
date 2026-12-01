@@ -75,6 +75,7 @@ body{font-family:system-ui,sans-serif;background:#f4f6f9;color:#182230;margin:0}
 <section class="panel"><h2>Inventory and attributes</h2>
 <div class="grid">
 <div><label for="stock_quantity">Stock quantity</label><input id="stock_quantity" type="number" min="0" name="stock_quantity" value="{{ old('stock_quantity',$product->stock_quantity ?? 0) }}"></div>
+<div><label for="stock_adjustment_note">Stock change reason</label><input id="stock_adjustment_note" name="stock_adjustment_note" maxlength="255" value="{{ old('stock_adjustment_note') }}" placeholder="Opening count, correction, damaged stock..."><small class="muted">Required when changing existing stock; recorded in the inventory ledger.</small></div>
 <div><label for="weight_kg">Weight (kg)</label><input id="weight_kg" type="number" min="0" step="0.0001" name="weight_kg" value="{{ old('weight_kg',$product->weight_kg) }}"></div>
 </div>
 <label><input style="width:auto" type="checkbox" name="track_inventory" value="1" @checked(old('track_inventory',$product->track_inventory ?? true))> Track inventory</label>

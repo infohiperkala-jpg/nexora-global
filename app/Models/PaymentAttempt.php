@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class PaymentAttempt extends Model
 {
-    protected $fillable = ['order_id', 'payment_method_id', 'attempt_number', 'provider_reference', 'status', 'amount', 'currency_code', 'idempotency_key', 'failure_reason', 'expires_at', 'confirmed_at'];
+    protected $fillable = ['order_id', 'payment_method_id', 'attempt_number', 'provider_reference', 'checkout_url', 'status', 'amount', 'currency_code', 'idempotency_key', 'failure_reason', 'expires_at', 'confirmed_at'];
 
     protected function casts(): array
     {

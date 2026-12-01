@@ -11,6 +11,7 @@ use App\Models\OrderStatusHistory;
 use App\Models\VendorFulfillment;
 use App\Models\VendorProfile;
 use App\Services\OrderWorkflowAdapter;
+use App\Services\FulfillmentWorkflowAdapter;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -32,10 +33,11 @@ class VendorFulfillmentService
 
             $storeIds = $locked->items()->distinct()->pluck('store_id');
             foreach ($storeIds as $storeId) {
-                VendorFulfillment::query()->firstOrCreate(
+                $fulfillment = VendorFulfillment::query()->firstOrCreate(
                     ['order_id' => $locked->id, 'store_id' => $storeId],
                     ['status' => 'awaiting_shipment'],
                 );
+                DB::afterCommit(fn () => app(FulfillmentWorkflowAdapter::class)->sync($fulfillment->id, null, 'Seller fulfillment opened after verified payment.'));
             }
         }, 3);
     }
@@ -60,6 +62,7 @@ class VendorFulfillmentService
                 'shipped_by' => $actorId,
                 'shipped_at' => now(),
             ]);
+            DB::afterCommit(fn () => app(FulfillmentWorkflowAdapter::class)->sync($locked->id, $actorId, $note ?? 'Seller marked shipment as shipped.'));
         }, 3);
     }
 
@@ -158,6 +161,7 @@ class VendorFulfillmentService
                 'delivered_by' => $adminId,
                 'delivered_at' => now(),
             ]);
+            DB::afterCommit(fn () => app(FulfillmentWorkflowAdapter::class)->sync($locked->id, $adminId, $note));
 
             $hasOutstandingFulfillment = VendorFulfillment::query()
                 ->where('order_id', $order->id)

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\Admin;
 
 use App\Models\ReleaseBackup;
+use App\Models\ReleaseBackupPairVerification;
 use App\Models\ReleaseDatabaseBackup;
 use App\Models\ReleaseUpdatePlan;
 use App\Models\User;

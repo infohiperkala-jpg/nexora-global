@@ -165,4 +165,4 @@ Build and verify one bounded phase at a time. Do not treat this repository as pr
 - NEXORA GLOBAL owns its accounting engine and does not require, install or connect to third-party accounting software.
 - The first native module adds a hierarchical chart of accounts, fiscal years, accounting periods, journal headers and multi-currency journal lines with historical exchange-rate snapshots.
 - Journal posting is controlled by a dedicated service; only balanced base-currency journals in open periods may be posted. Draft and posted states are distinct.
-- See `docs/NATIVE_ACCOUNTING_CORE.md`. The admin screens and full financial reports are being built in subsequent phases.
+- See `docs/NATIVE_ACCOUNTING_CORE.md`. Super Admin can manage the chart of accounts and create fiscal years with monthly periods at `/admin/accounting`; journal-entry creation and full financial reports are subsequent modules.

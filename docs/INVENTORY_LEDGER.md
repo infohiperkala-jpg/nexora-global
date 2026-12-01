@@ -21,6 +21,6 @@ Not yet implemented: product variants, multiple warehouses/locations, transfers,
 - Order reservation and buyer cancellation release update both the variant balance and aggregate product balance in one transaction.
 - Changing variant stock requires a reason and writes an append-only inventory movement.
 - Existing cart rows without variants cannot be checked out once the product requires an active variant.
-- Price adjustment is a fixed amount in the selected product price currency; it is not an exchange-rate conversion.
+- Price adjustment is a fixed numeric amount applied to each configured product currency; it is not FX-converted and sellers should configure products only where that shared adjustment is commercially valid. Per-currency variant overrides remain future work.
 
 Not yet implemented: option-combination generation, variant-specific images/barcodes/weight/dimensions, per-currency variant overrides, bulk import/export, variant-level returns/restocking and warehouse/bin allocation.

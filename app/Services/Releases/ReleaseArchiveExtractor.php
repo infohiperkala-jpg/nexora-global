@@ -24,6 +24,11 @@ class ReleaseArchiveExtractor
      */
     public function extract(string $uuid): ReleaseUpload
     {
+        $initial = ReleaseUpload::query()->where('upload_uuid', $uuid)->firstOrFail();
+        if ($initial->status !== 'verified' || ! is_array($initial->verified_manifest)) {
+            throw new InvalidArgumentException('Only a signed and verified release archive can be extracted.');
+        }
+
         $directory = "release-staging/{$uuid}";
         $absoluteDirectory = Storage::disk('local')->path($directory);
         if (is_link($absoluteDirectory)) {

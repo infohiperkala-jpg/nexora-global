@@ -266,7 +266,7 @@ class ReleaseArchiveExtractor
             if ($item->isLink()) {
                 throw new RuntimeException('A previously extracted release tree contains a symbolic link.');
             }
-            $relative = str_replace(DIRECTORY_SEPARATOR, '/', $iterator->getSubPathName());
+            $relative = str_replace(DIRECTORY_SEPARATOR, '/', substr($item->getPathname(), strlen($root) + 1));
             if ($item->isFile()) {
                 if (! isset($expected[$relative])) {
                     throw new RuntimeException("A previously extracted release tree contains an unexpected file [{$relative}].");

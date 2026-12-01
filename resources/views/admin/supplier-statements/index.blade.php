@@ -43,7 +43,7 @@
 <article class="panel">
 <div class="statement-head"><div><h2>{{ $statement->supplier?->name }} · {{ $statement->statement_reference }}</h2><p>{{ $statement->period_start->format('Y-m-d') }} تا {{ $statement->period_end->format('Y-m-d') }} · {{ $statement->currency_code }}</p></div><span class="state {{ $statement->status }}">{{ $statement->status === 'completed' ? 'تکمیل و قفل‌شده' : 'پیش‌نویس' }}</span></div>
 <div class="balances"><span>افتتاحیه: {{ $statement->opening_balance }}</span><span>پایانی: {{ $statement->closing_balance }}</span><span>ردیف‌ها: {{ $statement->lines->count() }}</span><span>تطبیق‌یافته: {{ $statement->lines->filter(fn($line) => $line->matched_supplier_invoice_id || $line->matched_supplier_invoice_payment_id)->count() }}</span></div>
-@if($statement->import)<p class="muted">فایل منبع: {{ $statement->import->original_name }} · {{ number_format($statement->import->file_size) }} بایت · {{ $statement->import->imported_rows }} ردیف · SHA-256: {{ $statement->import->sha256 }}</p>@endif
+@if($statement->import)<p class="muted">فایل منبع: <a href="{{ route('admin.supplier-statements.source',$statement) }}">{{ $statement->import->original_name }}</a> · {{ number_format($statement->import->file_size) }} بایت · {{ $statement->import->imported_rows }} ردیف · SHA-256: {{ $statement->import->sha256 }}</p>@endif
 @if($statement->status === 'draft')
 <form method="post" action="{{ route('admin.supplier-statements.lines.store',$statement) }}" class="line-form">@csrf
 <label>نوع ردیف<select name="entry_type"><option value="invoice">فاکتور (+)</option><option value="payment">پرداخت (-)</option></select></label>

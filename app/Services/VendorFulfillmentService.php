@@ -69,7 +69,7 @@ class VendorFulfillmentService
             $order = $locked->order()->lockForUpdate()->firstOrFail();
 
             if ($locked->status !== 'shipped' || $order->status !== 'paid' ||
-                ! $order->paymentAttempts()->where('status', 'succeeded')->exists()) {
+                ! $order->paymentAttempts()->where('status', 'succeeded')->where('amount', $order->grand_total)->where('currency_code', $order->currency_code)->exists()) {
                 throw ValidationException::withMessages(['fulfillment' => 'Only a shipped fulfillment on a paid order can be confirmed.']);
             }
 

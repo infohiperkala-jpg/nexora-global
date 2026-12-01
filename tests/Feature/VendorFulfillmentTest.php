@@ -62,7 +62,7 @@ class VendorFulfillmentTest extends TestCase
     public function test_fulfillment_settlement_is_blocked_if_shipping_or_tax_is_not_allocated(): void
     {
         [$order, $vendor, $store, $admin] = $this->createPaidOrder();
-        $order->update(['grand_total' => '130.000000000']);
+        $order->update(['grand_total' => '130.000000000']);\n        PaymentAttempt::query()->where('order_id', $order->id)->update(['amount' => '130.000000000']);
         $service = app(VendorFulfillmentService::class);
         $service->createForPaidOrder($order);
         $fulfillment = VendorFulfillment::query()->firstOrFail();
@@ -75,6 +75,43 @@ class VendorFulfillmentTest extends TestCase
             $this->assertSame('shipped', $fulfillment->fresh()->status);
             $this->assertDatabaseCount('ledger_transactions', 0);
         }
+    }
+
+    public function test_multi_store_order_is_completed_only_after_each_store_is_delivered(): void
+    {
+        [$order, $firstVendor, $firstStore, $admin] = $this->createPaidOrder();
+        $secondSeller = User::create(['name' => 'Second Seller', 'email' => 'fulfillment-second-'.Str::random(8).'@example.test', 'password' => Hash::make('A-Strong-Test-Password-123')]);
+        $secondVendor = VendorProfile::create(['user_id' => $secondSeller->id, 'business_name' => 'Second Fulfillment Vendor', 'verification_status' => 'approved']);
+        $secondStore = Store::create(['vendor_profile_id' => $secondVendor->id, 'name' => 'Second Fulfillment Store', 'slug' => 'fulfillment-second-'.Str::lower(Str::random(8)), 'status' => 'active']);
+        OrderItem::create([
+            'order_id' => $order->id,
+            'store_id' => $secondStore->id,
+            'product_name' => 'Second seller item',
+            'quantity' => '1.000',
+            'unit_price' => '75.000000',
+            'line_total' => '75.000000000',
+            'currency_code' => 'USD',
+            'inventory_reserved' => false,
+        ]);
+        $order->update(['subtotal' => '200.000000000', 'grand_total' => '200.000000000']);
+        PaymentAttempt::query()->where('order_id', $order->id)->update(['amount' => '200.000000000']);
+
+        $service = app(VendorFulfillmentService::class);
+        $service->createForPaidOrder($order);
+        $records = VendorFulfillment::query()->where('order_id', $order->id)->orderBy('store_id')->get();
+        $this->assertCount(2, $records);
+        $service->markShipped($records[0], $firstVendor, $admin->id, 'Carrier A', 'TRACK-AAAAAA', null);
+        $service->markShipped($records[1], $secondVendor, $admin->id, 'Carrier B', 'TRACK-BBBBBB', null);
+
+        $service->confirmDelivered($records[0], $admin->id, 'First delivery verified', app(VendorFinanceService::class));
+        $this->assertSame('paid', $order->fresh()->status);
+        $this->assertSame('112.500000000', app(VendorFinanceService::class)->balance($firstVendor, 'USD'));
+        $this->assertSame('0.000000000', app(VendorFinanceService::class)->balance($secondVendor, 'USD'));
+
+        $service->confirmDelivered($records[1], $admin->id, 'Second delivery verified', app(VendorFinanceService::class));
+        $this->assertSame('delivered', $order->fresh()->status);
+        $this->assertSame('67.500000000', app(VendorFinanceService::class)->balance($secondVendor, 'USD'));
+        $this->assertDatabaseCount('ledger_transactions', 2);
     }
 
     private function createPaidOrder(): array

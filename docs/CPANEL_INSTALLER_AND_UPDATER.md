@@ -162,3 +162,14 @@ A freshly revalidated plan can now create a private ZIP backup under the local p
 The configured backup ceilings are NEXORA_RELEASE_BACKUP_MAX_TOTAL_BYTES (default 2 GiB) and NEXORA_RELEASE_BACKUP_MAX_FILES (default 10,000). A conservative free-space check is also performed, but cPanel disk quotas may be lower than the host's reported free space. This backup is file-only: it does not include MySQL, user uploads, secrets outside the signed file inventory or external provider state. It is not a complete rollback point. No live file is modified, and restore/activation/migration/rollback remain disabled.
 
 Verification: PHP 8.3 CI, SQLite migration/test suite (149 tests / 757 assertions), MySQL 8 migrations and phpMyAdmin SQL import passed in run `46720653210`. PHP 8.4 cPanel package build and test suite passed in run `46720653546`; artifact `15526318125`, 7,538,821 bytes, SHA-256 `438b22760f100bbd6fc8e3f235020b338a882b4402021df8d927902a544748f4`, expires 2026-12-15.
+
+
+## Phase 056 — consistent private MySQL database snapshot (CI verified)
+
+After the private file backup is verified, a Super Admin can create a logical MySQL database snapshot. It streams table definitions and rows to a gzip SQL dump in the private storage disk (storage/app/private/release-database-backups). The export requires a MySQL connection, PDO MySQL, REPEATABLE READ isolation and InnoDB tables. It fails closed if views, triggers, stored routines or events exist. Binary/blob/bit values are emitted as hexadecimal literals; other values are quoted through PDO. Configured table, row and source-byte limits apply.
+
+The gzip file is reopened and fully decompressed to verify its content SHA-256 and byte count; the compressed file receives a separate SHA-256. A successful database snapshot transitions the plan from backed_up to fully_backed_up. Retries return the same backup when its stored archive hash still matches.
+
+This is a logical database dump, not a physical backup or a restore test. It excludes user-uploaded files, private media storage, hosting configuration and external provider state. Automatic restore, restore rehearsal, activation, migrations and rollback are not available.
+
+Verification: PHP 8.3 CI and MySQL 8 migrations/phpMyAdmin SQL import passed; the dedicated MySQL backup integration test passed (1 test / 14 assertions) in run 46722417817. The PHP 8.4 cPanel package suite passed (150 tests / 757 assertions, one MySQL-only skip) in run 46722327259; artifact 15526899786, 7,547,056 bytes, SHA-256 abca6ac91deb438080a5398f7da41bc6dc9d676b0f5c6961685678a39d800f02, expires 2026-12-15.

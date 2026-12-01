@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Http\Controllers\Admin\AccountingController;
+use App\Http\Controllers\Admin\BankReconciliationController;
 use App\Http\Controllers\Admin\CustomerController;
 use App\Http\Controllers\Admin\CreditController as AdminCreditController;
 use App\Http\Controllers\Admin\OrderController as AdminOrderController;
@@ -132,6 +133,12 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:super-admin'])
     Route::get('/documents/{document}/download', [DocumentArchiveController::class, 'download'])->name('documents.download');
     Route::delete('/documents/{document}', [DocumentArchiveController::class, 'destroy'])->name('documents.destroy');
     Route::get('/accounting', [AccountingController::class, 'index'])->name('accounting.index');
+    Route::get('/accounting/bank-reconciliations', [BankReconciliationController::class, 'index'])->name('accounting.bank-reconciliations.index');
+    Route::post('/accounting/bank-accounts', [BankReconciliationController::class, 'storeBankAccount'])->name('accounting.bank-accounts.store');
+    Route::post('/accounting/bank-reconciliations', [BankReconciliationController::class, 'storeReconciliation'])->name('accounting.bank-reconciliations.store');
+    Route::post('/accounting/bank-reconciliations/{reconciliation}/lines', [BankReconciliationController::class, 'storeStatementLine'])->whereNumber('reconciliation')->name('accounting.bank-reconciliations.lines.store');
+    Route::post('/accounting/bank-statement-lines/{line}/match', [BankReconciliationController::class, 'matchStatementLine'])->whereNumber('line')->name('accounting.bank-statement-lines.match');
+    Route::post('/accounting/bank-reconciliations/{reconciliation}/complete', [BankReconciliationController::class, 'complete'])->whereNumber('reconciliation')->name('accounting.bank-reconciliations.complete');
     Route::get('/accounting/general-ledger', [AccountingController::class, 'generalLedger'])->name('accounting.general-ledger');
     Route::get('/accounting/subsidiary-ledger', [AccountingController::class, 'subsidiaryLedger'])->name('accounting.subsidiary-ledger');
     Route::post('/accounting/accounts', [AccountingController::class, 'storeAccount'])->name('accounting.accounts.store');

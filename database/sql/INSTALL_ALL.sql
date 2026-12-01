@@ -769,6 +769,58 @@ CREATE TABLE accounting_journal_lines (
  CONSTRAINT accounting_line_account_fk FOREIGN KEY (account_id) REFERENCES accounting_accounts(id) ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+ALTER TABLE accounting_journal_lines
+ ADD COLUMN party_type VARCHAR(24) NULL AFTER description,
+ ADD COLUMN party_id BIGINT UNSIGNED NULL AFTER party_type,
+ ADD KEY acct_lines_party_account_idx (party_type, party_id, account_id);
+
+CREATE TABLE document_folders (
+ id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+ owner_user_id BIGINT UNSIGNED NULL,
+ parent_id BIGINT UNSIGNED NULL,
+ created_by BIGINT UNSIGNED NULL,
+ name VARCHAR(160) NOT NULL,
+ description VARCHAR(500) NULL,
+ access_scope VARCHAR(20) NOT NULL DEFAULT 'private',
+ created_at TIMESTAMP NULL,
+ updated_at TIMESTAMP NULL,
+ PRIMARY KEY (id),
+ KEY document_folders_owner_parent_idx (owner_user_id, parent_id, name),
+ CONSTRAINT document_folders_owner_fk FOREIGN KEY (owner_user_id) REFERENCES users(id) ON DELETE RESTRICT,
+ CONSTRAINT document_folders_parent_fk FOREIGN KEY (parent_id) REFERENCES document_folders(id) ON DELETE RESTRICT,
+ CONSTRAINT document_folders_creator_fk FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE documents (
+ id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+ folder_id BIGINT UNSIGNED NULL,
+ documentable_type VARCHAR(60) NOT NULL,
+ documentable_id BIGINT UNSIGNED NOT NULL,
+ uploaded_by BIGINT UNSIGNED NULL,
+ title VARCHAR(190) NOT NULL,
+ original_name VARCHAR(255) NOT NULL,
+ storage_disk VARCHAR(40) NOT NULL DEFAULT 'local',
+ storage_path VARCHAR(500) NOT NULL,
+ mime_type VARCHAR(120) NOT NULL,
+ extension VARCHAR(12) NOT NULL,
+ size_bytes BIGINT UNSIGNED NOT NULL,
+ sha256 CHAR(64) NOT NULL,
+ category VARCHAR(60) NOT NULL DEFAULT 'general',
+ description TEXT NULL,
+ document_date DATE NULL,
+ visibility VARCHAR(20) NOT NULL DEFAULT 'private',
+ metadata JSON NULL,
+ created_at TIMESTAMP NULL,
+ updated_at TIMESTAMP NULL,
+ PRIMARY KEY (id),
+ UNIQUE KEY documents_storage_path_unique (storage_path),
+ KEY documents_entity_created_idx (documentable_type, documentable_id, created_at),
+ KEY documents_category_date_idx (category, document_date),
+ KEY documents_uploader_created_idx (uploaded_by, created_at),
+ CONSTRAINT documents_folder_fk FOREIGN KEY (folder_id) REFERENCES document_folders(id) ON DELETE SET NULL,
+ CONSTRAINT documents_uploader_fk FOREIGN KEY (uploaded_by) REFERENCES users(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE workflow_definitions (
  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
  code VARCHAR(80) NOT NULL,
@@ -906,6 +958,7 @@ INSERT INTO migrations (migration, batch) VALUES
 ('2026_11_30_000020_create_workflow_engine_tables', 1),
 ('2026_11_30_000021_create_refund_processing_tables', 1),
 ('2026_11_30_000022_add_settlement_aware_refund_accounting', 1),
-('2026_12_01_000024_create_native_accounting_core_tables', 1);
+('2026_12_01_000024_create_native_accounting_core_tables', 1),
+('2026_12_01_000025_create_digital_archive_and_accounting_parties', 1);
 
 SET FOREIGN_KEY_CHECKS = 1;

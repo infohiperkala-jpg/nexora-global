@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\\Services\\Releases;
+namespace App\Services\Releases;
 
 use InvalidArgumentException;
 use RuntimeException;
@@ -65,7 +65,7 @@ class ReleaseArchiveInspector
         }
         try {
             $manifest = json_decode($manifestRaw, true, 64, JSON_THROW_ON_ERROR);
-        } catch (\\JsonException $exception) {
+        } catch (\JsonException $exception) {
             throw new InvalidArgumentException('The archive manifest is not valid JSON.', previous: $exception);
         }
         if (! is_array($manifest)) {
@@ -206,7 +206,7 @@ class ReleaseArchiveInspector
 
     private function assertSafeArchivePath(string $path): void
     {
-        if ($path === '' || str_contains($path, "\\0") || str_contains($path, '\\\\') || str_starts_with($path, '/') || preg_match('/^[A-Za-z]:/', $path)) {
+        if ($path === '' || str_contains($path, "\0") || str_contains($path, '\\') || str_starts_with($path, '/') || preg_match('/^[A-Za-z]:/', $path)) {
             throw new InvalidArgumentException('ZIP contains an absolute or malformed path.');
         }
         foreach (explode('/', $path) as $segment) {

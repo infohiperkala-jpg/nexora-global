@@ -8,7 +8,6 @@ use App\Models\Order;
 use App\Models\PaymentAttempt;
 use App\Models\PaymentMethod;
 use App\Services\Payments\PaymentGatewayRegistry;
-use Illuminate\Database\QueryException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;

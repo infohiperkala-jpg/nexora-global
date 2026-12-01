@@ -675,9 +675,13 @@ CREATE TABLE refund_attempts (
  failure_reason VARCHAR(500) NULL,
  verified_at TIMESTAMP NULL,
  accounted_at TIMESTAMP NULL,
+ ledger_transaction_id BIGINT UNSIGNED NULL,
+ vendor_component DECIMAL(24,9) NULL,
+ commission_component DECIMAL(24,9) NULL,
  created_at TIMESTAMP NULL,
  updated_at TIMESTAMP NULL,
  PRIMARY KEY (id),
+ UNIQUE KEY refund_attempts_ledger_transaction_unique (ledger_transaction_id),
  UNIQUE KEY refund_attempts_attempt_number_unique (attempt_number),
  UNIQUE KEY refund_return_idempotency_unique (order_return_request_id, idempotency_key),
  UNIQUE KEY refund_method_reference_unique (payment_method_id, provider_reference),
@@ -685,7 +689,8 @@ CREATE TABLE refund_attempts (
  KEY refund_attempts_payment_status_index (payment_attempt_id, status),
  CONSTRAINT refund_attempts_return_fk FOREIGN KEY (order_return_request_id) REFERENCES order_return_requests(id) ON DELETE RESTRICT,
  CONSTRAINT refund_attempts_payment_fk FOREIGN KEY (payment_attempt_id) REFERENCES payment_attempts(id) ON DELETE RESTRICT,
- CONSTRAINT refund_attempts_method_fk FOREIGN KEY (payment_method_id) REFERENCES payment_methods(id) ON DELETE RESTRICT
+ CONSTRAINT refund_attempts_method_fk FOREIGN KEY (payment_method_id) REFERENCES payment_methods(id) ON DELETE RESTRICT,
+ CONSTRAINT refund_attempts_ledger_fk FOREIGN KEY (ledger_transaction_id) REFERENCES ledger_transactions(id) ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE refund_webhook_events (
@@ -805,7 +810,8 @@ INSERT INTO ledger_accounts (code, name, account_type, is_system, is_active, cre
 ('CUSTOMER_ORDER_LIABILITY', 'Customer order funds held', 'liability', 1, 1, NOW(), NOW()),
 ('VENDOR_PAYABLE', 'Amounts payable to vendors', 'liability', 1, 1, NOW(), NOW()),
 ('VENDOR_WITHDRAWAL_PAYABLE', 'Approved vendor withdrawals payable', 'liability', 1, 1, NOW(), NOW()),
-('PLATFORM_COMMISSION_REVENUE', 'Platform commission revenue', 'revenue', 1, 1, NOW(), NOW());
+('PLATFORM_COMMISSION_REVENUE', 'Platform commission revenue', 'revenue', 1, 1, NOW(), NOW()),
+('VENDOR_RECOVERY_RECEIVABLE', 'Amounts recoverable from vendors', 'asset', 1, 1, NOW(), NOW());
 
 INSERT INTO vendor_commission_rules (scope_key, vendor_profile_id, commission_bps, effective_from, is_active, created_at, updated_at) VALUES ('platform', NULL, 1000, NOW(), 1, NOW(), NOW());
 
@@ -841,6 +847,7 @@ INSERT INTO migrations (migration, batch) VALUES
 ('2026_11_30_000018_create_vendor_fulfillments_table', 1),
 ('2026_11_30_000019_create_order_return_requests_table', 1),
 ('2026_11_30_000020_create_workflow_engine_tables', 1),
-('2026_11_30_000021_create_refund_processing_tables', 1);
+('2026_11_30_000021_create_refund_processing_tables', 1),
+('2026_11_30_000022_add_settlement_aware_refund_accounting', 1);
 
 SET FOREIGN_KEY_CHECKS = 1;

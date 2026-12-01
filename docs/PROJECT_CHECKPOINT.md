@@ -1,6 +1,6 @@
 # NEXORA GLOBAL — Project checkpoint
 
-Last verified implementation checkpoint: **Phase 041 — supplier invoice matching and accounts payable foundation**.
+Current development checkpoint: **Phase 042 — supplier invoice payments and AP aging foundation** (CI verification pending).
 
 Repository: https://github.com/infohiperkala-jpg/nexora-global  
 Branch: `main`  
@@ -14,11 +14,11 @@ Latest verified CI run: `46668502710` — success (98 tests, 437 assertions; PHP
 - Native double-entry accounting foundations: chart of accounts, fiscal years/monthly periods, immutable posted journals, reporting and guarded period/year closing.
 - Bank reconciliation and inventory/procurement foundations.
 - Product variants, multi-warehouse inventory, warehouse transfers, order reservations/consumption, cycle counts, purchase orders and partial goods receipts.
-- Phase 038 adds foreign-currency purchase-cost snapshots, warehouse weighted-average valuation and immutable inventory valuation layers.\n- Phase 039 posts goods receipts into native accounting using per-store inventory/GRNI account mappings and idempotent journal source references.\n- Phase 040 adds per-store proforma, official and informal sales invoices, order-line snapshots, sequential numbering, official-issuance readiness checks, immutable issued documents and reasoned/audited voids. The phpMyAdmin installer includes the new tables.\n- Phase 041 adds supplier invoice drafts, admin matching against posted and not-yet-invoiced receipt quantities, exact GRNI value allocations, dedicated AP and purchase-price/FX variance account mappings, and idempotent native AP journal posting. The phpMyAdmin installer includes the matching tables.
+- Phase 038 adds foreign-currency purchase-cost snapshots, warehouse weighted-average valuation and immutable inventory valuation layers.\n- Phase 039 posts goods receipts into native accounting using per-store inventory/GRNI account mappings and idempotent journal source references.\n- Phase 040 adds per-store proforma, official and informal sales invoices, order-line snapshots, sequential numbering, official-issuance readiness checks, immutable issued documents and reasoned/audited voids. The phpMyAdmin installer includes the new tables.\n- Phase 041 adds supplier invoice drafts, admin matching against posted and not-yet-invoiced receipt quantities, exact GRNI value allocations, dedicated AP and purchase-price/FX variance account mappings, and idempotent native AP journal posting. The phpMyAdmin installer includes the matching tables.\n- Phase 042 adds manual supplier invoice payments, partial/final settlement, reference-based idempotency, overpayment prevention, immutable posted payment records, native AP/bank journals, and basic due/overdue/settled views. The phpMyAdmin installer includes the payment table.
 
 ## Next development item
 
-Continue with supplier payment scheduling, aging and remittance; then jurisdiction-specific tax calculation, sales receivables journals, and credit/debit notes. Supplier invoice tax is currently blocked when non-zero; no tax treatment or country compliance is assumed.
+Next: supplier remittance evidence and supplier statement reconciliation; then jurisdiction-specific tax calculation, sales receivables journals, and credit/debit notes. Supplier invoice tax is currently blocked when non-zero; no tax treatment or country compliance is assumed. Phase 042 requires CI verification before it becomes a verified checkpoint.
 
 ## Required delivery work — cPanel installer and updater
 

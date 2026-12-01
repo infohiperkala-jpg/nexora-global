@@ -10,6 +10,7 @@ use App\Services\Releases\ReleaseChunkUploadService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Auth;
 use InvalidArgumentException;
 use Tests\TestCase;
 use ZipArchive;

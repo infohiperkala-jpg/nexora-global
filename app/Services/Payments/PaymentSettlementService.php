@@ -16,9 +16,9 @@ use RuntimeException;
 
 class PaymentSettlementService
 {
-    public function settleVerifiedSuccess(PaymentAttempt $attempt, PaymentWebhookEvent $event): void
+    public function settleVerifiedSuccess(PaymentAttempt $attempt, PaymentWebhookEvent $event, \\App\\Services\\VendorFulfillmentService $fulfillments): void
     {
-        DB::transaction(function () use ($attempt, $event): void {
+        DB::transaction(function () use ($attempt, $event, $fulfillments): void {
             $lockedEvent = PaymentWebhookEvent::query()->whereKey($event->id)->lockForUpdate()->firstOrFail();
             if ($lockedEvent->processing_status === 'processed') {
                 return;
@@ -66,6 +66,7 @@ class PaymentSettlementService
                 'note' => 'Payment confirmed by a verified provider webhook.',
             ]);
             $lockedEvent->update(['processing_status' => 'processed', 'payment_attempt_id' => $payment->id, 'processed_at' => now()]);
+            $fulfillments->createForPaidOrder($order);
         }, 3);
     }
 

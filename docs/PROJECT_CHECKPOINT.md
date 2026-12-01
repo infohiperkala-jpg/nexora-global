@@ -1,10 +1,10 @@
 # NEXORA GLOBAL — Project checkpoint
 
-Current development checkpoint: **Phase 051 — isolated private release extraction** (CI verified).
+Current development checkpoint: **Phase 052 — read-only live-file change preview** (CI verified).
 
 Repository: https://github.com/infohiperkala-jpg/nexora-global  
 Branch: `main`  
-Latest verified application CI run: `46705631216` — success (PHP lint, SQLite migrations, route registration, Blade compilation, PHPUnit, MySQL 8 migrations and phpMyAdmin SQL import); 132 tests / 612 assertions.
+Latest verified application CI run: `46715311530` — success (PHP lint, SQLite migrations, route registration, Blade compilation, PHPUnit, MySQL 8 migrations and phpMyAdmin SQL import); 139 tests / 667 assertions. Latest PHP 8.4 cPanel package run: `46715311326` — success.
 
 ## Implemented through this checkpoint
 
@@ -135,3 +135,17 @@ No extraction, installation, activation, backup or rollback is implemented. The 
 - [x] Build and test the PHP 8.4 cPanel package (138 tests / 652 assertions): run `46712040055`; artifact `15522382324`, 7,519,043 bytes, SHA-256 `760d4b6cf62dd3ef72f13232a27d5d8719a1c8e836cd8943de4021045fcc7b19`, expires 2026-12-15.
 
 The extracted release remains under `storage/app/private/release-staging/{upload_uuid}/extracted`. It is not copied into the live application or `public_html`; no uploaded code is executed. Live file replacement, backups, maintenance mode, migration execution, release activation, release history and rollback remain disabled. The extraction web request remains subject to host execution-time and disk-quota limits.
+
+
+## Phase 052 — read-only live-file change preview (CI verified)
+
+- [x] Add a read-only comparison of signed manifest files against the current application root.
+- [x] Recheck original archive SHA-256, trusted signed manifest, staged tree inventory and each staged file hash/size.
+- [x] Reject unexpected staged files, symlinks, special filesystem entries, unsafe target parents and paths outside the resolved application root.
+- [x] Classify each manifest entry as add, replace or unchanged; include current/release SHA-256 values and summary counts.
+- [x] Add paginated, owner-checked, throttled Super Admin endpoint and text-only browser rendering.
+- [x] Verify no live file is changed by preview; test replace classification and unexpected staged-file rejection.
+- [x] PHP 8.3 / MySQL 8 / phpMyAdmin CI: run `46715311530`, 139 tests / 667 assertions.
+- [x] PHP 8.4 cPanel package: run `46715311326`, artifact `15522304648`, 7,524,933 bytes, SHA-256 `d6a825df7785c96985323cdb649d1fe52d411825524980a5a5ac91374bfb3f78`, expires 2026-12-15.
+
+The preview is a point-in-time read-only comparison only. It does not infer deletions, lock or reserve live files, create backups, replace files, run migrations, activate releases or provide rollback. No live updater has been deployed or enabled.

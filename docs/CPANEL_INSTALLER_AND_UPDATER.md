@@ -155,8 +155,10 @@ Revalidation re-inspects the original private signed archive, rebuilds the previ
 
 A `ready` plan is not authorization to apply a release. It does not back up or change any live file, run database migrations, enable maintenance mode, activate a version or provide rollback. No live updater has been deployed or enabled.
 
-## Phase 055 — verified private file backup (CI pending)
+## Phase 055 — verified private file backup (CI verified)
 
 A freshly revalidated plan can now create a private ZIP backup under the local private storage disk (storage/app/private/release-backups). The archive contains only current files classified as replace or explicitly signed delete; files marked add, unchanged or delete_missing are not copied. A backup manifest records each path, action, size, SHA-256, mode and modification time. The service rechecks every planned operation before and after creating the archive, reopens the ZIP, verifies its exact entry count, each file hash/size, the manifest and the complete archive SHA-256. A successful backup is stored in the database and moves its plan to backed_up; retries return the same verified backup if its stored checksum still matches.
 
 The configured backup ceilings are NEXORA_RELEASE_BACKUP_MAX_TOTAL_BYTES (default 2 GiB) and NEXORA_RELEASE_BACKUP_MAX_FILES (default 10,000). A conservative free-space check is also performed, but cPanel disk quotas may be lower than the host's reported free space. This backup is file-only: it does not include MySQL, user uploads, secrets outside the signed file inventory or external provider state. It is not a complete rollback point. No live file is modified, and restore/activation/migration/rollback remain disabled.
+
+Verification: PHP 8.3 CI, SQLite migration/test suite (149 tests / 757 assertions), MySQL 8 migrations and phpMyAdmin SQL import passed in run `46720653210`. PHP 8.4 cPanel package build and test suite passed in run `46720653546`; artifact `15526318125`, 7,538,821 bytes, SHA-256 `438b22760f100bbd6fc8e3f235020b338a882b4402021df8d927902a544748f4`, expires 2026-12-15.

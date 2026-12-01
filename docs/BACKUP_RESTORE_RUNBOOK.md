@@ -32,7 +32,7 @@ Do not share these archives publicly. The database snapshot can contain customer
 
 ## 3. Verify the on-host backup pair
 
-After both the file and database backups have been created for the same preflight plan, use the Super Admin **Verify backup pair** control before downloading them. The verifier checks that both records belong to the same plan and administrator, validates the private ZIP inventory and every archived file digest, validates the complete GZIP stream and decompressed SQL digest, and cross-checks the database manifest against the exact file-backup archive hash and recorded table/row inventory.
+After both the file and database backups have been created for the same preflight plan, use the Super Admin **Verify backup pair** control before downloading them. The verifier checks that both records belong to the same plan and administrator, validates the private ZIP inventory and every archived file digest under the configured expanded file-count/byte ceilings, rejects nested `.htaccess` and `.user.ini` entries, validates the complete GZIP stream and decompressed SQL digest under its configured expanded-byte ceiling, and cross-checks the database manifest against the exact file-backup archive hash and recorded table/row inventory.
 
 A successful pair verification creates one immutable record for that plan. It is an integrity attestation only: it does not decompress into a restore target, execute SQL, import a database, replace application files, or prove that the hosting provider can complete a restore within its limits. Download both archives and independently repeat the checks in the next section before a restore rehearsal.
 

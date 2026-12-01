@@ -1,10 +1,10 @@
 # NEXORA GLOBAL — Project checkpoint
 
-Current development checkpoint: **Phase 049 — private resumable release upload foundation** (implementation committed; CI verification pending).
+Current development checkpoint: **Phase 049 — private resumable release upload foundation** (CI verified).
 
 Repository: https://github.com/infohiperkala-jpg/nexora-global  
 Branch: `main`  
-Latest verified application CI run: `46697202328` — success (PHP lint, SQLite migrations, route registration, Blade compilation, PHPUnit, MySQL 8 migrations and phpMyAdmin SQL import); 124 tests / 585 assertions.
+Latest verified application CI run: `46705631216` — success (PHP lint, SQLite migrations, route registration, Blade compilation, PHPUnit, MySQL 8 migrations and phpMyAdmin SQL import); 132 tests / 612 assertions.
 
 ## Implemented through this checkpoint
 
@@ -101,6 +101,10 @@ Phase 047 verification: application workflow run `46695699784` succeeded with 11
 - [x] Add a browser upload interface with a 1 MiB default chunk size and configurable application limits.
 - [x] Add an hourly bounded Artisan command to expire stale upload sessions and delete their private chunks; cPanel scheduler cron still must be configured.
 - [ ] Add operational recovery for interrupted assembly sessions.
-- [ ] Verify CI, MySQL 8 SQL import and PHP 8.4 cPanel package.
+- [x] Verify PHP 8.3 application CI, including MySQL 8 migrations and phpMyAdmin SQL import: run `46705631216`, 132 tests / 612 assertions.
+- [x] Build and test the PHP 8.4 cPanel package: run `46705631444`, 132 tests / 612 assertions; artifact `15518132929`, 7,513,040 bytes, SHA-256 `28d1a9e850f5eee1126f2b359cb5673c96f2683e54dd3479f48bc6f32115fea6`, expires 2026-12-15.
 
 The 2 GiB configured total size is an application ceiling only. It is not a guarantee of effective PHP, POST, proxy, web-server, temporary-space or cPanel quota limits. The release page displays the configured chunk/total ceilings and existing PHP diagnostics. A configured out-of-band RSA public key and PHP ext-zip are required before the browser upload control is enabled. Verified archives remain private and are not installed.
+
+
+Phase 049 verification: application workflow run `46705631216` succeeded with 132 tests / 612 assertions, including MySQL 8 migrations and phpMyAdmin SQL import. PHP 8.4 cPanel package workflow run `46705631444` succeeded with 132 tests / 612 assertions. Artifact `NEXORA-GLOBAL-cPanel-PHP84` ID `15518132929`, size 7,513,040 bytes, SHA-256 `28d1a9e850f5eee1126f2b359cb5673c96f2683e54dd3479f48bc6f32115fea6`, expires 2026-12-15. It is not installed on the live cPanel account. cPanel scheduler cron must be configured by the account owner for hourly expiry cleanup.\n

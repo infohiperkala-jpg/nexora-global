@@ -42,7 +42,7 @@ Status: [x] implemented and CI-checked; [~] partial foundation; [ ] not implemen
 - [~] Immutable order and line-item snapshots with currency and seller references.
 - [~] Pending-payment/cancelled transitions, status history, per-store vendor fulfillment, seller shipment tracking and administrator-confirmed delivery.
 - [~] Buyer return requests, delivery/quantity eligibility, administrator review and refund-pending state; verified provider refunds, ledger reversals and dispute/chargeback handling remain outstanding.
-- [~] Tracked inventory decrement at order placement and buyer cancellation release; automatic expiry and stock ledger remain outstanding.
+- [~] Tracked inventory decrement at order placement and buyer cancellation release are now backed by an append-only, actor-attributed stock movement ledger; automatic reservation expiry remains outstanding.
 - [ ] Notifications through configured adapters.
 
 **Acceptance:** checkout is transactional and duplicate submissions do not create duplicate orders or reservations.

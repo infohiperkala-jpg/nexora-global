@@ -31,10 +31,13 @@ final class WarehouseOrderAllocationService
             $stockKey = $lockedItem->product_variant_id ? 'variant:'.$lockedItem->product_variant_id : 'product:'.$lockedItem->product_id;
             $remaining = (int) $lockedItem->quantity;
             $stocks = WarehouseStock::query()
-                ->where('stock_key', $stockKey)
-                ->whereHas('warehouse', fn ($query) => $query->where('store_id', $lockedItem->store_id)->where('is_active', true))
-                ->orderByDesc(Warehouse::query()->select('is_default')->whereColumn('warehouses.id', 'warehouse_stocks.warehouse_id'))
-                ->orderBy('warehouse_id')
+                ->select('warehouse_stocks.*')
+                ->join('warehouses', 'warehouses.id', '=', 'warehouse_stocks.warehouse_id')
+                ->where('warehouse_stocks.stock_key', $stockKey)
+                ->where('warehouses.store_id', $lockedItem->store_id)
+                ->where('warehouses.is_active', true)
+                ->orderByDesc('warehouses.is_default')
+                ->orderBy('warehouse_stocks.warehouse_id')
                 ->lockForUpdate()
                 ->get();
             foreach ($stocks as $stock) {

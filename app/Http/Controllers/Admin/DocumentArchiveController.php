@@ -81,8 +81,12 @@ class DocumentArchiveController extends Controller
 
     public function createCustomerFolder(Request $request, User $customer): RedirectResponse
     {
-        $data = $request->validate(['name' => ['required', 'string', 'max:160'], 'description' => ['nullable', 'string', 'max:500']]);
-        DocumentFolder::query()->create(['owner_user_id' => $customer->id, 'created_by' => $request->user()->id, 'name' => $data['name'], 'description' => $data['description'] ?? null, 'access_scope' => 'private']);
+        $data = $request->validate(['name' => ['required', 'string', 'max:160'], 'description' => ['nullable', 'string', 'max:500'], 'parent_id' => ['nullable', 'integer', 'exists:document_folders,id']]);
+        if (! empty($data['parent_id'])) {
+            $parent = DocumentFolder::query()->findOrFail($data['parent_id']);
+            abort_unless((int) $parent->owner_user_id === (int) $customer->id, 422, 'Parent folder belongs to another customer.');
+        }
+        DocumentFolder::query()->create(['owner_user_id' => $customer->id, 'parent_id' => $data['parent_id'] ?? null, 'created_by' => $request->user()->id, 'name' => $data['name'], 'description' => $data['description'] ?? null, 'access_scope' => 'private']);
         return back()->with('status', 'Digital archive folder created.');
     }
 

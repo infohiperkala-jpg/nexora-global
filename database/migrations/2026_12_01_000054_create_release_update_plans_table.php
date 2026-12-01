@@ -21,6 +21,7 @@ return new class extends Migration
             $table->char('manifest_sha256', 64);
             $table->char('preview_sha256', 64);
             $table->json('summary');
+            $table->json('preview');
             $table->timestamp('expires_at');
             $table->timestamp('validated_at')->nullable();
             $table->timestamp('stale_at')->nullable();

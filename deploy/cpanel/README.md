@@ -47,3 +47,16 @@ If you use the Super Admin release-upload page, configure a cPanel Cron Job to r
 The application schedules the bounded `releases:prune-uploads` cleanup command hourly and `releases:recover-assemblies` every ten minutes. Recovery waits until an assembly has been inactive for at least 15 minutes, then takes the same private per-upload file lock used by the live assembler. A still-running assembly is skipped; a complete archive is rechecked against its whole-file SHA-256 and signed ZIP manifest before being marked verified. A missing, truncated or invalid archive is rejected and its private staged files are removed. Without the cPanel cron entry, neither task runs automatically and stale private chunks may continue using disk quota.
 
 The release upload control also requires an out-of-band RSA public key in the private `nexora_app/.env` as `NEXORA_RELEASE_PUBLIC_KEY`. Do not copy the trust key from the uploaded ZIP. No release signing keypair or official production release package is provisioned by this repository yet.
+
+
+## Private release extraction (no activation)
+
+After a signed package is verified, a Super Admin may use **Extract to private staging**. Files are streamed one at a time into:
+
+```text
+nexora_app/storage/app/private/release-staging/UPLOAD_UUID/extracted/
+```
+
+The extraction service rechecks the whole-archive SHA-256 and trusted signed manifest, revalidates every extracted file's byte count and SHA-256, rejects symlinks and special files, and writes files with private permissions. A separate temporary directory is atomically renamed into place only after extraction succeeds. Repeated extraction checks the existing tree against the signed inventory.
+
+This is an isolated private staging tree only. It does not copy files into the Laravel application, public_html, or any live path; it does not execute uploaded PHP, run migrations, enter maintenance mode, back up the database, activate a release, or provide rollback. Extraction is a web request and can still be interrupted by host execution-time or disk-quota limits; an interrupted temporary tree is discarded on retry. Do not manually copy staged files into the live application.

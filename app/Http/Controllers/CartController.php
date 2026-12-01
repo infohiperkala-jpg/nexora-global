@@ -66,6 +66,9 @@ class CartController extends Controller
             if (! $price) {
                 throw ValidationException::withMessages(['currency' => 'This product has no price in the selected currency.']);
             }
+            if ($variant && ((float) $price->amount + (float) $variant->price_adjustment) <= 0) {
+                throw ValidationException::withMessages(['product_variant_id' => 'The resulting variant price must be greater than zero.']);
+            }
             $quantity = (float) $data['quantity'];
             $minimum = (float) $price->minimum_order_quantity;
             $step = max((float) $price->quantity_step, 0.001);
@@ -176,6 +179,9 @@ class CartController extends Controller
                     }
                 }
                 $unitPrice = (float) $price->amount + (float) ($variant?->price_adjustment ?? 0);
+                if ($unitPrice <= 0) {
+                    throw ValidationException::withMessages(['cart' => 'The resulting variant price is invalid for '.$product->name.'.']);
+                }
                 $lineTotal = round($unitPrice * $quantity, 9);
                 $subtotal += $lineTotal;
                 $snapshots[] = [
@@ -185,7 +191,7 @@ class CartController extends Controller
                     'variant_options' => $variant?->options,
                     'store_id' => $product->store_id,
                     'product_name' => $product->name,
-                    'sku' => $product->sku,
+                    'sku' => $variant?->sku ?? $product->sku,
                     'quantity' => number_format($quantity, 3, '.', ''),
                     'unit_price' => number_format($unitPrice, 6, '.', ''),
                     'line_total' => number_format($lineTotal, 9, '.', ''),

@@ -65,11 +65,14 @@ final class BankStatementImportService
 
             $imported = 0;
             $duplicated = 0;
+            $occurrences = [];
             foreach ($rows as $row) {
-                $fingerprint = hash('sha256', implode('|', [
-                    $row['date'], strtoupper($row['reference'] ?? ''), mb_strtolower($row['description']),
-                    $this->normalizeAmount($row['amount']),
-                ]));
+                $reference = strtoupper(trim((string) ($row['reference'] ?? '')));
+                $baseIdentity = $reference !== ''
+                    ? implode('|', [$row['date'], $reference])
+                    : implode('|', [$row['date'], mb_strtolower($row['description']), $this->normalizeAmount($row['amount'])]);
+                $occurrences[$baseIdentity] = ($occurrences[$baseIdentity] ?? 0) + 1;
+                $fingerprint = hash('sha256', $baseIdentity.'|'.$occurrences[$baseIdentity]);
 
                 $exists = DB::table('bank_statement_lines')
                     ->where('bank_reconciliation_id', $locked->id)

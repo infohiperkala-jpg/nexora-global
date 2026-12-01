@@ -101,6 +101,7 @@ final class PurchaseReceivingService
             $order->load('lines');
             $allReceived = $order->lines->every(fn (PurchaseOrderLine $line): bool => (int) $line->received_quantity >= (int) $line->ordered_quantity);
             $order->update(['status' => $allReceived ? 'received' : 'partially_received']);
+            $this->goodsReceiptAccounting->postReceipt($lockedReceipt, $order, $actorId);
             $lockedReceipt->update(['status' => 'posted', 'posted_by' => $actorId, 'posted_at' => now()]);
         }, 3);
     }

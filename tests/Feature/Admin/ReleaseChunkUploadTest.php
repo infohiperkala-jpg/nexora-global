@@ -58,7 +58,7 @@ class ReleaseChunkUploadTest extends TestCase
 
     public function test_conflicting_retry_and_wrong_chunk_size_are_rejected(): void
     {
-        $user = User::factory()->create();
+        $user = User::query()->create(['name' => 'Release Tester', 'email' => 'release-tester@example.test', 'password' => 'test-password']);
         $service = app(ReleaseChunkUploadService::class);
         $upload = $service->start([
             'original_name' => 'release.zip',
@@ -85,7 +85,7 @@ class ReleaseChunkUploadTest extends TestCase
 
     public function test_upload_cannot_be_completed_until_every_chunk_arrives(): void
     {
-        $user = User::factory()->create();
+        $user = User::query()->create(['name' => 'Release Tester', 'email' => 'release-tester@example.test', 'password' => 'test-password']);
         $service = app(ReleaseChunkUploadService::class);
         $upload = $service->start([
             'original_name' => 'release.zip',
@@ -101,7 +101,7 @@ class ReleaseChunkUploadTest extends TestCase
 
     public function test_aborted_upload_deletes_private_chunks(): void
     {
-        $user = User::factory()->create();
+        $user = User::query()->create(['name' => 'Release Tester', 'email' => 'release-tester@example.test', 'password' => 'test-password']);
         $service = app(ReleaseChunkUploadService::class);
         $upload = $service->start([
             'original_name' => 'release.zip',
@@ -164,7 +164,7 @@ class ReleaseChunkUploadTest extends TestCase
         unlink($path);
         self::assertIsString($archiveBytes);
 
-        $user = User::factory()->create();
+        $user = User::query()->create(['name' => 'Release Tester', 'email' => 'release-tester@example.test', 'password' => 'test-password']);
         $service = app(ReleaseChunkUploadService::class);
         $upload = $service->start([
             'original_name' => 'signed-release.zip',
@@ -201,7 +201,7 @@ class ReleaseChunkUploadTest extends TestCase
 
     public function test_expired_upload_sessions_are_pruned_and_private_chunks_deleted(): void
     {
-        $user = User::factory()->create();
+        $user = User::query()->create(['name' => 'Release Tester', 'email' => 'release-tester@example.test', 'password' => 'test-password']);
         $service = app(ReleaseChunkUploadService::class);
         $upload = $service->start([
             'original_name' => 'release.zip',
@@ -222,7 +222,7 @@ class ReleaseChunkUploadTest extends TestCase
 
     public function test_upload_rejects_declared_chunk_count_mismatch(): void
     {
-        $user = User::factory()->create();
+        $user = User::query()->create(['name' => 'Release Tester', 'email' => 'release-tester@example.test', 'password' => 'test-password']);
         $this->expectException(InvalidArgumentException::class);
         app(ReleaseChunkUploadService::class)->start([
             'original_name' => 'release.zip',

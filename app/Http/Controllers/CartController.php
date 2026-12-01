@@ -58,7 +58,7 @@ class CartController extends Controller
                 throw ValidationException::withMessages(['product_id' => 'This product is not currently available.']);
             }
             $variant = ! empty($data['product_variant_id']) ? $product->variants()->whereKey($data['product_variant_id'])->where('is_active', true)->lockForUpdate()->first() : null;
-            $hasVariants = $product->variants()->where('is_active', true)->exists();
+            $hasVariants = $product->variants()->exists();
             if (($hasVariants && ! $variant) || (! empty($data['product_variant_id']) && ! $variant)) {
                 throw ValidationException::withMessages(['product_variant_id' => 'Select an active variant for this product.']);
             }

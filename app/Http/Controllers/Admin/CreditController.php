@@ -43,13 +43,13 @@ class CreditController extends Controller
         $data = $request->validate([
             'code' => ['required','string','max:40','regex:/^[A-Za-z0-9._-]+$/','unique:credit_products,code'],
             'name' => ['required','string','max:160'],
-            'currency_code' => ['required','string','size:3','regex:/^[A-Za-z]{3}$/'],
+            'currency_code' => ['required','string','size:3','regex:/^[A-Za-z]{3}$/', Rule::exists('platform_currencies','code')->where(fn ($query) => $query->where('is_active', true))],
             'minimum_principal' => ['required','numeric','gt:0'],
             'maximum_principal' => ['required','numeric','gt:0'],
             'monthly_interest_bps' => ['required','integer','min:0','max:9999'],
             'maximum_term_months' => ['required','integer','min:1','max:120'],
-            'loan_receivable_account_id' => ['required','integer','exists:accounting_accounts,id'],
-            'cash_account_id' => ['required','integer','exists:accounting_accounts,id'],
+            'loan_receivable_account_id' => ['required','integer','exists:accounting_accounts,id','different:cash_account_id','different:interest_income_account_id'],
+            'cash_account_id' => ['required','integer','exists:accounting_accounts,id','different:interest_income_account_id'],
             'interest_income_account_id' => ['required','integer','exists:accounting_accounts,id'],
             'terms' => ['nullable','string','max:10000'],
         ]);

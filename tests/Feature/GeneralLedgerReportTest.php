@@ -64,7 +64,7 @@ class GeneralLedgerReportTest extends TestCase
             'document_date' => $date,
             'accounting_date' => $date,
             'description' => $number,
-            'status' => $status,
+            'status' => 'draft',
         ]);
         $journal->lines()->create([
             'account_id' => $account->id, 'currency_code' => 'USD',
@@ -76,5 +76,8 @@ class GeneralLedgerReportTest extends TestCase
             'debit' => $credit, 'credit' => $debit,
             'base_debit' => $credit, 'base_credit' => $debit, 'exchange_rate' => '1',
         ]);
+        if ($status === 'posted') {
+            $journal->forceFill(['status' => 'posted'])->save();
+        }
     }
 }

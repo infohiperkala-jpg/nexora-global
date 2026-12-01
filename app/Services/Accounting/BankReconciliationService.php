@@ -14,6 +14,8 @@ use RuntimeException;
 
 final class BankReconciliationService
 {
+    public function __construct(private readonly BankReconciliationAnalysisService $analysisService) {}
+
     public function match(BankStatementLine $statementLine, AccountingJournalLine $journalLine, int $actorId): BankStatementLine
     {
         return DB::transaction(function () use ($statementLine, $journalLine, $actorId): BankStatementLine {
@@ -73,6 +75,7 @@ final class BankReconciliationService
             if ($locked->lines()->whereNull('matched_journal_line_id')->exists()) {
                 throw ValidationException::withMessages(['reconciliation' => 'Every imported statement line must be matched before completion.']);
             }
+            $this->analysisService->assertBalanceMatches($locked);
             $locked->forceFill([
                 'status' => 'completed',
                 'completed_by' => $actorId,

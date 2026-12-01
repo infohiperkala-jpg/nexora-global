@@ -46,4 +46,9 @@ class ReleaseUpdatePlan extends Model
     {
         return $this->hasOne(ReleaseDatabaseBackup::class, 'release_update_plan_id');
     }
+
+    public function backupPairVerification(): HasOne
+    {
+        return $this->hasOne(ReleaseBackupPairVerification::class, 'release_update_plan_id');
+    }
 }

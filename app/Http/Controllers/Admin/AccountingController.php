@@ -12,6 +12,7 @@ use App\Models\AccountingPeriod;
 use App\Models\User;
 use App\Models\VendorProfile;
 use App\Services\Accounting\JournalPostingService;
+use App\Services\Accounting\FiscalPeriodClosingService;
 use App\Services\Accounting\GeneralLedgerReportService;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\RedirectResponse;
@@ -219,4 +220,18 @@ class AccountingController extends Controller
 
         return back()->with('status', 'Journal posted and locked.');
     }
+    public function closePeriod(Request $request, AccountingPeriod $period, FiscalPeriodClosingService $closing): RedirectResponse
+    {
+        $closing->closePeriod($period, (int) $request->user()->id);
+
+        return back()->with('status', 'Accounting period closed and locked.');
+    }
+
+    public function closeFiscalYear(Request $request, AccountingFiscalYear $year, FiscalPeriodClosingService $closing): RedirectResponse
+    {
+        $closing->closeFiscalYear($year, (int) $request->user()->id);
+
+        return back()->with('status', 'Fiscal year closed and locked.');
+    }
+
 }

@@ -243,7 +243,7 @@ class SupplierInvoiceMatchingTest extends TestCase
         try {
             $payment->update(['payment_reference' => 'MUTATED']);
             $this->fail('Posted supplier payment snapshots must be immutable.');
-        } catch (\\RuntimeException) {
+        } catch (\RuntimeException) {
             $this->assertSame('BANK-REF-IMMUTABLE', $payment->fresh()->payment_reference);
         }
     }

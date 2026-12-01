@@ -1818,6 +1818,31 @@ CREATE TABLE release_backups (
  CONSTRAINT release_backups_created_by_fk FOREIGN KEY(created_by) REFERENCES users(id) ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE release_database_backups (
+ id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+ backup_uuid CHAR(36) NOT NULL,
+ release_update_plan_id BIGINT UNSIGNED NOT NULL,
+ created_by BIGINT UNSIGNED NOT NULL,
+ status VARCHAR(20) NOT NULL DEFAULT 'verified',
+ storage_path VARCHAR(500) NOT NULL,
+ archive_sha256 CHAR(64) NOT NULL,
+ content_sha256 CHAR(64) NOT NULL,
+ archive_bytes BIGINT UNSIGNED NOT NULL,
+ content_bytes BIGINT UNSIGNED NOT NULL,
+ table_count INT UNSIGNED NOT NULL,
+ row_count BIGINT UNSIGNED NOT NULL,
+ manifest JSON NOT NULL,
+ verified_at TIMESTAMP NOT NULL,
+ created_at TIMESTAMP NULL,
+ updated_at TIMESTAMP NULL,
+ PRIMARY KEY(id),
+ UNIQUE KEY release_database_backups_uuid_unique(backup_uuid),
+ UNIQUE KEY release_database_backups_plan_unique(release_update_plan_id),
+ KEY release_db_backups_status_verified_idx(status,verified_at),
+ CONSTRAINT release_database_backups_plan_fk FOREIGN KEY(release_update_plan_id) REFERENCES release_update_plans(id) ON DELETE RESTRICT,
+ CONSTRAINT release_database_backups_created_by_fk FOREIGN KEY(created_by) REFERENCES users(id) ON DELETE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 INSERT INTO migrations (migration, batch) VALUES
 ('2026_11_30_000001_create_users_table', 1),
 ('2026_11_30_000002_create_roles_table', 1),
@@ -1865,6 +1890,7 @@ INSERT INTO migrations (migration, batch) VALUES
 ('2026_12_01_000049_create_release_chunk_upload_tables', 1),
 ('2026_12_01_000054_create_release_update_plans_table', 1),
 ('2026_12_01_000055_create_release_backups_table', 1),
+('2026_12_01_000056_create_release_database_backups_table', 1),
 ('2026_12_01_000050_add_private_extraction_metadata_to_release_uploads', 1);
 
 SET FOREIGN_KEY_CHECKS = 1;

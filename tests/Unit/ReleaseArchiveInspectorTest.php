@@ -53,7 +53,7 @@ class ReleaseArchiveInspectorTest extends TestCase
 
     public function test_tampered_file_is_rejected_by_streamed_sha256_check(): void
     {
-        $archive = $this->archive(['app/Example.php' => '<?php return "tampered";'], ['app/Example.php' => '<?php return "signed";']);
+        $archive = $this->archive(['app/Example.php' => '<?php return "tampered";'], ['app/Example.php' => '<?php return "Tampered";']);
         $this->expectException(InvalidArgumentException::class);
         app(ReleaseArchiveInspector::class)->inspect($archive);
     }
@@ -74,7 +74,7 @@ class ReleaseArchiveInspectorTest extends TestCase
 
     public function test_traversal_archive_entry_is_rejected(): void
     {
-        $archive = $this->archive(['../escape.php' => 'bad']);
+        $archive = $this->archive(['../escape.php' => 'bad'], ['app/Example.php' => 'safe']);
         $this->expectException(InvalidArgumentException::class);
         app(ReleaseArchiveInspector::class)->inspect($archive);
     }
@@ -108,6 +108,7 @@ class ReleaseArchiveInspectorTest extends TestCase
         self::assertNotFalse($path);
         $zip = new ZipArchive();
         self::assertSame(true, $zip->open($path, ZipArchive::CREATE | ZipArchive::OVERWRITE));
+        if ($actualFiles === []) { $zip->addEmptyDir('app'); }
         $zip->addFromString('manifest.json', json_encode($manifest, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR));
         foreach ($actualFiles as $name => $contents) {
             $zip->addFromString($name, $contents);

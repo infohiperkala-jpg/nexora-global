@@ -128,13 +128,6 @@ final class FinancialStatementReportService
         return $total;
     }
 
-    private function positiveDifference(string $left, string $right): string
-    {
-        return DecimalAmount::compare($left, $right) >= 0
-            ? DecimalAmount::subtract($left, $right)
-            : '0.000000000';
-    }
-
     private function signedDifference(string $left, string $right): string
     {
         if (DecimalAmount::compare($left, $right) >= 0) {

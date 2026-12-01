@@ -1449,8 +1449,6 @@ CREATE TABLE inventory_account_mappings (
  store_id BIGINT UNSIGNED NOT NULL,
  inventory_account_id BIGINT UNSIGNED NOT NULL,
  grni_account_id BIGINT UNSIGNED NOT NULL,
- accounts_payable_account_id BIGINT UNSIGNED NULL,
- purchase_price_variance_account_id BIGINT UNSIGNED NULL,
  created_by BIGINT UNSIGNED NULL,
  updated_by BIGINT UNSIGNED NULL,
  created_at TIMESTAMP NULL,
@@ -1458,13 +1456,9 @@ CREATE TABLE inventory_account_mappings (
  PRIMARY KEY(id),
  UNIQUE KEY inventory_account_mappings_store_unique(store_id),
  KEY inventory_account_mappings_accounts_idx(inventory_account_id,grni_account_id),
- KEY inventory_account_mappings_ap_idx(accounts_payable_account_id),
- KEY inventory_account_mappings_variance_idx(purchase_price_variance_account_id),
  CONSTRAINT inventory_account_mappings_store_fk FOREIGN KEY(store_id) REFERENCES stores(id) ON DELETE CASCADE,
  CONSTRAINT inventory_account_mappings_inventory_fk FOREIGN KEY(inventory_account_id) REFERENCES accounting_accounts(id) ON DELETE RESTRICT,
  CONSTRAINT inventory_account_mappings_grni_fk FOREIGN KEY(grni_account_id) REFERENCES accounting_accounts(id) ON DELETE RESTRICT,
- CONSTRAINT inv_map_ap_fk FOREIGN KEY(accounts_payable_account_id) REFERENCES accounting_accounts(id) ON DELETE RESTRICT,
- CONSTRAINT inv_map_variance_fk FOREIGN KEY(purchase_price_variance_account_id) REFERENCES accounting_accounts(id) ON DELETE RESTRICT,
  CONSTRAINT inventory_account_mappings_created_by_fk FOREIGN KEY(created_by) REFERENCES users(id) ON DELETE SET NULL,
  CONSTRAINT inventory_account_mappings_updated_by_fk FOREIGN KEY(updated_by) REFERENCES users(id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -1556,6 +1550,24 @@ CREATE TABLE sales_invoice_lines (
  CONSTRAINT sales_invoice_lines_order_item_fk FOREIGN KEY(order_item_id) REFERENCES order_items(id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+
+CREATE TABLE supplier_invoice_account_mappings (
+ id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+ store_id BIGINT UNSIGNED NOT NULL,
+ accounts_payable_account_id BIGINT UNSIGNED NOT NULL,
+ purchase_price_variance_account_id BIGINT UNSIGNED NULL,
+ created_by BIGINT UNSIGNED NULL,
+ updated_by BIGINT UNSIGNED NULL,
+ created_at TIMESTAMP NULL,
+ updated_at TIMESTAMP NULL,
+ PRIMARY KEY(id),
+ UNIQUE KEY supplier_invoice_account_mappings_store_unique(store_id),
+ CONSTRAINT sup_inv_map_store_fk FOREIGN KEY(store_id) REFERENCES stores(id) ON DELETE CASCADE,
+ CONSTRAINT sup_inv_map_ap_fk FOREIGN KEY(accounts_payable_account_id) REFERENCES accounting_accounts(id) ON DELETE RESTRICT,
+ CONSTRAINT sup_inv_map_variance_fk FOREIGN KEY(purchase_price_variance_account_id) REFERENCES accounting_accounts(id) ON DELETE RESTRICT,
+ CONSTRAINT supplier_invoice_account_mappings_created_by_fk FOREIGN KEY(created_by) REFERENCES users(id) ON DELETE SET NULL,
+ CONSTRAINT supplier_invoice_account_mappings_updated_by_fk FOREIGN KEY(updated_by) REFERENCES users(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE supplier_invoices (
  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,

@@ -1222,6 +1222,40 @@ CREATE TABLE inventory_movements (
  CONSTRAINT inventory_movements_actor_fk FOREIGN KEY (actor_user_id) REFERENCES users(id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE product_variants (
+ id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+ product_id BIGINT UNSIGNED NOT NULL,
+ sku VARCHAR(100) NOT NULL,
+ name VARCHAR(190) NOT NULL,
+ options JSON NOT NULL,
+ stock_quantity BIGINT UNSIGNED NOT NULL DEFAULT 0,
+ price_adjustment DECIMAL(20,6) NOT NULL DEFAULT 0,
+ is_active TINYINT(1) NOT NULL DEFAULT 1,
+ created_at TIMESTAMP NULL,
+ updated_at TIMESTAMP NULL,
+ PRIMARY KEY (id),
+ UNIQUE KEY product_variants_product_sku_unique (product_id,sku),
+ KEY product_variants_product_active_idx (product_id,is_active),
+ CONSTRAINT product_variants_product_fk FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+ALTER TABLE cart_items
+ ADD product_variant_id BIGINT UNSIGNED NULL AFTER product_id,
+ DROP INDEX cart_items_cart_id_product_price_id_unique,
+ ADD UNIQUE KEY cart_variant_price_unique (cart_id,product_price_id,product_variant_id),
+ ADD CONSTRAINT cart_items_variant_fk FOREIGN KEY (product_variant_id) REFERENCES product_variants(id) ON DELETE SET NULL;
+
+ALTER TABLE order_items
+ ADD product_variant_id BIGINT UNSIGNED NULL AFTER product_id,
+ ADD variant_name VARCHAR(190) NULL AFTER product_name,
+ ADD variant_options JSON NULL AFTER variant_name,
+ ADD CONSTRAINT order_items_variant_fk FOREIGN KEY (product_variant_id) REFERENCES product_variants(id) ON DELETE SET NULL;
+
+ALTER TABLE inventory_movements
+ ADD product_variant_id BIGINT UNSIGNED NULL AFTER product_id,
+ ADD KEY inventory_variant_created_idx (product_variant_id,created_at),
+ ADD CONSTRAINT inventory_movements_variant_fk FOREIGN KEY (product_variant_id) REFERENCES product_variants(id) ON DELETE SET NULL;
+
 INSERT INTO migrations (migration, batch) VALUES
 ('2026_11_30_000001_create_users_table', 1),
 ('2026_11_30_000002_create_roles_table', 1),
@@ -1253,6 +1287,7 @@ INSERT INTO migrations (migration, batch) VALUES
 ('2026_12_01_000029_add_fiscal_year_base_currency_snapshot', 1),
 ('2026_12_01_000030_create_accounting_cash_flow_mappings_table', 1),
 ('2026_12_01_000031_create_bank_statement_imports_table', 1),
-('2026_12_01_000032_create_inventory_movements_table', 1);
+('2026_12_01_000032_create_inventory_movements_table', 1),
+('2026_12_01_000033_create_product_variants_table', 1);
 
 SET FOREIGN_KEY_CHECKS = 1;

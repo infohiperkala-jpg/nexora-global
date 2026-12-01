@@ -8,6 +8,7 @@ use App\Models\Order;
 use App\Models\OrderReturnRequest;
 use App\Models\PaymentAttempt;
 use App\Models\User;
+use App\Models\SupportTicket;
 use App\Models\VendorProfile;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
@@ -22,6 +23,7 @@ final class DocumentEntityResolver
             'customer' => $this->customer($id),
             'order' => $this->owned(Order::query()->findOrFail($id), 'user_id'),
             'return_request' => $this->owned(OrderReturnRequest::query()->findOrFail($id), 'user_id'),
+            'support_ticket' => $this->owned(SupportTicket::query()->findOrFail($id), 'user_id'),
             'payment_attempt' => $this->payment($id),
             'vendor_profile' => $this->vendor($id),
             'vendor_withdrawal' => $this->withdrawal($id),

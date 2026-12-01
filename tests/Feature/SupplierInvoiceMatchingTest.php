@@ -22,6 +22,7 @@ use App\Models\Supplier;
 use App\Models\SupplierInvoiceReceiptAllocation;
 use App\Models\SupplierInvoicePayment;
 use App\Models\SupplierStatement;
+use App\Models\SupplierStatementImport;
 use App\Models\SupplierInvoiceAccountMapping;
 use App\Models\User;
 use App\Models\VendorProfile;
@@ -419,7 +420,7 @@ class SupplierInvoiceMatchingTest extends TestCase
             $this->fail('Invalid invoice/payment signed amounts must be rejected.');
         } catch (ValidationException) {
             $this->assertSame(0, SupplierStatement::query()->count());
-            $this->assertSame(0, App\\Models\\SupplierStatementImport::query()->count());
+            $this->assertSame(0, SupplierStatementImport::query()->count());
             $this->assertSame([], Storage::disk('local')->allFiles('supplier-statements'));
         }
     }

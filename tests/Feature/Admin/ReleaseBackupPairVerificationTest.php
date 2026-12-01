@@ -10,6 +10,7 @@ use App\Models\ReleaseUpdatePlan;
 use App\Models\User;
 use App\Services\Releases\ReleaseBackupPairVerificationService;
 use App\Services\Releases\ReleaseChunkUploadService;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -231,7 +232,7 @@ class ReleaseBackupPairVerificationTest extends TestCase
             'password' => 'test-password',
         ]);
 
-        $this->expectException(\\Illuminate\\Database\\Eloquent\\ModelNotFoundException::class);
+        $this->expectException(ModelNotFoundException::class);
         app(ReleaseBackupPairVerificationService::class)->verify($this->plan->plan_uuid, $other);
     }
 

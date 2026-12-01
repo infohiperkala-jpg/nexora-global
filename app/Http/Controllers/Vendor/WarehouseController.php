@@ -89,6 +89,9 @@ class WarehouseController extends Controller
                 throw ValidationException::withMessages(['quantity' => 'Warehouse allocation cannot exceed the product or variant total stock.']);
             }
             $row ??= new WarehouseStock(['warehouse_id' => $warehouse->id, 'product_id' => $product->id, 'product_variant_id' => $variant?->id, 'stock_key' => $stockKey]);
+            if ((int) $data['quantity'] < (int) ($row?->reserved_quantity ?? 0)) {
+                throw ValidationException::withMessages(['quantity' => 'Warehouse on-hand quantity cannot be lower than its reserved quantity.']);
+            }
             $row->quantity = (int) $data['quantity'];
             $row->save();
             $change = $row->quantity - $before;
@@ -160,7 +163,8 @@ class WarehouseController extends Controller
             foreach ($locked->lines as $line) {
                 $stock = WarehouseStock::query()->where('warehouse_id', $locked->source_warehouse_id)->where('stock_key', $line->stock_key)->lockForUpdate()->first();
                 $before = (int) ($stock?->quantity ?? 0);
-                if ($before < $line->quantity) {
+                $reserved = (int) ($stock?->reserved_quantity ?? 0);
+                if (($before - $reserved) < $line->quantity) {
                     throw ValidationException::withMessages(['transfer' => 'Insufficient source warehouse stock for '.$line->stock_key.'.']);
                 }
                 $stock->quantity = $before - $line->quantity;
@@ -168,8 +172,9 @@ class WarehouseController extends Controller
                 WarehouseStockMovement::query()->create([
                     'warehouse_id' => $locked->source_warehouse_id, 'product_id' => $line->product_id,
                     'product_variant_id' => $line->product_variant_id, 'transfer_id' => $locked->id,
-                    'movement_type' => 'transfer_out', 'quantity_change' => -$line->quantity,
+                    'movement_type' => 'transfer_out', 'quantity_change' => -$line->quantity, 'reserved_change' => 0,
                     'quantity_before' => $before, 'quantity_after' => $stock->quantity,
+                    'reserved_before' => $reserved, 'reserved_after' => $reserved,
                     'actor_user_id' => $request->user()->id, 'note' => 'Transfer '.$locked->reference.' dispatched.',
                 ]);
             }
@@ -202,8 +207,9 @@ class WarehouseController extends Controller
                 WarehouseStockMovement::query()->create([
                     'warehouse_id' => $locked->destination_warehouse_id, 'product_id' => $line->product_id,
                     'product_variant_id' => $line->product_variant_id, 'transfer_id' => $locked->id,
-                    'movement_type' => 'transfer_in', 'quantity_change' => $line->quantity,
+                    'movement_type' => 'transfer_in', 'quantity_change' => $line->quantity, 'reserved_change' => 0,
                     'quantity_before' => $before, 'quantity_after' => $stock->quantity,
+                    'reserved_before' => (int) $stock->reserved_quantity, 'reserved_after' => (int) $stock->reserved_quantity,
                     'actor_user_id' => $request->user()->id, 'note' => 'Transfer '.$locked->reference.' received.',
                 ]);
             }

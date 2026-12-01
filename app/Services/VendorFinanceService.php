@@ -30,13 +30,14 @@ class VendorFinanceService
         return $this->subtract((string) $totals->credits, (string) $totals->debits);
     }
 
-    public function availableBalance(VendorProfile $vendor, string $currency): string
+    public function availableBalance(VendorProfile $vendor, string $currency, ?int $ignoreRequestId = null): string
     {
         $balance = $this->balance($vendor, $currency);
         $reserved = VendorWithdrawalRequest::query()
             ->where('vendor_profile_id', $vendor->id)
             ->where('currency_code', strtoupper($currency))
             ->whereIn('status', ['requested', 'approved'])
+            ->when($ignoreRequestId !== null, fn ($query) => $query->where('id', '<>', $ignoreRequestId))
             ->sum('amount');
 
         return $this->subtract($balance, (string) $reserved);
@@ -79,7 +80,7 @@ class VendorFinanceService
 
             if ($decision === 'approve') {
                 $vendor = VendorProfile::query()->whereKey($locked->vendor_profile_id)->lockForUpdate()->firstOrFail();
-                $available = $this->availableBalance($vendor, $locked->currency_code);
+                $available = $this->availableBalance($vendor, $locked->currency_code, $locked->id);
                 if ($this->compare((string) $locked->amount, $available) > 0) {
                     throw ValidationException::withMessages(['request' => 'Available balance changed; this request cannot be approved.']);
                 }

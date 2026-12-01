@@ -215,6 +215,7 @@ class CartController extends Controller
             ]);
             $order->items()->createMany($snapshots);
             foreach ($order->items as $orderItem) {
+                $warehouseAllocation->reserve($orderItem, (int) $request->user()->id);
                 if ($orderItem->inventory_reserved && $orderItem->product_id) {
                     $orderProduct = Product::query()->findOrFail($orderItem->product_id);
                     if ($orderItem->product_variant_id) {
@@ -231,7 +232,6 @@ class CartController extends Controller
                         'Stock reserved when order was placed.'
                     );
                 }
-                $warehouseAllocation->reserve($orderItem, (int) $request->user()->id);
             }
             $order->statusHistory()->create([
                 'from_status' => null,
@@ -271,7 +271,7 @@ class CartController extends Controller
             }
             foreach ($locked->items as $item) {
                 $warehouseAllocation->releaseForOrderItem($item, (int) $request->user()->id);
-                if (! $item->product_id {
+                if (! $item->product_id) {
                     continue;
                 }
                 $product = Product::query()->lockForUpdate()->find($item->product_id);

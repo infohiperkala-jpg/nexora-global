@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Http\Controllers\Admin\AccountingController;
 use App\Http\Controllers\Admin\CustomerController;
 use App\Http\Controllers\Admin\OrderController as AdminOrderController;
+use App\Http\Controllers\Admin\SupportTicketController as AdminSupportTicketController;
 use App\Http\Controllers\Admin\DocumentArchiveController;
 use App\Http\Controllers\Admin\CmsController;
 use App\Http\Controllers\Admin\MediaLibraryController;
@@ -24,6 +25,7 @@ use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\CustomerDocumentController;
+use App\Http\Controllers\SupportTicketController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\PaymentWebhookController;
 use App\Http\Controllers\RefundWebhookController;
@@ -56,6 +58,10 @@ Route::middleware('guest')->group(function (): void {
 Route::middleware('auth')->group(function (): void {
     Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])->name('logout');
     Route::get('/account/documents', [CustomerDocumentController::class, 'index'])->name('account.documents.index');
+    Route::get('/account/tickets', [SupportTicketController::class, 'index'])->name('account.tickets.index');
+    Route::post('/account/tickets', [SupportTicketController::class, 'store'])->middleware('throttle:5,1')->name('account.tickets.store');
+    Route::get('/account/tickets/{ticket}', [SupportTicketController::class, 'show'])->whereNumber('ticket')->name('account.tickets.show');
+    Route::post('/account/tickets/{ticket}/reply', [SupportTicketController::class, 'reply'])->whereNumber('ticket')->middleware('throttle:10,1')->name('account.tickets.reply');
     Route::get('/account/documents/{document}/download', [DocumentArchiveController::class, 'customerDownload'])->whereNumber('document')->name('account.documents.download');
     Route::get('/cart', [CartController::class, 'index'])->name('cart.index');
     Route::post('/cart/items', [CartController::class, 'add'])->name('cart.items.add');
@@ -95,6 +101,10 @@ Route::prefix('vendor')->name('vendor.')->middleware(['auth', 'role:vendor'])->g
 Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:super-admin'])->group(function (): void {
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
     Route::get('/finance', [AdminFinanceController::class, 'index'])->name('finance.index');
+    Route::get('/tickets', [AdminSupportTicketController::class, 'index'])->name('tickets.index');
+    Route::get('/tickets/{ticket}', [AdminSupportTicketController::class, 'show'])->whereNumber('ticket')->name('tickets.show');
+    Route::post('/tickets/{ticket}/reply', [AdminSupportTicketController::class, 'reply'])->name('tickets.reply');
+    Route::put('/tickets/{ticket}/status', [AdminSupportTicketController::class, 'updateStatus'])->name('tickets.status');
     Route::get('/customers', [CustomerController::class, 'index'])->name('customers.index');
     Route::get('/orders/{order}', [AdminOrderController::class, 'show'])->whereNumber('order')->name('orders.show');
     Route::get('/customers/{customer}', [CustomerController::class, 'show'])->whereNumber('customer')->name('customers.show');

@@ -44,8 +44,8 @@ class CreditController extends Controller
             'code' => ['required','string','max:40','regex:/^[A-Za-z0-9._-]+$/','unique:credit_products,code'],
             'name' => ['required','string','max:160'],
             'currency_code' => ['required','string','size:3','regex:/^[A-Za-z]{3}$/', Rule::exists('platform_currencies','code')->where(fn ($query) => $query->where('is_active', true))],
-            'minimum_principal' => ['required','numeric','gt:0'],
-            'maximum_principal' => ['required','numeric','gt:0'],
+            'minimum_principal' => ['required','numeric','gt:0','regex:/^\\d{1,15}(?:\\.\\d{1,9})?$/'],
+            'maximum_principal' => ['required','numeric','gt:0','regex:/^\\d{1,15}(?:\\.\\d{1,9})?$/'],
             'monthly_interest_bps' => ['required','integer','min:0','max:9999'],
             'maximum_term_months' => ['required','integer','min:1','max:120'],
             'loan_receivable_account_id' => ['required','integer','exists:accounting_accounts,id','different:cash_account_id','different:interest_income_account_id'],
@@ -100,7 +100,7 @@ class CreditController extends Controller
 
     public function recordDisbursement(Request $request, CreditContract $contract, CreditService $credit): RedirectResponse
     {
-        $data = $request->validate(['amount' => ['required','numeric','gt:0'],'external_reference' => ['required','string','max:120'],'note' => ['nullable','string','max:1000'],'file' => ['nullable','file','mimes:pdf,jpg,jpeg,png,webp,doc,docx,xls,xlsx,csv,txt','max:20480']]);
+        $data = $request->validate(['amount' => ['required','numeric','gt:0','regex:/^\\d{1,15}(?:\\.\\d{1,9})?$/'],'external_reference' => ['required','string','max:120'],'note' => ['nullable','string','max:1000'],'file' => ['nullable','file','mimes:pdf,jpg,jpeg,png,webp,doc,docx,xls,xlsx,csv,txt','max:20480']]);
         $transaction = $credit->recordDisbursement($contract,(int)$request->user()->id,(string)$data['amount'],$data['external_reference'],$data['note'] ?? null);
         if ($request->hasFile('file')) {
             $file = $request->file('file');
@@ -127,7 +127,7 @@ class CreditController extends Controller
 
     public function verifyTransaction(Request $request, CreditTransaction $transaction, CreditService $credit, JournalPostingService $posting): RedirectResponse
     {
-        $data = $request->validate(['exchange_rate' => ['required','numeric','gt:0']]);
+        $data = $request->validate(['exchange_rate' => ['required','numeric','gt:0','regex:/^\\d{1,15}(?:\\.\\d{1,9})?$/']]);
         $verified = $credit->verifyTransaction($transaction,(int)$request->user()->id,(string)$data['exchange_rate'],$posting);
         return back()->with('status','Transaction verified and posted to accounting journal #'.$verified->accounting_journal_id.'.');
     }

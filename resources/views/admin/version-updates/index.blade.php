@@ -73,6 +73,8 @@
         data-revalidate-plan-url="{{ route('admin.version-updates.plans.revalidate', ['plan' => '__PLAN__']) }}"
         data-backup-plan-url="{{ route('admin.version-updates.plans.backup', ['plan' => '__PLAN__']) }}"
         data-database-backup-plan-url="{{ route('admin.version-updates.plans.database-backup', ['plan' => '__PLAN__']) }}"
+        data-file-backup-download-url="{{ route('admin.version-updates.plans.file-backup.download', ['plan' => '__PLAN__']) }}"
+        data-database-backup-download-url="{{ route('admin.version-updates.plans.database-backup.download', ['plan' => '__PLAN__']) }}"
         data-abort-url="{{ route('admin.version-updates.uploads.abort', ['upload' => '__UPLOAD__']) }}">
         <h2>Private resumable package upload</h2>
         <p class="muted">Each chunk is sent separately and stored outside the public web root. Select the same file and provide the same SHA-256 after reconnecting to resume an interrupted session. Verified packages can be expanded into a separate private staging directory; this does not change live application files.</p>
@@ -93,6 +95,8 @@
             <button type="button" id="release-plan" disabled>Create preflight plan</button>
             <button type="button" id="release-backup" disabled>Create verified private file backup</button>
             <button type="button" id="release-database-backup" disabled>Create verified MySQL database backup</button>
+            <button type="button" id="release-file-backup-download" disabled>Download verified file backup</button>
+            <button type="button" id="release-database-backup-download" disabled>Download verified database backup</button>
         </div>
         <progress id="release-upload-progress" max="100" value="0"></progress>
         <p id="release-upload-status" class="muted" role="status" aria-live="polite">No package selected.</p>
@@ -123,6 +127,8 @@
     const planButton = document.getElementById('release-plan');
     const backupButton = document.getElementById('release-backup');
     const databaseBackupButton = document.getElementById('release-database-backup');
+    const fileBackupDownloadButton = document.getElementById('release-file-backup-download');
+    const databaseBackupDownloadButton = document.getElementById('release-database-backup-download');
     const planStatus = document.getElementById('release-plan-status');
     const progress = document.getElementById('release-upload-progress');
     const status = document.getElementById('release-upload-status');
@@ -347,10 +353,14 @@
                 activePlanId = checked.plan_id;
                 backupButton.disabled = false;
                 databaseBackupButton.disabled = true;
+                fileBackupDownloadButton.disabled = true;
+                databaseBackupDownloadButton.disabled = true;
             } else {
                 activePlanId = null;
                 backupButton.disabled = true;
                 databaseBackupButton.disabled = true;
+                fileBackupDownloadButton.disabled = true;
+                databaseBackupDownloadButton.disabled = true;
                 planStatus.textContent += ' Create a new plan after reviewing the live changes.';
             }
         } catch (error) {
@@ -375,6 +385,7 @@
                 ' · ' + result.file_count + ' files · ' + result.archive_bytes + ' bytes · SHA-256 ' + result.archive_sha256 +
                 '. Live files changed: no. Database included: no. Activation and rollback are still disabled.';
             databaseBackupButton.disabled = false;
+            fileBackupDownloadButton.disabled = false;
         } catch (error) {
             planStatus.textContent = error.message + ' No live application files were changed.';
             backupButton.disabled = false;
@@ -395,12 +406,23 @@
                 ' · ' + result.table_count + ' tables · ' + result.row_count + ' rows · ' + result.archive_bytes +
                 ' compressed bytes · SHA-256 ' + result.archive_sha256 +
                 '. Database included: yes. Live files changed: no. User-uploaded files and external provider state are not included; restore and activation remain disabled.';
+            databaseBackupDownloadButton.disabled = false;
         } catch (error) {
             planStatus.textContent = error.message + ' No live application files were changed.';
             databaseBackupButton.disabled = false;
         } finally {
             busy = false;
         }
+    });
+
+    fileBackupDownloadButton.addEventListener('click', () => {
+        if (!activePlanId) return;
+        window.location.assign(url(panel.dataset.fileBackupDownloadUrl, activePlanId));
+    });
+
+    databaseBackupDownloadButton.addEventListener('click', () => {
+        if (!activePlanId) return;
+        window.location.assign(url(panel.dataset.databaseBackupDownloadUrl, activePlanId));
     });
 
     abortButton.addEventListener('click', async () => {

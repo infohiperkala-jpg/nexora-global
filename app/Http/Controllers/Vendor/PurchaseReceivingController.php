@@ -2,23 +2,23 @@
 
 declare(strict_types=1);
 
-namespace App\\Http\\Controllers\\Vendor;
+namespace App\Http\Controllers\Vendor;
 
-use App\\Http\\Controllers\\Controller;
-use App\\Models\\Product;
-use App\\Models\\ProductVariant;
-use App\\Models\\PurchaseOrder;
-use App\\Models\\PurchaseOrderLine;
-use App\\Models\\PurchaseReceipt;
-use App\\Models\\Supplier;
-use App\\Models\\Warehouse;
-use App\\Services\\Inventory\\PurchaseReceivingService;
-use Illuminate\\Http\\RedirectResponse;
-use Illuminate\\Http\\Request;
-use Illuminate\\Support\\Facades\\DB;
-use Illuminate\\Validation\\Rule;
-use Illuminate\\View\\View;
-use Illuminate\\Validation\\ValidationException;
+use App\Http\Controllers\Controller;
+use App\Models\Product;
+use App\Models\ProductVariant;
+use App\Models\PurchaseOrder;
+use App\Models\PurchaseOrderLine;
+use App\Models\PurchaseReceipt;
+use App\Models\Supplier;
+use App\Models\Warehouse;
+use App\Services\Inventory\PurchaseReceivingService;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
+use Illuminate\View\View;
+use Illuminate\Validation\ValidationException;
 
 class PurchaseReceivingController extends Controller
 {

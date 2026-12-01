@@ -117,6 +117,8 @@ class SalesInvoiceTest extends TestCase
 
         $this->assertSame('void', $voided->status);
         $this->assertSame('Duplicate document created in error', $voided->void_reason);
+        $this->assertSame($buyer->id, $voided->voided_by);
+        $this->assertNotNull($voided->voided_at);
         $this->assertDatabaseHas('sales_invoices', ['id' => $invoice->id, 'status' => 'void']);
     }
 }

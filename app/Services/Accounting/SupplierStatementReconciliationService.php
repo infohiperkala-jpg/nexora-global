@@ -50,9 +50,9 @@ final class SupplierStatementReconciliationService
                 || $data['transaction_date'] > $locked->period_end->toDateString()) {
                 throw ValidationException::withMessages(['transaction_date' => 'تاریخ ردیف خارج از بازه صورت‌حساب است.']);
             }
-            $amount = DecimalAmount::normalize((string) $data['signed_amount'], 9);
-            $validSign = ($data['entry_type'] === 'invoice' && DecimalAmount::compare($amount, '0', 9) > 0)
-                || ($data['entry_type'] === 'payment' && DecimalAmount::compare($amount, '0', 9) < 0);
+            $amount = $this->normalizeSigned((string) $data['signed_amount']);
+            $validSign = ($data['entry_type'] === 'invoice' && $this->compareSigned($amount, '0') > 0)
+                || ($data['entry_type'] === 'payment' && $this->compareSigned($amount, '0') < 0);
             if (! $validSign) {
                 throw ValidationException::withMessages(['signed_amount' => 'فاکتور باید مثبت و پرداخت باید منفی وارد شود.']);
             }
@@ -99,7 +99,7 @@ final class SupplierStatementReconciliationService
                     ->filter(fn (SupplierInvoicePayment $payment): bool =>
                         strtoupper((string) $payment->currency_code) === strtoupper((string) $statement->currency_code)
                         && $payment->payment_date->toDateString() === $lockedLine->transaction_date->toDateString()
-                        && DecimalAmount::compare(DecimalAmount::subtract('0', (string) $payment->amount, 9), (string) $lockedLine->signed_amount, 9) === 0
+                        && $this->compareSigned('-'.(string) $payment->amount, (string) $lockedLine->signed_amount) === 0
                         && ! SupplierStatementLine::query()->where('matched_supplier_invoice_payment_id', $payment->id)->exists()
                     );
                 if ($candidates->count() !== 1) {
@@ -126,13 +126,62 @@ final class SupplierStatementReconciliationService
             }
             $calculated = (string) $locked->opening_balance;
             foreach ($lines as $line) {
-                $calculated = DecimalAmount::add($calculated, (string) $line->signed_amount, 9);
+                $calculated = $this->addSigned($calculated, (string) $line->signed_amount);
             }
-            if (DecimalAmount::compare($calculated, (string) $locked->closing_balance, 9) !== 0) {
+            if ($this->compareSigned($calculated, (string) $locked->closing_balance) !== 0) {
                 throw ValidationException::withMessages(['closing_balance' => 'مانده پایانی صورت‌حساب با مانده افتتاحیه و ردیف‌های تطبیق‌یافته برابر نیست.']);
             }
             $locked->forceFill(['status' => 'completed','completed_by' => $actorId,'completed_at' => now()])->save();
             return $locked->fresh('lines');
         });
     }
+
+    private function normalizeSigned(string $value): string
+    {
+        $value = trim($value);
+        $negative = str_starts_with($value, '-');
+        if ($negative || str_starts_with($value, '+')) {
+            $value = substr($value, 1);
+        }
+        $normalized = DecimalAmount::normalize($value, 9);
+        return $negative && DecimalAmount::compare($normalized, '0', 9) !== 0 ? '-'.$normalized : $normalized;
+    }
+
+    private function compareSigned(string $left, string $right): int
+    {
+        $left = $this->normalizeSigned($left);
+        $right = $this->normalizeSigned($right);
+        $leftNegative = str_starts_with($left, '-');
+        $rightNegative = str_starts_with($right, '-');
+        if ($leftNegative !== $rightNegative) {
+            return $leftNegative ? -1 : 1;
+        }
+        $comparison = DecimalAmount::compare(ltrim($left, '-'), ltrim($right, '-'), 9);
+        return $leftNegative ? -$comparison : $comparison;
+    }
+
+    private function addSigned(string $left, string $right): string
+    {
+        $left = $this->normalizeSigned($left);
+        $right = $this->normalizeSigned($right);
+        $leftNegative = str_starts_with($left, '-');
+        $rightNegative = str_starts_with($right, '-');
+        $leftAbs = ltrim($left, '-');
+        $rightAbs = ltrim($right, '-');
+        if ($leftNegative === $rightNegative) {
+            $sum = DecimalAmount::add($leftAbs, $rightAbs, 9);
+            return $leftNegative && DecimalAmount::compare($sum, '0', 9) !== 0 ? '-'.$sum : $sum;
+        }
+        $comparison = DecimalAmount::compare($leftAbs, $rightAbs, 9);
+        if ($comparison === 0) {
+            return '0.000000000';
+        }
+        if ($comparison > 0) {
+            $difference = DecimalAmount::subtract($leftAbs, $rightAbs, 9);
+            return $leftNegative ? '-'.$difference : $difference;
+        }
+        $difference = DecimalAmount::subtract($rightAbs, $leftAbs, 9);
+        return $rightNegative ? '-'.$difference : $difference;
+    }
+
 }

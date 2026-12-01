@@ -156,6 +156,30 @@ class ReleaseBackupPairVerificationTest extends TestCase
         self::assertSame($record->id, $again->id);
         self::assertSame(1, \App\Models\ReleaseBackupPairVerification::query()->count());
 
+        // An existing "successful" record is immutable: altered snapshot
+        // metadata must not be silently accepted by the idempotent path.
+        $record->update(['verification_sha256' => str_repeat('0', 64)]);
+        try {
+            $service->verify($this->plan->plan_uuid, $this->owner);
+            self::fail('A modified immutable verification digest must be rejected.');
+        } catch (RuntimeException $exception) {
+            self::assertStringContainsString('immutable verification', strtolower($exception->getMessage()));
+        }
+        $record->update(['verification_sha256' => hash('sha256', $this->canonicalJson([
+            'schema_version' => 1,
+            'plan_id' => $this->plan->plan_uuid,
+            'release_id' => $this->plan->release_id,
+            'release_version' => $this->plan->release_version,
+            'file_backup_id' => $fileUuid,
+            'file_archive_sha256' => $fileHash,
+            'file_archive_bytes' => $fileSize,
+            'database_backup_id' => $dbUuid,
+            'database_archive_sha256' => $dbHash,
+            'database_archive_bytes' => strlen($gzip),
+            'database_content_sha256' => hash('sha256', $sql),
+            'database_content_bytes' => strlen($sql),
+        ]))]);
+
         // A truncated gzip trailer can be silently accepted by gzread(); the
         // verifier must require the streaming inflater's real end marker.
         $truncated = substr($gzip, 0, -1);

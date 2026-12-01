@@ -10,9 +10,17 @@
 - A reconciliation can be completed only when it has at least one statement row and every entered row is matched. Completion records actor and timestamp; completed records are locked against further line entry or matching.
 - Matching does not create, edit, post or reverse accounting journals. Unmatched items remain visible for investigation.
 
-## Important scope limits
+## Exact match suggestions and balance proof
 
-This is a controlled statement-line matching foundation, not yet a full bank reconciliation certification workflow. Statement rows are entered manually; CSV/OFX/MT940 import, duplicate-file detection, statement hash/signature, automatic candidate suggestions, tolerance rules, bank fees/interest posting, outstanding cheque/deposit roll-forward, book-vs-bank closing-balance proof, approval workflow, reversal/reopen procedure and bank API feeds are not implemented. The entered statement ending balance is retained as evidence but is not yet mathematically reconciled to a computed book balance. No bank provider is marked connected.
+The admin screen now analyzes unmatched statement rows against posted journal lines for the linked bank ledger account. A suggestion is shown only when exactly one unassigned posted line has the same accounting date, currency and signed transaction amount. Multiple candidates are marked ambiguous; no candidate is auto-matched. Suggestions do not mutate accounting records: an administrator must explicitly confirm each match.
+
+For the statement date, the analysis totals posted journal debits and credits on the linked bank ledger account in the statement currency through that date. It compares the signed net ledger balance with the statement ending balance using decimal-string arithmetic. The difference is displayed on screen.
+
+Completion is blocked unless every statement row is matched and the statement ending balance equals the posted ledger balance exactly. Missing bank fees, unposted deposits, incorrect opening balances or other differences must be investigated and recorded through the normal journal workflow before completion. The check assumes the bank ledger account has been maintained from its opening balance and that the statement currency corresponds to the journal-line currency.
+
+## Remaining scope limits
+
+Approval workflow, reversal/reopen procedure, tolerance rules, automated bank-fee/interest posting, outstanding cheque/deposit roll-forward, multi-currency translation and live bank API feeds remain outstanding. No bank provider is marked connected.
 
 ## Installation
 

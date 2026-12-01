@@ -110,6 +110,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:super-admin'])
     Route::get('/finance', [AdminFinanceController::class, 'index'])->name('finance.index');
     Route::get('/credit', [AdminCreditController::class, 'index'])->name('credit.index');
     Route::post('/credit/products', [AdminCreditController::class, 'storeProduct'])->name('credit.products.store');
+    Route::post('/credit/products/{product}/toggle', [AdminCreditController::class, 'toggleProduct'])->whereNumber('product')->name('credit.products.toggle');
     Route::get('/credit/applications/{application}', [AdminCreditController::class, 'showApplication'])->whereNumber('application')->name('credit.applications.show');
     Route::post('/credit/applications/{application}/approve', [AdminCreditController::class, 'approve'])->whereNumber('application')->name('credit.applications.approve');
     Route::post('/credit/applications/{application}/reject', [AdminCreditController::class, 'reject'])->whereNumber('application')->name('credit.applications.reject');

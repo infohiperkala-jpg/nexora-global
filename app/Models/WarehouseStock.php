@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class WarehouseStock extends Model
 {
-    protected $fillable = ['warehouse_id', 'product_id', 'product_variant_id', 'stock_key', 'quantity', 'reserved_quantity'];
+    protected $fillable = ['warehouse_id', 'product_id', 'product_variant_id', 'stock_key', 'quantity', 'reserved_quantity', 'valuation_currency_code', 'average_unit_cost', 'inventory_value'];
 
     protected function casts(): array { return ['quantity' => 'integer', 'reserved_quantity' => 'integer']; }
     public function warehouse(): BelongsTo { return $this->belongsTo(Warehouse::class); }

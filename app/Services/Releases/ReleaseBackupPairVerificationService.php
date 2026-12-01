@@ -170,6 +170,21 @@ class ReleaseBackupPairVerificationService
                 throw new RuntimeException('The embedded file backup manifest does not match the database record.');
             }
             $seen = [];
+            $archiveNames = [];\n            $expectedNames = ['backup-manifest.json' => true];
+            for ($index = 0; $index < $zip->numFiles; $index++) {
+                $entryName = $zip->getNameIndex($index);
+                if (! is_string($entryName) || isset($archiveNames[strtolower($entryName)])) {
+                    throw new RuntimeException('The file backup ZIP contains duplicate or invalid entry names.');
+                }
+                $archiveNames[strtolower($entryName)] = true;
+                if ($zip->getExternalAttributesIndex($index, $opsys, $attributes)
+                    && $opsys === ZipArchive::OPSYS_UNIX) {
+                    $kind = (($attributes >> 16) & 0170000);
+                    if ($kind !== 0 && $kind !== 0100000) {
+                        throw new RuntimeException('The file backup ZIP contains a symlink or unsupported special entry.');
+                    }
+                }
+            }
             foreach ($manifest['files'] as $entry) {
                 $name = $entry['path'] ?? null;
                 if (! is_string($name) || $name === '' || str_contains($name, '\\') || str_contains($name, chr(0))
@@ -182,6 +197,7 @@ class ReleaseBackupPairVerificationService
                 }
                 $seen[$key] = true;
                 $entryName = 'files/'.$name;
+                $expectedNames[strtolower($entryName)] = true;
                 $stat = $zip->statName($entryName);
                 if (! is_array($stat) || (int) ($stat['size'] ?? -1) !== (int) ($entry['size'] ?? -2)) {
                     throw new RuntimeException('A file backup entry is missing or has an invalid size.');
@@ -210,6 +226,11 @@ class ReleaseBackupPairVerificationService
                     || ! hash_equals($entry['sha256'], hash_final($ctx))) {
                     throw new RuntimeException('A file backup entry failed its size or SHA-256 check.');
                 }
+            }
+            if (count($archiveNames) !== count($expectedNames)
+                || array_diff_key($archiveNames, $expectedNames) !== []
+                || array_diff_key($expectedNames, $archiveNames) !== []) {
+                throw new RuntimeException('The file backup ZIP contains unexpected or missing archive entries.');
             }
         } finally {
             $zip->close();

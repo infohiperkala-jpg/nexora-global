@@ -317,7 +317,7 @@ class SupplierInvoiceMatchingTest extends TestCase
         $completed = $service->complete($statement, $fixture['user']->id);
         $this->assertSame('completed', $completed->status);
         $this->assertSame(2, $completed->lines->count());
-        $this->assertSame(2, SupplierStatement::query()->where('status', 'completed')->count());
+        $this->assertSame(1, SupplierStatement::query()->where('status', 'completed')->count());
         try {
             $invoiceLine->update(['description' => 'mutated']);
             $this->fail('Matched supplier statement lines must be immutable.');

@@ -805,6 +805,81 @@ CREATE TABLE workflow_transition_logs (
  CONSTRAINT workflow_logs_actor_fk FOREIGN KEY (actor_user_id) REFERENCES users(id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE erp_connections (
+ id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+ code VARCHAR(80) NOT NULL,
+ provider_code VARCHAR(40) NOT NULL,
+ name VARCHAR(160) NOT NULL,
+ base_url TEXT NULL,
+ api_version VARCHAR(40) NULL,
+ company_identifier VARCHAR(120) NULL,
+ status VARCHAR(24) NOT NULL DEFAULT 'not_configured',
+ credentials TEXT NULL,
+ settings JSON NULL,
+ last_verified_at TIMESTAMP NULL,
+ last_error_code VARCHAR(100) NULL,
+ last_error_at TIMESTAMP NULL,
+ created_at TIMESTAMP NULL,
+ updated_at TIMESTAMP NULL,
+ PRIMARY KEY (id),
+ UNIQUE KEY erp_connections_code_unique (code),
+ KEY erp_connections_provider_status_idx (provider_code, status)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE erp_entity_mappings (
+ id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+ erp_connection_id BIGINT UNSIGNED NOT NULL,
+ entity_type VARCHAR(60) NOT NULL,
+ local_key VARCHAR(160) NOT NULL,
+ external_key VARCHAR(190) NOT NULL,
+ metadata JSON NULL,
+ created_at TIMESTAMP NULL,
+ updated_at TIMESTAMP NULL,
+ PRIMARY KEY (id),
+ UNIQUE KEY erp_mapping_local_unique (erp_connection_id, entity_type, local_key),
+ UNIQUE KEY erp_mapping_external_unique (erp_connection_id, entity_type, external_key),
+ KEY erp_entity_mappings_connection_type_idx (erp_connection_id, entity_type),
+ CONSTRAINT erp_entity_mappings_connection_fk FOREIGN KEY (erp_connection_id) REFERENCES erp_connections(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE erp_sync_jobs (
+ id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+ erp_connection_id BIGINT UNSIGNED NOT NULL,
+ operation VARCHAR(60) NOT NULL,
+ entity_type VARCHAR(60) NOT NULL,
+ local_key VARCHAR(160) NOT NULL,
+ idempotency_key VARCHAR(160) NOT NULL,
+ payload JSON NOT NULL,
+ payload_sha256 CHAR(64) NOT NULL,
+ status VARCHAR(30) NOT NULL DEFAULT 'queued',
+ attempt_count SMALLINT UNSIGNED NOT NULL DEFAULT 0,
+ external_reference VARCHAR(190) NULL,
+ response_summary JSON NULL,
+ last_error_code VARCHAR(100) NULL,
+ last_error_message VARCHAR(500) NULL,
+ requested_by BIGINT UNSIGNED NULL,
+ started_at TIMESTAMP NULL,
+ completed_at TIMESTAMP NULL,
+ created_at TIMESTAMP NULL,
+ updated_at TIMESTAMP NULL,
+ PRIMARY KEY (id),
+ UNIQUE KEY erp_job_idempotency_unique (erp_connection_id, idempotency_key),
+ KEY erp_job_queue_idx (erp_connection_id, status, created_at),
+ CONSTRAINT erp_sync_jobs_connection_fk FOREIGN KEY (erp_connection_id) REFERENCES erp_connections(id) ON DELETE RESTRICT,
+ CONSTRAINT erp_sync_jobs_requester_fk FOREIGN KEY (requested_by) REFERENCES users(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE erp_sync_logs (
+ id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+ erp_sync_job_id BIGINT UNSIGNED NOT NULL,
+ event_code VARCHAR(80) NOT NULL,
+ details JSON NULL,
+ created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ PRIMARY KEY (id),
+ KEY erp_sync_logs_job_created_idx (erp_sync_job_id, created_at),
+ CONSTRAINT erp_sync_logs_job_fk FOREIGN KEY (erp_sync_job_id) REFERENCES erp_sync_jobs(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 INSERT INTO ledger_accounts (code, name, account_type, is_system, is_active, created_at, updated_at) VALUES
 ('PAYMENT_CLEARING', 'Payment processor clearing', 'asset', 1, 1, NOW(), NOW()),
 ('CUSTOMER_ORDER_LIABILITY', 'Customer order funds held', 'liability', 1, 1, NOW(), NOW()),
@@ -848,6 +923,7 @@ INSERT INTO migrations (migration, batch) VALUES
 ('2026_11_30_000019_create_order_return_requests_table', 1),
 ('2026_11_30_000020_create_workflow_engine_tables', 1),
 ('2026_11_30_000021_create_refund_processing_tables', 1),
-('2026_11_30_000022_add_settlement_aware_refund_accounting', 1);
+('2026_11_30_000022_add_settlement_aware_refund_accounting', 1),
+('2026_11_30_000023_create_erp_integration_hub_tables', 1);
 
 SET FOREIGN_KEY_CHECKS = 1;

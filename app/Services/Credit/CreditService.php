@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Services\Credit;
 
 use App\Models\AccountingAccount;
+use App\Models\AuditLog;
 use App\Models\AccountingFiscalYear;
 use App\Models\AccountingJournal;
 use App\Models\AccountingPeriod;
@@ -85,6 +86,7 @@ final class CreditService
             }
 
             $locked->forceFill(['status' => 'approved', 'review_note' => $reviewNote, 'reviewed_by' => $actorId, 'reviewed_at' => now()])->save();
+            AuditLog::query()->create(['actor_user_id' => $actorId, 'action' => 'credit.application.approved', 'subject_type' => CreditApplication::class, 'subject_id' => $locked->id, 'metadata' => ['contract_id' => $contract->id, 'contract_number' => $contract->contract_number, 'principal' => $principal, 'currency_code' => $product->currency_code, 'total_interest' => $interestTotal, 'total_due' => $totalDue], 'created_at' => now()]);
             return $contract->load('installments');
         }, 3);
     }
@@ -97,6 +99,7 @@ final class CreditService
                 throw new RuntimeException('Only submitted or under-review applications can be rejected.');
             }
             $locked->forceFill(['status' => 'rejected', 'review_note' => $reason, 'reviewed_by' => $actorId, 'reviewed_at' => now()])->save();
+            AuditLog::query()->create(['actor_user_id' => $actorId, 'action' => 'credit.application.rejected', 'subject_type' => CreditApplication::class, 'subject_id' => $locked->id, 'metadata' => ['reason' => $reason], 'created_at' => now()]);
             return $locked;
         }, 3);
     }
@@ -112,7 +115,7 @@ final class CreditService
             if (DecimalAmount::compare($normalized, (string) $locked->principal_amount) !== 0) {
                 throw ValidationException::withMessages(['amount' => 'Disbursement must match the approved principal exactly.']);
             }
-            return $locked->transactions()->create([
+            $transaction = $locked->transactions()->create([
                 'transaction_number' => 'NX-CTX-'.strtoupper(Str::random(12)),
                 'transaction_type' => 'disbursement',
                 'amount' => $normalized,
@@ -122,6 +125,8 @@ final class CreditService
                 'note' => $note,
                 'recorded_by' => $actorId,
             ]);
+            AuditLog::query()->create(['actor_user_id' => $actorId, 'action' => 'credit.disbursement.recorded', 'subject_type' => CreditTransaction::class, 'subject_id' => $transaction->id, 'metadata' => ['contract_id' => $locked->id, 'amount' => $normalized, 'currency_code' => $locked->currency_code, 'external_reference' => $reference], 'created_at' => now()]);
+            return $transaction;
         }, 3);
     }
 
@@ -143,7 +148,7 @@ final class CreditService
             if (DecimalAmount::compare($normalized, '0') <= 0 || DecimalAmount::compare($normalized, $outstanding) > 0) {
                 throw ValidationException::withMessages(['amount' => 'Payment must be positive and cannot exceed this installment outstanding amount.']);
             }
-            return $locked->transactions()->create([
+            $transaction = $locked->transactions()->create([
                 'transaction_number' => 'NX-CTX-'.strtoupper(Str::random(12)),
                 'credit_installment_id' => $line->id,
                 'transaction_type' => 'installment_payment',
@@ -154,6 +159,8 @@ final class CreditService
                 'note' => $note,
                 'recorded_by' => $actorId,
             ]);
+            AuditLog::query()->create(['actor_user_id' => $actorId, 'action' => 'credit.installment_payment.recorded', 'subject_type' => CreditTransaction::class, 'subject_id' => $transaction->id, 'metadata' => ['contract_id' => $locked->id, 'installment_id' => $line->id, 'amount' => $normalized, 'currency_code' => $locked->currency_code, 'external_reference' => $reference], 'created_at' => now()]);
+            return $transaction;
         }, 3);
     }
 
@@ -253,6 +260,7 @@ final class CreditService
                 'verified_by' => $actorId,
                 'verified_at' => now(),
             ])->save();
+            AuditLog::query()->create(['actor_user_id' => $actorId, 'action' => 'credit.transaction.verified', 'subject_type' => CreditTransaction::class, 'subject_id' => $locked->id, 'metadata' => ['contract_id' => $contract->id, 'journal_id' => $posted->id, 'amount' => $amount, 'principal_component' => $principalComponent, 'interest_component' => $interestComponent, 'exchange_rate' => $rate], 'created_at' => now()]);
 
             return $locked->fresh(['contract', 'installment', 'verifier']);
         }, 3);
@@ -264,6 +272,7 @@ final class CreditService
             $locked = CreditTransaction::query()->lockForUpdate()->findOrFail($transaction->id);
             if ($locked->status !== 'pending_verification') throw new RuntimeException('Only pending credit transactions can be rejected.');
             $locked->forceFill(['status' => 'rejected', 'verified_by' => $actorId, 'verified_at' => now(), 'note' => $reason])->save();
+            AuditLog::query()->create(['actor_user_id' => $actorId, 'action' => 'credit.transaction.rejected', 'subject_type' => CreditTransaction::class, 'subject_id' => $locked->id, 'metadata' => ['reason' => $reason], 'created_at' => now()]);
             return $locked;
         }, 3);
     }

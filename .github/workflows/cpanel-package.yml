@@ -78,7 +78,8 @@ jobs:
             --exclude='storage/logs/*' \
             --exclude='storage/framework/cache/data/*' \
             --exclude='storage/framework/sessions/*' \
-            --exclude='storage/framework/views/*'
+            --exclude='storage/framework/views/*' \\
+            --exclude='storage/framework/testing/*'
           cat > "$STAGE/CPANEL-PACKAGE-STATUS.txt" <<EOF
           NEXORA GLOBAL cPanel package
           Version: $VERSION

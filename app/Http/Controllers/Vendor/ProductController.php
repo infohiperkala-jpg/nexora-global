@@ -88,7 +88,7 @@ class ProductController extends Controller
 
         DB::transaction(function () use ($request, $product, $data, $inventory): void {
             $stockTarget = (int) $data['product']['stock_quantity'];
-            $stockNote = (string) ($data['stock_adjustment_note'] ?? 'Vendor stock adjustment from product editor.');
+            $stockNote = trim((string) ($data['stock_adjustment_note'] ?? ''));
             if ($stockTarget !== (int) $product->stock_quantity && trim($stockNote) === '') {
                 throw ValidationException::withMessages(['stock_adjustment_note' => 'A reason is required when changing stock.']);
             }

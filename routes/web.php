@@ -41,6 +41,7 @@ use App\Http\Controllers\Vendor\FinanceController as VendorFinanceController;
 use App\Http\Controllers\Vendor\FulfillmentController as VendorFulfillmentController;
 use App\Http\Controllers\Vendor\ProductController as VendorProductController;
 use App\Http\Controllers\Vendor\ProductVariantController;
+use App\Http\Controllers\Vendor\WarehouseController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [StorefrontController::class, 'index'])->name('home');
@@ -105,6 +106,12 @@ Route::prefix('vendor')->name('vendor.')->middleware(['auth', 'role:vendor'])->g
     Route::get('/products/{product}/variants', [ProductVariantController::class, 'index'])->whereNumber('product')->name('products.variants.index');
     Route::post('/products/{product}/variants', [ProductVariantController::class, 'store'])->whereNumber('product')->name('products.variants.store');
     Route::put('/products/{product}/variants/{variant}', [ProductVariantController::class, 'update'])->whereNumber('product')->whereNumber('variant')->name('products.variants.update');
+    Route::get('/warehouses', [WarehouseController::class, 'index'])->name('warehouses.index');
+    Route::post('/warehouses', [WarehouseController::class, 'store'])->name('warehouses.store');
+    Route::post('/warehouses/stock', [WarehouseController::class, 'setStock'])->name('warehouses.stock');
+    Route::post('/warehouses/transfers', [WarehouseController::class, 'createTransfer'])->name('warehouses.transfers.store');
+    Route::post('/warehouses/transfers/{transfer}/dispatch', [WarehouseController::class, 'dispatch'])->whereNumber('transfer')->name('warehouses.transfers.dispatch');
+    Route::post('/warehouses/transfers/{transfer}/receive', [WarehouseController::class, 'receive'])->whereNumber('transfer')->name('warehouses.transfers.receive');
     Route::get('/finance', [VendorFinanceController::class, 'index'])->name('finance.index');
     Route::post('/finance/withdrawals', [VendorFinanceController::class, 'requestWithdrawal'])->middleware('throttle:5,1')->name('finance.withdrawals.store');
     Route::get('/fulfillments', [VendorFulfillmentController::class, 'index'])->name('fulfillments.index');

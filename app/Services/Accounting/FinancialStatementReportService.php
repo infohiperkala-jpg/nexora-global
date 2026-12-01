@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Services\Accounting;
 
-use App\Models\AccountingAccount;
 use App\Support\DecimalAmount;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
@@ -24,7 +23,6 @@ final class FinancialStatementReportService
                     ->where('journal.status', '=', 'posted')
                     ->whereDate('journal.accounting_date', '<=', $to);
             })
-            ->where('account.is_active', true)
             ->where('account.allows_posting', true)
             ->groupBy('account.id', 'account.code', 'account.name', 'account.account_class', 'account.normal_balance')
             ->orderBy('account.code')
@@ -70,7 +68,7 @@ final class FinancialStatementReportService
         $assets = $this->sum($balanceSheet->where('account_class', 'asset')->map(fn ($row) => $this->positiveDifference((string) $row->debit_total, (string) $row->credit_total))->all());
         $liabilities = $this->sum($balanceSheet->where('account_class', 'liability')->map(fn ($row) => $this->positiveDifference((string) $row->credit_total, (string) $row->debit_total))->all());
         $equity = $this->sum($balanceSheet->where('account_class', 'equity')->map(fn ($row) => $this->positiveDifference((string) $row->credit_total, (string) $row->debit_total))->all());
-        $equityIncludingCurrentEarnings = $this->signedDifference($this->sum([$equity, $netIncome]), '0');
+        $equityIncludingCurrentEarnings = $this->signedAdd($equity, $netIncome);
 
         $trialDebit = $this->sum($trialBalance->pluck('debit_total')->all());
         $trialCredit = $this->sum($trialBalance->pluck('credit_total')->all());
@@ -91,7 +89,7 @@ final class FinancialStatementReportService
             'equity' => $equity,
             'currentEarnings' => $netIncome,
             'equityIncludingCurrentEarnings' => $equityIncludingCurrentEarnings,
-            'balanceSheetDifference' => $this->signedDifference($assets, $this->sum([$liabilities, $equityIncludingCurrentEarnings])),
+            'balanceSheetDifference' => $this->signedSubtract($assets, $this->signedAdd($liabilities, $equityIncludingCurrentEarnings)),
         ];
     }
 
@@ -117,6 +115,33 @@ final class FinancialStatementReportService
             return DecimalAmount::subtract($left, $right);
         }
         return '-'.DecimalAmount::subtract($right, $left);
+    }
+
+
+    private function signedAdd(string $left, string $right): string
+    {
+        $leftNegative = str_starts_with($left, '-');
+        $rightNegative = str_starts_with($right, '-');
+        $a = $this->absolute($left);
+        $b = $this->absolute($right);
+        if ($leftNegative === $rightNegative) {
+            $sum = DecimalAmount::add($a, $b);
+            return $leftNegative && DecimalAmount::compare($sum, '0') !== 0 ? '-'.$sum : $sum;
+        }
+        $comparison = DecimalAmount::compare($a, $b);
+        if ($comparison === 0) return '0.000000000';
+        if ($comparison > 0) {
+            $difference = DecimalAmount::subtract($a, $b);
+            return $leftNegative ? '-'.$difference : $difference;
+        }
+        $difference = DecimalAmount::subtract($b, $a);
+        return $rightNegative ? '-'.$difference : $difference;
+    }
+
+    private function signedSubtract(string $left, string $right): string
+    {
+        $negated = str_starts_with($right, '-') ? substr($right, 1) : '-'.$right;
+        return $this->signedAdd($left, $negated);
     }
 
     private function absolute(string $value): string

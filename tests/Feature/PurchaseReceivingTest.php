@@ -53,7 +53,9 @@ class PurchaseReceivingTest extends TestCase
         $receipt=\App\Models\PurchaseReceipt::query()->where('reference','GR-100')->firstOrFail();
         $this->post(route('vendor.purchasing.receipts.post',$receipt))->assertRedirect();
         $this->assertSame(8,(int)$product->fresh()->stock_quantity);
-        $this->assertSame(4,(int)$warehouse->stocks()->value('quantity'));\n        $this->assertSame('2.750000000', (string) $warehouse->stocks()->value('average_unit_cost'));\n        $this->assertDatabaseHas('inventory_valuation_layers', ['purchase_receipt_id'=>$receipt->id,'quantity'=>4,'currency_code'=>'EUR','base_currency_code'=>'USD','base_total_cost'=>'11.000000000']);
+        $this->assertSame(4,(int)$warehouse->stocks()->value('quantity'));
+        $this->assertSame('2.750000000', (string) $warehouse->stocks()->value('average_unit_cost'));
+        $this->assertDatabaseHas('inventory_valuation_layers', ['purchase_receipt_id'=>$receipt->id,'quantity'=>4,'currency_code'=>'EUR','base_currency_code'=>'USD','base_total_cost'=>'11.000000000']);\n        $this->assertSame('2.750000000', (string) $warehouse->stocks()->value('average_unit_cost'));\n        $this->assertDatabaseHas('inventory_valuation_layers', ['purchase_receipt_id'=>$receipt->id,'quantity'=>4,'currency_code'=>'EUR','base_currency_code'=>'USD','base_total_cost'=>'11.000000000']);
         $this->assertSame(4,(int)$line->fresh()->received_quantity);
         $this->assertSame('partially_received',$order->fresh()->status);
         $this->assertDatabaseHas('inventory_movements',['reference_type'=>'purchase_receipt','reference_id'=>$receipt->id,'quantity_change'=>4]);

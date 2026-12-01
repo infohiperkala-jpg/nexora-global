@@ -180,6 +180,9 @@ Build and verify one bounded phase at a time. Do not treat this repository as pr
 
 NEXORA includes a private digital archive for registration documents, customer records, orders, payment attempts, return requests, vendor registration, withdrawals and accounting journals. The admin can file documents into customer folders, search the archive, and attach evidence to financial vouchers. Files are stored on the private local disk under `storage/app/private`, never served as public uploads. Customers can access only documents explicitly shared with them and linked to their own records.
 
-The admin Customer 360 directory/profile consolidates existing order, payment, return, vendor, withdrawal, operational ledger and document history. Customer and vendor party dimensions on journal lines support account-level subsidiary ledger reports. Loan/installment and ticket modules are not implemented yet.
+The admin Customer 360 directory/profile consolidates existing order, payment, return, vendor, withdrawal, operational ledger and document history. Customer and vendor party dimensions on journal lines support account-level subsidiary ledger reports. The internal support ticket center includes customer conversations, administrator replies/internal notes, status tracking and private ticket attachments. Loan/credit/installment modules are not implemented yet.
 
 Module styles are isolated in separate files under `public/css/admin/`; remaining legacy module styles will be extracted incrementally. See [Digital archive and customer 360](docs/DIGITAL_ARCHIVE_AND_CUSTOMER_360.md).
+
+
+See [Support tickets](docs/SUPPORT_TICKETS.md) for the ticket workflow and its current boundaries.

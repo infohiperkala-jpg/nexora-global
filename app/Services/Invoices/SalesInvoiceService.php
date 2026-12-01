@@ -127,12 +127,12 @@ final class SalesInvoiceService
 
     public function void(SalesInvoice $invoice, int $actorId, string $reason): SalesInvoice
     {
-        return DB::transaction(function () use ($invoice, $reason): SalesInvoice {
+        return DB::transaction(function () use ($invoice, $actorId, $reason): SalesInvoice {
             $locked = SalesInvoice::query()->whereKey($invoice->id)->lockForUpdate()->firstOrFail();
             if ($locked->status !== 'issued' || trim($reason) === '') {
                 throw ValidationException::withMessages(['invoice' => 'فقط سند صادرشده با ذکر دلیل قابل ابطال است.']);
             }
-            $locked->forceFill(['status' => 'void', 'void_reason' => $reason])->save();
+            $locked->forceFill(['status' => 'void', 'void_reason' => $reason, 'voided_by' => $actorId, 'voided_at' => now()])->save();
 
             return $locked->fresh('lines');
         }, 3);

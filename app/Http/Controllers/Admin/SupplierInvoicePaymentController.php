@@ -55,7 +55,7 @@ class SupplierInvoicePaymentController extends Controller
                 'document_date' => $payment->payment_date,
                 'visibility' => 'private',
             ]);
-        } catch (\\Throwable $exception) {
+        } catch (\Throwable $exception) {
             Storage::disk('local')->delete($path);
             throw $exception;
         }

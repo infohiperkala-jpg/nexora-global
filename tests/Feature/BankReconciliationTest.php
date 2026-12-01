@@ -59,13 +59,14 @@ class BankReconciliationTest extends TestCase
         $journal = AccountingJournal::query()->create([
             'fiscal_year_id' => $year->id, 'period_id' => $period->id,
             'journal_number' => 'BANK-JV-1', 'document_date' => '2026-12-15',
-            'accounting_date' => '2026-12-15', 'description' => 'Bank deposit', 'status' => 'posted',
+            'accounting_date' => '2026-12-15', 'description' => 'Bank deposit', 'status' => 'draft',
         ]);
         $journalLine = AccountingJournalLine::query()->create([
             'journal_id' => $journal->id, 'account_id' => $bankLedger->id,
             'currency_code' => 'USD', 'debit' => '125', 'credit' => '0',
             'base_debit' => '125', 'base_credit' => '0', 'exchange_rate' => '1',
         ]);
+        $journal->forceFill(['status' => 'posted'])->save();
         $statementLine = BankStatementLine::query()->create([
             'bank_reconciliation_id' => $reconciliation->id, 'transaction_date' => '2026-12-15',
             'bank_reference' => 'BANK-REF-1', 'description' => 'Customer deposit',

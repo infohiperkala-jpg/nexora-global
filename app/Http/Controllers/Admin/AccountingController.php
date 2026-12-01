@@ -60,13 +60,11 @@ class AccountingController extends Controller
             'to' => ['nullable', 'date', 'after_or_equal:from'],
         ]);
 
-        return view('admin.accounting.general-ledger', $reports->forAccount(
-            (int) $data['account_id'],
-            $data['from'] ?? null,
-            $data['to'] ?? null,
-        ) + [
-            'accounts' => AccountingAccount::query()->where('allows_posting', true)->orderBy('code')->get(),
-        ]);
+        $report = $reports->forAccount((int) $data['account_id'], $data['from'] ?? null, $data['to'] ?? null);
+        $journalIds = collect($report['rows'])->pluck('journal_id')->unique();
+        $report['journalDocuments'] = DB::table('documents')->where('documentable_type', 'accounting_journal')->whereIn('documentable_id', $journalIds)->latest()->get()->groupBy('documentable_id');
+        $report['accounts'] = AccountingAccount::query()->where('allows_posting', true)->orderBy('code')->get();
+        return view('admin.accounting.general-ledger', $report);
     }
 
     public function subsidiaryLedger(Request $request, GeneralLedgerReportService $reports): View
@@ -82,6 +80,8 @@ class AccountingController extends Controller
             ? User::query()->findOrFail($data['party_id'])
             : VendorProfile::query()->findOrFail($data['party_id']);
         $report = $reports->forAccount((int) $data['account_id'], $data['from'] ?? null, $data['to'] ?? null, $data['party_type'], (int) $data['party_id']);
+        $journalIds = collect($report['rows'])->pluck('journal_id')->unique();
+        $report['journalDocuments'] = DB::table('documents')->where('documentable_type', 'accounting_journal')->whereIn('documentable_id', $journalIds)->latest()->get()->groupBy('documentable_id');
         $report['party_label'] = $data['party_type'] === 'customer' ? $party->name.' · '.$party->email : $party->business_name;
         $report['party_type'] = $data['party_type'];
         $report['party_id'] = (int) $data['party_id'];

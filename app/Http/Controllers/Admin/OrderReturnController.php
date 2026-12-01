@@ -7,6 +7,8 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\OrderReturnRequest;
 use App\Services\OrderReturnService;
+use App\Services\Payments\RefundGatewayRegistry;
+use App\Services\Payments\RefundService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -15,16 +17,13 @@ class OrderReturnController extends Controller
 {
     public function index(): View
     {
-        $returnRequests = OrderReturnRequest::query()->with(['order', 'orderItem', 'user', 'reviewer'])->latest()->paginate(25);
+        $returnRequests = OrderReturnRequest::query()->with(['order', 'orderItem', 'user', 'reviewer', 'refundAttempts'])->latest()->paginate(25);
         return view('admin.returns.index', compact('returnRequests'));
     }
 
     public function review(Request $request, OrderReturnRequest $returnRequest, OrderReturnService $service): RedirectResponse
     {
-        $data = $request->validate([
-            'decision' => ['required', 'in:approve,reject'],
-            'admin_note' => ['nullable', 'string', 'max:500'],
-        ]);
+        $data = $request->validate(['decision' => ['required', 'in:approve,reject'], 'admin_note' => ['nullable', 'string', 'max:500']]);
         $service->review($returnRequest, (int) $request->user()->id, $data['decision'], $data['admin_note'] ?? null);
         return back()->with('status', 'Return request reviewed. This does not issue a refund.');
     }
@@ -40,6 +39,16 @@ class OrderReturnController extends Controller
     {
         $data = $request->validate(['admin_note' => ['required', 'string', 'min:5', 'max:500']]);
         $service->queueRefund($returnRequest, (int) $request->user()->id, $data['admin_note']);
-        return back()->with('status', 'Request moved to refund pending. A verified provider refund is still required.');
+        return back()->with('status', 'Request moved to refund pending. A verified provider refund and accounting review are still required.');
+    }
+
+    public function initiateRefund(Request $request, OrderReturnRequest $returnRequest, RefundService $service, RefundGatewayRegistry $gateways): RedirectResponse
+    {
+        $data = $request->validate([
+            'amount' => ['required', 'string', 'regex:/^\\d+(?:\\.\\d{1,9})?$/', 'max:25'],
+            'idempotency_key' => ['required', 'uuid', 'size:36'],
+        ]);
+        $refund = $service->initiate($returnRequest, (int) $request->user()->id, $data['amount'], $data['idempotency_key'], $gateways);
+        return back()->with('status', 'Refund attempt '.$refund->attempt_number.' is '.$refund->status.'. A verified provider event and accounting review are still required.');
     }
 }

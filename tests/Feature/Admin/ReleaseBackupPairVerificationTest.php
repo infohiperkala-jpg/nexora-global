@@ -178,11 +178,24 @@ class ReleaseBackupPairVerificationTest extends TestCase
             self::assertStringContainsString('GZIP', $exception->getMessage());
         }
 
-        // A database manifest must reference this exact file-backup archive.
+        // Table inventory totals must agree with the database snapshot metadata.
         Storage::disk('local')->put('release-database-backups/'.$dbUuid.'.sql.gz', $gzip);
         $databaseBackup->update([
             'archive_sha256' => $dbHash,
             'archive_bytes' => strlen($gzip),
+            'manifest' => array_merge($dbManifest, [
+                'tables' => [['name' => 'example', 'engine' => 'InnoDB', 'rows' => 1]],
+            ]),
+        ]);
+        try {
+            $service->verify($this->plan->plan_uuid, $this->owner);
+            self::fail('Inconsistent table and row totals must be rejected.');
+        } catch (RuntimeException $exception) {
+            self::assertStringContainsString('manifest', strtolower($exception->getMessage()));
+        }
+
+        // A database manifest must reference this exact file-backup archive.
+        $databaseBackup->update([
             'manifest' => array_merge($dbManifest, ['file_backup_sha256' => str_repeat('f', 64)]),
         ]);
         try {

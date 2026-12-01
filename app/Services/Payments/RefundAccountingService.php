@@ -111,19 +111,18 @@ class RefundAccountingService
                 }
             }
 
-            $payableBalance = '0.000000000';
+            $payableCredits = '0.000000000';
+            $payableDebits = '0.000000000';
             $payableEntries = LedgerEntry::query()->where('vendor_profile_id', $vendor->id)
                 ->where('currency_code', $currency)
                 ->where('ledger_account_id', $accounts['VENDOR_PAYABLE']->id)->get();
             foreach ($payableEntries as $entry) {
-                $payableBalance = DecimalAmount::add($payableBalance, (string) $entry->credit);
-                $debit = (string) $entry->debit;
-                if (DecimalAmount::compare($payableBalance, $debit) >= 0) {
-                    $payableBalance = $this->subtract($payableBalance, $debit);
-                } else {
-                    $payableBalance = '0.000000000';
-                }
+                $payableCredits = DecimalAmount::add($payableCredits, (string) $entry->credit);
+                $payableDebits = DecimalAmount::add($payableDebits, (string) $entry->debit);
             }
+            $payableBalance = DecimalAmount::compare($payableCredits, $payableDebits) > 0
+                ? $this->subtract($payableCredits, $payableDebits)
+                : '0.000000000';
 
             $payableAvailableMinor = $this->toMinor($payableBalance);
             $payableRecoveryMinor = min($vendorMinor, $payableAvailableMinor);

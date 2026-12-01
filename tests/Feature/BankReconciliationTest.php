@@ -151,11 +151,18 @@ class BankReconciliationTest extends TestCase
     public function test_analysis_reports_ambiguous_exact_candidates_without_choosing_one(): void
     {
         [, $reconciliation, $statementLine, $journalLine] = $this->fixture();
+        $journal = $journalLine->journal()->first();
+        $duplicateJournal = AccountingJournal::query()->create([
+            'fiscal_year_id' => $journal->fiscal_year_id, 'period_id' => $journal->period_id,
+            'journal_number' => 'BANK-JV-2', 'document_date' => '2026-12-15',
+            'accounting_date' => '2026-12-15', 'description' => 'Second bank deposit', 'status' => 'draft',
+        ]);
         AccountingJournalLine::query()->create([
-            'journal_id' => $journalLine->journal_id, 'account_id' => $journalLine->account_id,
+            'journal_id' => $duplicateJournal->id, 'account_id' => $journalLine->account_id,
             'currency_code' => 'USD', 'debit' => '125', 'credit' => '0',
             'base_debit' => '125', 'base_credit' => '0', 'exchange_rate' => '1',
         ]);
+        $duplicateJournal->forceFill(['status' => 'posted'])->save();
         $analysis = app(BankReconciliationAnalysisService::class)->analyze($reconciliation->fresh(['bankAccount', 'lines']));
         $this->assertSame('ambiguous', $analysis['suggestions'][$statementLine->id]['status']);
         $this->assertNull($analysis['suggestions'][$statementLine->id]['journal_line_id']);

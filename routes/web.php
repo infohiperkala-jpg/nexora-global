@@ -165,6 +165,11 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:super-admin'])
     Route::get('/supplier-payments', [SupplierInvoicePaymentController::class, 'index'])->name('supplier-payments.index');
     Route::post('/supplier-payments', [SupplierInvoicePaymentController::class, 'store'])->middleware('throttle:10,1')->name('supplier-payments.store');
     Route::post('/supplier-payments/{payment}/remittance', [SupplierInvoicePaymentController::class, 'uploadRemittance'])->whereNumber('payment')->middleware('throttle:10,1')->name('supplier-payments.remittance.store');
+    Route::get('/supplier-statements', [SupplierStatementController::class, 'index'])->name('supplier-statements.index');
+    Route::post('/supplier-statements', [SupplierStatementController::class, 'store'])->middleware('throttle:10,1')->name('supplier-statements.store');
+    Route::post('/supplier-statements/{statement}/lines', [SupplierStatementController::class, 'addLine'])->whereNumber('statement')->name('supplier-statements.lines.store');
+    Route::post('/supplier-statement-lines/{line}/match', [SupplierStatementController::class, 'matchLine'])->whereNumber('line')->name('supplier-statement-lines.match');
+    Route::post('/supplier-statements/{statement}/complete', [SupplierStatementController::class, 'complete'])->whereNumber('statement')->name('supplier-statements.complete');
     Route::get('/invoices', [SalesInvoiceController::class, 'index'])->name('invoices.index');
     Route::post('/invoices/profiles', [SalesInvoiceController::class, 'saveProfile'])->name('invoices.profiles.store');
     Route::post('/invoices', [SalesInvoiceController::class, 'store'])->name('invoices.store');

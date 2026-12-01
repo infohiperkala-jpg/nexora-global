@@ -173,13 +173,25 @@ Do not implement fake integrations, fake balances, simulated successful payments
 **Acceptance:** invoice lifecycle tests must pass on SQLite and MySQL, and the phpMyAdmin installer must include the same invoice tables and migration record. No country tax compliance is claimed by this generic foundation.
 
 
+## Phase 19 — Supplier statement reconciliation
+- [x] Create supplier statements with supplier, currency, period, opening and reported closing balances.
+- [x] Record invoice and payment lines using a signed-amount convention.
+- [x] Match only exact posted invoice/payment references, dates, currencies and amounts.
+- [x] Prevent reusing one posted invoice or payment across multiple statement lines.
+- [x] Require all lines to match and prove the exact closing balance before completion.
+- [x] Lock completed statements and matched lines against edits/deletion.
+- [x] Add administrator workflow, isolated CSS, feature tests and phpMyAdmin schema.
+- [ ] CSV/OFX/MT940 import, OCR, credit/debit note matching, fuzzy suggestions and discrepancy journals remain outstanding.
+
+**Acceptance:** exact supplier invoice/payment matching, currency/sign controls, duplicate-match prevention, closing-balance proof, immutability and SQLite/MySQL/phpMyAdmin checks must pass. No balancing journal is fabricated.
+
 ## Phase 18 — Supplier remittance evidence
 - [x] Attach PDF/image remittance evidence to posted supplier payments.
 - [x] Store evidence on private local storage with SHA-256, uploader, MIME type and metadata in the digital archive.
 - [x] Keep evidence private and accessible only through authenticated administrator document routes.
 - [x] Add payment-level evidence history and upload controls with isolated CSS.
 - [x] Test upload authorization, archive metadata and private storage.
-- [ ] Supplier statement import/reconciliation, duplicate statement detection, unmatched-line workflow and formal statement balance proof remain outstanding.
+- [~] Manual supplier statement reconciliation and balance proof are implemented in Phase 19; statement file import, duplicate-file detection and automated matching suggestions remain outstanding.
 
 **Acceptance:** evidence upload must reject non-posted payments, keep documents private, clean up a stored file if metadata creation fails, and pass the full test suite plus SQLite/MySQL and phpMyAdmin schema checks. Evidence upload never modifies posted payment or journal values.
 

@@ -7,6 +7,7 @@ namespace Tests\Feature;
 use App\Models\AccountingAccount;
 use App\Models\AccountingFiscalYear;
 use App\Models\AccountingPeriod;
+use App\Models\AccountingJournal;
 use App\Models\CreditApplication;
 use App\Models\CreditProduct;
 use App\Models\CreditTransaction;
@@ -83,7 +84,7 @@ class CreditServiceTest extends TestCase
         $verifiedDisbursement = $credit->verifyTransaction($disbursement, $f['admin']->id, '1', app(JournalPostingService::class));
         $this->assertSame('verified', $verifiedDisbursement->status);
         $this->assertSame('active', $contract->fresh()->status);
-        $disbursementJournal = \App\\Models\\AccountingJournal::query()->findOrFail($verifiedDisbursement->accounting_journal_id);
+        $disbursementJournal = AccountingJournal::query()->findOrFail($verifiedDisbursement->accounting_journal_id);
         $this->assertSame('posted', $disbursementJournal->status);
 
         $installment = $contract->installments()->firstOrFail();
@@ -93,7 +94,7 @@ class CreditServiceTest extends TestCase
         $this->assertSame('verified', $verifiedPayment->status);
         $this->assertSame('paid', $installment->fresh()->status);
         $this->assertNotNull($verifiedPayment->accounting_journal_id);
-        $journal = \App\Models\AccountingJournal::query()->with('lines')->findOrFail($verifiedPayment->accounting_journal_id);
+        $journal = AccountingJournal::query()->with('lines')->findOrFail($verifiedPayment->accounting_journal_id);
         $this->assertSame('posted', $journal->status);
         $debits = '0.000000000';
         $credits = '0.000000000';

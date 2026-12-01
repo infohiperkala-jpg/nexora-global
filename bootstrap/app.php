@@ -16,7 +16,7 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->appendToGroup('web', ApplyPlatformLocale::class);
-        $middleware->validateCsrfTokens(except: ['webhooks/payments/*']);
+        $middleware->validateCsrfTokens(except: ['webhooks/payments/*', 'webhooks/refunds/*']);
         $middleware->alias([
             'role' => EnsureUserHasRole::class,
         ]);

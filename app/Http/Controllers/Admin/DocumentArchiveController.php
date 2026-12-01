@@ -17,6 +17,18 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class DocumentArchiveController extends Controller
 {
+    public function index(Request $request): View
+    {
+        $query = Document::query()->with('uploader')->latest();
+        if ($request->filled('search')) {
+            $term = '%'.$request->string('search')->toString().'%';
+            $query->where(fn ($builder) => $builder->where('title', 'like', $term)->orWhere('original_name', 'like', $term));
+        }
+        if ($request->filled('documentable_type')) $query->where('documentable_type', $request->string('documentable_type')->toString());
+        if ($request->filled('category')) $query->where('category', $request->string('category')->toString());
+        return view('admin.documents.index', ['documents' => $query->paginate(40)->withQueryString()]);
+    }
+
     public function store(Request $request, DocumentEntityResolver $resolver): RedirectResponse
     {
         $data = $request->validate([

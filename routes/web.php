@@ -137,6 +137,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:super-admin'])
     Route::post('/accounting/bank-accounts', [BankReconciliationController::class, 'storeBankAccount'])->name('accounting.bank-accounts.store');
     Route::post('/accounting/bank-reconciliations', [BankReconciliationController::class, 'storeReconciliation'])->name('accounting.bank-reconciliations.store');
     Route::post('/accounting/bank-reconciliations/{reconciliation}/lines', [BankReconciliationController::class, 'storeStatementLine'])->whereNumber('reconciliation')->name('accounting.bank-reconciliations.lines.store');
+    Route::post('/accounting/bank-reconciliations/{reconciliation}/import', [BankReconciliationController::class, 'importStatement'])->whereNumber('reconciliation')->name('accounting.bank-reconciliations.import');
     Route::post('/accounting/bank-statement-lines/{line}/match', [BankReconciliationController::class, 'matchStatementLine'])->whereNumber('line')->name('accounting.bank-statement-lines.match');
     Route::post('/accounting/bank-reconciliations/{reconciliation}/complete', [BankReconciliationController::class, 'complete'])->whereNumber('reconciliation')->name('accounting.bank-reconciliations.complete');
     Route::get('/accounting/financial-statements', [AccountingController::class, 'financialStatements'])->name('accounting.financial-statements');

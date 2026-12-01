@@ -128,7 +128,7 @@ class WarehouseController extends Controller
                 $product = Product::query()->where('store_id', $store->id)->findOrFail($line['product_id']);
                 $variant = null;
                 if (! empty($line['product_variant_id'])) {
-                    $variant = ProductVariant::query()->where('product_id', $product->id)->findOrFail($line['product_variant_id']);
+                    $variant = $product->variants()->whereKey($line['product_variant_id'])->firstOrFail();
                 } elseif ($product->variants()->exists()) {
                     throw ValidationException::withMessages(['lines' => 'A product variant must be selected for '.$product->name.'.']);
                 }
@@ -150,6 +150,7 @@ class WarehouseController extends Controller
             if ($locked->status !== 'draft' || $locked->lines->isEmpty()) {
                 throw ValidationException::withMessages(['transfer' => 'Only a non-empty draft transfer can be dispatched.']);
             }
+            Warehouse::query()->whereKey($locked->source_warehouse_id)->lockForUpdate()->firstOrFail();
             foreach ($locked->lines as $line) {
                 $stock = WarehouseStock::query()->where('warehouse_id', $locked->source_warehouse_id)->where('stock_key', $line->stock_key)->lockForUpdate()->first();
                 $before = (int) ($stock?->quantity ?? 0);
@@ -179,6 +180,7 @@ class WarehouseController extends Controller
             if ($locked->status !== 'in_transit' || $locked->lines->isEmpty()) {
                 throw ValidationException::withMessages(['transfer' => 'Only an in-transit transfer can be received.']);
             }
+            Warehouse::query()->whereKey($locked->destination_warehouse_id)->lockForUpdate()->firstOrFail();
             foreach ($locked->lines as $line) {
                 $stock = WarehouseStock::query()->where('warehouse_id', $locked->destination_warehouse_id)->where('stock_key', $line->stock_key)->lockForUpdate()->first();
                 if (! $stock) {

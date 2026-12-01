@@ -137,6 +137,14 @@ Build and verify one bounded phase at a time. Do not treat this repository as pr
 - See `docs/VENDOR_FULFILLMENT_AND_SETTLEMENT.md`.
 
 
+## Dynamic workflow designer
+
+- Super Admin configures workflow definitions at `/admin/workflows`, including entity type, custom status codes/labels/colors/order, initial and terminal states, allowed transitions, optional role gates and required notes.
+- Runtime instances and append-only transition logs are stored in MySQL; repeated workflow starts are idempotent.
+- This is a reusable workflow foundation. Existing payment, order, fulfillment and return domain state machines are not automatically replaced; module adapters must preserve their financial and authorization invariants.
+- See `docs/DYNAMIC_WORKFLOW_ENGINE.md`.
+
+
 ## Returns and refund workflow
 
 - Buyers can request returns for delivered order lines within the database-configured return window.

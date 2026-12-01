@@ -12,6 +12,7 @@ use App\Models\LedgerTransaction;
 use App\Models\User;
 use App\Models\VendorCommissionRule;
 use App\Models\VendorProfile;
+use App\Models\VendorWithdrawalRequest;
 use App\Services\VendorFinanceService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
@@ -101,7 +102,7 @@ class VendorFinanceTest extends TestCase
         ]);
 
         $response->assertRedirect();
-        $withdrawal = $vendor->withdrawalRequests()->latest()->firstOrFail();
+        $withdrawal = VendorWithdrawalRequest::query()->where('vendor_profile_id', $vendor->id)->latest()->firstOrFail();
         $document = Document::query()->where('documentable_type', 'vendor_withdrawal')->where('documentable_id', $withdrawal->id)->firstOrFail();
         $this->assertSame('customer_shared', $document->visibility);
         $this->assertSame('vendor_withdrawal', $document->category);

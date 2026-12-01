@@ -53,7 +53,7 @@ class ReleaseManifestVerifier
 
     private function validateManifest(array $manifest): void
     {
-        $allowedKeys = ['schema_version', 'product', 'release_id', 'version', 'released_at', 'minimum_php', 'maximum_php', 'required_extensions', 'files', 'signature'];
+        $allowedKeys = ['schema_version', 'product', 'release_id', 'version', 'released_at', 'minimum_php', 'maximum_php', 'required_extensions', 'files', 'deletions', 'signature'];
         if (array_diff(array_keys($manifest), $allowedKeys) !== []) {
             throw new InvalidArgumentException('Release manifest contains unsupported fields.');
         }
@@ -108,6 +108,7 @@ class ReleaseManifestVerifier
             throw new InvalidArgumentException('Release file inventory must be a non-empty list.');
         }
         $seen = [];
+        $filePaths = [];
         foreach ($files as $file) {
             if (! is_array($file) || ! is_string($file['path'] ?? null) || ! is_string($file['sha256'] ?? null) || ! is_int($file['size'] ?? null) || $file['size'] < 0) {
                 throw new InvalidArgumentException('Each inventory item needs path, SHA-256 and non-negative size.');
@@ -124,8 +125,30 @@ class ReleaseManifestVerifier
                 throw new InvalidArgumentException("Duplicate release path [{$path}].");
             }
             $seen[$normalized] = true;
+            $filePaths[] = $path;
             if (! preg_match('/^[a-f0-9]{64}$/D', $file['sha256'])) {
                 throw new InvalidArgumentException("Invalid SHA-256 digest for [{$path}].");
+            }
+        }
+
+        $deletions = $manifest['deletions'] ?? [];
+        if (! is_array($deletions) || ! array_is_list($deletions)) {
+            throw new InvalidArgumentException('Release deletions must be a list of relative file paths.');
+        }
+        foreach ($deletions as $path) {
+            if (! is_string($path) || $this->isUnsafePath($path)) {
+                throw new InvalidArgumentException('Release deletion contains an unsafe or protected path.');
+            }
+            $normalized = strtolower($path);
+            if (isset($seen[$normalized])) {
+                throw new InvalidArgumentException("Release deletion duplicates a file or another path [{$path}].");
+            }
+            $seen[$normalized] = true;
+            foreach ($filePaths as $filePath) {
+                $fileNormalized = strtolower($filePath);
+                if (str_starts_with($fileNormalized, $normalized.'/') || str_starts_with($normalized, $fileNormalized.'/')) {
+                    throw new InvalidArgumentException("Release deletion conflicts with a file path [{$path}].");
+                }
             }
         }
     }

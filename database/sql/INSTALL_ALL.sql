@@ -742,6 +742,20 @@ CREATE TABLE accounting_accounts (
  CONSTRAINT accounting_account_parent_fk FOREIGN KEY (parent_id) REFERENCES accounting_accounts(id) ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE accounting_cash_flow_mappings (
+ id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+ account_id BIGINT UNSIGNED NOT NULL,
+ cash_flow_role VARCHAR(20) NOT NULL,
+ updated_by BIGINT UNSIGNED NULL,
+ created_at TIMESTAMP NULL,
+ updated_at TIMESTAMP NULL,
+ PRIMARY KEY (id),
+ UNIQUE KEY accounting_cash_flow_account_unique (account_id),
+ KEY accounting_cash_flow_role_idx (cash_flow_role),
+ CONSTRAINT accounting_cash_flow_account_fk FOREIGN KEY (account_id) REFERENCES accounting_accounts(id) ON DELETE RESTRICT,
+ CONSTRAINT accounting_cash_flow_updated_by_fk FOREIGN KEY (updated_by) REFERENCES users(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE accounting_journals (
  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT, fiscal_year_id BIGINT UNSIGNED NOT NULL, period_id BIGINT UNSIGNED NOT NULL,
  journal_number VARCHAR(50) NOT NULL, document_date DATE NOT NULL, accounting_date DATE NOT NULL,
@@ -1193,6 +1207,7 @@ INSERT INTO migrations (migration, batch) VALUES
 ('2026_12_01_000026_create_support_ticket_tables', 1),
 ('2026_12_01_000027_create_credit_and_installment_tables', 1),
 ('2026_12_01_000028_create_bank_reconciliation_tables', 1),
-('2026_12_01_000029_add_fiscal_year_base_currency_snapshot', 1);
+('2026_12_01_000029_add_fiscal_year_base_currency_snapshot', 1),
+('2026_12_01_000030_create_accounting_cash_flow_mappings_table', 1);
 
 SET FOREIGN_KEY_CHECKS = 1;

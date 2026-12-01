@@ -26,7 +26,7 @@
 </header>
 <main>
     <h1>Administration dashboard</h1>
-    <p><a href="{{ route('admin.products.index') }}">Review products</a> · <a href="{{ route('admin.categories.index') }}">Manage categories</a> · <a href="{{ route('admin.settings.index') }}">Platform settings</a> · <a href="{{ route('admin.locales-currencies.index') }}">Languages & currencies</a> · <a href="{{ route('admin.cms.index') }}">Content studio</a> · <a href="{{ route('admin.media.index') }}">Media library</a> · <a href="{{ route('admin.finance.index') }}">Finance operations</a> · <a href="{{ route('admin.fulfillments.index') }}">Delivery operations</a> · <a href="{{ route('admin.returns.index') }}">Returns review</a></p>
+    <p><a href="{{ route('admin.products.index') }}">Review products</a> · <a href="{{ route('admin.categories.index') }}">Manage categories</a> · <a href="{{ route('admin.settings.index') }}">Platform settings</a> · <a href="{{ route('admin.locales-currencies.index') }}">Languages & currencies</a> · <a href="{{ route('admin.cms.index') }}">Content studio</a> · <a href="{{ route('admin.media.index') }}">Media library</a> · <a href="{{ route('admin.finance.index') }}">Finance operations</a> · <a href="{{ route('admin.fulfillments.index') }}">Delivery operations</a> · <a href="{{ route('admin.returns.index') }}">Returns review</a> · <a href="{{ route('admin.workflows.index') }}">Workflow designer</a></p>
     <p class="muted">Platform overview and vendor application review.</p>
     @if (session('status')) <div class="status">{{ session('status') }}</div> @endif
     <section class="grid">

@@ -193,6 +193,19 @@ class ReleaseBackupPairVerificationTest extends TestCase
             config(['release.database_backup.max_total_bytes' => $originalLimit]);
         }
 
+        // ZIP entries are streamed too: a valid archive hash must not
+        // permit unbounded decompression of file backup contents.
+        $originalFileLimit = config('release.backup.max_total_bytes', 2147483648);
+        config(['release.backup.max_total_bytes' => strlen($fileBytes) - 1]);
+        try {
+            $service->verify($this->plan->plan_uuid, $this->owner);
+            self::fail('A file backup exceeding its configured expanded-size limit must be rejected.');
+        } catch (RuntimeException $exception) {
+            self::assertStringContainsString('expanded-content verification limit', strtolower($exception->getMessage()));
+        } finally {
+            config(['release.backup.max_total_bytes' => $originalFileLimit]);
+        }
+
         // A truncated gzip trailer can be silently accepted by gzread(); the
         // verifier must require the streaming inflater's real end marker.
         $truncated = substr($gzip, 0, -1);

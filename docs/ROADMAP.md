@@ -27,7 +27,7 @@ Status: [x] implemented and CI-checked; [~] partial foundation; [ ] not implemen
 - [x] Product moderation and publication lifecycle.
 - [~] Append-only inventory movement ledger; product variants with SKU/options/price adjustment/variant stock are now connected to seller management, catalog, cart, immutable order snapshots and variant-specific reservation/release. Multiple warehouse locations, transfers, purchase receiving, stock valuation and automated reservation expiry remain outstanding.
 
-**Acceptance:** the initial seller product workflow and administrator moderation are implemented. Translated product editing, multi-warehouse inventory, stock valuation and production security testing remain outstanding.
+**Acceptance:** the initial seller product workflow and administrator moderation are implemented. Translated product editing, option-combination generation, multi-warehouse inventory, stock valuation and production security testing remain outstanding.
 
 ## Phase 3 — Pricing and discovery
 - [~] Multiple active currencies and up to ten currency prices per product; customer-segment price lists and negotiated price rules remain outstanding.

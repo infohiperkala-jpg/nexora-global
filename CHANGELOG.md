@@ -45,4 +45,4 @@
 - Added exact matching of supplier invoice and payment lines using reference, date, currency and amount.
 - Prevented reusing posted invoices/payments across statements and added exact closing-balance proof.
 - Locked matched lines and completed statements; added admin UI, isolated CSS, tests and phpMyAdmin schema.
-- CSV/OFX/MT940 import, automated suggestions and discrepancy journals remain future work. CI verification pending.
+- CSV/OFX/MT940 import, automated suggestions and discrepancy journals remain future work. Verified in CI run 46682778832: 104 tests, 461 assertions, PHP lint, SQLite/MySQL migrations and phpMyAdmin SQL import.

@@ -49,6 +49,9 @@ final class CreditService
                 'credit_application_id' => $locked->id,
                 'user_id' => $locked->user_id,
                 'credit_product_id' => $product->id,
+                'loan_receivable_account_id' => $product->loan_receivable_account_id,
+                'cash_account_id' => $product->cash_account_id,
+                'interest_income_account_id' => $product->interest_income_account_id,
                 'currency_code' => $product->currency_code,
                 'principal_amount' => $principal,
                 'monthly_interest_bps_snapshot' => (string) $product->monthly_interest_bps,
@@ -179,7 +182,6 @@ final class CreditService
                 throw new RuntimeException('Only pending credit transactions can be verified.');
             }
             $contract = CreditContract::query()->lockForUpdate()->findOrFail($locked->credit_contract_id);
-            $product = CreditProduct::query()->findOrFail($contract->credit_product_id);
             $rate = DecimalAmount::normalize($exchangeRate, 9);
             if (DecimalAmount::compare($rate, '0') <= 0) {
                 throw ValidationException::withMessages(['exchange_rate' => 'A positive base-currency exchange rate is required.']);
@@ -191,9 +193,9 @@ final class CreditService
             $year = AccountingFiscalYear::query()->lockForUpdate()->findOrFail($period->fiscal_year_id);
             if ($year->status !== 'open') throw new RuntimeException('The fiscal year is closed.');
 
-            $cash = AccountingAccount::query()->findOrFail($product->cash_account_id);
-            $receivable = AccountingAccount::query()->findOrFail($product->loan_receivable_account_id);
-            $income = AccountingAccount::query()->findOrFail($product->interest_income_account_id);
+            $cash = AccountingAccount::query()->findOrFail($contract->cash_account_id);
+            $receivable = AccountingAccount::query()->findOrFail($contract->loan_receivable_account_id);
+            $income = AccountingAccount::query()->findOrFail($contract->interest_income_account_id);
             if (! $cash->is_active || ! $cash->allows_posting || ! $receivable->is_active || ! $receivable->allows_posting || ! $income->is_active || ! $income->allows_posting) {
                 throw new RuntimeException('A configured credit accounting account is inactive or cannot receive postings.');
             }

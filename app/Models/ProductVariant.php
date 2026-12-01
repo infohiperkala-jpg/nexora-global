@@ -22,6 +22,11 @@ class ProductVariant extends Model
         return $this->belongsTo(Product::class);
     }
 
+    public function warehouseStocks(): HasMany
+    {
+        return $this->hasMany(WarehouseStock::class, 'product_variant_id');
+    }
+
     public function inventoryMovements(): HasMany
     {
         return $this->hasMany(InventoryMovement::class);

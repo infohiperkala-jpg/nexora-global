@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace Tests\Feature\Admin;
 
 use App\Models\User;
+use App\Models\ReleaseUpdatePlan;
 use App\Services\Releases\ReleaseArchiveInspector;
 use App\Services\Releases\ReleaseArchiveExtractor;
 use App\Services\Releases\ReleaseChunkUploadService;
 use App\Services\Releases\ReleaseChangePreviewService;
+use App\Services\Releases\ReleaseUpdatePlanService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -511,6 +513,94 @@ class ReleaseChunkUploadTest extends TestCase
         self::assertSame($relative, $preview['deletions'][0]['path']);
         self::assertSame('delete', $preview['deletions'][0]['action']);
         self::assertSame($original, file_get_contents($livePath), 'A read-only preview must never delete a live file.');
+    }
+
+
+
+    public function test_release_plan_persists_immutable_preview_and_revalidates_to_ready(): void
+    {
+        $user = User::query()->create(['name' => 'Plan Owner', 'email' => 'plan-owner@example.test', 'password' => 'test-password']);
+        $upload = app(ReleaseChunkUploadService::class)->start([
+            'original_name' => 'plan.zip', 'total_bytes' => 6, 'chunk_bytes' => 6,
+            'chunk_count' => 1, 'sha256' => hash('sha256', 'abcdef'),
+        ], $user);
+        $upload->update(['status' => 'verified', 'verified_manifest' => ['release_id' => 'nexora-plan-test', 'version' => '1.2.3', 'files' => []]]);
+        $preview = [
+            'upload_id' => $upload->upload_uuid, 'release_id' => 'nexora-plan-test', 'version' => '1.2.3',
+            'summary' => ['operations' => 1, 'add' => 1, 'replace' => 0, 'delete' => 0],
+            'changes' => [['path' => 'app/NewFile.php', 'action' => 'add', 'current_sha256' => null]],
+            'deletions' => [],
+            'pagination' => ['page' => 1, 'per_page' => 10000, 'total' => 1, 'last_page' => 1],
+        ];
+        $mock = \Mockery::mock(ReleaseChangePreviewService::class);
+        $mock->shouldReceive('preview')->twice()->with($upload->upload_uuid, 1, 10000)->andReturn($preview, $preview);
+        $this->app->instance(ReleaseChangePreviewService::class, $mock);
+
+        $service = app(ReleaseUpdatePlanService::class);
+        $plan = $service->create($upload->upload_uuid, $user);
+        self::assertSame('prepared', $plan->status);
+        self::assertSame($preview['changes'], $plan->preview['changes']);
+        self::assertSame($preview['summary'], $plan->summary);
+        self::assertDatabaseHas('release_update_plans', ['plan_uuid' => $plan->plan_uuid, 'status' => 'prepared']);
+
+        $ready = $service->revalidate($plan->plan_uuid, $user);
+        self::assertSame('ready', $ready->status);
+        self::assertNotNull($ready->validated_at);
+        self::assertSame($plan->preview_sha256, $ready->preview_sha256);
+    }
+
+    public function test_release_plan_becomes_stale_when_live_change_preview_changes(): void
+    {
+        $user = User::query()->create(['name' => 'Stale Plan Owner', 'email' => 'stale-plan-owner@example.test', 'password' => 'test-password']);
+        $upload = app(ReleaseChunkUploadService::class)->start([
+            'original_name' => 'stale-plan.zip', 'total_bytes' => 6, 'chunk_bytes' => 6,
+            'chunk_count' => 1, 'sha256' => hash('sha256', 'abcdef'),
+        ], $user);
+        $upload->update(['status' => 'verified', 'verified_manifest' => ['release_id' => 'nexora-stale-plan', 'version' => '1.2.3', 'files' => []]]);
+        $preview = [
+            'upload_id' => $upload->upload_uuid, 'release_id' => 'nexora-stale-plan', 'version' => '1.2.3',
+            'summary' => ['operations' => 1, 'add' => 1],
+            'changes' => [['path' => 'app/NewFile.php', 'action' => 'add', 'current_sha256' => null]],
+            'deletions' => [],
+            'pagination' => ['page' => 1, 'per_page' => 10000, 'total' => 1, 'last_page' => 1],
+        ];
+        $changed = $preview;
+        $changed['changes'][0]['action'] = 'replace';
+        $changed['changes'][0]['current_sha256'] = str_repeat('a', 64);
+        $mock = \Mockery::mock(ReleaseChangePreviewService::class);
+        $mock->shouldReceive('preview')->twice()->with($upload->upload_uuid, 1, 10000)->andReturn($preview, $changed);
+        $this->app->instance(ReleaseChangePreviewService::class, $mock);
+
+        $service = app(ReleaseUpdatePlanService::class);
+        $plan = $service->create($upload->upload_uuid, $user);
+        $stale = $service->revalidate($plan->plan_uuid, $user);
+        self::assertSame('stale', $stale->status);
+        self::assertNotNull($stale->stale_at);
+        self::assertNull($stale->validated_at);
+    }
+
+    public function test_release_plan_expires_when_its_ttl_has_elapsed(): void
+    {
+        $user = User::query()->create(['name' => 'Expired Plan Owner', 'email' => 'expired-plan-owner@example.test', 'password' => 'test-password']);
+        $upload = app(ReleaseChunkUploadService::class)->start([
+            'original_name' => 'expired-plan.zip', 'total_bytes' => 6, 'chunk_bytes' => 6,
+            'chunk_count' => 1, 'sha256' => hash('sha256', 'abcdef'),
+        ], $user);
+        $upload->update(['status' => 'verified', 'verified_manifest' => ['release_id' => 'nexora-expired-plan', 'version' => '1.2.3', 'files' => []]]);
+        $preview = [
+            'upload_id' => $upload->upload_uuid, 'release_id' => 'nexora-expired-plan', 'version' => '1.2.3',
+            'summary' => ['operations' => 0], 'changes' => [], 'deletions' => [],
+            'pagination' => ['page' => 1, 'per_page' => 10000, 'total' => 0, 'last_page' => 1],
+        ];
+        $mock = \Mockery::mock(ReleaseChangePreviewService::class);
+        $mock->shouldReceive('preview')->once()->with($upload->upload_uuid, 1, 10000)->andReturn($preview);
+        $this->app->instance(ReleaseChangePreviewService::class, $mock);
+
+        $plan = app(ReleaseUpdatePlanService::class)->create($upload->upload_uuid, $user);
+        $plan->update(['expires_at' => now()->subMinute()]);
+        $expired = app(ReleaseUpdatePlanService::class)->revalidate($plan->plan_uuid, $user);
+        self::assertSame('expired', $expired->status);
+        self::assertDatabaseHas('release_update_plans', ['plan_uuid' => $plan->plan_uuid, 'status' => 'expired']);
     }
 
 

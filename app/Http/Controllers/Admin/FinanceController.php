@@ -99,7 +99,7 @@ class FinanceController extends Controller
                     ]);
                 }
             });
-        } catch (\\Throwable $exception) {
+        } catch (\Throwable $exception) {
             if ($path !== null) Storage::disk('local')->delete($path);
             throw $exception;
         }

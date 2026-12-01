@@ -8,7 +8,6 @@ use App\Models\AccountingJournalLine;
 use App\Models\BankReconciliation;
 use App\Models\BankStatementLine;
 use App\Support\DecimalAmount;
-use Illuminate\Support\Collection;
 use Illuminate\Validation\ValidationException;
 
 final class BankReconciliationAnalysisService
@@ -24,6 +23,7 @@ final class BankReconciliationAnalysisService
         $date = $reconciliation->statement_date->toDateString();
 
         $ledgerLines = AccountingJournalLine::query()
+            ->with('journal')
             ->where('account_id', $accountId)
             ->where('currency_code', $currency)
             ->whereHas('journal', fn ($query) => $query->where('status', 'posted')->whereDate('accounting_date', '<=', $date))
@@ -40,6 +40,7 @@ final class BankReconciliationAnalysisService
         $statementEnding = (string) $reconciliation->statement_ending_balance;
         $balanceMatches = $this->signedEquals($ledgerEnding, $statementEnding);
 
+        $alreadyMatched = BankStatementLine::query()->whereNotNull('matched_journal_line_id')->pluck('matched_journal_line_id')->map(fn ($id) => (int) $id)->all();
         $suggestions = [];
         foreach ($reconciliation->lines as $statementLine) {
             if ($statementLine->matched_journal_line_id !== null) {

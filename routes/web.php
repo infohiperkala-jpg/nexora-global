@@ -148,6 +148,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:super-admin'])
     Route::post('/version-updates/uploads/{upload}/preview', [ReleaseUploadController::class, 'preview'])->middleware('throttle:10,1')->name('version-updates.uploads.preview');
     Route::post('/version-updates/uploads/{upload}/plans', [ReleaseUploadController::class, 'createPlan'])->middleware('throttle:5,1')->name('version-updates.uploads.plans.store');
     Route::post('/version-updates/plans/{plan}/revalidate', [ReleaseUploadController::class, 'revalidatePlan'])->middleware('throttle:10,1')->name('version-updates.plans.revalidate');
+    Route::post('/version-updates/plans/{plan}/backup', [ReleaseUploadController::class, 'createBackup'])->middleware('throttle:2,1')->name('version-updates.plans.backup');
     Route::delete('/version-updates/uploads/{upload}', [ReleaseUploadController::class, 'abort'])->middleware('throttle:5,1')->name('version-updates.uploads.abort');
     Route::get('/finance', [AdminFinanceController::class, 'index'])->name('finance.index');
     Route::get('/credit', [AdminCreditController::class, 'index'])->name('credit.index');

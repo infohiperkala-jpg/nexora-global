@@ -4,7 +4,7 @@ Current development checkpoint: **Phase 058 — immutable backup-pair verificati
 
 Repository: https://github.com/infohiperkala-jpg/nexora-global  
 Branch: `main`  
-Last completed full application CI run: `46735180532` — success (PHP lint, SQLite migrations, route registration, Blade compilation, PHPUnit, MySQL 8 migrations and phpMyAdmin SQL import); 158 tests / 813 assertions, one skipped. MySQL 8 matched backup-pair restore rehearsal: 1 test / 31 assertions (ZIP pair verification, isolated file extraction and disposable MySQL database restore). Latest PHP 8.4 cPanel package run: `46735180222` — success; artifact `15536125441`, 7,568,383 bytes, SHA-256 `8d56d064d7bfe82c2ce2b8730992e596ea0ad5ed8a2fabf1aac552a237b3634c`, expires 2026-12-15.
+Last completed full application CI run: `46735775675` — success (PHP lint, SQLite migrations, route registration, Blade compilation, PHPUnit, MySQL 8 migrations and phpMyAdmin SQL import); 158 tests / 814 assertions, one skipped. MySQL 8 matched backup-pair restore rehearsal: 1 test / 31 assertions (ZIP pair verification, isolated file extraction and disposable MySQL database restore). Latest PHP 8.4 cPanel package run: `46735775745` — success; artifact `15535347038`, 7,569,128 bytes, SHA-256 `c71fdc7fe2f7a4fe939c087bb0acf236a135e0fd2bc5d1cfc7cc43217eaadc6d`, expires 2026-12-15.
 
 ## Implemented through this checkpoint
 
@@ -243,12 +243,11 @@ This phase adds operational guidance only. It does not add a production restore 
 - Verification binds one plan, one file backup and one MySQL backup to the actor, timestamp, release identity, archive/content digests and canonical verification-payload SHA-256. A unique plan constraint prevents multiple success records for one plan.
 - Rechecks private paths, regular-file status, exact archive byte lengths and SHA-256 values; validates the embedded ZIP manifest, exact archive inventory, every file-entry size/hash, safe paths and ZIP special entries. File paths also reject Windows drive prefixes, control characters, empty/dot segments and protected application paths such as `.env`, `vendor`, `config`, private storage and installer assets.
 - Cross-checks database manifest identity, archive/content digests, byte counts, file-backup digest and InnoDB table/row inventory totals.
-- Replaced `gzread()` verification with bounded streaming `inflate_add()` using `ZLIB_ENCODING_GZIP`. Acceptance requires `ZLIB_STREAM_END` and exact consumption of every compressed byte, rejecting truncated trailers and trailing data that `gzread()` may silently accept.
+- Replaced `gzread()` verification with bounded streaming `inflate_add()` using `ZLIB_ENCODING_GZIP`. Acceptance requires `ZLIB_STREAM_END`, exact consumption of every compressed byte and compliance with the configured expanded-content ceiling, rejecting truncated trailers, trailing data and oversized decompression.
 - Strengthened final locked checks for plan identity, backup IDs/paths/statuses, byte counts, file/table/row counts, digests and manifests. Existing verification records are checked against the canonical snapshot hash before idempotent reuse.
-- Added feature tests for successful/idempotent verification, missing backup, truncated and trailing-byte GZIP, unexpected ZIP entry, ZIP symlink, protected `.env` path, inconsistent table inventory, wrong backup cross-reference, immutable-record tampering, owner isolation, and expired/stale plans.
+- Added feature tests for successful/idempotent verification, missing backup, truncated, trailing-byte and over-limit GZIP, unexpected ZIP entry, ZIP symlink, protected `.env` path, inconsistent table inventory, wrong backup cross-reference, immutable-record tampering, owner isolation, and expired/stale plans.
 - Added a MySQL 8 matched-pair restore rehearsal: create a manifest-bound ZIP fixture and a real MySQL snapshot, verify the pair, extract the ZIP only into a unique temporary directory and verify file SHA-256, then restore SQL into a newly created disposable database and verify table count plus a known user row.
 
-- [x] PHP 8.3: 158 tests / 813 assertions (1 skipped), MySQL 8 migrations, phpMyAdmin SQL import and matched-pair restore rehearsal 1 test / 31 assertions: run `46735180532`.
-- [x] PHP 8.4 cPanel package: run `46735180222`, artifact `15536125441`, 7,568,383 bytes, SHA-256 `8d56d064d7bfe82c2ce2b8730992e596ea0ad5ed8a2fabf1aac552a237b3634c`, expires 2026-12-15.
-- [x] PHP 8.3 and PHP 8.4 CI both pass for commit `2fcdbaeb`; protected-path and ZIP symlink checks are included. Additional ZIP path-variant/concurrency fault-injection tests and a host-specific restore rehearsal remain desirable.
+
+- [x] PHP 8.3 and PHP 8.4 CI both pass for commit `9054b2b`; bounded decompression and protected-path checks are included. Additional ZIP path-variant/concurrency fault-injection tests and a host-specific restore rehearsal remain desirable.
 - The verification endpoint itself performs no extraction, SQL import, restore, activation, file replacement or live database mutation. The restore operations above occur only inside the disposable CI test environment.

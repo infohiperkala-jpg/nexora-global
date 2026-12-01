@@ -476,6 +476,7 @@ class ReleaseChunkUploadTest extends TestCase
         self::assertTrue($preview['read_only']);
         self::assertFalse($preview['applied']);
         self::assertSame($original, file_get_contents($livePath));
+        self::assertSame([], $preview['deletions'], 'Files omitted from a signed release are never inferred as deletions.');
         self::assertSame($extracted->extraction_path, $upload->fresh()->extraction_path);
         Storage::disk('local')->put($extracted->extraction_path.'/unexpected.txt', 'not in signed inventory');
         $this->expectException(RuntimeException::class);

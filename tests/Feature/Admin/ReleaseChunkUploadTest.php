@@ -6,6 +6,7 @@ namespace Tests\Feature\Admin;
 
 use App\Models\User;
 use App\Services\Releases\ReleaseArchiveInspector;
+use App\Services\Releases\ReleaseArchiveExtractor;
 use App\Services\Releases\ReleaseChunkUploadService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;

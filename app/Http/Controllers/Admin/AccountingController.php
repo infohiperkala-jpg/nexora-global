@@ -31,6 +31,8 @@ class AccountingController extends Controller
     {
         return view('admin.accounting.index', [
             'accounts' => AccountingAccount::query()->with('parent')->orderBy('code')->get(),
+            'inventoryMappings' => InventoryAccountMapping::query()->with(['store.vendorProfile', 'inventoryAccount', 'grniAccount'])->get(),
+            'stores' => Store::query()->with('vendorProfile')->orderBy('name')->get(),
             'fiscalYears' => AccountingFiscalYear::query()->withCount(['periods', 'journals'])->latest('starts_on')->get(),
             'periods' => AccountingPeriod::query()->where('status', 'open')->with('fiscalYear')->orderByDesc('starts_on')->get(),
             'journals' => AccountingJournal::query()->with('period', 'lines.account')->latest('accounting_date')->limit(30)->get(),

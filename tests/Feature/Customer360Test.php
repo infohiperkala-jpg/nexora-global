@@ -7,6 +7,7 @@ namespace Tests\Feature;
 use App\Models\Role;
 use App\Models\User;
 use App\Models\Document;
+use App\Models\DocumentFolder;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -69,6 +70,32 @@ class Customer360Test extends TestCase
 
         $this->actingAs($admin)->get(route('admin.customers.show', $customer))
             ->assertOk()->assertSee('Identity registration file')->assertSee('Customer #'.$customer->id);
+    }
+
+
+    public function test_customer_binder_supports_nested_folders_and_rejects_cross_customer_parent(): void
+    {
+        $admin = User::query()->create(['name' => 'Folder Admin', 'email' => 'folder-admin@example.test', 'password' => 'password']);
+        $customer = User::query()->create(['name' => 'Folder Customer', 'email' => 'folder-customer@example.test', 'password' => 'password']);
+        $other = User::query()->create(['name' => 'Other Customer', 'email' => 'folder-other@example.test', 'password' => 'password']);
+        $role = Role::query()->firstOrCreate(['slug' => 'super-admin'], ['name' => 'Super Admin']);
+        $admin->roles()->attach($role->id, ['assigned_at' => now()]);
+        $parent = DocumentFolder::query()->create(['owner_user_id' => $customer->id, 'created_by' => $admin->id, 'name' => 'Identity', 'access_scope' => 'private']);
+        $foreign = DocumentFolder::query()->create(['owner_user_id' => $other->id, 'created_by' => $admin->id, 'name' => 'Other private folder', 'access_scope' => 'private']);
+
+        $this->actingAs($admin)->post(route('admin.customers.folders.store', $customer), [
+            'name' => 'Passport scans', 'parent_id' => $parent->id,
+        ])->assertRedirect();
+        $this->assertDatabaseHas('document_folders', ['owner_user_id' => $customer->id, 'parent_id' => $parent->id, 'name' => 'Passport scans']);
+
+        $this->actingAs($admin)->post(route('admin.customers.folders.store', $customer), [
+            'name' => 'Invalid folder', 'parent_id' => $foreign->id,
+        ])->assertStatus(422);
+    }
+
+    public function test_browser_registration_page_is_available(): void
+    {
+        $this->get(route('register'))->assertOk()->assertSee('Registration / identity documents');
     }
 
     public function test_non_admin_cannot_open_customer_360_profile(): void

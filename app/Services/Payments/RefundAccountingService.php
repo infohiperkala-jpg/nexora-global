@@ -23,6 +23,9 @@ class RefundAccountingService
     public function account(RefundAttempt $attempt): LedgerTransaction
     {
         return DB::transaction(function () use ($attempt): LedgerTransaction {
+            $snapshot = RefundAttempt::query()->findOrFail($attempt->id);
+            $returnSnapshot = OrderReturnRequest::query()->findOrFail($snapshot->order_return_request_id);
+            $item = OrderItem::query()->whereKey($returnSnapshot->order_item_id)->lockForUpdate()->firstOrFail();
             $locked = RefundAttempt::query()->whereKey($attempt->id)->lockForUpdate()->firstOrFail();
             if ($locked->status === 'accounted' && $locked->ledger_transaction_id) {
                 return LedgerTransaction::query()->findOrFail($locked->ledger_transaction_id);
@@ -35,7 +38,9 @@ class RefundAccountingService
             if (! in_array($return->status, ['refund_pending', 'partially_refunded'], true)) {
                 throw new RuntimeException('Return request is not awaiting refund accounting.');
             }
-            $item = OrderItem::query()->whereKey($return->order_item_id)->lockForUpdate()->firstOrFail();
+            if ((int) $return->order_item_id !== (int) $item->id) {
+                throw new RuntimeException('Return item changed while refund accounting was starting.');
+            }
             $storeId = $item->store_id;
             if (! $storeId) {
                 throw new RuntimeException('Returned item has no seller store.');

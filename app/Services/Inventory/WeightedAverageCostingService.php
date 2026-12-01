@@ -28,14 +28,14 @@ final class WeightedAverageCostingService
         $baseCurrency = strtoupper((string) $order->base_currency_code);
         $rate = (string) $order->exchange_rate_to_base;
 
-        if ($baseCurrency === '' || $currency === '' || DecimalAmount::compare($rate, '0', 12) <= 0) {
+        if ($baseCurrency === '' || $currency === '' || ! is_numeric($rate) || (float) $rate <= 0) {
             throw ValidationException::withMessages(['valuation' => 'A valid purchase currency, base currency and exchange-rate snapshot are required before goods can be valued.']);
         }
 
         $transactionUnitCost = DecimalAmount::normalize((string) $orderLine->unit_cost, 9);
         $baseUnitCost = DecimalAmount::multiply($transactionUnitCost, DecimalAmount::normalize($rate, 9), 9);
         $baseTotalCost = DecimalAmount::multiply($baseUnitCost, (string) $receiptLine->received_quantity, 9);
-        $valueBefore = DecimalAmount::normalize((string) $stock->inventory_value, 9);
+        $valueBefore = DecimalAmount::normalize((string) $stock->inventory_value, 9);\n        if ($quantityBefore > 0 && DecimalAmount::compare($valueBefore, '0', 9) <= 0) {\n            throw ValidationException::withMessages(['valuation' => 'Opening warehouse stock has no cost basis. Record its opening valuation before receiving additional units.']);\n        }
 
         if ($stock->valuation_currency_code !== null && $stock->valuation_currency_code !== $baseCurrency) {
             throw ValidationException::withMessages(['valuation' => 'This warehouse stock row uses a different base valuation currency. Resolve the currency migration before receiving more stock.']);

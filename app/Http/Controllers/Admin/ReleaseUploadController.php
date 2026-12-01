@@ -60,7 +60,7 @@ class ReleaseUploadController extends Controller
     {
         $this->assertOwner($upload, $request);
         $data = $request->validate([
-            'chunk' => ['required', 'file', 'max:'.(int) ceil(((int) config('release.upload.max_chunk_bytes', 8388608)) / 1024)],
+            'chunk' => ['required', 'file', 'max:'.(int) ceil(((int) config('release.upload.max_chunk_bytes', 1048576)) / 1024)],
             'sha256' => ['required', 'string', 'regex:/^[a-fA-F0-9]{64}$/'],
         ]);
 

@@ -1434,7 +1434,7 @@ CREATE TABLE inventory_valuation_layers (
  updated_at TIMESTAMP NULL,
  PRIMARY KEY(id),
  UNIQUE KEY inventory_valuation_receipt_line_unique(purchase_receipt_line_id),
- KEY inventory_valuation_warehouse_product_idx(warehouse_id,product_id,product_variant_id),
+ KEY inv_valuation_wh_product_idx(warehouse_id,product_id,product_variant_id),
  CONSTRAINT inventory_valuation_warehouse_fk FOREIGN KEY(warehouse_id) REFERENCES warehouses(id) ON DELETE RESTRICT,
  CONSTRAINT inventory_valuation_stock_fk FOREIGN KEY(warehouse_stock_id) REFERENCES warehouse_stocks(id) ON DELETE RESTRICT,
  CONSTRAINT inventory_valuation_product_fk FOREIGN KEY(product_id) REFERENCES products(id) ON DELETE RESTRICT,

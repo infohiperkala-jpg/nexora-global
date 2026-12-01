@@ -136,10 +136,18 @@
     const maxBytes = Number(panel.dataset.maxBytes);
     const csrf = document.querySelector('meta[name="csrf-token"]')?.content || '';
     let activeUpload = null;
-    let activePlanId = null;
+    let activePlanId = localStorage.getItem('nexora-release-active-plan');
     let busy = false;
     let lastVerifiedUpload = localStorage.getItem('nexora-release-verified-upload');
+    const savedFileBackup = localStorage.getItem('nexora-release-file-backup-ready') === '1';
+    const savedDatabaseBackup = localStorage.getItem('nexora-release-database-backup-ready') === '1';
     if (lastVerifiedUpload) { extractButton.disabled = false; previewButton.disabled = false; planButton.disabled = false; }
+    if (activePlanId) {
+        backupButton.disabled = savedFileBackup;
+        databaseBackupButton.disabled = !savedFileBackup;
+        fileBackupDownloadButton.disabled = !savedFileBackup;
+        databaseBackupDownloadButton.disabled = !savedDatabaseBackup;
+    }
 
     const url = (template, upload, index) => template.replace('__UPLOAD__', encodeURIComponent(upload)).replace('__PLAN__', encodeURIComponent(upload)).replace('__INDEX__', String(index));
     const setStatus = (message) => { status.textContent = message; };
@@ -351,6 +359,9 @@
                 '. This is a read-only preflight; it does not back up, replace, delete, migrate or activate files.';
             if (checked.status === 'ready') {
                 activePlanId = checked.plan_id;
+                localStorage.setItem('nexora-release-active-plan', activePlanId);
+                localStorage.removeItem('nexora-release-file-backup-ready');
+                localStorage.removeItem('nexora-release-database-backup-ready');
                 backupButton.disabled = false;
                 databaseBackupButton.disabled = true;
                 fileBackupDownloadButton.disabled = true;
@@ -384,6 +395,7 @@
             planStatus.textContent = 'Backup ' + result.backup_id + ' · ' + result.status.toUpperCase() +
                 ' · ' + result.file_count + ' files · ' + result.archive_bytes + ' bytes · SHA-256 ' + result.archive_sha256 +
                 '. Live files changed: no. Database included: no. Activation and rollback are still disabled.';
+            localStorage.setItem('nexora-release-file-backup-ready', '1');
             databaseBackupButton.disabled = false;
             fileBackupDownloadButton.disabled = false;
         } catch (error) {
@@ -406,6 +418,7 @@
                 ' · ' + result.table_count + ' tables · ' + result.row_count + ' rows · ' + result.archive_bytes +
                 ' compressed bytes · SHA-256 ' + result.archive_sha256 +
                 '. Database included: yes. Live files changed: no. User-uploaded files and external provider state are not included; restore and activation remain disabled.';
+            localStorage.setItem('nexora-release-database-backup-ready', '1');
             databaseBackupDownloadButton.disabled = false;
         } catch (error) {
             planStatus.textContent = error.message + ' No live application files were changed.';

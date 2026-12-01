@@ -23,3 +23,11 @@
 - Added exact GRNI value allocation across partial invoices and native accounts-payable journal posting.
 - Added dedicated supplier invoice AP and purchase-price / FX variance account mappings.
 - Verified in GitHub Actions run 46668502710: 98 tests, 437 assertions, SQLite and MySQL migrations plus phpMyAdmin installer import.
+
+## Unreleased — 2026-12-01 — Phase 042
+
+- Added manual partial and final supplier invoice payments with invoice-scoped idempotency and overpayment protection.
+- Added immutable payment records and balanced native accounts-payable / bank-account journal posting.
+- Added basic supplier invoice due, overdue, paid and outstanding views with isolated admin CSS.
+- Added the supplier payment table to the phpMyAdmin installer. CI verification is pending.
+- See `docs/SUPPLIER_INVOICE_PAYMENTS.md` for currency restrictions and operational boundaries.

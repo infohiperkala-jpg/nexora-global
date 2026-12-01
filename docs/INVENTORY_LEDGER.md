@@ -10,3 +10,17 @@ The initial stock ledger records product opening quantities, vendor stock adjust
 - The current phase retains the product-level stock counter as the fast availability projection.
 
 Not yet implemented: product variants, multiple warehouses/locations, transfers, cycle counts, returns-to-stock policy, purchase receiving, lot/serial tracking, valuation/cost layers, and stock reservation expiry. Historical stock that predates this migration is not automatically fabricated; opening movements are recorded for new products and subsequent explicit adjustments.
+
+
+## Product variants
+
+- Sellers can define active variants with a unique per-product SKU, option key/value pairs, a display name, independent stock and a signed price adjustment.
+- Variant stock is tracked separately while the parent product stock counter remains the aggregate availability projection.
+- Introducing the first variant converts the previous product-level stock balance to zero and establishes variant opening balances; the conversion and opening movements are recorded.
+- Cart lines reference the selected variant; checkout revalidates its active state and available stock, applies the variant price adjustment, and snapshots SKU/name/options/price onto the order line.
+- Order reservation and buyer cancellation release update both the variant balance and aggregate product balance in one transaction.
+- Changing variant stock requires a reason and writes an append-only inventory movement.
+- Existing cart rows without variants cannot be checked out once the product requires an active variant.
+- Price adjustment is a fixed amount in the selected product price currency; it is not an exchange-rate conversion.
+
+Not yet implemented: option-combination generation, variant-specific images/barcodes/weight/dimensions, per-currency variant overrides, bulk import/export, variant-level returns/restocking and warehouse/bin allocation.

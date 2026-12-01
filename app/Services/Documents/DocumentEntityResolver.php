@@ -13,6 +13,7 @@ use App\Models\CreditApplication;
 use App\Models\CreditContract;
 use App\Models\CreditTransaction;
 use App\Models\VendorProfile;
+use App\Models\SupplierInvoicePayment;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
@@ -33,7 +34,8 @@ final class DocumentEntityResolver
             'payment_attempt' => $this->payment($id),
             'vendor_profile' => $this->vendor($id),
             'vendor_withdrawal' => $this->withdrawal($id),
-            'supplier_invoice_payment' => $this->supplierInvoicePayment($id),\n            'accounting_journal' => ['model' => DB::table('accounting_journals')->where('id', $id)->first() ?? throw new InvalidArgumentException('Record not found.'), 'owner_user_id' => null],
+            'supplier_invoice_payment' => $this->supplierInvoicePayment($id),
+            'accounting_journal' => ['model' => DB::table('accounting_journals')->where('id', $id)->first() ?? throw new InvalidArgumentException('Record not found.'), 'owner_user_id' => null],
             default => throw new InvalidArgumentException('Unsupported document record type.'),
         };
 

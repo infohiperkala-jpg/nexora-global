@@ -4,11 +4,17 @@ declare(strict_types=1);
 
 namespace Tests\Feature;
 
+use App\Models\Order;
+use App\Models\Store;
+use App\Models\User;
 use App\Models\VendorFulfillment;
+use App\Models\VendorProfile;
 use App\Models\WorkflowDefinition;
 use App\Models\WorkflowTransition;
 use App\Services\FulfillmentWorkflowAdapter;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 use Tests\TestCase;
 
 class FulfillmentWorkflowAdapterTest extends TestCase
@@ -17,13 +23,8 @@ class FulfillmentWorkflowAdapterTest extends TestCase
 
     public function test_fulfillment_states_are_mirrored_through_configured_paths(): void
     {
-        $fulfillment = VendorFulfillment::create([
-            'order_id' => 1,
-            'store_id' => 1,
-            'status' => 'awaiting_shipment',
-        ]);
-
-        [$workflow, $waiting, $shipped, $delivered] = $this->makeWorkflow(true);
+        $fulfillment = $this->createFulfillment();
+        [, $waiting, $shipped, $delivered] = $this->makeWorkflow(true);
         $adapter = app(FulfillmentWorkflowAdapter::class);
 
         $adapter->sync($fulfillment->id);
@@ -54,11 +55,7 @@ class FulfillmentWorkflowAdapterTest extends TestCase
 
     public function test_missing_fulfillment_transition_does_not_change_domain_state(): void
     {
-        $fulfillment = VendorFulfillment::create([
-            'order_id' => 1,
-            'store_id' => 1,
-            'status' => 'awaiting_shipment',
-        ]);
+        $fulfillment = $this->createFulfillment();
         [, $waiting] = $this->makeWorkflow(false);
         $adapter = app(FulfillmentWorkflowAdapter::class);
 
@@ -75,7 +72,33 @@ class FulfillmentWorkflowAdapterTest extends TestCase
         $this->assertDatabaseCount('workflow_transition_logs', 1);
     }
 
-    private function createFulfillment(): VendorFulfillment\n    {\n        $buyer = User::create(['name' => 'Workflow Buyer', 'email' => 'wf-buyer-'.Str::random(8).'@example.test', 'password' => Hash::make('A-Strong-Test-Password-123')]);\n        $seller = User::create(['name' => 'Workflow Seller', 'email' => 'wf-seller-'.Str::random(8).'@example.test', 'password' => Hash::make('A-Strong-Test-Password-123')]);\n        $vendor = VendorProfile::create(['user_id' => $seller->id, 'business_name' => 'Workflow Vendor', 'verification_status' => 'approved']);\n        $store = Store::create(['vendor_profile_id' => $vendor->id, 'name' => 'Workflow Store', 'slug' => 'wf-'.Str::lower(Str::random(10)), 'status' => 'active']);\n        $order = Order::create([\n            'order_number' => 'NX-'.Str::upper(Str::random(12)),\n            'user_id' => $buyer->id,\n            'currency_code' => 'USD',\n            'status' => 'paid',\n            'subtotal' => '10.000000000',\n            'shipping_total' => '0.000000',\n            'tax_total' => '0.000000',\n            'grand_total' => '10.000000000',\n            'idempotency_key' => (string) Str::uuid(),\n            'placed_at' => now(),\n        ]);\n\n        return VendorFulfillment::create([\n            'order_id' => $order->id,\n            'store_id' => $store->id,\n            'status' => 'awaiting_shipment',\n        ]);\n    }\n\n    private function makeWorkflow(bool $withTransitions): array
+    private function createFulfillment(): VendorFulfillment
+    {
+        $buyer = User::create(['name' => 'Workflow Buyer', 'email' => 'wf-buyer-'.Str::random(8).'@example.test', 'password' => Hash::make('A-Strong-Test-Password-123')]);
+        $seller = User::create(['name' => 'Workflow Seller', 'email' => 'wf-seller-'.Str::random(8).'@example.test', 'password' => Hash::make('A-Strong-Test-Password-123')]);
+        $vendor = VendorProfile::create(['user_id' => $seller->id, 'business_name' => 'Workflow Vendor', 'verification_status' => 'approved']);
+        $store = Store::create(['vendor_profile_id' => $vendor->id, 'name' => 'Workflow Store', 'slug' => 'wf-'.Str::lower(Str::random(10)), 'status' => 'active']);
+        $order = Order::create([
+            'order_number' => 'NX-'.Str::upper(Str::random(12)),
+            'user_id' => $buyer->id,
+            'currency_code' => 'USD',
+            'status' => 'paid',
+            'subtotal' => '10.000000000',
+            'shipping_total' => '0.000000',
+            'tax_total' => '0.000000',
+            'grand_total' => '10.000000000',
+            'idempotency_key' => (string) Str::uuid(),
+            'placed_at' => now(),
+        ]);
+
+        return VendorFulfillment::create([
+            'order_id' => $order->id,
+            'store_id' => $store->id,
+            'status' => 'awaiting_shipment',
+        ]);
+    }
+
+    private function makeWorkflow(bool $withTransitions): array
     {
         $workflow = WorkflowDefinition::create([
             'code' => FulfillmentWorkflowAdapter::WORKFLOW_CODE,

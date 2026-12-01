@@ -43,8 +43,9 @@ class VendorFulfillmentService
         }, 3);
     }
 
-    public function markShipped(VendorFulfillment $fulfillment, VendorProfile $vendor, int $actorId, string $carrier, string $tracking, ?string $note, WarehouseOrderAllocationService $warehouseAllocation): void
+    public function markShipped(VendorFulfillment $fulfillment, VendorProfile $vendor, int $actorId, string $carrier, string $tracking, ?string $note, ?WarehouseOrderAllocationService $warehouseAllocation = null): void
     {
+        $warehouseAllocation ??= app(WarehouseOrderAllocationService::class);
         DB::transaction(function () use ($fulfillment, $vendor, $actorId, $carrier, $tracking, $note, $warehouseAllocation): void {
             $locked = VendorFulfillment::query()->whereKey($fulfillment->id)->lockForUpdate()->firstOrFail();
             $store = $locked->store()->firstOrFail();

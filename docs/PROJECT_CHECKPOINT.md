@@ -1,10 +1,10 @@
 # NEXORA GLOBAL — Project checkpoint
 
-Current development checkpoint: **Phase 046 — read-only Super Admin version diagnostics** (CI verification pending).
+Current development checkpoint: **Phase 046 — read-only Super Admin version diagnostics** (CI verified).
 
 Repository: https://github.com/infohiperkala-jpg/nexora-global  
 Branch: `main`  
-Latest verified application CI run: `46684553376` — success (106 tests, 470 assertions; PHP lint, SQLite migrations, MySQL 8 migrations and phpMyAdmin SQL installer).
+Latest verified application CI run: `46694163751` — success (PHP lint, SQLite migrations, route registration, Blade compilation, PHPUnit, MySQL 8 migrations and phpMyAdmin SQL import). Previous measured suite: 106 tests / 470 assertions; no new tests were added in Phase 046.
 
 ## Implemented through this checkpoint
 
@@ -29,7 +29,7 @@ Latest verified application CI run: `46684553376` — success (106 tests, 470 as
 - [x] Report installed version, PHP version/SAPI, upload and POST limits, execution/memory limits, visible filesystem free/total space, storage writability and required extension presence.
 - [x] Explicitly disclose unobservable web-server/proxy limits and cPanel quota; do not imply that 2,000 MB browser uploads are supported.
 - [x] Keep diagnostics CSS isolated in `public/css/admin/version-updates.css`.
-- [ ] Verify the new route, controller, Blade view and package inclusion in CI; add feature coverage.
+- [x] Verify PHP lint, route registration, Blade compilation, migrations, PHPUnit, MySQL/phpMyAdmin import and PHP 8.4 cPanel package assembly in CI. Dedicated authorization/diagnostic feature tests remain outstanding.
 
 ## Next development item
 
@@ -65,3 +65,5 @@ When work resumes, inspect the current `main` branch and CI state first. Resume 
 
 Latest cPanel package artifact: run `46684553259`, artifact `NEXORA-GLOBAL-cPanel-PHP84`, SHA-256 `212f8056d6885baf428b3610eef9e779bfb3be4efbab86960335b1edb99781df`, expires 2026-12-15. It is a dependency-bundled application ZIP, not yet a guided web installer or updater.
 \n\nLatest verified cPanel build: workflow run `46685286012` succeeded on PHP 8.4, including PHP lint for the bridge, SQLite migrations, all 106 tests / 470 assertions, production Composer dependencies and ZIP assembly. Artifact `NEXORA-GLOBAL-cPanel-PHP84` (ID `15505837651`, SHA-256 `ea74aa91e9782f3b8f688ce9668b1cbc76566028ead2079d12862a80e2d84faa`, expires 2026-12-15). The package is not yet a version updater and has not been installed on the user's live cPanel account.\n
+
+Phase 046 CI: application run `46694163751` succeeded. PHP 8.4 cPanel package run `46694156713` succeeded; artifact `NEXORA-GLOBAL-cPanel-PHP84` ID `15513131437`, size 7,485,852 bytes, SHA-256 `cf75ca45911de4bda2e56411190602a148cf400f0f9ecdf26845208b976ea55e`, expires 2026-12-15. The package is built but has not been installed on the live cPanel account.

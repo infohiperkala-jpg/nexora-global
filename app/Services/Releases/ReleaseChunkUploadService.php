@@ -23,7 +23,7 @@ class ReleaseChunkUploadService
         $totalBytes = (int) $data['total_bytes'];
         $chunkBytes = (int) $data['chunk_bytes'];
         $maxTotal = (int) ($limits['max_total_bytes'] ?? 2147483648);
-        $maxChunk = (int) ($limits['max_chunk_bytes'] ?? 8388608);
+        $maxChunk = (int) ($limits['max_chunk_bytes'] ?? 1048576);
         $maxChunks = (int) ($limits['max_chunks'] ?? 256);
 
         if ($totalBytes < 1 || $totalBytes > $maxTotal || $chunkBytes < 1 || $chunkBytes > $maxChunk) {

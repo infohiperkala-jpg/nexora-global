@@ -247,7 +247,8 @@ This phase adds operational guidance only. It does not add a production restore 
 - Strengthened final locked checks for plan identity, backup IDs/paths/statuses, byte counts, file/table/row counts, digests and manifests. Existing verification records are checked against the canonical snapshot hash before idempotent reuse.
 - Added feature tests for successful/idempotent verification, missing backup, truncated and trailing-byte GZIP, unexpected ZIP entry, ZIP symlink, protected `.env` path, inconsistent table inventory, wrong backup cross-reference, immutable-record tampering, owner isolation, and expired/stale plans.
 - Added a MySQL 8 matched-pair restore rehearsal: create a manifest-bound ZIP fixture and a real MySQL snapshot, verify the pair, extract the ZIP only into a unique temporary directory and verify file SHA-256, then restore SQL into a newly created disposable database and verify table count plus a known user row.
-- [x] PHP 8.3 CI: 158 tests / 806 assertions (1 skipped), MySQL 8 migrations and phpMyAdmin SQL import; matched-pair restore rehearsal 1 test / 31 assertions: run `46734514219`.
-- [x] PHP 8.4 cPanel package and test suite: run `46734514243`; artifact `15534324587`, 7,567,968 bytes, SHA-256 `75e899a54066991bd8d43a96e5c80a9d0182eabc63c103d7e72558652831c0f1`, expires 2026-12-15.
+
+- [x] PHP 8.3: 158 tests / 813 assertions (1 skipped), MySQL 8 migrations, phpMyAdmin SQL import and matched-pair restore rehearsal 1 test / 31 assertions: run `46735180532`.
+- [x] PHP 8.4 cPanel package: run `46735180222`, artifact `15536125441`, 7,568,383 bytes, SHA-256 `8d56d064d7bfe82c2ce2b8730992e596ea0ad5ed8a2fabf1aac552a237b3634c`, expires 2026-12-15.
 - [x] PHP 8.3 and PHP 8.4 CI both pass for commit `2fcdbaeb`; protected-path and ZIP symlink checks are included. Additional ZIP path-variant/concurrency fault-injection tests and a host-specific restore rehearsal remain desirable.
 - The verification endpoint itself performs no extraction, SQL import, restore, activation, file replacement or live database mutation. The restore operations above occur only inside the disposable CI test environment.

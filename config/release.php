@@ -27,6 +27,7 @@ return [
     // than free-space reports, so these are application ceilings only.
     'backup' => [
         'max_total_bytes' => (int) env('NEXORA_RELEASE_BACKUP_MAX_TOTAL_BYTES', 2147483648),
+        'max_manifest_bytes' => (int) env('NEXORA_RELEASE_BACKUP_MAX_MANIFEST_BYTES', 16777216),
         'max_files' => (int) env('NEXORA_RELEASE_BACKUP_MAX_FILES', 10000),
     ],
     // MySQL logical snapshots are streamed through gzip; unsupported schema

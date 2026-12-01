@@ -148,3 +148,15 @@ Do not implement fake integrations, fake balances, simulated successful payments
 - [~] Flat-interest method only; reducing-balance/annuity, fees, penalty interest, guarantors/collateral, credit scoring, rescheduling, overdue automation, dunning and regulatory workflows remain outstanding.
 
 **Acceptance:** approval does not create cash or ledger movements; only verified real transactions post journals. Overpayments, repeated verification, closed periods and missing account mappings are rejected. Interest and principal use exact decimal-string arithmetic.
+
+## Phase 14 — Shared-hosting installer and versioned updates
+- [~] Define and record the Phase 038 development checkpoint and secure cPanel installer/updater acceptance specification.
+- [ ] Add a versioned release manifest, changelog and reproducible ZIP packaging workflow.
+- [ ] Build a guided first-install flow for PHP/extensions, database validation, schema installation, APP_KEY, first Super Admin and permanent installer lock.
+- [ ] Add Super Admin **به‌روزرسانی نسخه** module with installed version, release history, package validation and staged update flow.
+- [ ] Add resumable private chunk upload with a requested 2,000 MB maximum, SHA-256 verification, cleanup and clear display of effective PHP/web-server/host limits.
+- [ ] Protect `.env`, private storage, user uploads, archive evidence and host configuration from package replacement; reject traversal, symlinks, ZIP bombs and incompatible packages.
+- [ ] Add backup preflight, maintenance/update lock, audit history, migration execution, health checks and safe failure recovery.
+- [ ] Produce cPanel-ready ZIP and document both private-app/public-document-root and `public_html` bridge layouts.
+
+**Acceptance:** installer and updater pass security-focused feature tests, package integrity tests, interrupted-upload tests and clean-host installation tests. A 2,000 MB UI limit must never be represented as guaranteed unless the actual hosting stack supports it; browser upload and host-level limits must be measured and displayed honestly. No live hosting installation is considered verified until tested on a real cPanel account with backup/restore.

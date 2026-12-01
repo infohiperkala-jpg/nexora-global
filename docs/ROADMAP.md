@@ -136,3 +136,15 @@ Do not implement fake integrations, fake balances, simulated successful payments
 - [~] SLA/escalations, notifications, support-team assignments, saved replies and customer satisfaction remain outstanding.
 
 **Acceptance:** customer ownership is enforced, internal notes are hidden from customers, and ticket attachments use private storage and the archive download permission checks.
+
+
+## Phase 13 — Native credit and installment ledger
+- [x] Configurable credit products with currency, principal limits, flat monthly rate, term cap and chart-of-account mappings.
+- [x] Customer credit applications with private evidence attachments and administrator review/approval/rejection.
+- [x] Contract snapshots and exact nine-decimal installment schedules with deterministic final-installment remainder.
+- [x] Actual disbursement evidence and customer installment payment submissions remain pending until finance verification.
+- [x] Verified disbursements and collections post balanced, immutable native accounting journals with customer party dimensions.
+- [x] Customer 360 and digital archive include credit applications, contracts and transaction evidence.
+- [~] Flat-interest method only; reducing-balance/annuity, fees, penalty interest, guarantors/collateral, credit scoring, rescheduling, overdue automation, dunning and regulatory workflows remain outstanding.
+
+**Acceptance:** approval does not create cash or ledger movements; only verified real transactions post journals. Overpayments, repeated verification, closed periods and missing account mappings are rejected. Interest and principal use exact decimal-string arithmetic.

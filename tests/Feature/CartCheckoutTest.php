@@ -83,6 +83,31 @@ class CartCheckoutTest extends TestCase
         $this->assertDatabaseCount('orders', 1);
     }
 
+    public function test_product_with_variants_rejects_missing_or_inactive_variant_selection(): void
+    {
+        [$buyer, $product] = $this->createMarketplaceFixture();
+        $variant = ProductVariant::query()->create([
+            'product_id' => $product->id,
+            'sku' => 'TEST-INACTIVE',
+            'name' => 'Inactive option',
+            'options' => ['color' => 'Red'],
+            'stock_quantity' => 5,
+            'price_adjustment' => 0,
+            'is_active' => false,
+        ]);
+
+        $this->actingAs($buyer)->post(route('cart.items.add'), [
+            'product_id' => $product->id, 'currency' => 'USD', 'quantity' => 1,
+        ])->assertSessionHasErrors('product_variant_id');
+
+        $this->post(route('cart.items.add'), [
+            'product_id' => $product->id, 'product_variant_id' => $variant->id,
+            'currency' => 'USD', 'quantity' => 1,
+        ])->assertSessionHasErrors('product_variant_id');
+
+        $this->assertDatabaseCount('cart_items', 0);
+    }
+
     public function test_variant_sku_price_adjustment_stock_and_cancellation_are_snapshotted(): void
     {
         [$buyer, $product] = $this->createMarketplaceFixture();

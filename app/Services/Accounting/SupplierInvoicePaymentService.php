@@ -17,6 +17,8 @@ use Illuminate\Validation\ValidationException;
 
 final class SupplierInvoicePaymentService
 {
+    // Payment-time FX remeasurement is intentionally blocked until gain/loss accounts and policy are configured.
+
     public function recordAndPost(array $data, int $actorId, JournalPostingService $journals): SupplierInvoicePayment
     {
         return DB::transaction(function () use ($data, $actorId, $journals): SupplierInvoicePayment {

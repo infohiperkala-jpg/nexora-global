@@ -13,4 +13,13 @@ return [
         'max_compression_ratio' => (int) env('NEXORA_RELEASE_MAX_COMPRESSION_RATIO', 200),
         'max_manifest_bytes' => (int) env('NEXORA_RELEASE_MAX_MANIFEST_BYTES', 1048576),
     ],
+    // Chunk size is deliberately modest so shared-host PHP request limits can be
+    // configured per request. A 2 GB total cap is a policy ceiling, not a promise
+    // that the hosting provider permits such an upload or has sufficient quota.
+    'upload' => [
+        'max_total_bytes' => (int) env('NEXORA_RELEASE_UPLOAD_MAX_TOTAL_BYTES', 2147483648),
+        'max_chunk_bytes' => (int) env('NEXORA_RELEASE_UPLOAD_MAX_CHUNK_BYTES', 8388608),
+        'max_chunks' => (int) env('NEXORA_RELEASE_UPLOAD_MAX_CHUNKS', 256),
+        'ttl_minutes' => (int) env('NEXORA_RELEASE_UPLOAD_TTL_MINUTES', 1440),
+    ],
 ];

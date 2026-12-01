@@ -727,4 +727,41 @@ class ReleaseChunkUploadTest extends TestCase
     }
 
 
+
+    public function test_backup_refuses_when_a_planned_new_file_now_exists(): void
+    {
+        $user = User::query()->create(['name' => 'Changed Add Owner', 'email' => 'changed-add-owner@example.test', 'password' => 'test-password']);
+        $upload = app(ReleaseChunkUploadService::class)->start([
+            'original_name' => 'changed-add.zip', 'total_bytes' => 6, 'chunk_bytes' => 6,
+            'chunk_count' => 1, 'sha256' => hash('sha256', 'abcdef'),
+        ], $user);
+        $path = 'app/Models/NexoraBackupAdd-'.\Illuminate\Support\Str::uuid().'.php';
+        $absolute = base_path($path);
+        $plan = ReleaseUpdatePlan::query()->create([
+            'plan_uuid' => (string) \Illuminate\Support\Str::uuid(),
+            'release_upload_id' => $upload->id,
+            'created_by' => $user->id,
+            'status' => 'ready',
+            'release_id' => 'nexora-changed-add',
+            'release_version' => '1.2.3',
+            'manifest_sha256' => str_repeat('a', 64),
+            'preview_sha256' => str_repeat('b', 64),
+            'summary' => ['add' => 1],
+            'preview' => ['changes' => [['path' => $path, 'action' => 'add', 'current_size' => null, 'current_sha256' => null]]],
+            'expires_at' => now()->addMinutes(30),
+        ]);
+        file_put_contents($absolute, '<?php // appeared after preflight');
+
+        try {
+            app(ReleaseBackupService::class)->create($plan->plan_uuid, $user);
+            self::fail('A planned new path that now exists must invalidate the backup attempt.');
+        } catch (RuntimeException) {
+            self::assertSame('ready', $plan->fresh()->status);
+            self::assertDatabaseCount('release_backups', 0);
+        } finally {
+            @unlink($absolute);
+        }
+    }
+
+
 }

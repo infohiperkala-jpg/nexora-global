@@ -236,3 +236,12 @@ The logical snapshot includes application database base tables only. It rejects 
 - [ ] Verify documentation commits through the repository's PHP 8.3 validation and PHP 8.4 cPanel package workflows.
 
 This phase adds operational guidance only. It does not add a production restore button, production database overwrite, live file replacement/deletion, migration execution, activation or rollback.
+
+## Phase 058 — immutable backup-pair verification (implementation in progress)
+
+- Added `release_backup_pair_verifications` migration and Eloquent model.
+- Added a Super Admin-only, throttled endpoint to re-read the file ZIP and database GZIP, compare archive byte lengths and SHA-256 values, verify file entry hashes and database SQL content digest, and check that the database backup manifest references the exact file-backup archive digest.
+- Successful verification records bind one plan, one file backup and one database backup, with actor, timestamp, release identity, all archive/content digests and a canonical verification-payload SHA-256. A unique plan constraint prevents a second success record for the same plan.
+- Mirrored the new table and migration row in `database/sql/INSTALL_ALL.sql`.
+- This phase is not CI-verified yet. The admin page control, dedicated adversarial tests, and CI runs remain outstanding.
+- No extraction, import, restore, activation, file replacement or live database mutation is performed by this endpoint.

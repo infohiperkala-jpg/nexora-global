@@ -328,15 +328,15 @@ Do not implement fake integrations, fake balances, simulated successful payments
 - [ ] Production restore rehearsal, user-upload backup, live activation, migrations and rollback remain outstanding.
 
 
-## Phase 058 — immutable backup-pair verification (initial CI verified; hardening in progress)
+## Phase 058 — immutable backup-pair verification (CI verified; further hardening in progress)
 - [x] Add an immutable creator-owned verification record bound to one preflight plan, one verified file backup and one verified MySQL backup.
 - [x] Recheck private paths, regular-file status, exact archive byte lengths and SHA-256 digests before recording success.
 - [x] Verify embedded ZIP manifest identity, exact archive inventory, every file-entry size/hash, safe paths, duplicate names and ZIP special entries.
 - [x] Verify GZIP through bounded streaming inflate; require the true stream-end marker and exact compressed-byte consumption.
 - [x] Cross-check release identity, database content/archive digests, byte counts, file-backup reference and table/row inventory totals.
 - [x] Revalidate locked plan/backup metadata and canonical immutable-record digest before idempotent reuse.
-- [x] Add tests for truncated GZIP, unexpected ZIP entries, inconsistent table inventory, mismatched backup reference, owner isolation and stale/expired plans.
-- [x] Initial PHP 8.3 CI: 156 tests / 783 assertions (1 skipped), MySQL 8 migrations and phpMyAdmin import; dedicated MySQL restore rehearsal 1 test / 16 assertions: run `46730217216`.
-- [x] Initial PHP 8.4 cPanel package: run `46730217367`, artifact `15532593660`, 7,566,524 bytes, SHA-256 `d24d6b34a71071b8bad6d050b1de2bf43c94d83d47ec0100978417880cf05e80`, expires 2026-12-15.
-- [~] Latest hardening and adversarial tests require fresh PHP 8.3 / MySQL 8 / PHP 8.4 cPanel CI confirmation.
+- [x] Test truncated GZIP, unexpected ZIP entries, inconsistent table inventory, mismatched backup reference, owner isolation and stale/expired plans.
+- [x] PHP 8.3: 158 tests / 796 assertions (1 skipped); MySQL 8 migrations, phpMyAdmin SQL import and restore rehearsal 1 test / 16 assertions: run `46733293510`.
+- [x] PHP 8.4 cPanel package: run `46733293403`, artifact `15533842351`, 7,567,294 bytes, SHA-256 `21d30ef0359bef230658cca76d6e3a2790acd1f46786ef5ddb464e3c702c621f`, expires 2026-12-15.
+- [~] A later documentation-only commit is undergoing CI. Additional ZIP symlink/path-variant and concurrency fault-injection tests remain desirable.
 - [ ] Actual restore rehearsal of a matched file/database pair in isolated disposable environments; live activation, replacement, migrations and rollback remain disabled.

@@ -37,4 +37,4 @@
 - Added private PDF/image remittance evidence upload for posted supplier payments.
 - Added SHA-256, uploader and payment-date metadata in the digital archive.
 - Added payment-level evidence links and isolated admin UI styling.
-- Supplier statement reconciliation remains a separate future phase; CI verification pending.
+- Supplier statement reconciliation remains a separate future phase. Verified in CI run 46680926574: 102 tests, 454 assertions, PHP lint, SQLite/MySQL migrations and phpMyAdmin SQL import.

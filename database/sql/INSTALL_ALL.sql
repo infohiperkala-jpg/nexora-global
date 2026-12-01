@@ -1266,7 +1266,7 @@ CREATE TABLE warehouses (
 
 CREATE TABLE warehouse_stocks (
  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT, warehouse_id BIGINT UNSIGNED NOT NULL, product_id BIGINT UNSIGNED NOT NULL,
- product_variant_id BIGINT UNSIGNED NULL, stock_key VARCHAR(100) NOT NULL, quantity BIGINT UNSIGNED NOT NULL DEFAULT 0,
+ product_variant_id BIGINT UNSIGNED NULL, stock_key VARCHAR(100) NOT NULL, quantity BIGINT UNSIGNED NOT NULL DEFAULT 0, reserved_quantity BIGINT UNSIGNED NOT NULL DEFAULT 0,
  created_at TIMESTAMP NULL, updated_at TIMESTAMP NULL, PRIMARY KEY(id), UNIQUE KEY warehouse_stock_key_unique(warehouse_id,stock_key),
  KEY warehouse_stocks_product_variant_idx(product_id,product_variant_id),
  CONSTRAINT warehouse_stocks_warehouse_fk FOREIGN KEY(warehouse_id) REFERENCES warehouses(id) ON DELETE CASCADE,
@@ -1300,7 +1300,7 @@ CREATE TABLE warehouse_transfer_lines (
 CREATE TABLE warehouse_stock_movements (
  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT, warehouse_id BIGINT UNSIGNED NOT NULL, product_id BIGINT UNSIGNED NOT NULL,
  product_variant_id BIGINT UNSIGNED NULL, transfer_id BIGINT UNSIGNED NULL, movement_type VARCHAR(24) NOT NULL,
- quantity_change BIGINT NOT NULL, quantity_before BIGINT UNSIGNED NOT NULL, quantity_after BIGINT UNSIGNED NOT NULL,
+ quantity_change BIGINT NOT NULL, reserved_change BIGINT NOT NULL DEFAULT 0, quantity_before BIGINT UNSIGNED NOT NULL, reserved_before BIGINT UNSIGNED NOT NULL DEFAULT 0, quantity_after BIGINT UNSIGNED NOT NULL, reserved_after BIGINT UNSIGNED NOT NULL DEFAULT 0,
  actor_user_id BIGINT UNSIGNED NULL, note VARCHAR(255) NULL, created_at TIMESTAMP NULL, updated_at TIMESTAMP NULL, PRIMARY KEY(id),
  KEY warehouse_stock_movement_lookup_idx(warehouse_id,product_id,created_at), KEY warehouse_stock_movements_transfer_type_idx(transfer_id,movement_type),
  CONSTRAINT warehouse_stock_movements_warehouse_fk FOREIGN KEY(warehouse_id) REFERENCES warehouses(id) ON DELETE RESTRICT,
@@ -1308,6 +1308,15 @@ CREATE TABLE warehouse_stock_movements (
  CONSTRAINT warehouse_stock_movements_variant_fk FOREIGN KEY(product_variant_id) REFERENCES product_variants(id) ON DELETE RESTRICT,
  CONSTRAINT warehouse_stock_movements_transfer_fk FOREIGN KEY(transfer_id) REFERENCES warehouse_transfers(id) ON DELETE RESTRICT,
  CONSTRAINT warehouse_stock_movements_actor_fk FOREIGN KEY(actor_user_id) REFERENCES users(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE order_item_warehouse_allocations (
+ id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT, order_item_id BIGINT UNSIGNED NOT NULL, warehouse_id BIGINT UNSIGNED NOT NULL,
+ quantity BIGINT UNSIGNED NOT NULL, status VARCHAR(20) NOT NULL DEFAULT 'reserved', reserved_at TIMESTAMP NULL, shipped_at TIMESTAMP NULL,
+ released_at TIMESTAMP NULL, created_at TIMESTAMP NULL, updated_at TIMESTAMP NULL, PRIMARY KEY(id),
+ UNIQUE KEY order_item_warehouse_unique(order_item_id,warehouse_id), KEY order_item_warehouse_status_idx(warehouse_id,status),
+ CONSTRAINT order_item_warehouse_order_item_fk FOREIGN KEY(order_item_id) REFERENCES order_items(id) ON DELETE CASCADE,
+ CONSTRAINT order_item_warehouse_warehouse_fk FOREIGN KEY(warehouse_id) REFERENCES warehouses(id) ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 INSERT INTO migrations (migration, batch) VALUES
@@ -1343,6 +1352,7 @@ INSERT INTO migrations (migration, batch) VALUES
 ('2026_12_01_000031_create_bank_statement_imports_table', 1),
 ('2026_12_01_000032_create_inventory_movements_table', 1),
 ('2026_12_01_000033_create_product_variants_table', 1),
-('2026_12_01_000034_create_multi_warehouse_inventory_tables', 1);
+('2026_12_01_000034_create_multi_warehouse_inventory_tables', 1),
+('2026_12_01_000035_add_order_warehouse_reservations', 1);
 
 SET FOREIGN_KEY_CHECKS = 1;

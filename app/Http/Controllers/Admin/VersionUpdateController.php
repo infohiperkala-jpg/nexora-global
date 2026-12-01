@@ -27,6 +27,9 @@ class VersionUpdateController extends Controller
             'freeDisk' => is_int($freeBytes) || is_float($freeBytes) ? $this->formatBytes((float) $freeBytes) : 'Unavailable',
             'totalDisk' => is_int($totalBytes) || is_float($totalBytes) ? $this->formatBytes((float) $totalBytes) : 'Unavailable',
             'storageWritable' => is_writable($diskPath),
+            'releaseUploadChunkBytes' => (int) config('release.upload.max_chunk_bytes', 8388608),
+            'releaseUploadMaxBytes' => (int) config('release.upload.max_total_bytes', 2147483648),
+            'releaseTrustKeyConfigured' => trim((string) config('release.public_key', '')) !== '',
             'extensions' => [
                 'fileinfo' => extension_loaded('fileinfo'),
                 'json' => extension_loaded('json'),

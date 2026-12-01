@@ -1463,8 +1463,8 @@ CREATE TABLE inventory_account_mappings (
  CONSTRAINT inventory_account_mappings_store_fk FOREIGN KEY(store_id) REFERENCES stores(id) ON DELETE CASCADE,
  CONSTRAINT inventory_account_mappings_inventory_fk FOREIGN KEY(inventory_account_id) REFERENCES accounting_accounts(id) ON DELETE RESTRICT,
  CONSTRAINT inventory_account_mappings_grni_fk FOREIGN KEY(grni_account_id) REFERENCES accounting_accounts(id) ON DELETE RESTRICT,
- CONSTRAINT inventory_account_mappings_ap_fk FOREIGN KEY(accounts_payable_account_id) REFERENCES accounting_accounts(id) ON DELETE RESTRICT,
- CONSTRAINT inventory_account_mappings_variance_fk FOREIGN KEY(purchase_price_variance_account_id) REFERENCES accounting_accounts(id) ON DELETE RESTRICT,
+ CONSTRAINT inv_map_ap_fk FOREIGN KEY(accounts_payable_account_id) REFERENCES accounting_accounts(id) ON DELETE RESTRICT,
+ CONSTRAINT inv_map_variance_fk FOREIGN KEY(purchase_price_variance_account_id) REFERENCES accounting_accounts(id) ON DELETE RESTRICT,
  CONSTRAINT inventory_account_mappings_created_by_fk FOREIGN KEY(created_by) REFERENCES users(id) ON DELETE SET NULL,
  CONSTRAINT inventory_account_mappings_updated_by_fk FOREIGN KEY(updated_by) REFERENCES users(id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -1622,8 +1622,8 @@ CREATE TABLE supplier_invoice_receipt_allocations (
  PRIMARY KEY(id),
  UNIQUE KEY supplier_invoice_receipt_alloc_unique(supplier_invoice_line_id,purchase_receipt_line_id),
  KEY supplier_invoice_receipt_line_idx(purchase_receipt_line_id),
- CONSTRAINT supplier_invoice_alloc_line_fk FOREIGN KEY(supplier_invoice_line_id) REFERENCES supplier_invoice_lines(id) ON DELETE CASCADE,
- CONSTRAINT supplier_invoice_alloc_receipt_fk FOREIGN KEY(purchase_receipt_line_id) REFERENCES purchase_receipt_lines(id) ON DELETE RESTRICT
+ CONSTRAINT sup_inv_alloc_line_fk FOREIGN KEY(supplier_invoice_line_id) REFERENCES supplier_invoice_lines(id) ON DELETE CASCADE,
+ CONSTRAINT sup_inv_alloc_receipt_fk FOREIGN KEY(purchase_receipt_line_id) REFERENCES purchase_receipt_lines(id) ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 INSERT INTO migrations (migration, batch) VALUES

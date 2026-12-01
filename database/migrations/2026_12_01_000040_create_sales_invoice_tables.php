@@ -52,6 +52,8 @@ return new class extends Migration
             $table->timestamp('issued_at')->nullable();
             $table->foreignId('created_by')->nullable()->constrained('users')->nullOnDelete();
             $table->foreignId('issued_by')->nullable()->constrained('users')->nullOnDelete();
+            $table->foreignId('voided_by')->nullable()->constrained('users')->nullOnDelete();
+            $table->timestamp('voided_at')->nullable();
             $table->text('notes')->nullable();
             $table->text('void_reason')->nullable();
             $table->timestamps();

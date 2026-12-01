@@ -10,11 +10,13 @@ use App\Models\CreditApplication;
 use App\Models\CreditContract;
 use App\Models\CreditProduct;
 use App\Models\CreditTransaction;
+use App\Models\Document;
 use App\Services\Accounting\JournalPostingService;
 use App\Services\Credit\CreditService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
@@ -52,7 +54,7 @@ class CreditController extends Controller
             'terms' => ['nullable','string','max:10000'],
         ]);
         abort_unless(\App\Support\DecimalAmount::compare((string) $data['maximum_principal'], (string) $data['minimum_principal']) >= 0, 422, 'Maximum principal must not be below minimum principal.');
-        $mapping = AccountingAccount::query()->whereIn('id', [$data['loan_receivable_account_id'],$data['cash_account_id'],$data['interest_income_account_id']])->get()->keyBy('id');
+        $mapping = AccountingAccount::query()->where('is_active', true)->where('allows_posting', true)->whereIn('id', [$data['loan_receivable_account_id'],$data['cash_account_id'],$data['interest_income_account_id']])->get()->keyBy('id');
         abort_unless($mapping->count() === 3, 422);
         abort_unless($mapping[$data['loan_receivable_account_id']]->account_class === 'asset', 422, 'Loan receivable account must be an asset.');
         abort_unless($mapping[$data['cash_account_id']]->account_class === 'asset', 422, 'Cash/bank account must be an asset.');
@@ -92,8 +94,28 @@ class CreditController extends Controller
 
     public function recordDisbursement(Request $request, CreditContract $contract, CreditService $credit): RedirectResponse
     {
-        $data = $request->validate(['amount' => ['required','numeric','gt:0'],'external_reference' => ['required','string','max:120'],'note' => ['nullable','string','max:1000']]);
+        $data = $request->validate(['amount' => ['required','numeric','gt:0'],'external_reference' => ['required','string','max:120'],'note' => ['nullable','string','max:1000'],'file' => ['nullable','file','mimes:pdf,jpg,jpeg,png,webp,doc,docx,xls,xlsx,csv,txt','max:20480']]);
         $transaction = $credit->recordDisbursement($contract,(int)$request->user()->id,(string)$data['amount'],$data['external_reference'],$data['note'] ?? null);
+        if ($request->hasFile('file')) {
+            $file = $request->file('file');
+            $path = $file->store('documents/credit/'.date('Y/m'), 'local');
+            abort_unless($path, 500, 'Document storage failed.');
+            try {
+                Document::query()->create([
+                    'documentable_type' => 'credit_transaction', 'documentable_id' => $transaction->id,
+                    'uploaded_by' => $request->user()->id, 'title' => 'Disbursement bank evidence',
+                    'original_name' => mb_substr($file->getClientOriginalName(), 0, 255),
+                    'storage_disk' => 'local', 'storage_path' => $path,
+                    'mime_type' => $file->getMimeType() ?: 'application/octet-stream',
+                    'extension' => strtolower($file->getClientOriginalExtension()),
+                    'size_bytes' => (int) $file->getSize(), 'sha256' => hash_file('sha256', $file->getRealPath()),
+                    'category' => 'credit_disbursement', 'visibility' => 'customer_shared',
+                ]);
+            } catch (\\Throwable $exception) {
+                Storage::disk('local')->delete($path);
+                throw $exception;
+            }
+        }
         return back()->with('status','Disbursement recorded and awaiting verification. It is not yet posted to accounting.');
     }
 

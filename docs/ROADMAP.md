@@ -228,3 +228,12 @@ Do not implement fake integrations, fake balances, simulated successful payments
 - [~] Tax accounting, separate FX gain/loss, supplier credit/debit notes and supplier statement reconciliation remain outstanding; payment recording and remittance evidence are implemented in later phases.
 
 **Acceptance:** supplier invoice tests, SQLite and MySQL migrations, and the phpMyAdmin installer must pass. No tax treatment is assumed.
+
+
+## Phase 050 — interrupted release assembly recovery
+- [x] Serialize active archive assembly and stale-session recovery with a private per-upload file lock.
+- [x] Recheck archive regular-file safety, exact byte length, whole-file SHA-256 and signed ZIP manifest before recovering a stale assembly as verified.
+- [x] Reject and clean up interrupted partial or invalid archives; skip active locks and sessions whose state has changed.
+- [x] Schedule bounded recovery every ten minutes with a 15-minute inactivity threshold.
+- [x] Cover signed-archive recovery, truncated-archive rejection and active-lock exclusion with feature tests.
+- [ ] CI verification and PHP 8.4 cPanel package build pending. Archive extraction and live activation remain disabled.

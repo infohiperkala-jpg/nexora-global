@@ -20,7 +20,7 @@ class SupplierStatementController extends Controller
     {
         return view('admin.supplier-statements.index', [
             'suppliers' => Supplier::query()->where('is_active', true)->orderBy('name')->get(),
-            'statements' => SupplierStatement::query()->with(['supplier','lines.invoice','lines.payment'])->latest('id')->limit(100)->get(),
+            'statements' => SupplierStatement::query()->with(['supplier','lines.invoice','lines.payment','import'])->latest('id')->limit(100)->get(),
         ]);
     }
 

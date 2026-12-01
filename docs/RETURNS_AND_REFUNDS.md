@@ -21,7 +21,9 @@
 - Item receipt is not a refund.
 - `refund_pending` is not a completed refund.
 - This phase does not mark a request refunded and does not create reversal ledger entries.
-- No payment provider refund adapter is connected. A later refund integration must verify the provider's signed refund event, exact amount/currency, payment reference, idempotency and refund state before recording a completed refund and its balanced accounting journals.
+- Refund attempts now have provider references, idempotency keys, exact decimal amount reservations and a separate deduplicated refund-webhook event stream.
+- The refund driver must verify signatures/replay windows and match the original payment reference, refund reference, exact amount and currency. No provider driver is registered by default.
+- A verified refund event is stored as `verified_pending_accounting`; it does not mark the return as refunded and does not post a reversal journal. Delivery settlement may have moved funds to vendor payable and commission, so a correct reversal needs settlement-aware allocation and vendor recovery policy first. See `docs/REFUND_PROCESSING.md`.
 - Do not use an administrator note or manually typed reference as a substitute for provider verification.
 
 ## Routes

@@ -34,6 +34,7 @@ class CustomerController extends Controller
         $orderIds = $customer->orders()->pluck('id');
         $paymentIds = DB::table('payment_attempts')->join('orders', 'orders.id', '=', 'payment_attempts.order_id')->where('orders.user_id', $customer->id)->pluck('payment_attempts.id');
         $returnIds = $customer->returnRequests()->pluck('id');
+        $folders = DB::table('document_folders')->where('owner_user_id', $customer->id)->orderBy('name')->get();
         $documents = DB::table('documents')->where('documentable_type', 'customer')
             ->where('documentable_id', $customer->id)->latest()->get();
         $orderDocuments = DB::table('documents')->where('documentable_type', 'order')->whereIn('documentable_id', $orderIds)->latest()->get()->groupBy('documentable_id');
@@ -50,7 +51,7 @@ class CustomerController extends Controller
             : collect();
 
         return view('admin.customers.show', compact(
-            'customer', 'orders', 'documents', 'withdrawals', 'returns', 'vendorLedger', 'orderDocuments', 'paymentDocuments', 'returnDocuments', 'withdrawalDocuments', 'vendorDocuments'
+            'customer', 'orders', 'documents', 'folders', 'withdrawals', 'returns', 'vendorLedger', 'orderDocuments', 'paymentDocuments', 'returnDocuments', 'withdrawalDocuments', 'vendorDocuments'
         ));
     }
 }

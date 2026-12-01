@@ -11,13 +11,13 @@
 - The PHP 8.4 package workflow includes production Composer dependencies and the bridge templates.
 
 ### Implemented
-- Super Admin-only, read-only version diagnostics page at `/admin/version-updates`, showing the installed `VERSION`, PHP runtime/SAPI, PHP upload and POST limits, execution/memory limits, visible filesystem space, storage writability and required extension presence.
+- Super Admin version diagnostics and private release intake page at `/admin/version-updates`, showing the installed `VERSION`, PHP runtime/SAPI, PHP upload and POST limits, execution/memory limits, visible filesystem space, storage writability, extension presence and configured chunk/total ceilings.
 - Diagnostics explicitly disclose that web-server/proxy request limits and cPanel account quota are not measurable from PHP, and do not claim 2,000 MB upload support.
+- Resumable private chunk upload with 1 MiB default chunks, resume/status, idempotent retry, per-chunk and whole-archive SHA-256, signed manifest/ZIP inspection, session expiry and scheduled cleanup command.
 
 ### Not implemented
-- Release history UI and package upload/apply workflow.
-- ZIP signature/manifest verification and read-only archive inspection are implemented; extraction remains disabled.
-- Resumable/chunked uploads up to 2,000 MB and private package staging.
+- Release history UI and package apply workflow.
+- Safe ZIP extraction, protected-file replacement, staged activation and rollback.
 - Automated database backup, staged activation, rollback and update audit.
 - Fully automated static-asset synchronization to `public_html`; current guide requires copying public asset directories from the private app's `public/` directory.
 - Installer currently imports `database/sql/INSTALL_ALL.sql`; it does not run Laravel migrations a second time.

@@ -24,7 +24,11 @@ class VendorFulfillmentService
                 throw ValidationException::withMessages(['order' => 'Fulfillment can only be opened for a paid order.']);
             }
 
-            $storeIds = $locked->items()->whereNotNull('store_id')->distinct()->pluck('store_id');
+            if ($locked->items()->whereNull('store_id')->exists()) {
+                throw ValidationException::withMessages(['order' => 'Every order line must belong to a store before fulfillment can open.']);
+            }
+
+            $storeIds = $locked->items()->distinct()->pluck('store_id');
             foreach ($storeIds as $storeId) {
                 VendorFulfillment::query()->firstOrCreate(
                     ['order_id' => $locked->id, 'store_id' => $storeId],
@@ -78,6 +82,7 @@ class VendorFulfillmentService
             $currency = strtoupper($order->currency_code);
             $grossMinor = 0;
             $commissionMinor = 0;
+            $orderGrossMinor = $this->toMinor((string) $order->grand_total);
             $bps = $finance->commissionBasisPoints($vendor);
             foreach ($items as $item) {
                 if ($item->currency_code !== $currency) {
@@ -88,6 +93,14 @@ class VendorFulfillmentService
                 $grossMinor += $lineMinor;
                 $commissionMinor += $lineCommission;
             }
+            $allOrderLinesMinor = 0;
+            foreach ($order->items as $orderItem) {
+                $allOrderLinesMinor += $this->toMinor((string) $orderItem->line_total);
+            }
+            if ($allOrderLinesMinor !== $orderGrossMinor) {
+                throw new RuntimeException('Shipping and tax must be allocated to seller fulfillment before settlement.');
+            }
+
             $vendorNetMinor = $grossMinor - $commissionMinor;
             if ($grossMinor <= 0 || $vendorNetMinor < 0) {
                 throw RuntimeException('Fulfillment settlement amounts are invalid.');

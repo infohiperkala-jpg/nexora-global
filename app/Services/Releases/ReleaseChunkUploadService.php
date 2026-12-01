@@ -24,7 +24,7 @@ class ReleaseChunkUploadService
         $chunkBytes = (int) $data['chunk_bytes'];
         $maxTotal = (int) ($limits['max_total_bytes'] ?? 2147483648);
         $maxChunk = (int) ($limits['max_chunk_bytes'] ?? 1048576);
-        $maxChunks = (int) ($limits['max_chunks'] ?? 256);
+        $maxChunks = (int) ($limits['max_chunks'] ?? 2048);
 
         if ($totalBytes < 1 || $totalBytes > $maxTotal || $chunkBytes < 1 || $chunkBytes > $maxChunk) {
             throw new InvalidArgumentException('Requested release upload size is outside configured limits.');

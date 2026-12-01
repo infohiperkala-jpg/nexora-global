@@ -13,7 +13,7 @@ This phase adds administrator-controlled commission rates, seller-visible ledger
 ## Seller balance and withdrawal
 
 - Seller balances are derived from posted VENDOR_PAYABLE ledger entries, grouped by vendor and currency. No editable wallet balance is stored.
-- Pending and approved withdrawal requests reduce the available amount.
+- Pending withdrawal requests reserve the requested amount; approval transfers it out of vendor payable into a separate withdrawal liability, so it is not double-counted.
 - The seller can request a withdrawal only against a positive ledger-backed balance.
 - Administrator approval moves the amount from VENDOR_PAYABLE to VENDOR_WITHDRAWAL_PAYABLE in a balanced journal.
 - Marking a request paid requires an external payout reference and moves the amount from withdrawal payable to payment clearing. This records a payout performed outside the application; it does not initiate a bank transfer or claim provider integration.

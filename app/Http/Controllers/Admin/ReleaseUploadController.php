@@ -12,6 +12,7 @@ use App\Services\Releases\ReleaseArchiveExtractor;
 use App\Services\Releases\ReleaseChangePreviewService;
 use App\Services\Releases\ReleaseUpdatePlanService;
 use App\Services\Releases\ReleaseBackupService;
+use App\Services\Releases\ReleaseBackupDownloadService;
 use App\Services\Releases\ReleaseDatabaseBackupService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -159,6 +160,16 @@ class ReleaseUploadController extends Controller
             'expires_at' => $plan->expires_at->toIso8601String(),
             'validated_at' => null,
         ], 201);
+    }
+
+    public function downloadFileBackup(string $plan, Request $request, ReleaseBackupDownloadService $downloads)
+    {
+        return $downloads->fileBackup($plan, $request->user());
+    }
+
+    public function downloadDatabaseBackup(string $plan, Request $request, ReleaseBackupDownloadService $downloads)
+    {
+        return $downloads->databaseBackup($plan, $request->user());
     }
 
     public function createDatabaseBackup(string $plan, Request $request, ReleaseDatabaseBackupService $backups): JsonResponse

@@ -22,7 +22,7 @@ class ReleaseChangePreviewService
     public function preview(string $uuid, int $page = 1, int $perPage = 100): array
     {
         $page = max(1, $page);
-        $perPage = min(200, max(1, $perPage));
+        $perPage = min(10000, max(1, $perPage));
         $upload = ReleaseUpload::query()->where('upload_uuid', $uuid)->firstOrFail();
         if ($upload->status !== 'verified' || ! is_array($upload->verified_manifest)) {
             throw new InvalidArgumentException('Only a verified release can be previewed.');

@@ -56,6 +56,14 @@ class SupplierStatementController extends Controller
         return back()->with('status', 'فایل CSV به‌صورت خصوصی ذخیره و ردیف‌های آن وارد پیش‌نویس شدند.');
     }
 
+
+    public function downloadSource(SupplierStatement $statement)
+    {
+        $import = $statement->import()->firstOrFail();
+        abort_unless(Storage::disk('local')->exists($import->storage_path), 404);
+        return Storage::disk('local')->download($import->storage_path, $import->original_name);
+    }
+
     public function addLine(Request $request, SupplierStatement $statement, SupplierStatementReconciliationService $service): RedirectResponse
     {
         $data = $request->validate([

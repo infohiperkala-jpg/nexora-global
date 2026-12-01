@@ -77,9 +77,12 @@ return new class extends Migration
         Schema::dropIfExists('supplier_invoice_receipt_allocations');
         Schema::dropIfExists('supplier_invoice_lines');
         Schema::dropIfExists('supplier_invoices');
-        Schema::table('inventory_account_mappings', function (Blueprint $table): void {
-            $table->dropForeign('inv_map_variance_fk');
-            $table->dropForeign('inv_map_ap_fk');
+        $driver = Schema::getConnection()->getDriverName();
+        Schema::table('inventory_account_mappings', function (Blueprint $table) use ($driver): void {
+            if ($driver !== 'sqlite') {
+                $table->dropForeign('inv_map_variance_fk');
+                $table->dropForeign('inv_map_ap_fk');
+            }
             $table->dropColumn(['purchase_price_variance_account_id', 'accounts_payable_account_id']);
         });
     }

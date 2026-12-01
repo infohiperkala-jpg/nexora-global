@@ -42,7 +42,7 @@ class OrderReturnController extends Controller
         return back()->with('status', 'Request moved to refund pending. A verified provider refund and accounting review are still required.');
     }
 
-    public function initiateRefund(Request $request, OrderReturnRequest $returnRequest, RefundService $service, RefundGatewayRegistry $gateways): RedirectResponse
+    public function accountRefund(RefundAttempt $refundAttempt, RefundAccountingService $accounting): RedirectResponse\n    {\n        $ledger = $accounting->account($refundAttempt);\n        return back()->with('status', 'Refund accounting journal '.$ledger->transaction_number.' posted successfully.');\n    }\n\n    public function initiateRefund(Request $request, OrderReturnRequest $returnRequest, RefundService $service, RefundGatewayRegistry $gateways): RedirectResponse
     {
         $data = $request->validate([
             'amount' => ['required', 'string', 'regex:/^\\d+(?:\\.\\d{1,9})?$/', 'max:25'],

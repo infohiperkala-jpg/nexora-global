@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Http\Controllers\Admin\AccountingController;
+use App\Http\Controllers\Admin\SalesInvoiceController;
 use App\Http\Controllers\Admin\BankReconciliationController;
 use App\Http\Controllers\Admin\CustomerController;
 use App\Http\Controllers\Admin\CreditController as AdminCreditController;

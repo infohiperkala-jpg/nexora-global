@@ -1,0 +1,36 @@
+# cPanel public_html bridge
+
+This template supports the existing private application layout:
+
+\`\`\`text
+/home/CPANEL_USER/
+├── nexora_app/       # full Laravel project, including vendor and .env
+└── public_html/      # only public bridge and copied public assets
+\`\`\`
+
+## Install without SSH
+
+1. Upload and extract the cPanel ZIP into \`/home/CPANEL_USER/nexora_app\`.
+2. In cPanel File Manager, open \`nexora_app/deploy/cpanel/public_html/\`.
+3. Copy \`index.php\`, \`install.php\` and \`.htaccess\` into \`/home/CPANEL_USER/public_html/\`.
+4. Copy every other public asset from \`nexora_app/public/\` into \`public_html/\` (for example \`css/\`, \`js/\`, images, icons and other static files). Do not overwrite the bridge \`index.php\`, bridge \`install.php\` or \`.htaccess\`.
+5. Enable SSL for the domain and open \`https://YOUR-DOMAIN/install.php\`.
+6. Create a brand-new empty MySQL database and user in cPanel. Enter those credentials, the site URL, and the first Super Admin details into the installer.
+7. After the success screen, delete \`public_html/install.php\` and \`nexora_app/public/install.php\`. Keep \`nexora_app\` outside \`public_html\`.
+8. Open the domain and sign in with the Super Admin account created by the installer.
+
+The bridge expects the private directory name \`nexora_app\` as shown above. If you choose a different directory name, update the path in both bridge PHP files before copying them.
+
+## Security notes
+
+- The private application directory contains \`.env\`, \`vendor/\`, SQL installer and private storage. It must not be moved under \`public_html\`.
+- Never upload \`.env\` into the public directory.
+- The installer refuses a non-empty database and refuses to overwrite an existing \`.env\`.
+- Do not import \`INSTALL_ALL.sql\` manually and then run the installer; the installer performs the SQL import itself.
+- If installation stops after SQL import begins, do not retry against that partially populated database. Create a new empty database and start again after checking the cause.
+- The web installer requires PHP 8.3+ and PDO MySQL; the tested cPanel package is built on PHP 8.4.
+- The installer lock is stored in private application storage. Deleting the installer PHP files after success is still required.
+
+## Static assets
+
+The bridge serves Laravel requests, while static files must physically exist under \`public_html\`. Copy the complete contents of the app's public asset directories, excluding the three bridge files listed above. Re-copy changed assets when applying a future release.

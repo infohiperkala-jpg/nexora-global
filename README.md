@@ -108,3 +108,10 @@ Build and verify one bounded phase at a time. Do not treat this repository as pr
 - Checkout revalidates catalog state and prices, records immutable line snapshots, uses a database transaction and reserves tracked inventory.
 - Unpaid pending orders can be cancelled by their owner to release reserved stock. Payment, shipping, tax and automatic expiry are not connected in this phase.
 - See `docs/CART_AND_ORDERS.md` for workflow, constraints and remaining production requirements.
+
+ 
+## Payments and accounting foundation
+
+- Payment attempts and verified webhook processing are modeled behind a provider contract; no real provider is enabled by default.
+- Successful provider-confirmed payments post a balanced two-entry ledger journal (processor clearing / customer order liability).
+- See `docs/PAYMENTS_AND_LEDGER.md`. Real provider credentials, signature verification, refunds and payouts are intentionally not configured yet.

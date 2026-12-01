@@ -212,7 +212,7 @@ class ReleaseChunkUploadService
     public function pruneExpired(int $limit = 100): int
     {
         $uuids = ReleaseUpload::query()
-            ->where('status', 'uploading')
+            ->whereIn('status', ['uploading', 'expired'])
             ->where('expires_at', '<=', now())
             ->orderBy('id')
             ->limit(max(1, min($limit, 500)))
@@ -222,10 +222,12 @@ class ReleaseChunkUploadService
         foreach ($uuids as $uuid) {
             $expired = DB::transaction(function () use ($uuid): ?ReleaseUpload {
                 $record = ReleaseUpload::query()->where('upload_uuid', $uuid)->lockForUpdate()->first();
-                if (! $record || $record->status !== 'uploading' || $record->expires_at->isFuture()) {
+                if (! $record || ! in_array($record->status, ['uploading', 'expired'], true) || $record->expires_at->isFuture()) {
                     return null;
                 }
-                $record->update(['status' => 'expired']);
+                if ($record->status !== 'expired') {
+                    $record->update(['status' => 'expired']);
+                }
                 return $record;
             });
 

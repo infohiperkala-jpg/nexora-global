@@ -7,6 +7,8 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Document;
 use App\Services\Documents\DocumentEntityResolver;
+use App\Models\DocumentFolder;
+use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -20,6 +22,7 @@ class DocumentArchiveController extends Controller
         $data = $request->validate([
             'documentable_type' => ['required', 'string', 'in:customer,order,return_request,payment_attempt,vendor_profile,vendor_withdrawal,accounting_journal'],
             'documentable_id' => ['required', 'integer', 'min:1'],
+            'folder_id' => ['nullable', 'integer', 'exists:document_folders,id'],
             'title' => ['required', 'string', 'max:190'],
             'category' => ['required', 'string', 'max:60'],
             'description' => ['nullable', 'string', 'max:5000'],
@@ -29,12 +32,17 @@ class DocumentArchiveController extends Controller
         ]);
 
         $entity = $resolver->resolve($data['documentable_type'], (int) $data['documentable_id']);
+        if (! empty($data['folder_id'])) {
+            $folder = DocumentFolder::query()->findOrFail($data['folder_id']);
+            abort_unless($folder->owner_user_id === $entity['owner_user_id'], 422, 'Folder owner does not match the record owner.');
+        }
         $file = $request->file('file');
         $path = $file->store('documents/'.date('Y/m'), 'local');
         abort_unless($path, 500, 'Document storage failed.');
 
         try {
             Document::query()->create([
+                'folder_id' => $data['folder_id'] ?? null,
                 'documentable_type' => $data['documentable_type'],
                 'documentable_id' => $data['documentable_id'],
                 'uploaded_by' => $request->user()->id,
@@ -57,6 +65,22 @@ class DocumentArchiveController extends Controller
         }
 
         return back()->with('status', 'Document saved in the digital archive.');
+    }
+
+    public function createCustomerFolder(Request $request, User $customer): RedirectResponse
+    {
+        $data = $request->validate(['name' => ['required', 'string', 'max:160'], 'description' => ['nullable', 'string', 'max:500']]);
+        DocumentFolder::query()->create(['owner_user_id' => $customer->id, 'created_by' => $request->user()->id, 'name' => $data['name'], 'description' => $data['description'] ?? null, 'access_scope' => 'private']);
+        return back()->with('status', 'Digital archive folder created.');
+    }
+
+    public function customerDownload(Request $request, Document $document, DocumentEntityResolver $resolver): StreamedResponse
+    {
+        abort_unless($document->visibility === 'customer_shared', 404);
+        $entity = $resolver->resolve($document->documentable_type, (int) $document->documentable_id);
+        abort_unless((int) $entity['owner_user_id'] === (int) $request->user()->id, 403);
+        abort_unless($document->storage_disk === 'local' && Storage::disk('local')->exists($document->storage_path), 404);
+        return Storage::disk('local')->download($document->storage_path, $document->original_name, ['Content-Type' => $document->mime_type, 'X-Content-Type-Options' => 'nosniff']);
     }
 
     public function download(Document $document): StreamedResponse

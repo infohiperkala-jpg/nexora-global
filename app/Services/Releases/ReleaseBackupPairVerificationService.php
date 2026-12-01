@@ -217,8 +217,43 @@ class ReleaseBackupPairVerificationService
                 }
                 $declaredExpandedBytes += $entry['size'];
             }
-            $stored = $zip->getFromName('backup-manifest.json');
-            if (! is_string($stored) || ! hash_equals(hash('sha256', $this->canonicalJson($manifest)), hash('sha256', $stored))) {
+            $canonicalManifest = $this->canonicalJson($manifest);
+            $maxManifestBytes = max(1, (int) config('release.backup.max_manifest_bytes', 16777216));
+            if (strlen($canonicalManifest) > $maxManifestBytes) {
+                throw new RuntimeException('The file backup manifest exceeds its configured verification limit.');
+            }
+            $manifestStat = $zip->statName('backup-manifest.json');
+            if (! is_array($manifestStat) || (int) ($manifestStat['size'] ?? -1) !== strlen($canonicalManifest)
+                || (int) ($manifestStat['size'] ?? PHP_INT_MAX) > $maxManifestBytes) {
+                throw new RuntimeException('The embedded file backup manifest has an invalid or excessive size.');
+            }
+            $manifestStream = $zip->getStream('backup-manifest.json');
+            if (! is_resource($manifestStream)) {
+                throw new RuntimeException('The embedded file backup manifest cannot be read.');
+            }
+            $manifestContext = hash_init('sha256');
+            $manifestBytes = 0;
+            try {
+                while (! feof($manifestStream)) {
+                    $chunk = fread($manifestStream, 65536);
+                    if ($chunk === false) {
+                        throw new RuntimeException('The embedded file backup manifest could not be streamed.');
+                    }
+                    if ($chunk !== '') {
+                        $chunkBytes = strlen($chunk);
+                        if ($chunkBytes > $maxManifestBytes - $manifestBytes
+                            || $chunkBytes > strlen($canonicalManifest) - $manifestBytes) {
+                            throw new RuntimeException('The embedded file backup manifest exceeds its verification limit.');
+                        }
+                        $manifestBytes += $chunkBytes;
+                        hash_update($manifestContext, $chunk);
+                    }
+                }
+            } finally {
+                fclose($manifestStream);
+            }
+            if ($manifestBytes !== strlen($canonicalManifest)
+                || ! hash_equals(hash('sha256', $canonicalManifest), hash_final($manifestContext))) {
                 throw new RuntimeException('The embedded file backup manifest does not match the database record.');
             }
             $seen = [];

@@ -114,7 +114,7 @@ Build and verify one bounded phase at a time. Do not treat this repository as pr
 
 - Payment attempts and verified webhook processing are modeled behind a provider contract; no real provider is enabled by default.
 - Successful provider-confirmed payments post a balanced two-entry ledger journal (processor clearing / customer order liability).
-- See `docs/PAYMENTS_AND_LEDGER.md` and `docs/REFUND_PROCESSING.md`. No real provider credentials or drivers are configured; verified refunds remain held for settlement-aware accounting review.
+- See `docs/PAYMENTS_AND_LEDGER.md`, `docs/REFUND_PROCESSING.md` and `docs/REFUND_ACCOUNTING.md`. Provider credentials and drivers remain unconfigured until certified.
 
 
 ## Vendor finance foundation
@@ -157,3 +157,13 @@ Build and verify one bounded phase at a time. Do not treat this repository as pr
 - See `docs/REFUND_PROCESSING.md` and `docs/REFUND_ACCOUNTING.md` for provider and accounting controls.
 - The optional `order_return_lifecycle` workflow mirrors configured request/review/receipt/refund-pending states only. A refund is not complete until a future provider-verified refund and balanced reversal journal exist.
 - See `docs/RETURNS_AND_REFUNDS.md` and `docs/RETURN_WORKFLOW_ADAPTER.md`.
+
+
+## Accounting ERP integration hub
+
+- Super Admin manages separate Sepidar System and Hamkaran System Rahkaran profiles at /admin/erp.
+- Credentials are encrypted at rest; account, currency and vendor external-code mappings are configurable.
+- Balanced ledger journals can be snapshotted into idempotent, SHA-256 hashed export jobs and downloaded as canonical JSON.
+- Sepidar health checks use the documented /General/GenerationVersion endpoint. Rahkaran health checks require the exact tenant-specific path supplied by its implementation partner.
+- Actual journal posting is intentionally held pending the licensed version/module-specific write contract and sandbox certification; neither provider is falsely marked as posting documents.
+- See docs/ERP_INTEGRATIONS.md.

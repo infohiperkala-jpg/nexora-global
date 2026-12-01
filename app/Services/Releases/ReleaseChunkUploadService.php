@@ -112,6 +112,28 @@ class ReleaseChunkUploadService
 
     public function complete(string $uuid, ReleaseArchiveInspector $inspector): ReleaseUpload
     {
+        $directory = "release-staging/{$uuid}";
+        Storage::disk('local')->makeDirectory($directory);
+        $lockPath = Storage::disk('local')->path("{$directory}/assembly.lock");
+        $lock = fopen($lockPath, 'c+b');
+        if ($lock === false) {
+            throw new RuntimeException('Unable to open the private release assembly lock.');
+        }
+
+        try {
+            if (! flock($lock, LOCK_EX)) {
+                throw new RuntimeException('Unable to acquire the private release assembly lock.');
+            }
+
+            return $this->completeUnlocked($uuid, $inspector);
+        } finally {
+            flock($lock, LOCK_UN);
+            fclose($lock);
+        }
+    }
+
+    private function completeUnlocked(string $uuid, ReleaseArchiveInspector $inspector): ReleaseUpload
+    {
         $upload = DB::transaction(function () use ($uuid): ReleaseUpload {
             $record = ReleaseUpload::query()->where('upload_uuid', $uuid)->lockForUpdate()->firstOrFail();
             $this->assertUploadOpen($record);
@@ -207,6 +229,107 @@ class ReleaseChunkUploadService
         Storage::disk('local')->deleteDirectory("release-staging/{$upload->upload_uuid}/chunks");
 
         return $verified;
+    }
+
+
+    /**
+     * Recover stale assembly sessions after a PHP process was interrupted.
+     * The same per-upload flock is held by complete(), so a slow live assembly
+     * is never mistaken for a dead one, regardless of its duration.
+     *
+     * @return array{recovered:int,rejected:int,skipped:int}
+     */
+    public function recoverInterruptedAssemblies(ReleaseArchiveInspector $inspector, int $limit = 20, int $staleMinutes = 15): array
+    {
+        $cutoff = now()->subMinutes(max(1, $staleMinutes));
+        $uuids = ReleaseUpload::query()
+            ->where('status', 'assembling')
+            ->where('updated_at', '<=', $cutoff)
+            ->orderBy('updated_at')
+            ->limit(max(1, min($limit, 100)))
+            ->pluck('upload_uuid');
+
+        $result = ['recovered' => 0, 'rejected' => 0, 'skipped' => 0];
+
+        foreach ($uuids as $uuid) {
+            $directory = "release-staging/{$uuid}";
+            $lockPath = Storage::disk('local')->path("{$directory}/assembly.lock");
+            $lock = @fopen($lockPath, 'c+b');
+            if ($lock === false) {
+                $result['skipped']++;
+                continue;
+            }
+
+            try {
+                if (! flock($lock, LOCK_EX | LOCK_NB)) {
+                    $result['skipped']++;
+                    continue;
+                }
+
+                $upload = ReleaseUpload::query()->where('upload_uuid', $uuid)->first();
+                if (! $upload || $upload->status !== 'assembling' || $upload->updated_at->gt($cutoff)) {
+                    $result['skipped']++;
+                    continue;
+                }
+
+                $archivePath = "{$directory}/package.zip";
+                $absolutePath = Storage::disk('local')->path($archivePath);
+                try {
+                    if (is_link($absolutePath) || ! is_file($absolutePath) || ! is_readable($absolutePath)) {
+                        throw new RuntimeException('Interrupted release archive is missing or unsafe.');
+                    }
+                    $bytes = filesize($absolutePath);
+                    $hash = hash_file('sha256', $absolutePath);
+                    if ($bytes !== $upload->total_bytes || ! is_string($hash) || ! hash_equals($upload->expected_sha256, $hash)) {
+                        throw new RuntimeException('Interrupted release archive size or SHA-256 does not match.');
+                    }
+
+                    $manifest = $inspector->inspect($absolutePath);
+                    $updated = DB::transaction(function () use ($upload, $archivePath, $manifest): bool {
+                        $record = ReleaseUpload::query()->whereKey($upload->id)->lockForUpdate()->first();
+                        if (! $record || $record->status !== 'assembling') {
+                            return false;
+                        }
+                        $record->update([
+                            'status' => 'verified',
+                            'archive_path' => $archivePath,
+                            'verified_manifest' => $manifest,
+                            'verified_at' => now(),
+                        ]);
+                        return true;
+                    });
+
+                    if ($updated) {
+                        Storage::disk('local')->deleteDirectory("{$directory}/chunks");
+                        $result['recovered']++;
+                    } else {
+                        $result['skipped']++;
+                    }
+                } catch (Throwable) {
+                    $rejected = DB::transaction(function () use ($upload): bool {
+                        $record = ReleaseUpload::query()->whereKey($upload->id)->lockForUpdate()->first();
+                        if (! $record || $record->status !== 'assembling') {
+                            return false;
+                        }
+                        $record->update(['status' => 'rejected']);
+                        return true;
+                    });
+
+                    if ($rejected) {
+                        Storage::disk('local')->delete("{$directory}/package.zip");
+                        Storage::disk('local')->deleteDirectory("{$directory}/chunks");
+                        $result['rejected']++;
+                    } else {
+                        $result['skipped']++;
+                    }
+                }
+            } finally {
+                flock($lock, LOCK_UN);
+                fclose($lock);
+            }
+        }
+
+        return $result;
     }
 
     public function pruneExpired(int $limit = 100): int

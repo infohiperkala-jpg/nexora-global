@@ -161,6 +161,16 @@
                         setStatus('This package was already verified and is stored privately. Version: ' + (session.version || 'unknown') + '.');
                         return;
                     }
+                    if (session.status === 'assembling') {
+                        setStatus('The server is already assembling and verifying this package. Refresh this page shortly to check its result.');
+                        return;
+                    }
+                    if (session.status === 'rejected') {
+                        localStorage.removeItem(storageKey);
+                        activeUpload = null;
+                        setStatus('The previous package verification was rejected. Check the SHA-256 and release signature before starting a new session.');
+                        return;
+                    }
                     if (session.status !== 'uploading') throw new Error('The saved upload session is no longer active.');
                 } catch (_) {
                     localStorage.removeItem(storageKey);

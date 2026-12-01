@@ -18,6 +18,19 @@ class DecimalAmountTest extends TestCase
         $this->assertSame(-1, DecimalAmount::compare('1.229999999', '1.23'));
     }
 
+    public function test_decimal_subtraction_and_integer_division_are_exact(): void
+    {
+        $this->assertSame('66.666666667', DecimalAmount::subtract('100', '33.333333333'));
+        $this->assertSame('333.333333333', DecimalAmount::divideByInteger('1000', 3));
+        $this->assertSame('0.000000001', DecimalAmount::subtract('1.000000000', '0.999999999'));
+    }
+
+    public function test_decimal_subtraction_rejects_negative_results(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        DecimalAmount::subtract('1', '2');
+    }
+
     public function test_decimal_parser_rejects_excess_precision_and_negative_values(): void
     {
         $this->expectException(InvalidArgumentException::class);

@@ -48,6 +48,8 @@ class SupplierInvoiceMatchingTest extends TestCase
         $grni = AccountingAccount::query()->create(['code' => 'SI-2100', 'name' => 'Supplier Invoice GRNI', 'account_class' => 'liability', 'normal_balance' => 'credit', 'level' => 1, 'allows_posting' => true, 'is_active' => true]);
         $payable = AccountingAccount::query()->create(['code' => 'SI-2200', 'name' => 'Supplier Accounts Payable', 'account_class' => 'liability', 'normal_balance' => 'credit', 'level' => 1, 'allows_posting' => true, 'is_active' => true]);
         $variance = AccountingAccount::query()->create(['code' => 'SI-5100', 'name' => 'Purchase Price Variance', 'account_class' => 'expense', 'normal_balance' => 'debit', 'level' => 1, 'allows_posting' => true, 'is_active' => true]);
+        $bankLedger = AccountingAccount::query()->create(['code' => 'SI-1010', 'name' => 'Supplier Payments Bank', 'account_class' => 'asset', 'normal_balance' => 'debit', 'level' => 1, 'allows_posting' => true, 'is_active' => true]);
+        $bank = AccountingBankAccount::query()->create(['accounting_account_id' => $bankLedger->id, 'bank_name' => 'Test Bank', 'account_name' => 'Operating Account', 'account_reference' => 'TEST-001', 'currency_code' => 'USD', 'is_active' => true, 'created_by' => $user->id]);
         InventoryAccountMapping::query()->create([
             'store_id' => $store->id, 'inventory_account_id' => $inventory->id, 'grni_account_id' => $grni->id,
             'created_by' => $user->id, 'updated_by' => $user->id,
@@ -70,7 +72,7 @@ class SupplierInvoiceMatchingTest extends TestCase
         $receiptLine = PurchaseReceiptLine::query()->create(['purchase_receipt_id' => $receipt->id, 'purchase_order_line_id' => $orderLine->id, 'received_quantity' => $receivedQuantity]);
         app(PurchaseReceivingService::class)->post($receipt, $user->id);
 
-        return compact('user','store','supplier','order','orderLine','receipt','receiptLine','inventory','grni','payable','variance');
+        return compact('user','store','supplier','order','orderLine','receipt','receiptLine','inventory','grni','payable','variance','bank','bankLedger');
     }
 
     private function invoice(array $fixture, string $number, int $quantity, string $unitCost = '2.500000000'): \App\Models\SupplierInvoice

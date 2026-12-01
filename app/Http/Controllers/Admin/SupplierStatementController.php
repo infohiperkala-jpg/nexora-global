@@ -38,6 +38,23 @@ class SupplierStatementController extends Controller
         return back()->with('status', 'صورت‌حساب تأمین‌کننده ایجاد شد.');
     }
 
+
+    public function importCsv(Request $request, SupplierStatementCsvImportService $importer): RedirectResponse
+    {
+        $data = $request->validate([
+            'supplier_id' => ['required','integer','exists:suppliers,id'],
+            'statement_reference' => ['required','string','max:100'],
+            'currency_code' => ['required','string','size:3'],
+            'period_start' => ['required','date'],
+            'period_end' => ['required','date','after_or_equal:period_start'],
+            'opening_balance' => ['required','numeric'],
+            'closing_balance' => ['required','numeric'],
+            'file' => ['required','file','mimes:csv,txt','max:10240'],
+        ]);
+        $importer->import($request->file('file'), $data, (int) $request->user()->id);
+        return back()->with('status', 'فایل CSV به‌صورت خصوصی ذخیره و ردیف‌های آن وارد پیش‌نویس شدند.');
+    }
+
     public function addLine(Request $request, SupplierStatement $statement, SupplierStatementReconciliationService $service): RedirectResponse
     {
         $data = $request->validate([

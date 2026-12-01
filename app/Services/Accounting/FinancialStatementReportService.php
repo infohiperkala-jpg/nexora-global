@@ -55,14 +55,14 @@ final class FinancialStatementReportService
             $debit = (string) ($totals->debit_total ?? '0');
             $credit = (string) ($totals->credit_total ?? '0');
             $account->period_amount = in_array($account->account_class, ['revenue'], true)
-                ? $this->positiveDifference($credit, $debit)
-                : $this->positiveDifference($debit, $credit);
+                ? $this->signedDifference($credit, $debit)
+                : $this->signedDifference($debit, $credit);
             return $account;
         });
 
-        $revenue = $this->sum($incomeRows->where('account_class', 'revenue')->pluck('period_amount')->all());
-        $expenses = $this->sum($incomeRows->whereIn('account_class', ['expense', 'cost'])->pluck('period_amount')->all());
-        $netIncome = $this->signedDifference($revenue, $expenses);
+        $revenue = $this->signedSum($incomeRows->where('account_class', 'revenue')->pluck('period_amount')->all());
+        $expenses = $this->signedSum($incomeRows->whereIn('account_class', ['expense', 'cost'])->pluck('period_amount')->all());
+        $netIncome = $this->signedSubtract($revenue, $expenses);
 
         $cumulativeIncomeRows = DB::table('accounting_journal_lines as line')
             ->join('accounting_journals as journal', 'journal.id', '=', 'line.journal_id')
@@ -75,14 +75,14 @@ final class FinancialStatementReportService
             ->selectRaw('COALESCE(SUM(line.base_debit), 0) AS debit_total')
             ->selectRaw('COALESCE(SUM(line.base_credit), 0) AS credit_total')
             ->get();
-        $cumulativeRevenue = $this->sum($cumulativeIncomeRows->where('account_class', 'revenue')->map(fn ($row) => $this->positiveDifference((string) $row->credit_total, (string) $row->debit_total))->all());
-        $cumulativeExpenses = $this->sum($cumulativeIncomeRows->whereIn('account_class', ['expense', 'cost'])->map(fn ($row) => $this->positiveDifference((string) $row->debit_total, (string) $row->credit_total))->all());
-        $cumulativeNetIncome = $this->signedDifference($cumulativeRevenue, $cumulativeExpenses);
+        $cumulativeRevenue = $this->signedSum($cumulativeIncomeRows->where('account_class', 'revenue')->map(fn ($row) => $this->signedDifference((string) $row->credit_total, (string) $row->debit_total))->all());
+        $cumulativeExpenses = $this->signedSum($cumulativeIncomeRows->whereIn('account_class', ['expense', 'cost'])->map(fn ($row) => $this->signedDifference((string) $row->debit_total, (string) $row->credit_total))->all());
+        $cumulativeNetIncome = $this->signedSubtract($cumulativeRevenue, $cumulativeExpenses);
 
         $balanceSheet = $trialBalance->whereIn('account_class', ['asset', 'liability', 'equity'])->values();
-        $assets = $this->sum($balanceSheet->where('account_class', 'asset')->map(fn ($row) => $this->positiveDifference((string) $row->debit_total, (string) $row->credit_total))->all());
-        $liabilities = $this->sum($balanceSheet->where('account_class', 'liability')->map(fn ($row) => $this->positiveDifference((string) $row->credit_total, (string) $row->debit_total))->all());
-        $equity = $this->sum($balanceSheet->where('account_class', 'equity')->map(fn ($row) => $this->positiveDifference((string) $row->credit_total, (string) $row->debit_total))->all());
+        $assets = $this->signedSum($balanceSheet->where('account_class', 'asset')->map(fn ($row) => $this->signedDifference((string) $row->debit_total, (string) $row->credit_total))->all());
+        $liabilities = $this->signedSum($balanceSheet->where('account_class', 'liability')->map(fn ($row) => $this->signedDifference((string) $row->credit_total, (string) $row->debit_total))->all());
+        $equity = $this->signedSum($balanceSheet->where('account_class', 'equity')->map(fn ($row) => $this->signedDifference((string) $row->credit_total, (string) $row->debit_total))->all());
         $equityIncludingCurrentEarnings = $this->signedAdd($equity, $cumulativeNetIncome);
 
         $trialDebit = $this->sum($trialBalance->pluck('debit_total')->all());
@@ -114,6 +114,16 @@ final class FinancialStatementReportService
         $total = '0.000000000';
         foreach ($values as $value) {
             $total = DecimalAmount::add($total, $this->absolute((string) $value));
+        }
+        return $total;
+    }
+
+
+    private function signedSum(array $values): string
+    {
+        $total = '0.000000000';
+        foreach ($values as $value) {
+            $total = $this->signedAdd($total, (string) $value);
         }
         return $total;
     }

@@ -45,6 +45,7 @@ class WarehouseController extends Controller
             'is_default' => ['nullable', 'boolean'],
         ]);
         DB::transaction(function () use ($store, $data): void {
+            \App\Models\Store::query()->whereKey($store->id)->lockForUpdate()->firstOrFail();
             if (! empty($data['is_default'])) {
                 Warehouse::query()->where('store_id', $store->id)->update(['is_default' => false]);
             }
@@ -64,7 +65,7 @@ class WarehouseController extends Controller
     {
         $store = $this->approvedStore($request);
         $data = $request->validate([
-            'warehouse_id' => ['required', 'integer', Rule::exists('warehouses', 'id')->where('store_id', $store->id)],
+            'warehouse_id' => ['required', 'integer', Rule::exists('warehouses', 'id')->where(fn ($query) => $query->where('store_id', $store->id)->where('is_active', true))],
             'product_id' => ['required', 'integer', Rule::exists('products', 'id')->where('store_id', $store->id)],
             'product_variant_id' => ['nullable', 'integer', 'exists:product_variants,id'],
             'quantity' => ['required', 'integer', 'min:0'],
@@ -124,6 +125,7 @@ class WarehouseController extends Controller
                 'reference' => strtoupper(trim($data['reference'])),
                 'status' => 'draft', 'note' => $data['note'] ?? null, 'created_by' => $request->user()->id,
             ]);
+            $seenStockKeys = [];
             foreach ($data['lines'] as $line) {
                 $product = Product::query()->where('store_id', $store->id)->findOrFail($line['product_id']);
                 $variant = null;
@@ -133,6 +135,10 @@ class WarehouseController extends Controller
                     throw ValidationException::withMessages(['lines' => 'A product variant must be selected for '.$product->name.'.']);
                 }
                 $stockKey = $variant ? 'variant:'.$variant->id : 'product:'.$product->id;
+                if (isset($seenStockKeys[$stockKey])) {
+                    throw ValidationException::withMessages(['lines' => 'Each product or variant may appear only once in a transfer.']);
+                }
+                $seenStockKeys[$stockKey] = true;
                 $transfer->lines()->create([
                     'product_id' => $product->id, 'product_variant_id' => $variant?->id,
                     'stock_key' => $stockKey, 'quantity' => (int) $line['quantity'],

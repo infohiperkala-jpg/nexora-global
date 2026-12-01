@@ -1,10 +1,10 @@
 # NEXORA GLOBAL — Project checkpoint
 
-Current implementation checkpoint: **Phase 043 — supplier remittance evidence** (CI verification pending).
+Last verified implementation checkpoint: **Phase 043 — supplier remittance evidence**.
 
 Repository: https://github.com/infohiperkala-jpg/nexora-global  
 Branch: `main`  
-Latest verified CI run: `46678374590` — success (101 tests, 448 assertions; PHP lint, SQLite migrations, MySQL 8 migrations and phpMyAdmin SQL installer).
+Latest verified CI run: `46680926574` — success (102 tests, 454 assertions; PHP lint, SQLite migrations, MySQL 8 migrations and phpMyAdmin SQL installer).
 
 ## Implemented through this checkpoint
 
@@ -18,7 +18,7 @@ Latest verified CI run: `46678374590` — success (101 tests, 448 assertions; PH
 
 ## Next development item
 
-Next: supplier statement import and reconciliation; then jurisdiction-specific tax calculation, sales receivables journals, and credit/debit notes. Supplier invoice tax is currently blocked when non-zero; no tax treatment or country compliance is assumed. Phase 042 passed CI run `46678374590` with 101 tests and 448 assertions. A PHP 8.4 cPanel production-dependency ZIP was also built successfully in run `46678689215` (artifact `15504606527`, 7,459,587 bytes, SHA-256 `ad9473e86f5c5d2c7295a7dceec80dcf91f2cfef74700380b1a11250c39efab2`, expires 2026-12-15). This is a source package with `vendor`, not the guided installer or updater; those remain pending.
+Next: supplier statement import and reconciliation; then jurisdiction-specific tax calculation, sales receivables journals, and credit/debit notes. Supplier invoice tax is currently blocked when non-zero; no tax treatment or country compliance is assumed. Phase 042 passed CI run `46678374590` with 101 tests and 448 assertions. Phase 043 passed CI run `46680926574` with 102 tests and 454 assertions. A PHP 8.4 cPanel production-dependency ZIP was also built successfully in run `46678689215` (artifact `15504606527`, 7,459,587 bytes, SHA-256 `ad9473e86f5c5d2c7295a7dceec80dcf91f2cfef74700380b1a11250c39efab2`, expires 2026-12-15). This is a source package with `vendor`, not the guided installer or updater; those remain pending.
 
 ## Required delivery work — cPanel installer and updater
 

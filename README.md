@@ -186,3 +186,11 @@ Module styles are isolated in separate files under `public/css/admin/`; remainin
 
 
 See [Support tickets](docs/SUPPORT_TICKETS.md) for the ticket workflow and its current boundaries.
+
+
+## Native credit and installments
+
+- Super Admin configures credit products and maps each product to loan receivable, cash/bank and interest-income accounts.
+- Customers submit credit applications and evidence; approval creates a contract and exact installment schedule but does not disburse funds.
+- Actual disbursements and installment receipts remain pending until manually verified against bank evidence; verification posts balanced native accounting journals.
+- See [docs/CREDIT_AND_INSTALLMENTS.md](docs/CREDIT_AND_INSTALLMENTS.md) for calculation method, accounting entries and limitations.

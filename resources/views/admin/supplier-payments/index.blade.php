@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>پرداختنی تأمین‌کنندگان | NEXORA GLOBAL</title><link rel="stylesheet" href="{{ asset('css/admin/supplier-payments.css') }}"></head>
-<body><header><strong>NEXORA GLOBAL / خزانه‌داری خرید</strong><a href="{{ route('admin.supplier-invoices.index') }}">فاکتورهای تأمین‌کننده</a></header><main>
+<body><header><strong>NEXORA GLOBAL / خزانه‌داری خرید</strong><nav><a href="{{ route('admin.supplier-statements.index') }}">تطبیق صورت‌حساب</a> · <a href="{{ route('admin.supplier-invoices.index') }}">فاکتورهای تأمین‌کننده</a></nav></header><main>
 <h1>پرداختنی تأمین‌کنندگان</h1>
 <p class="muted">پرداخت‌ها به‌صورت دستی و با مرجع بانکی ثبت می‌شوند؛ ثبت پرداخت، سند بدهکار حساب پرداختنی و بستانکار حساب بانکی را قطعی می‌کند. اتصال بانکی خودکار فعال نیست. برای جلوگیری از ثبت سود/زیان ارزی، ارز و نرخ باید دقیقاً با snapshot فاکتور یکسان باشد.</p>
 @if(session('status'))<p class="notice">{{ session('status') }}</p>@endif

@@ -156,7 +156,12 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:super-admin'])
     Route::post('/documents', [DocumentArchiveController::class, 'store'])->name('documents.store');
     Route::get('/documents/{document}/download', [DocumentArchiveController::class, 'download'])->name('documents.download');
     Route::delete('/documents/{document}', [DocumentArchiveController::class, 'destroy'])->name('documents.destroy');
-    Route::get('/invoices', [SalesInvoiceController::class, 'index'])->name('invoices.index');\n    Route::post('/invoices/profiles', [SalesInvoiceController::class, 'saveProfile'])->name('invoices.profiles.store');\n    Route::post('/invoices', [SalesInvoiceController::class, 'store'])->name('invoices.store');\n    Route::post('/invoices/{invoice}/issue', [SalesInvoiceController::class, 'issue'])->whereNumber('invoice')->name('invoices.issue');\n    Route::post('/invoices/{invoice}/void', [SalesInvoiceController::class, 'void'])->whereNumber('invoice')->name('invoices.void');\n    Route::get('/accounting', [AccountingController::class, 'index'])->name('accounting.index');
+    Route::get('/invoices', [SalesInvoiceController::class, 'index'])->name('invoices.index');
+    Route::post('/invoices/profiles', [SalesInvoiceController::class, 'saveProfile'])->name('invoices.profiles.store');
+    Route::post('/invoices', [SalesInvoiceController::class, 'store'])->name('invoices.store');
+    Route::post('/invoices/{invoice}/issue', [SalesInvoiceController::class, 'issue'])->whereNumber('invoice')->name('invoices.issue');
+    Route::post('/invoices/{invoice}/void', [SalesInvoiceController::class, 'void'])->whereNumber('invoice')->name('invoices.void');
+    Route::get('/accounting', [AccountingController::class, 'index'])->name('accounting.index');
     Route::get('/accounting/bank-reconciliations', [BankReconciliationController::class, 'index'])->name('accounting.bank-reconciliations.index');
     Route::post('/accounting/bank-accounts', [BankReconciliationController::class, 'storeBankAccount'])->name('accounting.bank-accounts.store');
     Route::post('/accounting/bank-reconciliations', [BankReconciliationController::class, 'storeReconciliation'])->name('accounting.bank-reconciliations.store');

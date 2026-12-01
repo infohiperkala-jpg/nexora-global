@@ -111,6 +111,8 @@ final class CreditService
             if ($locked->status !== 'approved_pending_disbursement') {
                 throw new RuntimeException('This contract is not awaiting disbursement.');
             }
+            $pendingDisbursement = $locked->transactions()->where('transaction_type', 'disbursement')->whereIn('status', ['pending_verification', 'verified'])->lockForUpdate()->exists();
+            if ($pendingDisbursement) throw new RuntimeException('A disbursement has already been recorded for this contract.');
             $normalized = DecimalAmount::normalize($amount);
             if (DecimalAmount::compare($normalized, (string) $locked->principal_amount) !== 0) {
                 throw ValidationException::withMessages(['amount' => 'Disbursement must match the approved principal exactly.']);
@@ -145,7 +147,12 @@ final class CreditService
             $principalOutstanding = DecimalAmount::subtract((string) $line->principal_due, (string) $line->principal_paid);
             $interestOutstanding = DecimalAmount::subtract((string) $line->interest_due, (string) $line->interest_paid);
             $outstanding = DecimalAmount::add($principalOutstanding, $interestOutstanding);
-            if (DecimalAmount::compare($normalized, '0') <= 0 || DecimalAmount::compare($normalized, $outstanding) > 0) {
+            $reserved = '0.000000000';
+            foreach ($line->transactions()->where('status', 'pending_verification')->lockForUpdate()->get() as $pendingPayment) {
+                $reserved = DecimalAmount::add($reserved, (string) $pendingPayment->amount);
+            }
+            $availableToSubmit = DecimalAmount::subtract($outstanding, $reserved);
+            if (DecimalAmount::compare($normalized, '0') <= 0 || DecimalAmount::compare($normalized, $availableToSubmit) > 0) {
                 throw ValidationException::withMessages(['amount' => 'Payment must be positive and cannot exceed this installment outstanding amount.']);
             }
             $transaction = $locked->transactions()->create([

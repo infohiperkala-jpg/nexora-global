@@ -27,6 +27,7 @@ use App\Http\Controllers\Admin\PlatformSettingController;
 use App\Http\Controllers\Admin\VendorReviewController;
 use App\Http\Controllers\Admin\WorkflowDesignerController;
 use App\Http\Controllers\Admin\VersionUpdateController;
+use App\Http\Controllers\Admin\ReleaseUploadController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\CatalogController;
@@ -138,7 +139,12 @@ Route::prefix('vendor')->name('vendor.')->middleware(['auth', 'role:vendor'])->g
 
 Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:super-admin'])->group(function (): void {
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
-    Route::get('/version-updates', [VersionUpdateController::class, 'index'])->name('version-updates.index');\n    Route::post('/version-updates/uploads', [ReleaseUploadController::class, 'start'])->middleware('throttle:5,1')->name('version-updates.uploads.start');\n    Route::get('/version-updates/uploads/{upload}', [ReleaseUploadController::class, 'status'])->name('version-updates.uploads.status');\n    Route::put('/version-updates/uploads/{upload}/chunks/{index}', [ReleaseUploadController::class, 'chunk'])->whereNumber('index')->middleware('throttle:120,1')->name('version-updates.uploads.chunks.store');\n    Route::post('/version-updates/uploads/{upload}/complete', [ReleaseUploadController::class, 'complete'])->middleware('throttle:5,1')->name('version-updates.uploads.complete');\n    Route::delete('/version-updates/uploads/{upload}', [ReleaseUploadController::class, 'abort'])->middleware('throttle:5,1')->name('version-updates.uploads.abort');
+    Route::get('/version-updates', [VersionUpdateController::class, 'index'])->name('version-updates.index');
+    Route::post('/version-updates/uploads', [ReleaseUploadController::class, 'start'])->middleware('throttle:5,1')->name('version-updates.uploads.start');
+    Route::get('/version-updates/uploads/{upload}', [ReleaseUploadController::class, 'status'])->name('version-updates.uploads.status');
+    Route::put('/version-updates/uploads/{upload}/chunks/{index}', [ReleaseUploadController::class, 'chunk'])->whereNumber('index')->middleware('throttle:120,1')->name('version-updates.uploads.chunks.store');
+    Route::post('/version-updates/uploads/{upload}/complete', [ReleaseUploadController::class, 'complete'])->middleware('throttle:5,1')->name('version-updates.uploads.complete');
+    Route::delete('/version-updates/uploads/{upload}', [ReleaseUploadController::class, 'abort'])->middleware('throttle:5,1')->name('version-updates.uploads.abort');
     Route::get('/finance', [AdminFinanceController::class, 'index'])->name('finance.index');
     Route::get('/credit', [AdminCreditController::class, 'index'])->name('credit.index');
     Route::post('/credit/products', [AdminCreditController::class, 'storeProduct'])->name('credit.products.store');

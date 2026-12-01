@@ -1340,6 +1340,58 @@ CREATE TABLE warehouse_cycle_count_lines (
  CONSTRAINT warehouse_cycle_count_lines_variant_fk FOREIGN KEY(product_variant_id) REFERENCES product_variants(id) ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE suppliers (
+ id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT, store_id BIGINT UNSIGNED NOT NULL, name VARCHAR(180) NOT NULL, code VARCHAR(50) NOT NULL,
+ email VARCHAR(190) NULL, phone VARCHAR(50) NULL, tax_reference VARCHAR(100) NULL, currency_code CHAR(3) NOT NULL DEFAULT 'USD',
+ address TEXT NULL, is_active TINYINT(1) NOT NULL DEFAULT 1, created_at TIMESTAMP NULL, updated_at TIMESTAMP NULL,
+ PRIMARY KEY(id), UNIQUE KEY suppliers_store_code_unique(store_id,code), KEY suppliers_store_active_idx(store_id,is_active),
+ CONSTRAINT suppliers_store_fk FOREIGN KEY(store_id) REFERENCES stores(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE purchase_orders (
+ id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT, store_id BIGINT UNSIGNED NOT NULL, supplier_id BIGINT UNSIGNED NOT NULL,
+ reference VARCHAR(50) NOT NULL, status VARCHAR(24) NOT NULL DEFAULT 'draft', currency_code CHAR(3) NOT NULL,
+ ordered_at DATE NOT NULL, expected_at DATE NULL, note TEXT NULL, created_by BIGINT UNSIGNED NULL, approved_by BIGINT UNSIGNED NULL,
+ approved_at TIMESTAMP NULL, created_at TIMESTAMP NULL, updated_at TIMESTAMP NULL, PRIMARY KEY(id),
+ UNIQUE KEY purchase_orders_store_reference_unique(store_id,reference), KEY purchase_orders_store_status_idx(store_id,status,ordered_at),
+ CONSTRAINT purchase_orders_store_fk FOREIGN KEY(store_id) REFERENCES stores(id) ON DELETE CASCADE,
+ CONSTRAINT purchase_orders_supplier_fk FOREIGN KEY(supplier_id) REFERENCES suppliers(id) ON DELETE RESTRICT,
+ CONSTRAINT purchase_orders_created_by_fk FOREIGN KEY(created_by) REFERENCES users(id) ON DELETE SET NULL,
+ CONSTRAINT purchase_orders_approved_by_fk FOREIGN KEY(approved_by) REFERENCES users(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE purchase_order_lines (
+ id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT, purchase_order_id BIGINT UNSIGNED NOT NULL, product_id BIGINT UNSIGNED NOT NULL,
+ product_variant_id BIGINT UNSIGNED NULL, stock_key VARCHAR(100) NOT NULL, ordered_quantity BIGINT UNSIGNED NOT NULL,
+ received_quantity BIGINT UNSIGNED NOT NULL DEFAULT 0, unit_cost DECIMAL(20,6) NOT NULL,
+ created_at TIMESTAMP NULL, updated_at TIMESTAMP NULL, PRIMARY KEY(id),
+ UNIQUE KEY purchase_order_line_stock_unique(purchase_order_id,stock_key),
+ CONSTRAINT purchase_order_lines_order_fk FOREIGN KEY(purchase_order_id) REFERENCES purchase_orders(id) ON DELETE CASCADE,
+ CONSTRAINT purchase_order_lines_product_fk FOREIGN KEY(product_id) REFERENCES products(id) ON DELETE RESTRICT,
+ CONSTRAINT purchase_order_lines_variant_fk FOREIGN KEY(product_variant_id) REFERENCES product_variants(id) ON DELETE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE purchase_receipts (
+ id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT, store_id BIGINT UNSIGNED NOT NULL, purchase_order_id BIGINT UNSIGNED NOT NULL,
+ warehouse_id BIGINT UNSIGNED NOT NULL, reference VARCHAR(50) NOT NULL, status VARCHAR(20) NOT NULL DEFAULT 'draft',
+ received_at DATE NOT NULL, note TEXT NULL, created_by BIGINT UNSIGNED NULL, posted_by BIGINT UNSIGNED NULL, posted_at TIMESTAMP NULL,
+ created_at TIMESTAMP NULL, updated_at TIMESTAMP NULL, PRIMARY KEY(id),
+ UNIQUE KEY purchase_receipts_store_reference_unique(store_id,reference), KEY purchase_receipts_store_status_idx(store_id,status,received_at),
+ CONSTRAINT purchase_receipts_store_fk FOREIGN KEY(store_id) REFERENCES stores(id) ON DELETE CASCADE,
+ CONSTRAINT purchase_receipts_order_fk FOREIGN KEY(purchase_order_id) REFERENCES purchase_orders(id) ON DELETE RESTRICT,
+ CONSTRAINT purchase_receipts_warehouse_fk FOREIGN KEY(warehouse_id) REFERENCES warehouses(id) ON DELETE RESTRICT,
+ CONSTRAINT purchase_receipts_created_by_fk FOREIGN KEY(created_by) REFERENCES users(id) ON DELETE SET NULL,
+ CONSTRAINT purchase_receipts_posted_by_fk FOREIGN KEY(posted_by) REFERENCES users(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE purchase_receipt_lines (
+ id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT, purchase_receipt_id BIGINT UNSIGNED NOT NULL, purchase_order_line_id BIGINT UNSIGNED NOT NULL,
+ received_quantity BIGINT UNSIGNED NOT NULL, created_at TIMESTAMP NULL, updated_at TIMESTAMP NULL, PRIMARY KEY(id),
+ UNIQUE KEY purchase_receipt_line_unique(purchase_receipt_id,purchase_order_line_id),
+ CONSTRAINT purchase_receipt_lines_receipt_fk FOREIGN KEY(purchase_receipt_id) REFERENCES purchase_receipts(id) ON DELETE CASCADE,
+ CONSTRAINT purchase_receipt_lines_order_line_fk FOREIGN KEY(purchase_order_line_id) REFERENCES purchase_order_lines(id) ON DELETE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 INSERT INTO migrations (migration, batch) VALUES
 ('2026_11_30_000001_create_users_table', 1),
 ('2026_11_30_000002_create_roles_table', 1),
@@ -1375,6 +1427,7 @@ INSERT INTO migrations (migration, batch) VALUES
 ('2026_12_01_000033_create_product_variants_table', 1),
 ('2026_12_01_000034_create_multi_warehouse_inventory_tables', 1),
 ('2026_12_01_000035_add_order_warehouse_reservations', 1),
-('2026_12_01_000036_create_warehouse_cycle_count_tables', 1);
+('2026_12_01_000036_create_warehouse_cycle_count_tables', 1),
+('2026_12_01_000037_create_procurement_and_receiving_tables', 1);
 
 SET FOREIGN_KEY_CHECKS = 1;

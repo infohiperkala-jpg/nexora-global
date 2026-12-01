@@ -1,0 +1,250 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Services\Releases;
+
+use App\Models\ReleaseUpload;
+use App\Models\ReleaseUploadChunk;
+use App\Models\User;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+use InvalidArgumentException;
+use RuntimeException;
+use Throwable;
+
+class ReleaseChunkUploadService
+{
+    public function start(array $data, User $user): ReleaseUpload
+    {
+        $limits = config('release.upload', []);
+        $totalBytes = (int) $data['total_bytes'];
+        $chunkBytes = (int) $data['chunk_bytes'];
+        $maxTotal = (int) ($limits['max_total_bytes'] ?? 2147483648);
+        $maxChunk = (int) ($limits['max_chunk_bytes'] ?? 8388608);
+        $maxChunks = (int) ($limits['max_chunks'] ?? 256);
+
+        if ($totalBytes < 1 || $totalBytes > $maxTotal || $chunkBytes < 1 || $chunkBytes > $maxChunk) {
+            throw new InvalidArgumentException('Requested release upload size is outside configured limits.');
+        }
+        $chunkCount = (int) ceil($totalBytes / $chunkBytes);
+        if ($chunkCount < 1 || $chunkCount > $maxChunks || (int) $data['chunk_count'] !== $chunkCount) {
+            throw new InvalidArgumentException('Chunk count does not match the declared total and chunk size.');
+        }
+        $sha256 = strtolower((string) $data['sha256']);
+        if (! preg_match('/^[a-f0-9]{64}$/', $sha256)) {
+            throw new InvalidArgumentException('A lowercase SHA-256 digest is required.');
+        }
+
+        return ReleaseUpload::query()->create([
+            'upload_uuid' => (string) Str::uuid(),
+            'uploaded_by' => $user->id,
+            'status' => 'uploading',
+            'original_name' => $this->safeDisplayName((string) $data['original_name']),
+            'total_bytes' => $totalBytes,
+            'chunk_bytes' => $chunkBytes,
+            'chunk_count' => $chunkCount,
+            'expected_sha256' => $sha256,
+            'expires_at' => now()->addMinutes((int) ($limits['ttl_minutes'] ?? 1440)),
+        ]);
+    }
+
+    public function receive(string $uuid, int $index, UploadedFile $file, string $expectedHash): ReleaseUpload
+    {
+        $expectedHash = strtolower($expectedHash);
+        if (! preg_match('/^[a-f0-9]{64}$/', $expectedHash)) {
+            throw new InvalidArgumentException('A lowercase chunk SHA-256 digest is required.');
+        }
+
+        $actualBytes = $file->getSize();
+        $actualHash = hash_file('sha256', $file->getRealPath());
+        if (! is_int($actualBytes) || ! is_string($actualHash) || ! hash_equals($expectedHash, $actualHash)) {
+            throw new InvalidArgumentException('Chunk size or SHA-256 validation failed.');
+        }
+
+        return DB::transaction(function () use ($uuid, $index, $file, $expectedHash, $actualBytes): ReleaseUpload {
+            $upload = ReleaseUpload::query()->where('upload_uuid', $uuid)->lockForUpdate()->firstOrFail();
+            $this->assertUploadOpen($upload);
+            if ($index < 0 || $index >= $upload->chunk_count) {
+                throw new InvalidArgumentException('Chunk index is outside the declared upload.');
+            }
+
+            $requiredBytes = $index === $upload->chunk_count - 1
+                ? $upload->total_bytes - ($upload->chunk_bytes * ($upload->chunk_count - 1))
+                : $upload->chunk_bytes;
+            if ($actualBytes !== $requiredBytes) {
+                throw new InvalidArgumentException('Chunk byte length does not match its expected position.');
+            }
+
+            $existing = $upload->chunks()->where('chunk_index', $index)->first();
+            if ($existing) {
+                if ($existing->chunk_bytes === $actualBytes && hash_equals($existing->sha256, $expectedHash)) {
+                    return $upload->refresh();
+                }
+                throw new InvalidArgumentException('A different chunk already occupies this index.');
+            }
+
+            $relativePath = "release-staging/{$upload->upload_uuid}/chunks/{$index}.part";
+            $storedPath = $file->storeAs(dirname($relativePath), basename($relativePath), 'local');
+            if (! is_string($storedPath)) {
+                throw new RuntimeException('Unable to store release upload chunk privately.');
+            }
+
+            try {
+                $upload->chunks()->create([
+                    'chunk_index' => $index,
+                    'chunk_bytes' => $actualBytes,
+                    'sha256' => $expectedHash,
+                    'storage_path' => $storedPath,
+                ]);
+                $upload->increment('received_chunks');
+                $upload->increment('received_bytes', $actualBytes);
+            } catch (Throwable $exception) {
+                Storage::disk('local')->delete($storedPath);
+                throw $exception;
+            }
+
+            return $upload->refresh();
+        });
+    }
+
+    public function complete(string $uuid, ReleaseArchiveInspector $inspector): ReleaseUpload
+    {
+        $upload = DB::transaction(function () use ($uuid): ReleaseUpload {
+            $record = ReleaseUpload::query()->where('upload_uuid', $uuid)->lockForUpdate()->firstOrFail();
+            $this->assertUploadOpen($record);
+            if ($record->received_chunks !== $record->chunk_count || $record->received_bytes !== $record->total_bytes) {
+                throw new InvalidArgumentException('The release upload is incomplete.');
+            }
+            $record->update(['status' => 'assembling']);
+            return $record->load('chunks');
+        });
+
+        $archivePath = "release-staging/{$upload->upload_uuid}/package.zip";
+        $absolutePath = Storage::disk('local')->path($archivePath);
+        $directory = dirname($absolutePath);
+        if (! is_dir($directory) && ! mkdir($directory, 0700, true) && ! is_dir($directory)) {
+            $this->markRejected($upload, $archivePath);
+            throw new RuntimeException('Unable to create private release staging directory.');
+        }
+
+        $output = fopen($absolutePath, 'xb');
+        if ($output === false) {
+            $this->markRejected($upload, $archivePath);
+            throw new RuntimeException('Unable to create assembled release archive.');
+        }
+
+        $context = hash_init('sha256');
+        $written = 0;
+        try {
+            $chunks = $upload->chunks->sortBy('chunk_index');
+            foreach ($chunks as $expectedIndex => $chunk) {
+                if ($chunk->chunk_index !== $expectedIndex) {
+                    throw new InvalidArgumentException('Release upload contains a missing or reordered chunk.');
+                }
+                $input = Storage::disk('local')->readStream($chunk->storage_path);
+                if (! is_resource($input)) {
+                    throw new RuntimeException('A previously received release chunk is unavailable.');
+                }
+                try {
+                    while (! feof($input)) {
+                        $buffer = fread($input, 1024 * 1024);
+                        if ($buffer === false) {
+                            throw new RuntimeException('Unable to read a staged release chunk.');
+                        }
+                        if ($buffer === '') {
+                            break;
+                        }
+                        $length = strlen($buffer);
+                        if ($written > $upload->total_bytes - $length) {
+                            throw new InvalidArgumentException('Assembled release archive exceeds declared size.');
+                        }
+                        if (fwrite($output, $buffer) !== $length) {
+                            throw new RuntimeException('Unable to write assembled release archive.');
+                        }
+                        hash_update($context, $buffer);
+                        $written += $length;
+                    }
+                } finally {
+                    fclose($input);
+                }
+            }
+        } catch (Throwable $exception) {
+            fclose($output);
+            $this->markRejected($upload, $archivePath);
+            throw $exception;
+        }
+        fclose($output);
+
+        $actualHash = hash_final($context);
+        if ($written !== $upload->total_bytes || ! hash_equals($upload->expected_sha256, $actualHash)) {
+            $this->markRejected($upload, $archivePath);
+            throw new InvalidArgumentException('Assembled archive size or SHA-256 does not match the upload declaration.');
+        }
+
+        try {
+            $manifest = $inspector->inspect($absolutePath);
+        } catch (Throwable $exception) {
+            $this->markRejected($upload, $archivePath);
+            throw $exception;
+        }
+
+        return DB::transaction(function () use ($upload, $archivePath, $manifest): ReleaseUpload {
+            $record = ReleaseUpload::query()->whereKey($upload->id)->lockForUpdate()->firstOrFail();
+            if ($record->status !== 'assembling') {
+                throw new RuntimeException('Release upload state changed during verification.');
+            }
+            $record->update([
+                'status' => 'verified',
+                'archive_path' => $archivePath,
+                'verified_manifest' => $manifest,
+                'verified_at' => now(),
+            ]);
+            return $record->refresh();
+        });
+    }
+
+    public function abort(string $uuid, User $user): void
+    {
+        $upload = DB::transaction(function () use ($uuid, $user): ReleaseUpload {
+            $record = ReleaseUpload::query()
+                ->where('upload_uuid', $uuid)
+                ->where('uploaded_by', $user->id)
+                ->lockForUpdate()
+                ->firstOrFail();
+            if (! in_array($record->status, ['uploading', 'rejected', 'expired'], true)) {
+                throw new InvalidArgumentException('Only unfinished or rejected release uploads can be aborted.');
+            }
+            $record->update(['status' => 'aborted']);
+            return $record;
+        });
+        Storage::disk('local')->deleteDirectory("release-staging/{$upload->upload_uuid}");
+        $upload->chunks()->delete();
+    }
+
+    private function assertUploadOpen(ReleaseUpload $upload): void
+    {
+        if ($upload->status !== 'uploading') {
+            throw new InvalidArgumentException('Release upload is not accepting chunks.');
+        }
+        if ($upload->expires_at->isPast()) {
+            $upload->update(['status' => 'expired']);
+            throw new InvalidArgumentException('Release upload session has expired.');
+        }
+    }
+
+    private function markRejected(ReleaseUpload $upload, string $archivePath): void
+    {
+        ReleaseUpload::query()->whereKey($upload->id)->where('status', 'assembling')->update(['status' => 'rejected']);
+        Storage::disk('local')->delete($archivePath);
+    }
+
+    private function safeDisplayName(string $name): string
+    {
+        $name = basename(str_replace('\\', '/', $name));
+        $name = preg_replace('/[^A-Za-z0-9._ -]/', '_', $name) ?: 'release.zip';
+        return mb_substr($name, 0, 255);
+    }
+}

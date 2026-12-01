@@ -25,7 +25,7 @@ Status: [x] implemented and CI-checked; [~] partial foundation; [ ] not implemen
 - [~] Store profiles; vendor teams and delegated staff permissions remain outstanding.
 - [x] Dynamic product categories, per-category attribute definitions, multi-currency prices, image uploads and translation data structures.
 - [x] Product moderation and publication lifecycle.
-- [~] Append-only inventory movement ledger; product variants with SKU/options/price adjustment/variant stock are now connected to catalog, cart, order snapshots and variant-specific reservation/release. Multiple warehouse locations, transfers, purchase receiving, stock valuation and automated reservation expiry remain outstanding.
+- [~] Append-only inventory movement ledger; product variants with SKU/options/price adjustment/variant stock are now connected to seller management, catalog, cart, immutable order snapshots and variant-specific reservation/release. Multiple warehouse locations, transfers, purchase receiving, stock valuation and automated reservation expiry remain outstanding.
 
 **Acceptance:** the initial seller product workflow and administrator moderation are implemented. Translated product editing, multi-warehouse inventory, stock valuation and production security testing remain outstanding.
 

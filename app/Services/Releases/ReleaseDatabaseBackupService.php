@@ -17,6 +17,7 @@ use Throwable;
 
 class ReleaseDatabaseBackupService
 {
+    private int $contentBytesWritten = 0;
     public function create(string $planUuid, User $user): ReleaseDatabaseBackup
     {
         if (DB::connection()->getDriverName() !== 'mysql' || ! extension_loaded('pdo_mysql')) {
@@ -131,6 +132,7 @@ class ReleaseDatabaseBackupService
                         throw new RuntimeException('Unable to create the private compressed database snapshot.');
                     }
 
+                    $this->contentBytesWritten = 0;
                     $tableManifest = [];
                     $totalBytes = 0;
                     $totalRows = 0;
@@ -231,7 +233,8 @@ class ReleaseDatabaseBackupService
                     [$contentHash, $contentBytes] = $this->verifyGzip($absoluteArchive);
                     $archiveHash = hash_file('sha256', $absoluteArchive);
                     $archiveBytes = filesize($absoluteArchive);
-                    if (! is_string($archiveHash) || ! is_int($archiveBytes) || $archiveBytes < 1) {
+                    if (! is_string($archiveHash) || ! is_int($archiveBytes) || $archiveBytes < 1
+                        || $archiveBytes > max(1, (int) config('release.database_backup.max_total_bytes', 2147483648))) {
                         throw new RuntimeException('Unable to verify the compressed database snapshot.');
                     }
 
@@ -298,6 +301,10 @@ class ReleaseDatabaseBackupService
 
     private function writeGzip($stream, string $contents): void
     {
+        $this->contentBytesWritten += strlen($contents);
+        if ($this->contentBytesWritten > max(1, (int) config('release.database_backup.max_total_bytes', 2147483648))) {
+            throw new RuntimeException('The generated SQL snapshot exceeds the configured content-size limit.');
+        }
         $written = gzwrite($stream, $contents);
         if (! is_int($written) || $written !== strlen($contents)) {
             throw new RuntimeException('Unable to write the compressed private database snapshot.');

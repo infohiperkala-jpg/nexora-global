@@ -50,10 +50,11 @@ Status: [x] implemented and CI-checked; [~] partial foundation; [ ] not implemen
 - [~] Provider adapter contract, payment attempts, verified-webhook boundary and unconnected-by-default registry; real provider adapters and sandbox tests remain outstanding.
 - [~] Payment attempts, webhook event idempotency and balanced collection journal foundation; refunds and provider reconciliation remain outstanding.
 - [ ] Installment schedules and credit eligibility boundaries.
-- [~] Initial double-entry clearing/liability accounts and payment posting; vendor balances, fees and settlement reports remain outstanding.
-- [ ] No provider marked connected without successful verification.
+- [~] Initial double-entry clearing/liability accounts and payment posting.
+- [~] Commission rules, vendor-dimension ledger entries, ledger-derived seller balances and withdrawal request/approval/manual payout journals; automatic seller earnings, commission accrual, refunds, fees and provider payouts remain outstanding.
+- [x] No provider marked connected without successful verification.
 
-**Acceptance:** idempotency, webhook signature verification, reconciliation and ledger invariants are tested.
+**Acceptance:** payment idempotency and webhook/ledger foundations are covered by CI. Vendor withdrawal and commission override tests are included; automated fulfillment settlement, full reconciliation and real-provider certification remain outstanding.
 
 ## Phase 6 — Logistics, messaging and internationalization
 - [ ] Carrier adapters, tracking and delivery events.

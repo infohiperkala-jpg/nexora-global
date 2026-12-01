@@ -297,7 +297,7 @@ class ReleaseBackupPairVerificationService
         }
 
         $lower = strtolower($path);
-        foreach (['.env', '.htaccess', '.user.ini', 'storage', 'public/storage', 'public/uploads',
+        foreach (['.env', '.htaccess', '.user.ini', 'public/.htaccess', 'storage', 'public/storage', 'public/uploads',
             'bootstrap/cache', 'vendor', 'config', 'database/sql', 'deploy/cpanel'] as $protected) {
             if ($lower === $protected || str_starts_with($lower, $protected.'/')) {
                 return false;

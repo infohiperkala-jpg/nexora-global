@@ -32,11 +32,23 @@ class ReleaseBackupService
                     ->lockForUpdate()
                     ->firstOrFail();
 
+                if ($plan->status === 'backed_up') {
+                    $existing = $plan->backup;
+                    if (! $existing || $existing->status !== 'verified'
+                        || $existing->storage_path !== 'release-backups/'.$existing->backup_uuid.'.zip') {
+                        throw new RuntimeException('The existing verified backup record is missing or unsafe.');
+                    }
+                    $existingPath = Storage::disk('local')->path($existing->storage_path);
+                    $existingHash = is_file($existingPath) && ! is_link($existingPath) ? hash_file('sha256', $existingPath) : false;
+                    if (! is_string($existingHash) || ! hash_equals($existing->archive_sha256, $existingHash)) {
+                        throw new RuntimeException('The previously verified private backup is missing or has changed.');
+                    }
+                    return $existing;
+                }
                 if ($plan->status !== 'ready') {
                     throw new InvalidArgumentException('Only a freshly revalidated release plan can be backed up.');
                 }
                 if ($plan->expires_at->isPast()) {
-                    $plan->update(['status' => 'expired']);
                     throw new InvalidArgumentException('The release plan has expired. Create and revalidate a new plan.');
                 }
                 if (! is_array($plan->preview) || ! is_array($plan->preview['changes'] ?? null)) {
@@ -105,7 +117,9 @@ class ReleaseBackupService
                         throw new RuntimeException("Unable to add a live file to the backup [{$file['path']}].");
                     }
                 }
-                if (! $zip->addFromString('backup-manifest.json', $manifestJson) || ! $zip->close()) {
+                $manifestAdded = $zip->addFromString('backup-manifest.json', $manifestJson);
+                $archiveClosed = $zip->close();
+                if (! $manifestAdded || ! $archiveClosed) {
                     throw new RuntimeException('Unable to finalize the private backup archive.');
                 }
                 @chmod($absoluteArchive, 0600);

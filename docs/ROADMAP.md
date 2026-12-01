@@ -40,7 +40,7 @@ Status: [x] implemented and CI-checked; [~] partial foundation; [ ] not implemen
 ## Phase 4 — Cart, checkout and orders
 - [~] Authenticated currency-specific cart and transactional checkout foundation; guest carts and full address/shipping workflow remain outstanding.
 - [~] Immutable order and line-item snapshots with currency and seller references.
-- [~] Initial pending-payment/cancelled transitions and status history; fulfillment, returns and refunds remain outstanding.
+- [~] Pending-payment/cancelled transitions, status history, per-store vendor fulfillment, seller shipment tracking and administrator-confirmed delivery; returns and refunds remain outstanding.
 - [~] Tracked inventory decrement at order placement and buyer cancellation release; automatic expiry and stock ledger remain outstanding.
 - [ ] Notifications through configured adapters.
 
@@ -51,13 +51,13 @@ Status: [x] implemented and CI-checked; [~] partial foundation; [ ] not implemen
 - [~] Payment attempts, webhook event idempotency and balanced collection journal foundation; refunds and provider reconciliation remain outstanding.
 - [ ] Installment schedules and credit eligibility boundaries.
 - [~] Initial double-entry clearing/liability accounts and payment posting.
-- [~] Commission rules, vendor-dimension ledger entries, ledger-derived seller balances and withdrawal request/approval/manual payout journals; automatic seller earnings, commission accrual, refunds, fees and provider payouts remain outstanding.
+- [~] Commission rules, vendor-dimension ledger entries, delivery-triggered seller earnings/commission accrual, ledger-derived balances and withdrawal request/approval/manual payout journals; refunds, fees, automated provider payouts and reconciliation remain outstanding.
 - [x] No provider marked connected without successful verification.
 
-**Acceptance:** payment idempotency and webhook/ledger foundations are covered by CI. Vendor withdrawal and commission override tests are included; automated fulfillment settlement, full reconciliation and real-provider certification remain outstanding.
+**Acceptance:** payment idempotency and webhook/ledger foundations are covered by CI. Vendor withdrawal and commission override tests are included; automated delivery settlement is implemented and covered by feature tests; full reconciliation and real-provider certification remain outstanding.
 
 ## Phase 6 — Logistics, messaging and internationalization
-- [ ] Carrier adapters, tracking and delivery events.
+- [~] Seller-entered carrier/tracking references and administrator-confirmed delivery events; carrier API adapters and automated tracking webhooks remain outstanding.
 - [ ] Email/SMS/messaging templates and delivery logs.
 - [~] Locale management, language switching, translation tables and RTL layout foundation; full translation editing and time-zone management remain outstanding.
 - [ ] Regional tax, address and compliance configuration.

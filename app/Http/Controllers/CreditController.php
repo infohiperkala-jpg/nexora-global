@@ -32,7 +32,7 @@ class CreditController extends Controller
     {
         $data = $request->validate([
             'credit_product_id' => ['required', 'integer', 'exists:credit_products,id'],
-            'requested_principal' => ['required', 'numeric', 'gt:0'],
+            'requested_principal' => ['required', 'numeric', 'gt:0', 'regex:/^\\d{1,15}(?:\\.\\d{1,9})?$/'],
             'requested_term_months' => ['required', 'integer', 'min:1', 'max:120'],
             'purpose' => ['required', 'string', 'min:5', 'max:500'],
             'file' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png,webp,doc,docx,xls,xlsx,csv,txt', 'max:20480'],
@@ -88,7 +88,7 @@ class CreditController extends Controller
     {
         abort_unless((int) $contract->user_id === (int) $request->user()->id, 404);
         $data = $request->validate([
-            'amount' => ['required', 'numeric', 'gt:0'],
+            'amount' => ['required', 'numeric', 'gt:0', 'regex:/^\\d{1,15}(?:\\.\\d{1,9})?$/'],
             'external_reference' => ['required', 'string', 'max:120'],
             'note' => ['nullable', 'string', 'max:1000'],
             'file' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png,webp,doc,docx,xls,xlsx,csv,txt', 'max:20480'],

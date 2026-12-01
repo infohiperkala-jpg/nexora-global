@@ -35,7 +35,7 @@ class PurchaseReceivingTest extends TestCase
         $supplier=\App\Models\Supplier::query()->where('store_id',$store->id)->firstOrFail();
         $this->post(route('vendor.purchasing.orders.store'),[
             'supplier_id'=>$supplier->id,'reference'=>'PO-100','ordered_at'=>now()->toDateString(),
-            'lines'=>[['product_id'=>$product->id,'ordered_quantity'=>$quantity,'unit_cost'=>'2.500000']],
+            'exchange_rate_to_base'=>'1.100000000000','lines'=>[['product_id'=>$product->id,'ordered_quantity'=>$quantity,'unit_cost'=>'2.500000']],
         ])->assertRedirect();
         $order=\App\Models\PurchaseOrder::query()->where('reference','PO-100')->firstOrFail();
         $this->post(route('vendor.purchasing.orders.approve',$order))->assertRedirect();
@@ -53,7 +53,7 @@ class PurchaseReceivingTest extends TestCase
         $receipt=\App\Models\PurchaseReceipt::query()->where('reference','GR-100')->firstOrFail();
         $this->post(route('vendor.purchasing.receipts.post',$receipt))->assertRedirect();
         $this->assertSame(8,(int)$product->fresh()->stock_quantity);
-        $this->assertSame(4,(int)$warehouse->stocks()->value('quantity'));
+        $this->assertSame(4,(int)$warehouse->stocks()->value('quantity'));\n        $this->assertSame('2.750000000', (string) $warehouse->stocks()->value('average_unit_cost'));\n        $this->assertDatabaseHas('inventory_valuation_layers', ['purchase_receipt_id'=>$receipt->id,'quantity'=>4,'currency_code'=>'EUR','base_currency_code'=>'USD','base_total_cost'=>'11.000000000']);
         $this->assertSame(4,(int)$line->fresh()->received_quantity);
         $this->assertSame('partially_received',$order->fresh()->status);
         $this->assertDatabaseHas('inventory_movements',['reference_type'=>'purchase_receipt','reference_id'=>$receipt->id,'quantity_change'=>4]);

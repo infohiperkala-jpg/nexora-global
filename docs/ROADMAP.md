@@ -302,3 +302,16 @@ Do not implement fake integrations, fake balances, simulated successful payments
 - [x] Verify PHP 8.3 / MySQL 8 / phpMyAdmin CI: run `46720653210`, 149 tests / 757 assertions.
 - [x] Build PHP 8.4 cPanel package: run `46720653546`, artifact `15526318125`, 7,538,821 bytes, SHA-256 `438b22760f100bbd6fc8e3f235020b338a882b4402021df8d927902a544748f4`, expires 2026-12-15.
 - [ ] Database backup, restore rehearsal, live activation, migration execution, rollback and maintenance mode remain outstanding.
+
+
+## Phase 056 — consistent private MySQL database snapshot (CI verified)
+- [x] Stream a consistent InnoDB logical SQL snapshot through gzip to private storage.
+- [x] Reject non-InnoDB tables and unsupported views/triggers/routines/events.
+- [x] Preserve binary values, table schemas, rows, row counts and schema metadata.
+- [x] Enforce table/row/byte ceilings and verify compressed and uncompressed SHA-256.
+- [x] Require verified file backup first; move plan to fully_backed_up only after database snapshot verification.
+- [x] Add idempotent retries, admin route/UI and phpMyAdmin SQL schema.
+- [x] Run MySQL integration test plus PHP 8.3 / MySQL 8 / SQL import CI and PHP 8.4 cPanel tests.
+- [ ] Restore rehearsal into a separate empty database, verify restored row counts/checksums and test recovery.
+- [ ] Back up private user uploads and media files; external provider state and hosting configuration remain outside the backup.
+- [ ] Live activation, migration execution, maintenance mode and rollback remain disabled.

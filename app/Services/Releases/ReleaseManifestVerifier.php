@@ -33,6 +33,11 @@ class ReleaseManifestVerifier
         if ($key === false) {
             throw new RuntimeException('The configured release public key is invalid.');
         }
+        $keyDetails = openssl_pkey_get_details($key);
+        if (! is_array($keyDetails) || ($keyDetails['type'] ?? null) !== OPENSSL_KEYTYPE_RSA) {
+            openssl_free_key($key);
+            throw new RuntimeException('The configured release public key must be RSA.');
+        }
 
         $unsigned = $manifest;
         unset($unsigned['signature']);
@@ -48,6 +53,11 @@ class ReleaseManifestVerifier
 
     private function validateManifest(array $manifest): void
     {
+        $allowedKeys = ['schema_version', 'product', 'release_id', 'version', 'released_at', 'minimum_php', 'maximum_php', 'required_extensions', 'files', 'signature'];
+        if (array_diff(array_keys($manifest), $allowedKeys) !== []) {
+            throw new InvalidArgumentException('Release manifest contains unsupported fields.');
+        }
+
         if (($manifest['schema_version'] ?? null) !== 1 || ($manifest['product'] ?? null) !== 'NEXORA GLOBAL') {
             throw new InvalidArgumentException('Unsupported schema or invalid product identifier.');
         }
@@ -102,6 +112,9 @@ class ReleaseManifestVerifier
             if (! is_array($file) || ! is_string($file['path'] ?? null) || ! is_string($file['sha256'] ?? null) || ! is_int($file['size'] ?? null) || $file['size'] < 0) {
                 throw new InvalidArgumentException('Each inventory item needs path, SHA-256 and non-negative size.');
             }
+            if (array_diff(array_keys($file), ['path', 'sha256', 'size']) !== []) {
+                throw new InvalidArgumentException('Release inventory item contains unsupported fields.');
+            }
             $path = $file['path'];
             if ($this->isUnsafePath($path)) {
                 throw new InvalidArgumentException("Unsafe or protected release path [{$path}].");
@@ -128,12 +141,18 @@ class ReleaseManifestVerifier
             }
         }
         $lower = strtolower($path);
-        foreach (['.env', 'storage/', 'public/storage', 'public/uploads/', 'bootstrap/cache/', 'vendor/', 'database/sql/', 'deploy/cpanel/'] as $prefix) {
+        $segments = explode('/', $lower);
+        foreach ($segments as $segment) {
+            if ($segment === '.env' || str_starts_with($segment, '.env.')) {
+                return true;
+            }
+        }
+        foreach (['storage/', 'public/storage', 'public/uploads/', 'bootstrap/cache/', 'vendor/', 'config/', 'database/sql/', 'deploy/cpanel/'] as $prefix) {
             if ($lower === rtrim($prefix, '/') || str_starts_with($lower, $prefix)) {
                 return true;
             }
         }
-        return false;
+        return in_array($lower, ['.htaccess', '.user.ini', 'public/.htaccess'], true);
     }
 
     private function canonicalJson(array $value): string

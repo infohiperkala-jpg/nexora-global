@@ -317,11 +317,12 @@ Do not implement fake integrations, fake balances, simulated successful payments
 - [ ] Live activation, migration execution, maintenance mode and rollback remain disabled.
 
 
-## Phase 056 — MySQL snapshot, restore rehearsal and off-host download (CI pending)
+## Phase 056 — MySQL snapshot, restore rehearsal and off-host download (CI verified)
 - [x] Export MySQL 8 InnoDB tables into a private gzip logical snapshot with bounded streaming and fail-closed unsupported-object checks.
 - [x] Record and verify archive/content hashes, table/row counts and backup manifest.
 - [x] Require the verified file backup first and bind both snapshots to one preflight plan.
 - [x] Add CI restore rehearsal into a newly created empty MySQL database.
 - [x] Add owner-scoped, integrity-checked backup downloads for off-host retention.
-- [ ] Verify current PHP 8.3 / MySQL 8 / phpMyAdmin and PHP 8.4 cPanel CI.
+- [x] PHP 8.3: 154 tests / 770 assertions (1 skipped); MySQL restore rehearsal 1 test / 16 assertions; MySQL 8 migrations and phpMyAdmin import passed, run `46724914624`.
+- [x] PHP 8.4 cPanel package: run `46724914681`, artifact `15527349379`, 7,552,077 bytes, SHA-256 `eb8a9569f2f6cf32e4c2de9e542e3bd38abf9150933c27a1979e968f46f95fe6`, expires 2026-12-15.
 - [ ] Production restore rehearsal, user-upload backup, live activation, migrations and rollback remain outstanding.

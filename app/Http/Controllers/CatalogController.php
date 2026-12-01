@@ -207,7 +207,7 @@ class CatalogController extends Controller
             'images',
             'prices' => fn ($prices) => $prices->whereIn('currency_code', $currencies)->orderByDesc('is_default'),
             'translations',
-            'variants' => fn ($variants) => $variants->where('is_active', true)->orderBy('sku'),
+            'variants' => fn ($variants) => $variants->orderBy('sku'),
         ]);
 
         return view('catalog.show', [

@@ -150,16 +150,17 @@ Do not implement fake integrations, fake balances, simulated successful payments
 **Acceptance:** approval does not create cash or ledger movements; only verified real transactions post journals. Overpayments, repeated verification, closed periods and missing account mappings are rejected. Interest and principal use exact decimal-string arithmetic.
 
 ## Phase 14 — Shared-hosting installer and versioned updates
-- [~] Define and record the Phase 038 development checkpoint and secure cPanel installer/updater acceptance specification.
-- [ ] Add a versioned release manifest, changelog and reproducible ZIP packaging workflow.
-- [ ] Build a guided first-install flow for PHP/extensions, database validation, schema installation, APP_KEY, first Super Admin and permanent installer lock.
+- [x] Define and record the development checkpoint and secure cPanel installer/updater acceptance specification.
+- [x] Add VERSION, release manifest, changelog and PHP 8.4 production-dependency cPanel ZIP workflow.
+- [x] Build a guided first-install flow for PHP/extensions, empty-database validation, SQL schema installation, APP_KEY, first Super Admin and private installation lock.
+- [x] Add public_html installer/index bridges, dotfile protection, static-asset deployment guide and no-SSH cPanel instructions for nokiya.ir.
 - [ ] Add Super Admin **به‌روزرسانی نسخه** module with installed version, release history, package validation and staged update flow.
 - [ ] Add resumable private chunk upload with a requested 2,000 MB maximum, SHA-256 verification, cleanup and clear display of effective PHP/web-server/host limits.
 - [ ] Protect `.env`, private storage, user uploads, archive evidence and host configuration from package replacement; reject traversal, symlinks, ZIP bombs and incompatible packages.
 - [ ] Add backup preflight, maintenance/update lock, audit history, migration execution, health checks and safe failure recovery.
-- [ ] Produce cPanel-ready ZIP and document both private-app/public-document-root and `public_html` bridge layouts.
+- [x] Produce cPanel-ready PHP 8.4 ZIP and document both private-app/public-document-root and `public_html` bridge layouts.
 
-**Acceptance:** installer and updater pass security-focused feature tests, package integrity tests, interrupted-upload tests and clean-host installation tests. A 2,000 MB UI limit must never be represented as guaranteed unless the actual hosting stack supports it; browser upload and host-level limits must be measured and displayed honestly. No live hosting installation is considered verified until tested on a real cPanel account with backup/restore.
+**Current status:** first-run installer and bridge are present and included in the PHP 8.4 package. The Super Admin updater, signed package verification, 2,000 MB resumable upload, backup/rollback and full package-integrity test suite remain outstanding. A 2,000 MB UI limit must never be represented as guaranteed unless the actual hosting stack supports it; browser upload and host-level limits must be measured and displayed honestly. No live hosting installation is considered verified until tested on a real cPanel account with backup/restore.
 
 
 ## Phase 15 — Sales invoices and proformas

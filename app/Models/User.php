@@ -47,6 +47,16 @@ class User extends Authenticatable
         return $this->hasMany(Order::class);
     }
 
+    public function creditApplications(): HasMany
+    {
+        return $this->hasMany(CreditApplication::class);
+    }
+
+    public function creditContracts(): HasMany
+    {
+        return $this->hasMany(CreditContract::class);
+    }
+
     public function tickets(): HasMany
     {
         return $this->hasMany(SupportTicket::class);

@@ -23,4 +23,10 @@ return [
         'max_chunks' => (int) env('NEXORA_RELEASE_UPLOAD_MAX_CHUNKS', 2048),
         'ttl_minutes' => (int) env('NEXORA_RELEASE_UPLOAD_TTL_MINUTES', 1440),
     ],
+    // File snapshots are private and bounded. Host disk quotas may be lower
+    // than free-space reports, so these are application ceilings only.
+    'backup' => [
+        'max_total_bytes' => (int) env('NEXORA_RELEASE_BACKUP_MAX_TOTAL_BYTES', 2147483648),
+        'max_files' => (int) env('NEXORA_RELEASE_BACKUP_MAX_FILES', 10000),
+    ],
 ];

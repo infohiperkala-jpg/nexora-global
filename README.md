@@ -27,7 +27,7 @@ NEXORA GLOBAL is planned as a multilingual, multi-currency marketplace with vend
 - docs/DYNAMIC_PLATFORM_CONFIGURATION.md — database-backed platform settings and safe configuration boundaries.
 - docs/LOCALE_AND_CURRENCY.md — active locales, language switching, enabled currencies and manual-rate boundaries.
 - docs/DYNAMIC_CMS.md — database-managed pages, banners and navigation.
-- docs/MEDIA_LIBRARY.md — shared-hosting media upload and storage safety.
+- docs/DYNAMIC_WORKFLOW_ENGINE.md — administrator-defined workflow statuses, transitions and runtime history.
 - docs/STOREFRONT.md — public homepage, CMS navigation, banners and catalog display.
 - database/migrations/ — versioned Laravel schema migrations.
 - database/sql/INSTALL_ALL.sql — complete initial MySQL schema for phpMyAdmin; import only into an empty database.

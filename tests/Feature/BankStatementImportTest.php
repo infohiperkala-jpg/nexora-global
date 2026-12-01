@@ -80,12 +80,10 @@ class BankStatementImportTest extends TestCase
         );
 
         $this->assertSame(1, $result['imported']);
-        $this->assertDatabaseHas('bank_statement_lines', [
-            'bank_reconciliation_id' => $reconciliation->id,
-            'transaction_date' => '2026-12-01',
-            'bank_reference' => 'OFX-1',
-            'signed_amount' => '75.250000000',
-        ]);
+        $line = BankStatementLine::query()->where('bank_reconciliation_id', $reconciliation->id)->firstOrFail();
+        $this->assertSame('2026-12-01', $line->transaction_date->toDateString());
+        $this->assertSame('OFX-1', $line->bank_reference);
+        $this->assertSame('75.250000000', $line->signed_amount);
     }
 
     public function test_import_rejects_rows_after_statement_date_and_invalid_amounts(): void

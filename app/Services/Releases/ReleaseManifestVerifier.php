@@ -148,11 +148,15 @@ class ReleaseManifestVerifier
             $seen[$normalized] = true;
             $allPaths[] = $path;
         }
-        $normalizedPaths = array_map('strtolower', $allPaths);
-        sort($normalizedPaths, SORT_STRING);
-        for ($index = 1, $count = count($normalizedPaths); $index < $count; $index++) {
-            if (str_starts_with($normalizedPaths[$index], $normalizedPaths[$index - 1].'/')) {
-                throw new InvalidArgumentException('Release inventory contains a file path that conflicts with a nested file or deletion.');
+        foreach ($allPaths as $path) {
+            $segments = explode('/', strtolower($path));
+            array_pop($segments);
+            $prefix = '';
+            foreach ($segments as $segment) {
+                $prefix = $prefix === '' ? $segment : $prefix.'/'.$segment;
+                if (isset($seen[$prefix])) {
+                    throw new InvalidArgumentException('Release inventory contains a file path that conflicts with a nested file or deletion.');
+                }
             }
         }
     }

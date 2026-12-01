@@ -1,10 +1,10 @@
 # NEXORA GLOBAL — Project checkpoint
 
-Current development checkpoint: **Phase 057 — backup-pair verification and isolated restore rehearsal runbook** (documentation complete; application workflow verification pending).
+Current development checkpoint: **Phase 058 — immutable backup-pair verification** (initial workflow CI-verified; adversarial coverage and final review remain in progress).
 
 Repository: https://github.com/infohiperkala-jpg/nexora-global  
 Branch: `main`  
-Latest verified application CI run: `46725264919` — success (PHP lint, SQLite migrations, route registration, Blade compilation, PHPUnit, MySQL 8 migrations and phpMyAdmin SQL import); 154 tests / 770 assertions, one skipped. MySQL 8 logical restore rehearsal: 1 test / 16 assertions. Latest PHP 8.4 cPanel package run: `46725264949` — success; artifact `15530360612`, 7,552,404 bytes, SHA-256 `22142658d62f72300c3dae77e96efe5534989d8f79fc52270830ad45873d0404`, expires 2026-12-15.
+Latest verified application CI run: `46730217216` — success (PHP lint, SQLite migrations, route registration, Blade compilation, PHPUnit, MySQL 8 migrations and phpMyAdmin SQL import); 156 tests / 783 assertions, one skipped. MySQL 8 logical restore rehearsal: 1 test / 16 assertions. Latest PHP 8.4 cPanel package run: `46730217367` — success; artifact `15532593660`, 7,566,524 bytes, SHA-256 `d24d6b34a71071b8bad6d050b1de2bf43c94d83d47ec0100978417880cf05e80`, expires 2026-12-15.
 
 ## Implemented through this checkpoint
 
@@ -244,5 +244,7 @@ This phase adds operational guidance only. It does not add a production restore 
 - Successful verification records bind one plan, one file backup and one database backup, with actor, timestamp, release identity, all archive/content digests and a canonical verification-payload SHA-256. A unique plan constraint prevents a second success record for the same plan.
 - Mirrored the new table and migration row in `database/sql/INSTALL_ALL.sql`.
 - Added feature tests for a successful pair, idempotent verification and missing-backup rejection. Adversarial tamper/path/ownership race coverage remains to be expanded.
-- This phase is not CI-verified yet; PHP lint, PHPUnit, MySQL 8 migration/import and PHP 8.4 cPanel packaging must pass before it can be marked complete.
+- [x] Initial workflow CI: PHP 8.3 lint, SQLite suite (156 tests / 783 assertions; one skipped), MySQL 8 migrations, phpMyAdmin SQL import and dedicated MySQL restore rehearsal (1 test / 16 assertions): run `46730217216`.
+- [x] PHP 8.4 cPanel package and SQLite suite: run `46730217367`; artifact `15532593660`, 7,566,524 bytes, SHA-256 `d24d6b34a71071b8bad6d050b1de2bf43c94d83d47ec0100978417880cf05e80`, expires 2026-12-15.
+- [~] Additional inventory-metadata consistency checks were added after that CI run and require a fresh CI pass. Adversarial archive tamper/path/ownership/race coverage also remains to be expanded.
 - No extraction, import, restore, activation, file replacement or live database mutation is performed by this endpoint.

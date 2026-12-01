@@ -81,13 +81,13 @@
             @if($product->track_inventory)
                 <p><span class="stock">{{ $product->stock_quantity > 0 ? 'In stock' : 'Currently out of stock' }}</span></p>
             @endif
-            @if($product->variants->isNotEmpty())
+            @if($product->variants->where('is_active', true)->isNotEmpty())
                 <div class="detail-meta"><strong>Available variants</strong>
                     <ul>@foreach($product->variants as $variant)<li>{{ $variant->name }} — SKU {{ $variant->sku }} — {{ $variant->stock_quantity }} available</li>@endforeach</ul>
                 </div>
             @endif
             @auth
-                @if($product->prices->isNotEmpty() && (!$product->track_inventory || $product->stock_quantity > 0))
+                @if($product->prices->isNotEmpty() && (!$product->track_inventory || $product->stock_quantity > 0) && ($product->variants->isEmpty() || $product->variants->contains(fn($variant) => $variant->is_active)))
                     <div style="display:grid;gap:12px;margin-top:18px">
                         @foreach($product->prices as $price)
                             <form method="post" action="{{ route('cart.items.add') }}" style="display:flex;align-items:end;gap:9px;flex-wrap:wrap;border-top:1px solid #e8edf2;padding-top:12px">

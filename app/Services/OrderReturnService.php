@@ -56,7 +56,7 @@ class OrderReturnService
                 throw ValidationException::withMessages(['quantity' => 'Requested return quantity exceeds the remaining eligible quantity.']);
             }
 
-            return OrderReturnRequest::query()->create([
+            $returnRequest = OrderReturnRequest::query()->create([
                 'request_number' => 'RET-'.strtoupper(Str::random(14)),
                 'order_id' => $lockedOrder->id,
                 'order_item_id' => $lockedItem->id,
@@ -66,6 +66,8 @@ class OrderReturnService
                 'buyer_note' => $note,
                 'status' => 'requested',
             ]);
+            DB::afterCommit(fn () => app(OrderReturnWorkflowAdapter::class)->sync($returnRequest->id, $buyer->id, 'Buyer submitted a return request.'));
+            return $returnRequest;
         }, 3);
     }
 
@@ -82,6 +84,7 @@ class OrderReturnService
                 'reviewed_by' => $adminId,
                 'reviewed_at' => now(),
             ]);
+            DB::afterCommit(fn () => app(OrderReturnWorkflowAdapter::class)->sync($locked->id, $adminId, $note ?? 'Administrator reviewed the return request.'));
         }, 3);
     }
 
@@ -98,6 +101,7 @@ class OrderReturnService
                 'reviewed_by' => $adminId,
                 'received_at' => now(),
             ]);
+            DB::afterCommit(fn () => app(OrderReturnWorkflowAdapter::class)->sync($locked->id, $adminId, $note));
         }, 3);
     }
 
@@ -113,6 +117,7 @@ class OrderReturnService
                 'admin_note' => $note,
                 'reviewed_by' => $adminId,
             ]);
+            DB::afterCommit(fn () => app(OrderReturnWorkflowAdapter::class)->sync($locked->id, $adminId, $note));
         }, 3);
     }
 

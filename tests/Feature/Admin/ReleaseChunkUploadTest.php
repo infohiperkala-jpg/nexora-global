@@ -184,14 +184,8 @@ class ReleaseChunkUploadTest extends TestCase
                 'size' => strlen($source),
             ]],
         ];
-        if ($deletions !== []) {
-            $unsigned['deletions'] = $deletions;
-        }
         $canonical = json_encode($this->sortRecursively($unsigned), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
         self::assertTrue(openssl_sign($canonical, $signature, openssl_pkey_get_private($privateKey), OPENSSL_ALGO_SHA256));
-        if ($deletions !== []) {
-            $unsigned['deletions'] = $deletions;
-        }
         $manifest = $unsigned;
         $manifest['signature'] = ['algorithm' => 'RSA-SHA256', 'value' => base64_encode($signature)];
 
@@ -361,6 +355,9 @@ class ReleaseChunkUploadTest extends TestCase
             'required_extensions' => ['json', 'openssl', 'zip'],
             'files' => [['path' => $relative, 'sha256' => hash('sha256', $source), 'size' => strlen($source)]],
         ];
+        if ($deletions !== []) {
+            $unsigned['deletions'] = $deletions;
+        }
         $canonical = json_encode($this->sortRecursively($unsigned), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
         self::assertTrue(openssl_sign($canonical, $signature, openssl_pkey_get_private($privateKey), OPENSSL_ALGO_SHA256));
         $manifest = $unsigned;

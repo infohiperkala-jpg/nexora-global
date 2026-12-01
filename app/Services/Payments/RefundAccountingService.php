@@ -79,6 +79,16 @@ class RefundAccountingService
 
             $itemLine = DecimalAmount::normalize((string) $item->line_total);
             $returnCap = DecimalAmount::multiply((string) $item->unit_price, (string) $return->quantity);
+            if (DecimalAmount::compare($returnCap, $itemLine) > 0) {
+                $returnCap = $itemLine;
+            }
+            $storeLineTotal = '0.000000000';
+            foreach (OrderItem::query()->where('order_id', $return->order_id)->where('store_id', $storeId)->get() as $storeItem) {
+                $storeLineTotal = DecimalAmount::add($storeLineTotal, (string) $storeItem->line_total);
+            }
+            if (DecimalAmount::compare($storeLineTotal, $gross) !== 0) {
+                throw new RuntimeException('Original fulfillment settlement does not match the store order lines.');
+            }
             $priorRefunds = RefundAttempt::query()->whereHas('returnRequest', fn ($query) => $query->where('order_item_id', $item->id))
                 ->whereIn('status', ['verified_pending_accounting', 'accounted'])
                 ->where('id', '<>', $locked->id)->lockForUpdate()->get();

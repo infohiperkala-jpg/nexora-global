@@ -276,7 +276,8 @@ class ReleaseChunkUploadTest extends TestCase
         ], $user);
         $archivePath = "release-staging/{$upload->upload_uuid}/package.zip";
         Storage::disk('local')->put($archivePath, $bytes);
-        $upload->update(['status' => 'assembling', 'updated_at' => now()->subMinutes(20)]);
+        $upload->update(['status' => 'assembling']);
+        $this->travel(20)->minutes();
 
         $result = app(ReleaseChunkUploadService::class)->recoverInterruptedAssemblies(app(ReleaseArchiveInspector::class));
 
@@ -296,7 +297,8 @@ class ReleaseChunkUploadTest extends TestCase
         ], $user);
         $archivePath = "release-staging/{$upload->upload_uuid}/package.zip";
         Storage::disk('local')->put($archivePath, $bytes);
-        $upload->update(['status' => 'assembling', 'updated_at' => now()->subMinutes(20)]);
+        $upload->update(['status' => 'assembling']);
+        $this->travel(20)->minutes();
 
         $result = app(ReleaseChunkUploadService::class)->recoverInterruptedAssemblies(app(ReleaseArchiveInspector::class));
 
@@ -317,7 +319,8 @@ class ReleaseChunkUploadTest extends TestCase
         $handle = fopen(Storage::disk('local')->path("{$directory}/assembly.lock"), 'c+b');
         self::assertIsResource($handle);
         self::assertTrue(flock($handle, LOCK_EX));
-        $upload->update(['status' => 'assembling', 'updated_at' => now()->subMinutes(20)]);
+        $upload->update(['status' => 'assembling']);
+        $this->travel(20)->minutes();
 
         try {
             $result = app(ReleaseChunkUploadService::class)->recoverInterruptedAssemblies(app(ReleaseArchiveInspector::class));

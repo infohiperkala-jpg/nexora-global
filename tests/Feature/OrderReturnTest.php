@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature;
 
 use App\Models\Order;
+use App\Models\Document;
 use App\Models\OrderItem;
 use App\Models\OrderReturnRequest;
 use App\Models\PaymentAttempt;
@@ -16,6 +17,8 @@ use App\Models\VendorProfile;
 use App\Services\OrderReturnService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Tests\TestCase;
@@ -31,6 +34,28 @@ class OrderReturnTest extends TestCase
         $this->assertSame('requested', $request->status);
         $this->assertSame('1.000', $request->quantity);
         $this->assertDatabaseCount('order_return_requests', 1);
+    }
+
+
+    public function test_buyer_can_attach_evidence_to_return_request_and_admin_can_find_it(): void
+    {
+        Storage::fake('local');
+        [$order, $item, $buyer] = $this->createDeliveredOrder();
+
+        $response = $this->actingAs($buyer)->post(route('orders.returns.store', $order), [
+            'order_item_id' => $item->id,
+            'quantity' => '1.000',
+            'reason_code' => 'damaged',
+            'buyer_note' => 'Product arrived damaged',
+            'file' => UploadedFile::fake()->create('damage-photo.pdf', 100, 'application/pdf'),
+        ]);
+
+        $response->assertRedirect();
+        $return = OrderReturnRequest::query()->where('order_id', $order->id)->firstOrFail();
+        $document = Document::query()->where('documentable_type', 'return_request')->where('documentable_id', $return->id)->firstOrFail();
+        $this->assertSame('return_evidence', $document->category);
+        $this->assertSame('customer_shared', $document->visibility);
+        Storage::disk('local')->assertExists($document->storage_path);
     }
 
     public function test_return_quantity_cannot_exceed_purchased_quantity_across_requests(): void

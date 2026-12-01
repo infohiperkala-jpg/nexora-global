@@ -173,6 +173,16 @@ Do not implement fake integrations, fake balances, simulated successful payments
 **Acceptance:** invoice lifecycle tests must pass on SQLite and MySQL, and the phpMyAdmin installer must include the same invoice tables and migration record. No country tax compliance is claimed by this generic foundation.
 
 
+## Phase 18 — Supplier remittance evidence
+- [x] Attach PDF/image remittance evidence to posted supplier payments.
+- [x] Store evidence on private local storage with SHA-256, uploader, MIME type and metadata in the digital archive.
+- [x] Keep evidence private and accessible only through authenticated administrator document routes.
+- [x] Add payment-level evidence history and upload controls with isolated CSS.
+- [x] Test upload authorization, archive metadata and private storage.
+- [ ] Supplier statement import/reconciliation, duplicate statement detection, unmatched-line workflow and formal statement balance proof remain outstanding.
+
+**Acceptance:** evidence upload must reject non-posted payments, keep documents private, clean up a stored file if metadata creation fails, and pass the full test suite plus SQLite/MySQL and phpMyAdmin schema checks. Evidence upload never modifies posted payment or journal values.
+
 ## Phase 17 — Supplier payments and AP aging
 - [x] Record manual supplier payments against posted supplier invoices with partial and final settlement.
 - [x] Enforce invoice-currency and original FX-rate snapshots; FX remeasurement and realized gain/loss are explicitly blocked until configured.

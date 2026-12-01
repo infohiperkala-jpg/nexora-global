@@ -70,44 +70,16 @@ class ReleaseBackupService
                         throw new RuntimeException('The saved release operation snapshot is malformed.');
                     }
                     $path = $change['path'];
-                    $action = $change['action'];
-                    if (! in_array($action, ['add', 'replace', 'unchanged', 'delete', 'delete_missing'], true)) {
-                        throw new RuntimeException("Unsupported release operation [{$action}].");
-                    }
-                    $this->assertSafeRelativePath($path);
                     $normalized = strtolower($path);
                     if (isset($seen[$normalized])) {
                         throw new RuntimeException("The saved release plan contains a duplicate path [{$path}].");
                     }
                     $seen[$normalized] = true;
-
-                    if (! in_array($action, ['replace', 'delete'], true)) {
-                        continue;
+                    $this->assertSafeRelativePath($path);
+                    $file = $this->assertOperationState($root, $change);
+                    if ($file !== null) {
+                        $files[] = $file;
                     }
-
-                    $target = $root.DIRECTORY_SEPARATOR.str_replace('/', DIRECTORY_SEPARATOR, $path);
-                    $this->assertSafeLiveFile($root, $target, $path);
-                    $size = filesize($target);
-                    $hash = hash_file('sha256', $target);
-                    if (! is_int($size) || ! is_string($hash)
-                        || $size !== (int) ($change['current_size'] ?? -1)
-                        || ! hash_equals((string) ($change['current_sha256'] ?? ''), $hash)) {
-                        throw new RuntimeException("The live file changed after preflight; create a new plan [{$path}].");
-                    }
-
-                    $mode = fileperms($target);
-                    $mtime = filemtime($target);
-                    if (! is_int($mode) || ! is_int($mtime)) {
-                        throw new RuntimeException("Unable to read live file metadata [{$path}].");
-                    }
-                    $files[] = [
-                        'path' => $path,
-                        'size' => $size,
-                        'sha256' => $hash,
-                        'mode' => $mode & 0777,
-                        'mtime' => $mtime,
-                        'action' => $action,
-                    ];
                 }
 
                 $backupManifest = [
@@ -140,13 +112,8 @@ class ReleaseBackupService
 
                 $this->verifyArchive($absoluteArchive, $backupManifest, $manifestJson);
 
-                foreach ($files as $file) {
-                    $target = $root.DIRECTORY_SEPARATOR.str_replace('/', DIRECTORY_SEPARATOR, $file['path']);
-                    $this->assertSafeLiveFile($root, $target, $file['path']);
-                    $currentHash = hash_file('sha256', $target);
-                    if (! is_string($currentHash) || ! hash_equals($file['sha256'], $currentHash)) {
-                        throw new RuntimeException("A live file changed while the backup was being created [{$file['path']}].");
-                    }
+                foreach ($plan->preview['changes'] as $change) {
+                    $this->assertOperationState($root, $change);
                 }
 
                 $archiveHash = hash_file('sha256', $absoluteArchive);
@@ -231,6 +198,90 @@ class ReleaseBackupService
             $zip->close();
         }
     }
+
+
+    /**
+     * Re-check every operation, not just files copied into the archive. New,
+     * unchanged and already-missing paths must still match the approved plan.
+     */
+    private function assertOperationState(string $root, array $change): ?array
+    {
+        $path = $change['path'];
+        $action = $change['action'];
+        $target = $root.DIRECTORY_SEPARATOR.str_replace('/', DIRECTORY_SEPARATOR, $path);
+        $this->assertSafeLiveParents($root, $relative = $path, $target, $action === 'add');
+
+        if (is_link($target)) {
+            throw new RuntimeException("A live release target became a symbolic link [{$path}].");
+        }
+
+        if ($action === 'add' || $action === 'delete_missing') {
+            if (file_exists($target)) {
+                throw new RuntimeException("The live path changed after preflight; create a new plan [{$path}].");
+            }
+            return null;
+        }
+
+        if (! in_array($action, ['replace', 'delete', 'unchanged'], true)) {
+            throw new RuntimeException("Unsupported release operation [{$action}].");
+        }
+        $this->assertSafeLiveFile($root, $target, $path);
+        $size = filesize($target);
+        $hash = hash_file('sha256', $target);
+        if (! is_int($size) || ! is_string($hash)
+            || $size !== (int) ($change['current_size'] ?? -1)
+            || ! hash_equals((string) ($change['current_sha256'] ?? ''), $hash)) {
+            throw new RuntimeException("The live file changed after preflight; create a new plan [{$path}].");
+        }
+
+        if ($action === 'unchanged') {
+            return null;
+        }
+
+        $mode = fileperms($target);
+        $mtime = filemtime($target);
+        if (! is_int($mode) || ! is_int($mtime)) {
+            throw new RuntimeException("Unable to read live file metadata [{$path}].");
+        }
+
+        return [
+            'path' => $path,
+            'size' => $size,
+            'sha256' => $hash,
+            'mode' => $mode & 0777,
+            'mtime' => $mtime,
+            'action' => $action,
+        ];
+    }
+
+    private function assertSafeLiveParents(string $root, string $relative, string $target, bool $allowMissing): void
+    {
+        $segments = explode('/', $relative);
+        array_pop($segments);
+        $parent = $root;
+        $missing = false;
+        foreach ($segments as $segment) {
+            $parent .= DIRECTORY_SEPARATOR.$segment;
+            if (is_link($parent)) {
+                throw new RuntimeException("A live target parent is a symbolic link [{$relative}].");
+            }
+            if (! file_exists($parent)) {
+                if ($allowMissing) {
+                    $missing = true;
+                    continue;
+                }
+                throw new RuntimeException("A live target parent is missing [{$relative}].");
+            }
+            if ($missing || ! is_dir($parent)) {
+                throw new RuntimeException("A live target parent is not a directory [{$relative}].");
+            }
+            $resolved = realpath($parent);
+            if ($resolved === false || ! str_starts_with($resolved.DIRECTORY_SEPARATOR, $root.DIRECTORY_SEPARATOR)) {
+                throw new RuntimeException("A live target parent escapes the application root [{$relative}].");
+            }
+        }
+    }
+
 
     private function assertSafeLiveFile(string $root, string $target, string $relative): void
     {

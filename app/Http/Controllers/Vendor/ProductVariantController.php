@@ -46,8 +46,22 @@ class ProductVariantController extends Controller
                 'is_active' => true,
             ]);
             $before = (int) $locked->stock_quantity;
-            $after = $before + (int) $variant->stock_quantity;
+            $hadVariants = $locked->variants()->whereKeyNot($variant->id)->exists();
+            $after = $hadVariants ? $before + (int) $variant->stock_quantity : (int) $variant->stock_quantity;
             $locked->forceFill(['stock_quantity' => $after])->save();
+            if (! $hadVariants && $before > 0) {
+                InventoryMovement::query()->create([
+                    'product_id' => $locked->id,
+                    'movement_type' => 'variant_stock_conversion',
+                    'quantity_change' => -$before,
+                    'quantity_before' => $before,
+                    'quantity_after' => 0,
+                    'reference_type' => 'product_variant_setup',
+                    'reference_id' => $variant->id,
+                    'actor_user_id' => $request->user()->id,
+                    'note' => 'Existing product-level stock moved into variant-managed inventory; opening stock is now controlled by variants.',
+                ]);
+            }
             if ($variant->stock_quantity > 0) {
                 InventoryMovement::query()->create([
                     'product_id' => $locked->id,

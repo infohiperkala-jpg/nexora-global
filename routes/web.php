@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Http\Controllers\Admin\AccountingController;
 use App\Http\Controllers\Admin\CustomerController;
+use App\Http\Controllers\Admin\CreditController as AdminCreditController;
 use App\Http\Controllers\Admin\OrderController as AdminOrderController;
 use App\Http\Controllers\Admin\SupportTicketController as AdminSupportTicketController;
 use App\Http\Controllers\Admin\DocumentArchiveController;
@@ -25,6 +26,7 @@ use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\CustomerDocumentController;
+use App\Http\Controllers\CreditController;
 use App\Http\Controllers\SupportTicketController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\PaymentWebhookController;
@@ -58,6 +60,10 @@ Route::middleware('guest')->group(function (): void {
 Route::middleware('auth')->group(function (): void {
     Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])->name('logout');
     Route::get('/account/documents', [CustomerDocumentController::class, 'index'])->name('account.documents.index');
+    Route::get('/account/credit', [CreditController::class, 'index'])->name('account.credit.index');
+    Route::post('/account/credit/applications', [CreditController::class, 'apply'])->middleware('throttle:3,60')->name('account.credit.applications.store');
+    Route::get('/account/credit/contracts/{contract}', [CreditController::class, 'show'])->whereNumber('contract')->name('account.credit.contracts.show');
+    Route::post('/account/credit/contracts/{contract}/installments/{installment}/payments', [CreditController::class, 'recordPayment'])->whereNumber('contract')->whereNumber('installment')->middleware('throttle:5,1')->name('account.credit.payments.store');
     Route::get('/account/tickets', [SupportTicketController::class, 'index'])->name('account.tickets.index');
     Route::post('/account/tickets', [SupportTicketController::class, 'store'])->middleware('throttle:5,1')->name('account.tickets.store');
     Route::get('/account/tickets/{ticket}', [SupportTicketController::class, 'show'])->whereNumber('ticket')->name('account.tickets.show');
@@ -102,6 +108,15 @@ Route::prefix('vendor')->name('vendor.')->middleware(['auth', 'role:vendor'])->g
 Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:super-admin'])->group(function (): void {
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
     Route::get('/finance', [AdminFinanceController::class, 'index'])->name('finance.index');
+    Route::get('/credit', [AdminCreditController::class, 'index'])->name('credit.index');
+    Route::post('/credit/products', [AdminCreditController::class, 'storeProduct'])->name('credit.products.store');
+    Route::get('/credit/applications/{application}', [AdminCreditController::class, 'showApplication'])->whereNumber('application')->name('credit.applications.show');
+    Route::post('/credit/applications/{application}/approve', [AdminCreditController::class, 'approve'])->whereNumber('application')->name('credit.applications.approve');
+    Route::post('/credit/applications/{application}/reject', [AdminCreditController::class, 'reject'])->whereNumber('application')->name('credit.applications.reject');
+    Route::get('/credit/contracts/{contract}', [AdminCreditController::class, 'showContract'])->whereNumber('contract')->name('credit.contracts.show');
+    Route::post('/credit/contracts/{contract}/disbursements', [AdminCreditController::class, 'recordDisbursement'])->whereNumber('contract')->name('credit.disbursements.store');
+    Route::post('/credit/transactions/{transaction}/verify', [AdminCreditController::class, 'verifyTransaction'])->whereNumber('transaction')->middleware('throttle:10,1')->name('credit.transactions.verify');
+    Route::post('/credit/transactions/{transaction}/reject', [AdminCreditController::class, 'rejectTransaction'])->whereNumber('transaction')->name('credit.transactions.reject');
     Route::get('/tickets', [AdminSupportTicketController::class, 'index'])->name('tickets.index');
     Route::get('/tickets/{ticket}', [AdminSupportTicketController::class, 'show'])->whereNumber('ticket')->name('tickets.show');
     Route::post('/tickets/{ticket}/reply', [AdminSupportTicketController::class, 'reply'])->name('tickets.reply');

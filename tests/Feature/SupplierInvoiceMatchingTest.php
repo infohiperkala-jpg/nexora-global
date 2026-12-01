@@ -249,4 +249,35 @@ class SupplierInvoiceMatchingTest extends TestCase
     }
 
 
+
+    public function test_admin_can_attach_private_remittance_evidence_to_a_posted_supplier_payment(): void
+    {
+        Storage::fake('local');
+        $fixture = $this->fixture(4);
+        $invoice = $this->invoice($fixture, 'SUP-INV-REMIT-001', 4);
+        $matching = app(SupplierInvoiceMatchingService::class);
+        $matching->post($matching->match($invoice, $fixture['user']->id), $fixture['user']->id, app(JournalPostingService::class));
+        $payment = app(SupplierInvoicePaymentService::class)->recordAndPost([
+            'supplier_invoice_id' => $invoice->id, 'bank_account_id' => $fixture['bank']->id,
+            'payment_reference' => 'BANK-REMIT-001', 'payment_method' => 'bank_transfer',
+            'currency_code' => 'EUR', 'amount' => '10.000000000',
+            'exchange_rate_to_base' => '1.100000000000', 'payment_date' => '2026-12-01',
+        ], $fixture['user']->id, app(JournalPostingService::class));
+
+        $adminRole = Role::query()->firstOrCreate(['slug' => 'super-admin'], ['name' => 'Super Admin']);
+        $fixture['user']->roles()->attach($adminRole->id);
+        $this->actingAs($fixture['user'])->post(route('admin.supplier-payments.remittance.store', $payment), [
+            'file' => UploadedFile::fake()->create('bank-remittance.pdf', 120, 'application/pdf'),
+            'description' => 'Bank transfer confirmation',
+        ])->assertRedirect();
+
+        $document = $payment->documents()->firstOrFail();
+        $this->assertSame('supplier_invoice_payment', $document->documentable_type);
+        $this->assertSame('supplier_remittance', $document->category);
+        $this->assertSame('private', $document->visibility);
+        $this->assertSame($fixture['user']->id, (int) $document->uploaded_by);
+        Storage::disk('local')->assertExists($document->storage_path);
+    }
+
+
 }

@@ -62,6 +62,11 @@ class Product extends Model
         return $this->hasMany(ProductTranslation::class);
     }
 
+    public function inventoryMovements(): HasMany
+    {
+        return $this->hasMany(InventoryMovement::class)->latest();
+    }
+
     public function getLocalizedNameAttribute(): string
     {
         return $this->translations->firstWhere('locale', app()->getLocale())?->name ?? $this->name;

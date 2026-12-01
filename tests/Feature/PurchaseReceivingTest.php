@@ -61,6 +61,11 @@ class PurchaseReceivingTest extends TestCase
         $this->assertSame(4,(int)$warehouse->stocks()->value('quantity'));
         $this->assertSame('2.750000000', (string) $warehouse->stocks()->value('average_unit_cost'));
         $this->assertDatabaseHas('inventory_valuation_layers', ['purchase_receipt_id'=>$receipt->id,'quantity'=>4,'currency_code'=>'EUR','base_currency_code'=>'USD','base_total_cost'=>'11.000000000']);
+        $journal=\\App\\Models\\AccountingJournal::query()->where('source_type','purchase_receipt')->where('source_id',$receipt->id)->with('lines')->firstOrFail();
+        $this->assertSame('posted',$journal->status);
+        $this->assertSame('10.000000000',(string)$journal->lines->where('debit','>','0')->first()->debit);
+        $this->assertSame('11.000000000',(string)$journal->lines->where('base_debit','>','0')->first()->base_debit);
+        $this->assertSame(2,$journal->lines->count());
         $this->assertSame('2.750000000', (string) $warehouse->stocks()->value('average_unit_cost'));
         $this->assertDatabaseHas('inventory_valuation_layers', ['purchase_receipt_id'=>$receipt->id,'quantity'=>4,'currency_code'=>'EUR','base_currency_code'=>'USD','base_total_cost'=>'11.000000000']);
         $this->assertSame(4,(int)$line->fresh()->received_quantity);

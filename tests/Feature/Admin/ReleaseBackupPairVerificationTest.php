@@ -176,6 +176,36 @@ class ReleaseBackupPairVerificationTest extends TestCase
         } catch (RuntimeException $exception) {
             self::assertStringContainsString('GZIP', $exception->getMessage());
         }
+
+        // Recreate a valid database archive, then inject an unlisted ZIP entry.
+        Storage::disk('local')->put('release-database-backups/'.$dbUuid.'.sql.gz', $gzip);
+        $databaseBackup->update([
+            'archive_sha256' => $dbHash,
+            'archive_bytes' => strlen($gzip),
+            'manifest' => $dbManifest,
+        ]);
+        $zip = new ZipArchive();
+        self::assertTrue($zip->open($zipPath) === true);
+        self::assertTrue($zip->addFromString('unexpected.txt', 'not in the signed inventory'));
+        self::assertTrue($zip->close());
+        $tamperedFileHash = hash_file('sha256', $zipPath);
+        $tamperedFileSize = filesize($zipPath);
+        self::assertIsString($tamperedFileHash);
+        self::assertIsInt($tamperedFileSize);
+        $fileBackup->update([
+            'archive_sha256' => $tamperedFileHash,
+            'archive_bytes' => $tamperedFileSize,
+        ]);
+        $databaseBackup->update([
+            'manifest' => array_merge($dbManifest, ['file_backup_sha256' => $tamperedFileHash]),
+        ]);
+
+        try {
+            $service->verify($this->plan->plan_uuid, $this->owner);
+            self::fail('An unlisted ZIP entry must never be accepted.');
+        } catch (RuntimeException $exception) {
+            self::assertStringContainsString('unexpected', strtolower($exception->getMessage()));
+        }
     }
 
     public function test_verification_fails_closed_when_one_backup_is_missing(): void

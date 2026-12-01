@@ -68,7 +68,7 @@ class ReleaseChangePreviewService
         $applicationRoot = rtrim($applicationRoot, DIRECTORY_SEPARATOR);
 
         $items = [];
-        $counts = ['add' => 0, 'replace' => 0, 'unchanged' => 0];
+        $counts = ['add' => 0, 'replace' => 0, 'unchanged' => 0, 'delete' => 0, 'delete_missing' => 0];
         $totalBytes = 0;
 
         foreach ($manifest['files'] as $file) {
@@ -119,13 +119,50 @@ class ReleaseChangePreviewService
             ];
         }
 
+        $deletionItems = [];
+        foreach (($manifest['deletions'] ?? []) as $relative) {
+            $target = $applicationRoot.DIRECTORY_SEPARATOR.str_replace('/', DIRECTORY_SEPARATOR, $relative);
+            $this->assertSafeTargetParents($applicationRoot, $target, $relative);
+            if (is_link($target)) {
+                throw new RuntimeException("Live deletion target is a symbolic link; preview stopped [{$relative}].");
+            }
+            if (! file_exists($target)) {
+                $action = 'delete_missing';
+                $currentSize = null;
+                $currentHash = null;
+            } else {
+                if (! is_file($target) || ! is_readable($target)) {
+                    throw new RuntimeException("Live deletion target is not a readable regular file [{$relative}].");
+                }
+                $currentSize = filesize($target);
+                $currentHash = hash_file('sha256', $target);
+                if (! is_string($currentHash)) {
+                    throw new RuntimeException("Unable to hash live deletion target [{$relative}].");
+                }
+                $action = 'delete';
+            }
+            $counts[$action]++;
+            $deletionItems[] = [
+                'path' => $relative,
+                'action' => $action,
+                'release_size' => null,
+                'release_sha256' => null,
+                'current_size' => $currentSize,
+                'current_sha256' => $currentHash,
+            ];
+            $items[] = end($deletionItems);
+        }
+
         return [
             'upload_id' => $upload->upload_uuid,
             'release_id' => $manifest['release_id'],
             'version' => $manifest['version'],
             'generated_at' => now()->toIso8601String(),
             'summary' => [
-                'files' => count($items),
+                'files' => count($manifest['files']),
+                'delete' => $counts['delete'],
+                'delete_missing' => $counts['delete_missing'],
+                'operations' => count($items),
                 'add' => $counts['add'],
                 'replace' => $counts['replace'],
                 'unchanged' => $counts['unchanged'],
@@ -138,7 +175,7 @@ class ReleaseChangePreviewService
                 'total' => count($items),
                 'last_page' => max(1, (int) ceil(count($items) / $perPage)),
             ],
-            'deletions' => [],
+            'deletions' => $deletionItems,
             'read_only' => true,
             'applied' => false,
         ];

@@ -216,12 +216,14 @@ final class BankStatementImportService
         }
         if (! preg_match('/^-?\d+(?:\.\d{1,9})?$/', $value)) return null;
         if ($negative) $value = str_starts_with($value, '-') ? substr($value, 1) : '-'.$value;
-        if (DecimalAmount::compare($value, '0') === 0) return null;
+        if (DecimalAmount::compare(ltrim($value, '-'), '0') === 0) return null;
         return $value;
     }
 
     private function normalizeAmount(string $amount): string
     {
-        return DecimalAmount::compare($amount, '0') === 0 ? '0' : $amount;
+        $negative = str_starts_with($amount, '-');
+        $normalized = DecimalAmount::normalize($negative ? substr($amount, 1) : $amount);
+        return $negative ? '-'.$normalized : $normalized;
     }
 }

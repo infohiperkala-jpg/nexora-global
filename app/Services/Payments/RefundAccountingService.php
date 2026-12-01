@@ -9,6 +9,7 @@ use App\Models\LedgerEntry;
 use App\Models\LedgerTransaction;
 use App\Models\OrderItem;
 use App\Models\OrderReturnRequest;
+use App\Models\PaymentAttempt;
 use App\Models\RefundAttempt;
 use App\Models\VendorFulfillment;
 use App\Models\VendorProfile;
@@ -40,6 +41,11 @@ class RefundAccountingService
             }
             if ((int) $return->order_item_id !== (int) $item->id) {
                 throw new RuntimeException('Return item changed while refund accounting was starting.');
+            }
+            $payment = PaymentAttempt::query()->whereKey($locked->payment_attempt_id)->lockForUpdate()->firstOrFail();
+            if ($payment->status !== 'succeeded' || (int) $payment->order_id !== (int) $return->order_id ||
+                $payment->currency_code !== $locked->currency_code) {
+                throw new RuntimeException('Refund is not linked to the original verified payment.');
             }
             $storeId = $item->store_id;
             if (! $storeId) {
@@ -142,6 +148,9 @@ class RefundAccountingService
             $payableAvailableMinor = $this->toMinor($payableBalance);
             $payableRecoveryMinor = min($vendorMinor, $payableAvailableMinor);
             $receivableMinor = $vendorMinor - $payableRecoveryMinor;
+            if ($payableRecoveryMinor + $receivableMinor + $commissionMinor !== $refundMinor) {
+                throw new RuntimeException('Refund reversal journal does not balance.');
+            }
 
             $sourceType = RefundAttempt::class;
             if (LedgerTransaction::query()->where('source_type', $sourceType)->where('source_id', $locked->id)->exists()) {

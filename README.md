@@ -193,3 +193,6 @@ See [Support tickets](docs/SUPPORT_TICKETS.md) for the ticket workflow and its c
 - Customers submit credit applications and evidence; approval creates a contract and exact installment schedule but does not disburse funds.
 - Actual disbursements and installment receipts remain pending until manually verified against bank evidence; verification posts balanced native accounting journals.
 - See [docs/CREDIT_AND_INSTALLMENTS.md](docs/CREDIT_AND_INSTALLMENTS.md) for calculation method, accounting entries and limitations.
+
+
+See [supplier statement reconciliation](docs/SUPPLIER_STATEMENT_RECONCILIATION.md). [CSV import format](docs/SUPPLIER_STATEMENT_CSV_IMPORT.md).

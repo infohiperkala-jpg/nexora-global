@@ -11,6 +11,7 @@ use App\Models\OrderItem;
 use App\Models\PlatformCurrency;
 use App\Models\Product;
 use App\Models\ProductPrice;
+use App\Services\OrderWorkflowAdapter;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -195,7 +196,8 @@ class CartController extends Controller
                 'actor_user_id' => $request->user()->id,
                 'note' => 'Order placed; payment provider is not connected by this phase.',
             ]);
-            DB::afterCommit(fn () => app(OrderWorkflowAdapter::class)->sync($order->id, $request->user()->id, 'Order placed.'));\n            $lockedCart->items()->delete();
+            DB::afterCommit(fn () => app(OrderWorkflowAdapter::class)->sync($order->id, $request->user()->id, 'Order placed.'));
+            $lockedCart->items()->delete();
 
             return $order;
         }, 3);
@@ -240,6 +242,7 @@ class CartController extends Controller
                 'actor_user_id' => $request->user()->id,
                 'note' => 'Cancelled by buyer; reserved stock released.',
             ]);
+            DB::afterCommit(fn () => app(OrderWorkflowAdapter::class)->sync($locked->id, $request->user()->id, 'Cancelled by buyer; reserved stock released.'));
         }, 3);
 
         return redirect()->route('orders.show', $order)->with('status', 'Order cancelled and reserved stock released.');

@@ -41,11 +41,10 @@ class VendorFulfillmentTest extends TestCase
         $this->assertSame('delivered', $fulfillment->fresh()->status);
         $this->assertSame('112.500000000', app(VendorFinanceService::class)->balance($vendor, 'USD'));
         $this->assertDatabaseCount('ledger_transactions', 1);
-        $entries = LedgerTransaction::query()->firstOrFail()->entries()->get();
-        $this->assertSame('125.000000000', $entries->where('debit', '>', 0)->first()->debit);
-        $this->assertSame('112.500000000', $entries->where('ledger_account_id', function ($query) {
-            $query->select('id')->from('ledger_accounts')->where('code', 'VENDOR_PAYABLE')->limit(1);
-        })->first()?->credit ?? $entries->firstWhere('credit', '112.500000000')?->credit);
+        $entries = LedgerTransaction::query()->firstOrFail()->entries()->with('account')->get();
+        $this->assertSame('125.000000000', $entries->firstWhere('account.code', 'CUSTOMER_ORDER_LIABILITY')?->debit);
+        $this->assertSame('112.500000000', $entries->firstWhere('account.code', 'VENDOR_PAYABLE')?->credit);
+        $this->assertSame('12.500000000', $entries->firstWhere('account.code', 'PLATFORM_COMMISSION_REVENUE')?->credit);
     }
 
     public function test_fulfillment_cannot_open_for_unpaid_order(): void

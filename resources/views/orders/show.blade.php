@@ -35,7 +35,7 @@
         @if($item->store_id && $order->fulfillments->where('store_id', $item->store_id)->where('status', 'delivered')->isNotEmpty())
             <section style="background:#fff;border:1px solid #e1e7ef;border-radius:10px;padding:14px;margin:12px 0">
                 <strong>Request return: {{ $item->product_name }}</strong>
-                <form method="post" action="{{ route('orders.returns.store', $order) }}" style="display:grid;gap:8px;max-width:520px;margin-top:10px">
+                <form method="post" enctype="multipart/form-data" action="{{ route('orders.returns.store', $order) }}" style="display:grid;gap:8px;max-width:520px;margin-top:10px">
                     @csrf
                     <input type="hidden" name="order_item_id" value="{{ $item->id }}">
                     <label>Quantity (purchased: {{ $item->quantity }})</label>
@@ -43,6 +43,7 @@
                     <label>Reason</label>
                     <select name="reason_code" required><option value="damaged">Damaged</option><option value="not_as_described">Not as described</option><option value="wrong_item">Wrong item</option><option value="missing_parts">Missing parts</option><option value="other">Other</option></select>
                     <textarea name="buyer_note" maxlength="500" placeholder="Optional details"></textarea>
+                    <label>Photos / invoice / supporting evidence</label><input type="file" name="file" accept=".pdf,.jpg,.jpeg,.png,.webp,.doc,.docx,.xls,.xlsx,.csv,.txt">
                     <button type="submit" style="padding:10px 16px;border:0;border-radius:8px;background:#2459a6;color:#fff">Submit return request</button>
                 </form>
             </section>

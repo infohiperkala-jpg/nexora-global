@@ -16,10 +16,9 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use PDO;
 use ZipArchive;
+use FilesystemIterator;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
-use FilesystemIterator;
-use ZipArchive;
 use Tests\TestCase as BaseTestCase;
 
 class ReleaseDatabaseBackupMySqlTest extends BaseTestCase

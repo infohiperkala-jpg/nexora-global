@@ -11,7 +11,7 @@ class ReleaseUpdatePlan extends Model
 {
     protected $fillable = [
         'plan_uuid', 'release_upload_id', 'created_by', 'status', 'release_id',
-        'release_version', 'manifest_sha256', 'preview_sha256', 'summary',
+        'release_version', 'manifest_sha256', 'preview_sha256', 'summary', 'preview',
         'expires_at', 'validated_at', 'stale_at',
     ];
 
@@ -19,6 +19,7 @@ class ReleaseUpdatePlan extends Model
     {
         return [
             'summary' => 'array',
+            'preview' => 'array',
             'expires_at' => 'datetime',
             'validated_at' => 'datetime',
             'stale_at' => 'datetime',

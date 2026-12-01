@@ -1,10 +1,10 @@
 # NEXORA GLOBAL — Project checkpoint
 
-Last verified implementation checkpoint: **Phase 038 — weighted-average inventory valuation**.
+Last verified implementation checkpoint: **Phase 040 — sales invoice and proforma foundation**.
 
 Repository: https://github.com/infohiperkala-jpg/nexora-global  
 Branch: `main`  
-Last CI run recorded for this checkpoint: `46629461908` (reported successful; see GitHub Actions for the authoritative current status).
+Latest verified CI run: `46665441678` — success (94 tests, 414 assertions; PHP lint, SQLite migrations, MySQL 8 migrations and phpMyAdmin SQL installer).
 
 ## Implemented through this checkpoint
 
@@ -14,11 +14,11 @@ Last CI run recorded for this checkpoint: `46629461908` (reported successful; se
 - Native double-entry accounting foundations: chart of accounts, fiscal years/monthly periods, immutable posted journals, reporting and guarded period/year closing.
 - Bank reconciliation and inventory/procurement foundations.
 - Product variants, multi-warehouse inventory, warehouse transfers, order reservations/consumption, cycle counts, purchase orders and partial goods receipts.
-- Phase 038 adds foreign-currency purchase-cost snapshots, warehouse weighted-average valuation and immutable inventory valuation layers.
+- Phase 038 adds foreign-currency purchase-cost snapshots, warehouse weighted-average valuation and immutable inventory valuation layers.\n- Phase 039 posts goods receipts into native accounting using per-store inventory/GRNI account mappings and idempotent journal source references.\n- Phase 040 adds per-store proforma, official and informal sales invoices, order-line snapshots, sequential numbering, official-issuance readiness checks, immutable issued documents and reasoned/audited voids. The phpMyAdmin installer includes the new tables.
 
 ## Next development item
 
-Continue with automatic accounting entries for purchase receipts, including explicit inventory-asset / GRNI account mapping, open-period validation, idempotency and tests. Do not claim receipt-to-ledger automation is implemented until verified.
+Continue with supplier invoice matching against purchase orders, goods receipts and GRNI balances, then country-specific tax calculation and sales receivables journals. Do not claim country tax compliance or certified e-invoicing; those integrations are not implemented.
 
 ## Required delivery work — cPanel installer and updater
 

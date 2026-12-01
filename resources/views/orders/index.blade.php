@@ -2,7 +2,7 @@
 @section('title', 'My orders — NEXORA GLOBAL')
 @section('content')
 <div class="container" style="padding-top:32px;max-width:980px">
-    <h1>My orders</h1><p><a href="{{ route('account.documents.index') }}">My digital documents</a></p>
+    <h1>My orders</h1><p><a href="{{ route('account.documents.index') }}">My digital documents</a> · <a href="{{ route('account.tickets.index') }}">Support center</a></p>
     @if($orders->isEmpty())<p>No orders yet.</p>@else
     <div style="display:grid;gap:12px">
         @foreach($orders as $order)

@@ -7,10 +7,12 @@ namespace App\Http\Controllers\Vendor;
 use App\Http\Controllers\Controller;
 use App\Models\PlatformCurrency;
 use App\Models\VendorWithdrawalRequest;
+use App\Models\Document;
 use App\Services\VendorFinanceService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
 class FinanceController extends Controller
@@ -29,11 +31,15 @@ class FinanceController extends Controller
             ];
         }
 
+        $requests = VendorWithdrawalRequest::query()->where('vendor_profile_id', $vendor->id)->latest()->paginate(15);
+        $withdrawalDocuments = Document::query()->where('documentable_type', 'vendor_withdrawal')->whereIn('documentable_id', $requests->getCollection()->pluck('id'))->where('visibility', 'customer_shared')->latest()->get()->groupBy('documentable_id');
+
         return view('vendor.finance.index', [
             'vendor' => $vendor,
             'currencies' => $currencies,
             'balances' => $balances,
-            'requests' => VendorWithdrawalRequest::query()->where('vendor_profile_id', $vendor->id)->latest()->paginate(15),
+            'requests' => $requests,
+            'withdrawalDocuments' => $withdrawalDocuments,
         ]);
     }
 

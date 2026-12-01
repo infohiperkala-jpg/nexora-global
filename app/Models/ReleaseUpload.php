@@ -13,7 +13,7 @@ class ReleaseUpload extends Model
     protected $fillable = [
         'upload_uuid', 'uploaded_by', 'status', 'original_name', 'total_bytes',
         'chunk_bytes', 'chunk_count', 'received_chunks', 'received_bytes',
-        'expected_sha256', 'archive_path', 'verified_manifest', 'expires_at', 'verified_at',
+        'expected_sha256', 'archive_path', 'extraction_path', 'verified_manifest', 'expires_at', 'verified_at', 'extracted_at',
     ];
 
     protected function casts(): array
@@ -27,6 +27,7 @@ class ReleaseUpload extends Model
             'verified_manifest' => 'array',
             'expires_at' => 'datetime',
             'verified_at' => 'datetime',
+            'extracted_at' => 'datetime',
         ];
     }
 

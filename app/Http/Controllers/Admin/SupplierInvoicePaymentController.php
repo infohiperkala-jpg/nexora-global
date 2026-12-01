@@ -21,7 +21,7 @@ class SupplierInvoicePaymentController extends Controller
     public function index(): View
     {
         $invoices = SupplierInvoice::query()->where('status', 'posted')
-            ->with(['supplier','payments.bankAccount','payments.journal'])
+            ->with(['supplier','payments.bankAccount','payments.journal','payments.documents'])
             ->latest('id')->limit(300)->get();
         $banks = AccountingBankAccount::query()->where('is_active', true)->with('accountingAccount')->orderBy('bank_name')->get();
         return view('admin.supplier-payments.index', compact('invoices', 'banks'));

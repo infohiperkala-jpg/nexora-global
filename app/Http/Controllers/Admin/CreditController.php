@@ -63,6 +63,12 @@ class CreditController extends Controller
         return back()->with('status','Credit product created.');
     }
 
+    public function toggleProduct(CreditProduct $product): RedirectResponse
+    {
+        $product->forceFill(['is_active' => ! $product->is_active])->save();
+        return back()->with('status', 'Credit product status updated.');
+    }
+
     public function showApplication(CreditApplication $application): View
     {
         $application->load('user','product','reviewer','contract.installments');

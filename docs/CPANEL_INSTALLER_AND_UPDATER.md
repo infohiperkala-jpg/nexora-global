@@ -136,3 +136,12 @@ After a verified package has been extracted into private staging, a Super Admin 
 Each manifest file is classified as **add**, **replace** or **unchanged** by comparing the live target's existence, byte size and SHA-256. The preview includes current and release hashes, summary counts, a timestamp and pagination. An optional `deletions` array in the same signed manifest may explicitly list relative file paths to remove in a future activation. Every deletion path is checked for traversal, protected locations, duplicates, case collisions and file/directory conflicts. Only those explicitly signed paths appear as `delete` or `delete_missing`; no deletion is performed. If the field is absent, the release requests no deletions.
 
 The preview is deliberately not a deployment plan that can be applied later: it is a point-in-time comparison and does not lock or reserve live files. It writes no files and changes no database rows. It does not create backups, replace files, run migrations, enter maintenance mode, activate a release or provide rollback. Any future live updater must revalidate all targets immediately before mutation and implement backup/restore and staged activation as separate reviewed capabilities.
+
+
+## Phase 053 — explicit signed deletions (CI verified)
+
+Release manifest schema version 1 now supports an optional `deletions` array of relative file paths. It is included in the RSA-SHA256 signed canonical manifest, so changing a deletion list invalidates the signature. An absent field means an empty deletion list. The verifier rejects traversal, protected locations, duplicate and case-colliding paths, `manifest.json`, nested file/deletion conflicts, overlong paths and inventories exceeding configured archive-entry limits.
+
+The read-only preview reports existing deletion targets as `delete` and already-absent targets as `delete_missing`. These are informational operations only: the preview never removes files, and omitted release files never imply deletion. PHP 8.3/MySQL 8/phpMyAdmin CI passed (142 tests / 719 assertions, run `46717428258`). The PHP 8.4 cPanel package passed the same test suite (run `46717428603`, artifact `15525891007`, 7,528,053 bytes, artifact SHA-256 `1f3928a7349abf9f15d4fbe9f410c0d7f01e875b19`, expires 2026-12-15).
+
+Live deletion, file replacement, database backup, migration execution, activation and rollback remain disabled.

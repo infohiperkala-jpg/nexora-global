@@ -165,7 +165,7 @@ class CartController extends Controller
                     $product->published_at->isFuture() || $product->store?->status !== 'active') {
                     throw ValidationException::withMessages(['cart' => 'A cart item is no longer available. Review your cart.']);
                 }
-                if ($product->variants()->where('is_active', true)->exists() && ! $variant) {
+                if ($product->variants()->exists() && ! $variant) {
                     throw ValidationException::withMessages(['cart' => 'Select a valid active variant for '.$product->name.'.']);
                 }
                 $minimum = (float) $price->minimum_order_quantity;

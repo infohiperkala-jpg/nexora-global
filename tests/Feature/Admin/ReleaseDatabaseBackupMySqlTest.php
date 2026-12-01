@@ -13,7 +13,7 @@ use App\Services\Releases\ReleaseDatabaseBackupService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
-use PDO;
+use PDO;\nuse ZipArchive;
 use Tests\TestCase as BaseTestCase;
 
 class ReleaseDatabaseBackupMySqlTest extends BaseTestCase
@@ -22,7 +22,7 @@ class ReleaseDatabaseBackupMySqlTest extends BaseTestCase
     private ?string $uploadUuid = null;
     private ?string $planUuid = null;
     private ?string $fileBackupPath = null;
-    private ?string $databaseBackupPath = null;
+    private ?string $databaseBackupPath = null;\n    private ?string $restoreDirectory = null;
 
     protected function setUp(): void
     {
@@ -89,20 +89,46 @@ class ReleaseDatabaseBackupMySqlTest extends BaseTestCase
             'expires_at' => now()->addMinutes(30),
         ]);
 
+        // Build a real, manifest-bound file backup fixture. The test restores
+        // it only into a disposable temporary directory after pair verification.
         $fileBackupUuid = (string) Str::uuid();
         $this->fileBackupPath = 'release-backups/'.$fileBackupUuid.'.zip';
-        $fileBytes = 'verified-file-backup-fixture';
-        Storage::disk('local')->put($this->fileBackupPath, $fileBytes);
+        Storage::disk('local')->makeDirectory('release-backups');
+        $fileBytes = "<?php return 'isolated restore rehearsal';";
+        $fileManifest = [
+            'schema_version' => 1,
+            'product' => 'NEXORA GLOBAL FILE BACKUP',
+            'backup_id' => $fileBackupUuid,
+            'plan_id' => $plan->plan_uuid,
+            'release_id' => $plan->release_id,
+            'release_version' => $plan->release_version,
+            'created_at' => now()->toIso8601String(),
+            'files' => [[
+                'path' => 'app/restore-fixture.php',
+                'size' => strlen($fileBytes),
+                'sha256' => hash('sha256', $fileBytes),
+            ]],
+        ];
+        $zipPath = Storage::disk('local')->path($this->fileBackupPath);
+        $zip = new ZipArchive();
+        self::assertTrue($zip->open($zipPath, ZipArchive::CREATE | ZipArchive::OVERWRITE) === true);
+        self::assertTrue($zip->addFromString('files/app/restore-fixture.php', $fileBytes));
+        self::assertTrue($zip->addFromString('backup-manifest.json', $this->canonicalJson($fileManifest)));
+        self::assertTrue($zip->close());
+        $fileArchiveHash = hash_file('sha256', $zipPath);
+        $fileArchiveBytes = filesize($zipPath);
+        self::assertIsString($fileArchiveHash);
+        self::assertIsInt($fileArchiveBytes);
         ReleaseBackup::query()->create([
             'backup_uuid' => $fileBackupUuid,
             'release_update_plan_id' => $plan->id,
             'created_by' => $this->user->id,
             'status' => 'verified',
             'storage_path' => $this->fileBackupPath,
-            'archive_sha256' => hash('sha256', $fileBytes),
-            'archive_bytes' => strlen($fileBytes),
-            'file_count' => 0,
-            'manifest' => ['files' => []],
+            'archive_sha256' => $fileArchiveHash,
+            'archive_bytes' => $fileArchiveBytes,
+            'file_count' => 1,
+            'manifest' => $fileManifest,
             'verified_at' => now(),
         ]);
 
@@ -114,6 +140,27 @@ class ReleaseDatabaseBackupMySqlTest extends BaseTestCase
         self::assertGreaterThan(0, $backup->row_count);
         self::assertSame('fully_backed_up', $plan->fresh()->status);
         Storage::disk('local')->assertExists($backup->storage_path);
+
+        // Verify that the exact file and database archives form one immutable pair.
+        $pair = app(ReleaseBackupPairVerificationService::class)->verify($plan->plan_uuid, $this->user);
+        self::assertSame($fileBackupUuid, ReleaseBackup::query()->findOrFail($pair->file_backup_id)->backup_uuid);
+        self::assertSame($backup->backup_uuid, ReleaseDatabaseBackup::query()->findOrFail($pair->database_backup_id)->backup_uuid);
+        self::assertSame($fileArchiveHash, $pair->file_archive_sha256);
+        self::assertSame($backup->archive_sha256, $pair->database_archive_sha256);
+
+        // Rehearse file restore only in a unique disposable directory.
+        $this->restoreDirectory = sys_get_temp_dir().'/nexora-pair-restore-'.bin2hex(random_bytes(6));
+        self::assertTrue(mkdir($this->restoreDirectory, 0700));
+        $restoreZip = new ZipArchive();
+        self::assertTrue($restoreZip->open(Storage::disk('local')->path($this->fileBackupPath)) === true);
+        try {
+            self::assertTrue($restoreZip->extractTo($this->restoreDirectory));
+        } finally {
+            $restoreZip->close();
+        }
+        $restoredFile = $this->restoreDirectory.'/files/app/restore-fixture.php';
+        self::assertFileExists($restoredFile);
+        self::assertSame(hash('sha256', $fileBytes), hash_file('sha256', $restoredFile));
         self::assertSame($backup->archive_sha256, hash_file('sha256', Storage::disk('local')->path($backup->storage_path)));
 
         $gzip = gzopen(Storage::disk('local')->path($backup->storage_path), 'rb');
@@ -133,6 +180,23 @@ class ReleaseDatabaseBackupMySqlTest extends BaseTestCase
         $this->assertLogicalDumpRestoresIntoAnEmptyDatabase($content, $backup->table_count, $this->user->email);
         self::assertSame($backup->backup_uuid, app(ReleaseDatabaseBackupService::class)->create($plan->plan_uuid, $this->user)->backup_uuid);
         self::assertDatabaseCount('release_database_backups', 1);
+    }
+
+    private function canonicalJson(array $value): string
+    {
+        $sort = function (array $items) use (&$sort): array {
+            if (! array_is_list($items)) {
+                ksort($items, SORT_STRING);
+            }
+            foreach ($items as $key => $item) {
+                if (is_array($item)) {
+                    $items[$key] = $sort($item);
+                }
+            }
+            return $items;
+        };
+
+        return json_encode($sort($value), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
     }
 
     private function assertLogicalDumpRestoresIntoAnEmptyDatabase(string $sql, int $expectedTables, string $email): void

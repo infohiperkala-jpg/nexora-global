@@ -59,11 +59,6 @@ final class BankReconciliationAnalysisService
             });
 
             // Do not suggest a journal line already matched in another statement row.
-            $alreadyMatched = BankStatementLine::query()
-                ->where('matched_journal_line_id', '!=', null)
-                ->pluck('matched_journal_line_id')
-                ->map(fn ($id) => (int) $id)
-                ->all();
             $candidates = $candidates->reject(fn (AccountingJournalLine $candidate) => in_array((int) $candidate->id, $alreadyMatched, true));
 
             $suggestions[$statementLine->id] = [

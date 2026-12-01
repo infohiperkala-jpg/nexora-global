@@ -173,6 +173,18 @@ Do not implement fake integrations, fake balances, simulated successful payments
 **Acceptance:** invoice lifecycle tests must pass on SQLite and MySQL, and the phpMyAdmin installer must include the same invoice tables and migration record. No country tax compliance is claimed by this generic foundation.
 
 
+## Phase 20 — Supplier statement CSV intake
+- [x] Import the documented UTF-8 CSV schema with strict dates, entry types and signed amounts.
+- [x] Enforce 10 MiB and 10,000-row limits and reject malformed rows.
+- [x] Store the original CSV privately and retain SHA-256, filename, MIME, size, uploader and imported row count.
+- [x] Reject duplicate source files for the same supplier.
+- [x] Create the statement and all rows transactionally; clean up the private file if import fails.
+- [x] Provide authenticated administrator download of the original source.
+- [x] Add isolated admin form, feature tests, documentation and phpMyAdmin schema.
+- [ ] XLS/XLSX, semicolon CSV, OFX, MT940, CAMT.053, OCR and fuzzy matching remain outstanding.
+
+**Acceptance:** malformed or duplicate files must not create partial statements; source files stay private; CSV import, migrations and SQL installer checks must pass.
+
 ## Phase 19 — Supplier statement reconciliation
 - [x] Create supplier statements with supplier, currency, period, opening and reported closing balances.
 - [x] Record invoice and payment lines using a signed-amount convention.
@@ -181,7 +193,7 @@ Do not implement fake integrations, fake balances, simulated successful payments
 - [x] Require all lines to match and prove the exact closing balance before completion.
 - [x] Lock completed statements and matched lines against edits/deletion.
 - [x] Add administrator workflow, isolated CSS, feature tests and phpMyAdmin schema.
-- [ ] CSV/OFX/MT940 import, OCR, credit/debit note matching, fuzzy suggestions and discrepancy journals remain outstanding.
+- [~] Documented CSV import is implemented in Phase 20; OFX/MT940, OCR, credit/debit note matching, fuzzy suggestions and discrepancy journals remain outstanding.
 
 **Acceptance:** exact supplier invoice/payment matching, currency/sign controls, duplicate-match prevention, closing-balance proof, immutability and SQLite/MySQL/phpMyAdmin checks must pass. No balancing journal is fabricated.
 

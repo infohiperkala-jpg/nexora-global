@@ -346,9 +346,11 @@
             if (checked.status === 'ready') {
                 activePlanId = checked.plan_id;
                 backupButton.disabled = false;
+                databaseBackupButton.disabled = true;
             } else {
                 activePlanId = null;
                 backupButton.disabled = true;
+                databaseBackupButton.disabled = true;
                 planStatus.textContent += ' Create a new plan after reviewing the live changes.';
             }
         } catch (error) {
@@ -372,6 +374,7 @@
             planStatus.textContent = 'Backup ' + result.backup_id + ' · ' + result.status.toUpperCase() +
                 ' · ' + result.file_count + ' files · ' + result.archive_bytes + ' bytes · SHA-256 ' + result.archive_sha256 +
                 '. Live files changed: no. Database included: no. Activation and rollback are still disabled.';
+            databaseBackupButton.disabled = false;
         } catch (error) {
             planStatus.textContent = error.message + ' No live application files were changed.';
             backupButton.disabled = false;

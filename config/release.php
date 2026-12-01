@@ -29,4 +29,12 @@ return [
         'max_total_bytes' => (int) env('NEXORA_RELEASE_BACKUP_MAX_TOTAL_BYTES', 2147483648),
         'max_files' => (int) env('NEXORA_RELEASE_BACKUP_MAX_FILES', 10000),
     ],
+    // MySQL logical snapshots are streamed through gzip; unsupported schema
+    // objects and non-InnoDB tables fail closed rather than being omitted.
+    'database_backup' => [
+        'max_total_bytes' => (int) env('NEXORA_RELEASE_DB_BACKUP_MAX_TOTAL_BYTES', 2147483648),
+        'max_tables' => (int) env('NEXORA_RELEASE_DB_BACKUP_MAX_TABLES', 1000),
+        'max_rows' => (int) env('NEXORA_RELEASE_DB_BACKUP_MAX_ROWS', 10000000),
+        'gzip_level' => (int) env('NEXORA_RELEASE_DB_BACKUP_GZIP_LEVEL', 6),
+    ],
 ];

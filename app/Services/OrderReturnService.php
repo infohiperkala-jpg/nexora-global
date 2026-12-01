@@ -61,7 +61,7 @@ class OrderReturnService
                 'order_id' => $lockedOrder->id,
                 'order_item_id' => $lockedItem->id,
                 'user_id' => $buyer->id,
-                'quantity' => number_format($requestedMilli / 1000, 3, '.', ''),
+                'quantity' => intdiv($requestedMilli, 1000).'.'.str_pad((string) ($requestedMilli % 1000), 3, '0', STR_PAD_LEFT),
                 'reason_code' => $reason,
                 'buyer_note' => $note,
                 'status' => 'requested',

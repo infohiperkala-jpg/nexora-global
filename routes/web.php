@@ -146,6 +146,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:super-admin'])
     Route::post('/accounting/fiscal-years', [AccountingController::class, 'storeFiscalYear'])->name('accounting.fiscal-years.store');
     Route::post('/accounting/periods/{period}/close', [AccountingController::class, 'closePeriod'])->whereNumber('period')->name('accounting.periods.close');
     Route::post('/accounting/fiscal-years/{year}/close', [AccountingController::class, 'closeFiscalYear'])->whereNumber('year')->name('accounting.fiscal-years.close');
+    Route::post('/accounting/fiscal-years/{year}/opening-balances', [AccountingController::class, 'createOpeningBalances'])->whereNumber('year')->name('accounting.fiscal-years.opening-balances');
     Route::post('/accounting/journals', [AccountingController::class, 'storeJournal'])->name('accounting.journals.store');
     Route::post('/accounting/journals/{journal}/post', [AccountingController::class, 'postJournal'])->name('accounting.journals.post');
     Route::get('/fulfillments', [AdminFulfillmentController::class, 'index'])->name('fulfillments.index');

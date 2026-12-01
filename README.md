@@ -22,8 +22,8 @@ NEXORA GLOBAL is planned as a multilingual, multi-currency marketplace with vend
 - docs/ARCHITECTURE.md — system boundaries, modules, security and integration principles.
 - docs/ROADMAP.md — phased delivery plan and acceptance criteria.
 - docs/PROJECT_CHECKPOINT.md — latest verified development checkpoint and resume instructions.
-- docs/CPANEL_INSTALLER_AND_UPDATER.md — security and acceptance specification for the cPanel installer and version updater.
-- docs/CPANEL_NO_SSH_INSTALL_PLAN.md — tailored deployment plan for cPanel without SSH, PHP 8.4 and an undecided domain.
+- docs/CPANEL_INSTALLER_AND_UPDATER.md — implemented first-run installer/bridge status and remaining version-updater specification.
+- docs/CPANEL_NO_SSH_INSTALL_PLAN.md — tailored deployment plan for cPanel without SSH, PHP 8.4 and `nokiya.ir`.
 - docs/SHARED_HOSTING_INSTALLATION.md — cPanel/DirectAdmin deployment guide.
 - docs/ACCOUNT_AND_DATABASE.md — account roles, migrations and first administrator provisioning.
 - docs/CATALOG_MODULE.md — dynamic product catalog and category-defined attributes.
@@ -196,3 +196,5 @@ See [Support tickets](docs/SUPPORT_TICKETS.md) for the ticket workflow and its c
 
 
 See [supplier statement reconciliation](docs/SUPPLIER_STATEMENT_RECONCILIATION.md). [CSV import format](docs/SUPPLIER_STATEMENT_CSV_IMPORT.md).
+
+- [cPanel bridge and no-SSH installation guide](deploy/cpanel/README.md).

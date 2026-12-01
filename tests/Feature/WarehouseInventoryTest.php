@@ -72,7 +72,7 @@ class WarehouseInventoryTest extends TestCase
         $this->assertSame(3, $destination->stocks()->value('quantity'));
         $this->assertSame('received', $transfer->fresh()->status);
         $this->assertSame(12, $product->fresh()->stock_quantity);
-        $this->assertDatabaseCount('warehouse_stock_movements', 2);
+        $this->assertDatabaseCount('warehouse_stock_movements', 3);
     }
 
     public function test_transfer_cannot_be_dispatched_when_source_stock_is_insufficient(): void

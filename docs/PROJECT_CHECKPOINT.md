@@ -18,7 +18,7 @@ Latest verified CI run: `46678374590` — success (101 tests, 448 assertions; PH
 
 ## Next development item
 
-Next: supplier remittance evidence and supplier statement reconciliation; then jurisdiction-specific tax calculation, sales receivables journals, and credit/debit notes. Supplier invoice tax is currently blocked when non-zero; no tax treatment or country compliance is assumed. Phase 042 passed CI run `46678374590` with 101 tests and 448 assertions.
+Next: supplier remittance evidence and supplier statement reconciliation; then jurisdiction-specific tax calculation, sales receivables journals, and credit/debit notes. Supplier invoice tax is currently blocked when non-zero; no tax treatment or country compliance is assumed. Phase 042 passed CI run `46678374590` with 101 tests and 448 assertions. A PHP 8.4 cPanel production-dependency ZIP was also built successfully in run `46678689215` (artifact `15504606527`, 7,459,587 bytes, SHA-256 `ad9473e86f5c5d2c7295a7dceec80dcf91f2cfef74700380b1a11250c39efab2`, expires 2026-12-15). This is a source package with `vendor`, not the guided installer or updater; those remain pending.
 
 ## Required delivery work — cPanel installer and updater
 

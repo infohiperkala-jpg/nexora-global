@@ -1,0 +1,71 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Services\Payments;
+
+use App\Models\LedgerAccount;
+use App\Models\LedgerTransaction;
+use App\Models\OrderStatusHistory;
+use App\Models\PaymentAttempt;
+use App\Models\PaymentWebhookEvent;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
+use RuntimeException;
+
+class PaymentSettlementService
+{
+    public function settleVerifiedSuccess(PaymentAttempt $attempt, PaymentWebhookEvent $event): void
+    {
+        DB::transaction(function () use ($attempt, $event): void {
+            $lockedEvent = PaymentWebhookEvent::query()->whereKey($event->id)->lockForUpdate()->firstOrFail();
+            if ($lockedEvent->processing_status === 'processed') {
+                return;
+            }
+
+            $payment = PaymentAttempt::query()->with('order')->whereKey($attempt->id)->lockForUpdate()->firstOrFail();
+            $order = $payment->order()->lockForUpdate()->firstOrFail();
+
+            if ($payment->status === 'succeeded' && $order->status === 'paid') {
+                $lockedEvent->update(['processing_status' => 'processed', 'processed_at' => now()]);
+                return;
+            }
+            if ($payment->status !== 'created' || $order->status !== 'pending_payment') {
+                throw ValidationException::withMessages(['payment' => 'This payment cannot settle the current order state.']);
+            }
+
+            $amountMatches = bccomp((string) $payment->amount, (string) $order->grand_total, 9) === 0;
+            if (! $amountMatches || $payment->currency_code !== $order->currency_code) {
+                throw new RuntimeException('Verified provider amount or currency does not match the order.');
+            }
+
+            $clearing = LedgerAccount::query()->where('code', 'PAYMENT_CLEARING')->where('is_active', true)->firstOrFail();
+            $liability = LedgerAccount::query()->where('code', 'CUSTOMER_ORDER_LIABILITY')->where('is_active', true)->firstOrFail();
+
+            $ledger = LedgerTransaction::query()->create([
+                'transaction_number' => 'LGR-'.strtoupper(Str::random(14)),
+                'source_type' => PaymentAttempt::class,
+                'source_id' => $payment->id,
+                'description' => 'Verified payment for order '.$order->order_number,
+                'posted_at' => now(),
+            ]);
+            $amount = number_format((float) $payment->amount, 9, '.', '');
+            $ledger->entries()->createMany([
+                ['ledger_account_id' => $clearing->id, 'currency_code' => $payment->currency_code, 'debit' => $amount, 'credit' => '0.000000000', 'memo' => 'Funds received by payment provider'],
+                ['ledger_account_id' => $liability->id, 'currency_code' => $payment->currency_code, 'debit' => '0.000000000', 'credit' => $amount, 'memo' => 'Funds held pending fulfillment'],
+            ]);
+
+            $payment->update(['status' => 'succeeded', 'confirmed_at' => now()]);
+            $order->update(['status' => 'paid']);
+            OrderStatusHistory::query()->create([
+                'order_id' => $order->id,
+                'from_status' => 'pending_payment',
+                'to_status' => 'paid',
+                'actor_user_id' => null,
+                'note' => 'Payment confirmed by a verified provider webhook.',
+            ]);
+            $lockedEvent->update(['processing_status' => 'processed', 'payment_attempt_id' => $payment->id, 'processed_at' => now()]);
+        }, 3);
+    }
+}

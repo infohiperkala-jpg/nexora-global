@@ -67,9 +67,10 @@
         data-status-url="{{ route('admin.version-updates.uploads.status', ['upload' => '__UPLOAD__']) }}"
         data-chunk-url="{{ route('admin.version-updates.uploads.chunks.store', ['upload' => '__UPLOAD__', 'index' => '__INDEX__']) }}"
         data-complete-url="{{ route('admin.version-updates.uploads.complete', ['upload' => '__UPLOAD__']) }}"
+        data-extract-url="{{ route('admin.version-updates.uploads.extract', ['upload' => '__UPLOAD__']) }}"
         data-abort-url="{{ route('admin.version-updates.uploads.abort', ['upload' => '__UPLOAD__']) }}">
         <h2>Private resumable package upload</h2>
-        <p class="muted">Each chunk is sent separately and stored outside the public web root. Select the same file and provide the same SHA-256 after reconnecting to resume an interrupted session.</p>
+        <p class="muted">Each chunk is sent separately and stored outside the public web root. Select the same file and provide the same SHA-256 after reconnecting to resume an interrupted session. Verified packages can be expanded into a separate private staging directory; this does not change live application files.</p>
         <div class="upload-warning">
             Configured chunk size: {{ number_format($releaseUploadChunkBytes / 1024, 0) }} KiB · Maximum declared package size: {{ number_format($releaseUploadMaxBytes / (1024 ** 3), 2) }} GiB.
             These are application limits, not confirmation of the host's HTTP limits or disk quota.
@@ -82,6 +83,7 @@
         <div class="upload-actions">
             <button type="button" id="release-upload-start" {{ $releaseTrustKeyConfigured && $extensions['zip'] ? '' : 'disabled' }}>Upload / resume</button>
             <button type="button" id="release-upload-abort" disabled>Abort session</button>
+            <button type="button" id="release-extract" disabled>Extract to private staging</button>
         </div>
         <progress id="release-upload-progress" max="100" value="0"></progress>
         <p id="release-upload-status" class="muted" role="status" aria-live="polite">No package selected.</p>
@@ -90,7 +92,7 @@
     <section class="panel">
         <h2>Updater availability</h2>
         <p><span class="state">Private chunk upload + signature inspection only</span></p>
-        <p>Resumable chunk upload and signed archive verification are available to Super Admins. Protected-path extraction, backups, staged activation and rollback are not enabled. A verified package is only stored privately; no uploaded archive is executed or installed by this page.</p>
+        <p>Resumable chunk upload, signed archive verification and isolated extraction into a private staging directory are available to Super Admins. The extracted tree remains outside the live application and public web root. No uploaded archive is executed, copied over the application, or activated. Backups and rollback are not enabled.</p>
     </section>
 
     <p><a href="{{ route('admin.dashboard') }}">← Back to administration</a></p>
@@ -104,6 +106,7 @@
     const hashInput = document.getElementById('release-sha256');
     const startButton = document.getElementById('release-upload-start');
     const abortButton = document.getElementById('release-upload-abort');
+    const extractButton = document.getElementById('release-extract');
     const progress = document.getElementById('release-upload-progress');
     const status = document.getElementById('release-upload-status');
     const chunkBytes = Number(panel.dataset.chunkBytes);
@@ -111,6 +114,8 @@
     const csrf = document.querySelector('meta[name="csrf-token"]')?.content || '';
     let activeUpload = null;
     let busy = false;
+    let lastVerifiedUpload = localStorage.getItem('nexora-release-verified-upload');
+    if (lastVerifiedUpload) extractButton.disabled = false;
 
     const url = (template, upload, index) => template.replace('__UPLOAD__', encodeURIComponent(upload)).replace('__INDEX__', String(index));
     const setStatus = (message) => { status.textContent = message; };
@@ -158,6 +163,9 @@
                     if (session.status === 'verified') {
                         localStorage.removeItem(storageKey);
                         activeUpload = null;
+                        lastVerifiedUpload = candidate.upload_id;
+                        localStorage.setItem('nexora-release-verified-upload', lastVerifiedUpload);
+                        extractButton.disabled = false;
                         setStatus('This package was already verified and is stored privately. Version: ' + (session.version || 'unknown') + '.');
                         return;
                     }
@@ -210,12 +218,31 @@
             localStorage.removeItem(storageKey);
             activeUpload = null;
             abortButton.disabled = true;
-            setStatus('Package verified and stored privately. Version: ' + (completed.version || 'unknown') + '. No files have been extracted or activated.');
+            lastVerifiedUpload = completed.upload_id;
+            localStorage.setItem('nexora-release-verified-upload', lastVerifiedUpload);
+            extractButton.disabled = false;
+            setStatus('Package signature verified and stored privately. Version: ' + (completed.version || 'unknown') + '. You may now extract it to isolated private staging.');
         } catch (error) {
             setStatus(error.message + ' Select the same file and SHA-256 later to resume.');
         } finally {
             busy = false;
             startButton.disabled = false;
+        }
+    });
+
+
+    extractButton.addEventListener('click', async () => {
+        if (!lastVerifiedUpload || busy) return;
+        busy = true;
+        extractButton.disabled = true;
+        try {
+            const result = await request(url(panel.dataset.extractUrl, lastVerifiedUpload), { method: 'POST' });
+            setStatus('Verified release expanded into private staging: ' + result.extraction_path + '. The live application has not been changed or activated.');
+        } catch (error) {
+            setStatus(error.message);
+        } finally {
+            busy = false;
+            extractButton.disabled = false;
         }
     });
 

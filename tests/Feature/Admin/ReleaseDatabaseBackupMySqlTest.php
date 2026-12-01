@@ -55,6 +55,16 @@ class ReleaseDatabaseBackupMySqlTest extends BaseTestCase
         if ($this->databaseBackupPath !== null) {
             Storage::disk('local')->delete($this->databaseBackupPath);
         }
+        if ($this->restoreDirectory !== null && is_dir($this->restoreDirectory)) {
+            $iterator = new \\RecursiveIteratorIterator(
+                new \\RecursiveDirectoryIterator($this->restoreDirectory, \\FilesystemIterator::SKIP_DOTS),
+                \\RecursiveIteratorIterator::CHILD_FIRST,
+            );
+            foreach ($iterator as $entry) {
+                $entry->isDir() ? rmdir($entry->getPathname()) : unlink($entry->getPathname());
+            }
+            rmdir($this->restoreDirectory);
+        }
         parent::tearDown();
     }
 

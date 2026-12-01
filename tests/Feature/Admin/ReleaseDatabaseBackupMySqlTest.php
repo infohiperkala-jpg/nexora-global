@@ -148,7 +148,13 @@ class ReleaseDatabaseBackupMySqlTest extends BaseTestCase
                 PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
                 PDO::MYSQL_ATTR_MULTI_STATEMENTS => true,
             ]);
-            $restore->exec($sql);
+            $statement = $restore->query($sql);
+            do {
+                if ($statement->columnCount() > 0) {
+                    $statement->fetchAll(PDO::FETCH_ASSOC);
+                }
+            } while ($statement->nextRowset());
+            $statement->closeCursor();
             $tables = $restore->query('SHOW TABLES')->fetchAll(PDO::FETCH_COLUMN);
             self::assertCount($expectedTables, $tables);
             $query = $restore->prepare('SELECT COUNT(*) FROM users WHERE email = ?');

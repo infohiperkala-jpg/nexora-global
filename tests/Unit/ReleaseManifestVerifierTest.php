@@ -70,6 +70,34 @@ class ReleaseManifestVerifierTest extends TestCase
         app(ReleaseManifestVerifier::class)->verify($manifest);
     }
 
+
+    public function test_explicit_signed_deletion_inventory_is_accepted(): void
+    {
+        config(['release.public_key' => $this->publicKey]);
+        $manifest = $this->signedManifest();
+        unset($manifest['signature']);
+        $manifest['deletions'] = ['app/Obsolete.php'];
+        $verified = app(ReleaseManifestVerifier::class)->verify($this->sign($manifest));
+        self::assertSame(['app/Obsolete.php'], $verified['deletions']);
+    }
+
+    public function test_unsafe_duplicate_and_overlapping_deletion_paths_are_rejected(): void
+    {
+        config(['release.public_key' => $this->publicKey]);
+        foreach (['../.env', '.env', 'config/app.php', 'manifest.json', 'app/Example.php', 'app/Example.php/child.php'] as $path) {
+            $manifest = $this->signedManifest();
+            unset($manifest['signature']);
+            $manifest['deletions'] = [$path];
+            try {
+                app(ReleaseManifestVerifier::class)->verify($this->sign($manifest));
+                self::fail("Unsafe or conflicting deletion path [{$path}] was accepted.");
+            } catch (InvalidArgumentException) {
+                self::assertTrue(true);
+            }
+        }
+    }
+
+
     private function signedManifest(string $path = 'app/Example.php'): array
     {
         return $this->sign([

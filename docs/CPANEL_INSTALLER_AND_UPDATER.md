@@ -16,7 +16,7 @@
 
 ### Not implemented
 - Release history UI and package upload/apply workflow.
-- ZIP signature/manifest verification and protected-path extraction engine.
+- ZIP signature/manifest verification and read-only archive inspection are implemented; extraction remains disabled.
 - Resumable/chunked uploads up to 2,000 MB and private package staging.
 - Automated database backup, staged activation, rollback and update audit.
 - Fully automated static-asset synchronization to `public_html`; current guide requires copying public asset directories from the private app's `public/` directory.
@@ -26,7 +26,7 @@
 
 NEXORA GLOBAL must be distributable as a ZIP and installable on conventional cPanel shared hosting. The administrator area must contain a dedicated **به‌روزرسانی نسخه** page for uploading and applying later version ZIP packages. The requested maximum package size is 2,000 MB.
 
-The first-run installer and public_html bridge have now been implemented. The version updater, resumable 2 GB uploads, signed release manifests and staged rollback workflow remain specification-only.
+The first-run installer and public_html bridge have now been implemented. The signed manifest verifier and read-only ZIP inventory inspector are implemented. The interactive updater, resumable 2 GB uploads, private staging, extraction, backup and rollback remain unimplemented.
 
 ## Release format
 
@@ -104,4 +104,4 @@ The verifier foundation is implemented in `App\\Services\\Releases\\ReleaseManif
 
 The signature algorithm is RSA-SHA256 over canonical JSON of the complete manifest with the `signature` member removed. Canonicalization recursively sorts object keys, preserves list order, and encodes JSON without escaped slashes or Unicode. The trusted PEM public key is configured out-of-band as `NEXORA_RELEASE_PUBLIC_KEY`; a key inside the archive is never trusted. If no key is configured, verification fails closed. The verifier rejects incompatible PHP versions, missing extensions, duplicate paths, traversal, absolute paths, backslashes, and protected paths including `.env` variants, `storage/`, `public/uploads/`, `vendor/`, `config/`, `bootstrap/cache/`, host `.htaccess`/`.user.ini`, SQL installer output and cPanel deployment templates. The configured key is also required to be an RSA public key.
 
-This is a verification foundation only: it does not yet inspect ZIP entries against the inventory, extract files, stage packages, or activate releases. The existing `releases/manifest.json` remains an unsigned development checkpoint and is intentionally not accepted by this verifier.
+Phase 048 adds `App\\Services\\Releases\\ReleaseArchiveInspector`. It opens a private regular ZIP read-only, verifies the embedded signed root `manifest.json`, requires the archive file set to match the signed inventory, rejects extra/missing/case-colliding paths, traversal, symlinks/special files, encrypted or unsupported compression entries, excessive entry/expanded sizes and high compression ratios, and streams each file through SHA-256 without extracting it. `ext-zip` is required for this inspector and it fails closed if unavailable. Configurable conservative limits live under `release.archive`. It does not yet stage packages, extract files, or activate releases. The existing `releases/manifest.json` remains an unsigned development checkpoint and is intentionally not accepted by this verifier.

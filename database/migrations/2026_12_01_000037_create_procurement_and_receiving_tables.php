@@ -80,7 +80,7 @@ return new class extends Migration
             $table->foreignId('purchase_order_line_id')->constrained()->restrictOnDelete();
             $table->unsignedBigInteger('received_quantity');
             $table->timestamps();
-            $table->unique(['purchase_receipt_id', 'purchase_order_line_id']);
+            $table->unique(['purchase_receipt_id', 'purchase_order_line_id'], 'purchase_receipt_line_unique');
         });
     }
 

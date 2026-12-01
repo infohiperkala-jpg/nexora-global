@@ -111,11 +111,18 @@ final class SupplierStatementCsvImportService
                 foreach (self::REQUIRED_HEADERS as $header) {
                     $row[$header] = trim((string) $values[$positions[$header]]);
                 }
+                $date = \DateTimeImmutable::createFromFormat('!Y-m-d', $row['transaction_date']);
+                $dateValid = $date !== false && $date->format('Y-m-d') === $row['transaction_date'];
+                $amountValid = preg_match('/^[+-]?\d+(?:\.\d{1,9})?$/D', $row['signed_amount']) === 1;
+                $magnitude = ltrim($row['signed_amount'], '+-');
+                $amountIsZero = preg_match('/^0(?:\.0{1,9})?$/D', $magnitude) === 1;
+                $signValid = $row['entry_type'] === 'invoice'
+                    ? ! str_starts_with($row['signed_amount'], '-') && ! $amountIsZero
+                    : str_starts_with($row['signed_amount'], '-') && ! $amountIsZero;
                 if (! in_array($row['entry_type'], ['invoice','payment'], true)
-                    || ! preg_match('/^[+-]?\d+(?:\.\d{1,9})?$/D', $row['signed_amount'])
-                    || $row['external_reference'] === ''
-                    || $row['transaction_date'] === '') {
-                    throw ValidationException::withMessages(['file' => "مقادیر ردیف {$lineNumber} معتبر نیستند."]);
+                    || ! $dateValid || ! $amountValid || ! $signValid
+                    || $row['external_reference'] === '') {
+                    throw ValidationException::withMessages(['file' => "مقادیر ردیف {$lineNumber} معتبر نیستند؛ تاریخ باید YYYY-MM-DD و فاکتور مثبت و پرداخت منفی باشد."]);
                 }
                 $rows[] = [
                     'transaction_date' => $row['transaction_date'],

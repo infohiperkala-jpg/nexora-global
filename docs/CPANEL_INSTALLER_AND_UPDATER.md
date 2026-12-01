@@ -20,7 +20,7 @@
 ### Not implemented
 - Release history UI and package apply workflow.
 - Allowlisted copying from private staging into the live application, staged activation and rollback.
-- Automated database backup, staged activation, rollback and update audit.
+- Production restore, production database overwrite, migration execution, maintenance-mode orchestration and rollback.
 - Fully automated static-asset synchronization to `public_html`; current guide requires copying public asset directories from the private app's `public/` directory.
 - Installer currently imports `database/sql/INSTALL_ALL.sql`; it does not run Laravel migrations a second time.
 
@@ -28,7 +28,7 @@
 
 NEXORA GLOBAL must be distributable as a ZIP and installable on conventional cPanel shared hosting. The administrator area must contain a dedicated **به‌روزرسانی نسخه** page for uploading and applying later version ZIP packages. The requested maximum package size is 2,000 MB.
 
-The first-run installer and public_html bridge are implemented. The signed manifest verifier and read-only ZIP inventory inspector are implemented. Phase 049 adds a Super Admin resumable chunk-upload API and browser interface, private chunk storage, per-chunk and whole-archive SHA-256 checks, resume status, expiry metadata and final signed-archive inspection. Private extraction into a separate staging directory is implemented. Copying files into the live application, backup, activation and rollback remain unimplemented.
+The first-run installer and public_html bridge are implemented. The signed manifest verifier and read-only ZIP inventory inspector are implemented. Phases 049–051 add resumable private chunk upload, interrupted-assembly recovery and isolated private extraction. Phases 052–054 add a read-only live-file preview and immutable, expiring preflight plans. Phases 055–056 add a verified private delta file backup, a MySQL 8 logical database snapshot linked to the same plan, CI restore rehearsal into a fresh empty database, and authenticated creator-scoped downloads. See `docs/BACKUP_RESTORE_RUNBOOK.md` for safe off-host verification and isolated restore rehearsal. Live file replacement, deletion, production restore, migration execution, activation and rollback remain unimplemented.
 
 ## Release format
 
@@ -184,3 +184,10 @@ The version-updater page provides authenticated downloads for both the file arch
 The database archive includes application database base tables only. It excludes user-uploaded/private media files, hosting configuration, secrets outside the database and external provider state. CI performs a restore rehearsal against a fresh temporary MySQL database; operators must still rehearse restoration in their own hosting environment. No live file replacement, production migration, activation or rollback is performed by this phase.
 
 Verification: PHP 8.3 CI completed with 154 tests / 770 assertions (1 skipped), MySQL 8 migrations, phpMyAdmin SQL import and a MySQL restore rehearsal (1 test / 16 assertions), run `46724914624`. The PHP 8.4 cPanel package build passed in run `46724914681`; artifact `15527349379`, 7,552,077 bytes, SHA-256 `eb8a9569f2f6cf32e4c2de9e542e3bd38abf9150933c27a1979e968f46f95fe6`, expires 2026-12-15.
+
+
+## Phase 056 — verified backup pair and off-host handling
+
+A fully backed-up preflight plan has both a verified private delta file backup and a verified MySQL 8 logical snapshot. The database export requires REPEATABLE READ and InnoDB base tables, rejects unsupported schema objects/columns and configured limit violations, and records compressed and decompressed SHA-256 values. The download endpoints are creator-scoped, rate-limited and revalidate the private file path, byte count and archive hash before streaming. CI restores the SQL snapshot into a new empty MySQL database; this is a CI rehearsal, not proof of restore capability on a particular cPanel host.
+
+The two archives must be downloaded off-host and independently checksum-verified. They do not form a complete hosting-account backup: user uploads/private media, hosting configuration, secrets outside the database and external provider state are excluded. The file ZIP is a delta containing only existing files marked replace or explicitly signed delete. Follow `docs/BACKUP_RESTORE_RUNBOOK.md` for the isolated rehearsal procedure. A `fully_backed_up` plan is not authorization to apply a release.

@@ -10,6 +10,7 @@ use App\Models\ProductVariant;
 use App\Models\PurchaseOrder;
 use App\Models\PurchaseOrderLine;
 use App\Models\PurchaseReceipt;
+use App\Models\PlatformCurrency;
 use App\Models\Supplier;
 use App\Models\Warehouse;
 use App\Services\Inventory\PurchaseReceivingService;
@@ -56,6 +57,7 @@ class PurchaseReceivingController extends Controller
             'reference' => ['required','string','max:50',Rule::unique('purchase_orders','reference')->where('store_id',$store->id)],
             'ordered_at' => ['required','date'], 'expected_at' => ['nullable','date','after_or_equal:ordered_at'],
             'note' => ['nullable','string','max:2000'],
+            'exchange_rate_to_base' => ['nullable','numeric','gt:0','decimal:0,12'],
             'lines' => ['required','array','min:1','max:100'],
             'lines.*.product_id' => ['required','integer',Rule::exists('products','id')->where('store_id',$store->id)],
             'lines.*.product_variant_id' => ['nullable','integer','exists:product_variants,id'],
@@ -64,9 +66,20 @@ class PurchaseReceivingController extends Controller
         ]);
         DB::transaction(function () use ($request,$store,$data): void {
             $supplier = Supplier::query()->where('store_id',$store->id)->findOrFail($data['supplier_id']);
+            $baseCurrency = PlatformCurrency::query()->where('is_default', true)->where('is_active', true)->first();
+            if (! $baseCurrency) {
+                throw ValidationException::withMessages(['currency' => 'Configure an active platform base currency before creating purchase orders.']);
+            }
+            $rate = strtoupper($supplier->currency_code) === strtoupper($baseCurrency->code)
+                ? '1.000000000000'
+                : ($data['exchange_rate_to_base'] ?? null);
+            if ($rate === null || (float) $rate <= 0) {
+                throw ValidationException::withMessages(['exchange_rate_to_base' => 'Enter the approved transaction-to-base exchange rate for this purchase order.']);
+            }
             $order = PurchaseOrder::query()->create([
                 'store_id'=>$store->id,'supplier_id'=>$supplier->id,'reference'=>strtoupper(trim($data['reference'])),
-                'status'=>'draft','currency_code'=>$supplier->currency_code,'ordered_at'=>$data['ordered_at'],
+                'status'=>'draft','currency_code'=>$supplier->currency_code,'base_currency_code'=>$baseCurrency->code,
+                'exchange_rate_to_base'=>$rate,'ordered_at'=>$data['ordered_at'],
                 'expected_at'=>$data['expected_at'] ?? null,'note'=>$data['note'] ?? null,'created_by'=>$request->user()->id,
             ]);
             $seen=[];

@@ -42,7 +42,7 @@ class VendorFinanceService
         $reservedAmounts = VendorWithdrawalRequest::query()
             ->where('vendor_profile_id', $vendor->id)
             ->where('currency_code', strtoupper($currency))
-            ->whereIn('status', ['requested', 'approved'])
+            ->where('status', 'requested')
             ->when($ignoreRequestId !== null, fn ($query) => $query->where('id', '<>', $ignoreRequestId))
             ->pluck('amount');
 

@@ -163,3 +163,17 @@ The preview is a point-in-time read-only comparison only. An optional `deletions
 - [x] Build and test PHP 8.4 cPanel package (142 tests / 719 assertions): run `46717428603`; artifact `15525891007`, 7,528,053 bytes, artifact SHA-256 `1f3928a7349abf9f15d4fbe9f410c0d7f01e875b19d721751891ff76056fec46`, expires 2026-12-15.
 
 Live deletion execution remains disabled until a separately reviewed backup, rollback and atomic activation process exists.
+
+
+## Phase 054 — immutable release preflight plans (CI pending)
+
+- [x] Persist a release plan linked to its verified upload and creator, with release ID/version, canonical signed-manifest SHA-256, full preview SHA-256, summary and a JSON snapshot of every planned file operation.
+- [x] Add a short configurable plan lifetime (`NEXORA_RELEASE_PLAN_TTL_MINUTES`, default 30 minutes).
+- [x] Revalidate against the original privately staged signed archive and current live file state; mark plans `ready`, `stale` or `expired` without changing live files.
+- [x] Serialize revalidation with a database row lock; only the plan creator can revalidate it.
+- [x] Expose Super Admin create/revalidate endpoints and the updater preflight button.
+- [x] Mirror the plan table in the phpMyAdmin SQL installer.
+- [x] Add tests for persisted snapshots, successful revalidation, changed live preview and expiry.
+- [ ] Verify PHP 8.3 / MySQL 8 / phpMyAdmin CI and PHP 8.4 cPanel package.
+
+A `ready` plan is only a fresh preflight snapshot, not an approval to execute. There is still no live file copy, replacement, deletion, database backup, migration execution, maintenance mode, activation or rollback. The plan must be revalidated again immediately before any future activation workflow.

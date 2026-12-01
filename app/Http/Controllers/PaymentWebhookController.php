@@ -23,7 +23,8 @@ class PaymentWebhookController extends Controller
         try {
             $gateway = $gateways->resolve($paymentMethod);
             $verified = $gateway->verifyWebhook($request, $paymentMethod);
-            if (! is_array($verified) || ! isset($verified['event_id'], $verified['event_type'], $verified['provider_reference'], $verified['status'], $verified['amount'], $verified['currency_code'])) {
+            if (! is_array($verified) || ! isset($verified['event_id'], $verified['event_type'], $verified['provider_reference'], $verified['status'], $verified['amount'], $verified['currency_code']) ||
+                ! is_string($verified['event_id']) || $verified['event_id'] === '' || strlen($verified['event_id']) > 190) {
                 return response()->json(['accepted' => false], 400);
             }
             if (! in_array($verified['status'], ['succeeded', 'failed', 'cancelled'], true)) {
@@ -52,14 +53,13 @@ class PaymentWebhookController extends Controller
                     'payload_hash' => hash('sha256', $request->getContent()),
                 ]);
             } catch (QueryException) {
-                $duplicate = PaymentWebhookEvent::query()
+                $event = PaymentWebhookEvent::query()
                     ->where('payment_method_id', $paymentMethod->id)
                     ->where('provider_event_id', $verified['event_id'])
-                    ->first();
-                if ($duplicate?->processing_status === 'processed') {
+                    ->firstOrFail();
+                if ($event->processing_status === 'processed') {
                     return response()->json(['accepted' => true, 'duplicate' => true]);
                 }
-                return response()->json(['accepted' => true, 'duplicate' => true], 202);
             }
 
             if ($verified['status'] === 'succeeded') {

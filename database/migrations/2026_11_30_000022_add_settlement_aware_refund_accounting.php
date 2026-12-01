@@ -25,7 +25,6 @@ return new class extends Migration
 
     public function down(): void
     {
-        DB::table('ledger_accounts')->where('code', 'VENDOR_RECOVERY_RECEIVABLE')->delete();
         Schema::table('refund_attempts', function (Blueprint $table): void {
             $table->dropUnique('refund_attempts_ledger_transaction_unique');
             $table->dropConstrainedForeignId('ledger_transaction_id');

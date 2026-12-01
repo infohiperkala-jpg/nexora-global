@@ -177,3 +177,18 @@ Live deletion execution remains disabled until a separately reviewed backup, rol
 - [ ] Verify PHP 8.3 / MySQL 8 / phpMyAdmin CI and PHP 8.4 cPanel package.
 
 A `ready` plan is only a fresh preflight snapshot, not an approval to execute. There is still no live file copy, replacement, deletion, database backup, migration execution, maintenance mode, activation or rollback. The plan must be revalidated again immediately before any future activation workflow.
+
+## Phase 055 — verified private file backup (CI pending)
+
+- [x] Add a creator-owned backup record linked one-to-one to a ready release plan.
+- [x] Snapshot only existing files marked replace or explicit delete; new, unchanged and already-absent paths are not copied.
+- [x] Revalidate every operation against current live state before and after archive creation; reject stale add/replace/delete/unchanged/deletion targets.
+- [x] Build a private ZIP containing original file bytes plus a manifest with path, size, SHA-256, mode, modification time and planned action.
+- [x] Reopen the ZIP and verify its exact entry inventory, every entry size/hash, the backup manifest and complete archive SHA-256.
+- [x] Apply private file-count/size limits, a conservative free-space check and idempotent retry behavior.
+- [x] Move the plan to backed_up only after the private archive has passed verification.
+- [x] Add Super Admin backup endpoint and updater control; return database_included=false and live_files_changed=false.
+- [x] Mirror the backup table in the phpMyAdmin SQL installer and add tests for verified archives, stale targets, ownership and idempotency.
+- [ ] Verify PHP 8.3 / MySQL 8 / phpMyAdmin CI and PHP 8.4 cPanel package.
+
+This is a file-only recovery snapshot, not a complete system backup. It does not include MySQL data, user uploads or external provider state. No live file is changed; extraction, restoration, activation, database migration execution and rollback remain disabled. Host disk quotas can be lower than reported free space, so configured byte limits and free-space checks are not a guarantee of available hosting capacity.

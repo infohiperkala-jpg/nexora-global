@@ -15,7 +15,6 @@ return new class extends Migration
             $table->foreignId('ledger_transaction_id')->nullable()->unique()->constrained('ledger_transactions')->restrictOnDelete();
             $table->decimal('vendor_component', 24, 9)->nullable();
             $table->decimal('commission_component', 24, 9)->nullable();
-            $table->timestamp('accounted_at')->nullable()->change();
         });
 
         DB::table('ledger_accounts')->insertOrIgnore([

@@ -173,3 +173,12 @@ The gzip file is reopened and fully decompressed to verify its content SHA-256 a
 This is a logical database dump, not a physical backup or a restore test. It excludes user-uploaded files, private media storage, hosting configuration and external provider state. Automatic restore, restore rehearsal, activation, migrations and rollback are not available.
 
 Verification: PHP 8.3 CI and MySQL 8 migrations/phpMyAdmin SQL import passed; the dedicated MySQL backup integration test passed (1 test / 14 assertions) in run 46722417817. The PHP 8.4 cPanel package suite passed (150 tests / 757 assertions, one MySQL-only skip) in run 46722327259; artifact 15526899786, 7,547,056 bytes, SHA-256 abca6ac91deb438080a5398f7da41bc6dc9d676b0f5c6961685678a39d800f02, expires 2026-12-15.
+
+
+## Phase 056 — MySQL snapshot and off-host download (CI pending)
+
+After a verified private file backup, a Super Admin can create a private MySQL 8 logical snapshot. The exporter requires InnoDB tables and REPEATABLE READ, streams table rows through PDO into gzip, records the table/row inventory, and verifies both the compressed archive SHA-256 and decompressed SQL content SHA-256. It fails closed if views, triggers, routines, events, unsupported storage engines, generated/invisible columns or configured limits are encountered. The generated SQL is intended to be restored into a new, empty database after review; it is not an automatic production restore.
+
+The version-updater page provides authenticated downloads for both the file archive and database snapshot. Each download is limited to the creator of the associated preflight plan, rate-limited, and rechecks the private path, exact byte count and SHA-256 before streaming. Download both files to a separate trusted location before considering the backup off-host. Backups retained only on the same cPanel account do not protect against account or hosting-storage loss.
+
+The database archive includes application database base tables only. It excludes user-uploaded/private media files, hosting configuration, secrets outside the database and external provider state. CI performs a restore rehearsal against a fresh temporary MySQL database; operators must still rehearse restoration in their own hosting environment. No live file replacement, production migration, activation or rollback is performed by this phase.

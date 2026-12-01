@@ -1013,7 +1013,7 @@ CREATE TABLE credit_contracts (
  total_due DECIMAL(24,9) NOT NULL,
  term_months SMALLINT UNSIGNED NOT NULL,
  first_due_date DATE NOT NULL,
- status VARCHAR(24) NOT NULL DEFAULT 'approved_pending_disbursement',
+ status VARCHAR(32) NOT NULL DEFAULT 'approved_pending_disbursement',
  approved_by BIGINT UNSIGNED NULL,
  approved_at TIMESTAMP NULL,
  disbursed_by BIGINT UNSIGNED NULL,

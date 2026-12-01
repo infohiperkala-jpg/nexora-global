@@ -11,8 +11,8 @@ use Tests\TestCase;
 
 class ReleaseManifestVerifierTest extends TestCase
 {
-    private string $privateKey;
-    private string $publicKey;
+    private string $privateKey = '';
+    private string $publicKey = '';
 
     protected function setUp(): void
     {

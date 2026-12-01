@@ -8,6 +8,7 @@ use App\Models\User;
 use App\Services\Releases\ReleaseArchiveInspector;
 use App\Services\Releases\ReleaseArchiveExtractor;
 use App\Services\Releases\ReleaseChunkUploadService;
+use App\Services\Releases\ReleaseChangePreviewService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -166,7 +167,7 @@ class ReleaseChunkUploadTest extends TestCase
         self::assertIsArray($details);
         config(['release.public_key' => $details['key']]);
 
-        $source = '<?php return "signed";';
+        $source ??= '<?php return "signed";';
         $unsigned = [
             'schema_version' => 1,
             'product' => 'NEXORA GLOBAL',
@@ -191,7 +192,7 @@ class ReleaseChunkUploadTest extends TestCase
         $zip = new ZipArchive();
         self::assertSame(true, $zip->open($path, ZipArchive::CREATE | ZipArchive::OVERWRITE));
         $zip->addFromString('manifest.json', json_encode($manifest, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR));
-        $zip->addFromString('app/ReleaseExample.php', $source);
+        $zip->addFromString($relative, $source);
         $zip->close();
         $archiveBytes = file_get_contents($path);
         unlink($path);
@@ -337,7 +338,7 @@ class ReleaseChunkUploadTest extends TestCase
         self::assertSame('assembling', $upload->fresh()->status);
     }
 
-    private function makeSignedArchiveBytes(): string
+    private function makeSignedArchiveBytes(string $relative = 'app/ReleaseExample.php', ?string $source = null): string
     {
         $key = openssl_pkey_new(['private_key_type' => OPENSSL_KEYTYPE_RSA, 'private_key_bits' => 2048]);
         self::assertNotFalse($key);
@@ -350,7 +351,7 @@ class ReleaseChunkUploadTest extends TestCase
             'schema_version' => 1, 'product' => 'NEXORA GLOBAL', 'release_id' => 'nexora-recovery-test',
             'version' => '1.2.3', 'released_at' => '2026-12-01T12:00:00Z', 'minimum_php' => '8.3',
             'required_extensions' => ['json', 'openssl', 'zip'],
-            'files' => [['path' => 'app/ReleaseExample.php', 'sha256' => hash('sha256', $source), 'size' => strlen($source)]],
+            'files' => [['path' => $relative, 'sha256' => hash('sha256', $source), 'size' => strlen($source)]],
         ];
         $canonical = json_encode($this->sortRecursively($unsigned), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
         self::assertTrue(openssl_sign($canonical, $signature, openssl_pkey_get_private($privateKey), OPENSSL_ALGO_SHA256));
@@ -434,6 +435,40 @@ class ReleaseChunkUploadTest extends TestCase
 
         $this->expectException(InvalidArgumentException::class);
         app(ReleaseArchiveExtractor::class)->extract($upload->upload_uuid);
+    }
+
+
+
+    public function test_change_preview_classifies_existing_file_without_modifying_live_application(): void
+    {
+        if (! extension_loaded('zip')) {
+            self::markTestSkipped('PHP ext-zip is required.');
+        }
+
+        $relative = 'app/Models/ReleaseUpload.php';
+        $livePath = base_path($relative);
+        $original = file_get_contents($livePath);
+        self::assertIsString($original);
+        $bytes = $this->makeSignedArchiveBytes($relative, $original."\n// signed preview fixture\n");
+        $user = User::query()->create(['name' => 'Release Preview', 'email' => 'release-preview@example.test', 'password' => 'test-password']);
+        $service = app(ReleaseChunkUploadService::class);
+        $upload = $service->start([
+            'original_name' => 'preview.zip', 'total_bytes' => strlen($bytes),
+            'chunk_bytes' => strlen($bytes), 'chunk_count' => 1, 'sha256' => hash('sha256', $bytes),
+        ], $user);
+        $archivePath = 'release-staging/'.$upload->upload_uuid.'/package.zip';
+        Storage::disk('local')->put($archivePath, $bytes);
+        $manifest = app(ReleaseArchiveInspector::class)->inspect(Storage::disk('local')->path($archivePath));
+        $upload->update(['status' => 'verified', 'archive_path' => $archivePath, 'verified_manifest' => $manifest, 'verified_at' => now()]);
+        $extracted = app(ReleaseArchiveExtractor::class)->extract($upload->upload_uuid);
+
+        $preview = app(ReleaseChangePreviewService::class)->preview($upload->upload_uuid);
+
+        self::assertSame('replace', $preview['changes'][0]['action']);
+        self::assertTrue($preview['read_only']);
+        self::assertFalse($preview['applied']);
+        self::assertSame($original, file_get_contents($livePath));
+        self::assertSame($extracted->extraction_path, $upload->fresh()->extraction_path);
     }
 
 

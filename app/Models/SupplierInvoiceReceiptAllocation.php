@@ -16,6 +16,11 @@ class SupplierInvoiceReceiptAllocation extends Model
     public function receiptLine(): BelongsTo { return $this->belongsTo(PurchaseReceiptLine::class, 'purchase_receipt_line_id'); }
     protected static function booted(): void
     {
+        static::creating(function (self $allocation): void {
+            if ($allocation->invoiceLine()->whereHas('invoice', fn ($query) => $query->where('status', '!=', 'draft'))->exists()) {
+                throw new RuntimeException('Allocations can only be created while the supplier invoice is a draft.');
+            }
+        });
         $guard = static function (): never { throw new RuntimeException('Supplier invoice receipt allocations are immutable.'); };
         static::updating($guard);
         static::deleting($guard);

@@ -13,6 +13,7 @@ use App\Services\Releases\ReleaseChangePreviewService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use InvalidArgumentException;
+use RuntimeException;
 
 class ReleaseUploadController extends Controller
 {
@@ -129,7 +130,7 @@ class ReleaseUploadController extends Controller
             return response()->json($preview->preview($upload, (int) ($data['page'] ?? 1)));
         } catch (InvalidArgumentException $exception) {
             return response()->json(['message' => $exception->getMessage()], 422);
-        } catch (\\RuntimeException $exception) {
+        } catch (RuntimeException $exception) {
             return response()->json(['message' => $exception->getMessage()], 409);
         }
     }

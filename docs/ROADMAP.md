@@ -236,4 +236,6 @@ Do not implement fake integrations, fake balances, simulated successful payments
 - [x] Reject and clean up interrupted partial or invalid archives; skip active locks and sessions whose state has changed.
 - [x] Schedule bounded recovery every ten minutes with a 15-minute inactivity threshold.
 - [x] Cover signed-archive recovery, truncated-archive rejection and active-lock exclusion with feature tests.
-- [ ] CI verification and PHP 8.4 cPanel package build pending. Archive extraction and live activation remain disabled.
+- [x] Verify PHP 8.3 / MySQL 8 / phpMyAdmin CI: run `46710134191`, 135 tests / 629 assertions.
+- [x] Build PHP 8.4 cPanel package: run `46710134265`, artifact `15523165516`, 7,514,629 bytes, SHA-256 `1cd06673f1352864ff8e3f1f6d66ca4c75519f27a0f9f397086dbedcdd873d8c`.
+- [ ] Archive extraction, live activation, backup and rollback remain disabled.

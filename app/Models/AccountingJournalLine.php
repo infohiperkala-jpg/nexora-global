@@ -17,6 +17,7 @@ class AccountingJournalLine extends Model
                 throw new RuntimeException('Lines of a posted journal are immutable.');
             }
         };
+        static::creating($guard);
         static::updating($guard);
         static::deleting($guard);
     }

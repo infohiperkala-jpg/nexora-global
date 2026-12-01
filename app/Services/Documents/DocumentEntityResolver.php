@@ -33,7 +33,7 @@ final class DocumentEntityResolver
             'payment_attempt' => $this->payment($id),
             'vendor_profile' => $this->vendor($id),
             'vendor_withdrawal' => $this->withdrawal($id),
-            'accounting_journal' => ['model' => DB::table('accounting_journals')->where('id', $id)->first() ?? throw new InvalidArgumentException('Record not found.'), 'owner_user_id' => null],
+            'supplier_invoice_payment' => $this->supplierInvoicePayment($id),\n            'accounting_journal' => ['model' => DB::table('accounting_journals')->where('id', $id)->first() ?? throw new InvalidArgumentException('Record not found.'), 'owner_user_id' => null],
             default => throw new InvalidArgumentException('Unsupported document record type.'),
         };
 
@@ -67,6 +67,12 @@ final class DocumentEntityResolver
     {
         $vendor = VendorProfile::query()->findOrFail($id);
         return ['model' => $vendor, 'owner_user_id' => (int) $vendor->user_id];
+    }
+
+    private function supplierInvoicePayment(int $id): array
+    {
+        $payment = SupplierInvoicePayment::query()->with('invoice.supplier')->findOrFail($id);
+        return ['model' => $payment, 'owner_user_id' => null];
     }
 
     private function withdrawal(int $id): array

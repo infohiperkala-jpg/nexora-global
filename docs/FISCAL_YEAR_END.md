@@ -17,7 +17,7 @@ The close is idempotency-guarded by the journal source type and source ID. If th
 
 For a new open fiscal year immediately following a closed year, the administrator can post opening balances. The service carries forward cumulative posted base-currency balances for posting accounts classified as asset, liability, or equity. It excludes revenue, expense, and cost accounts, which should have been closed to retained earnings.
 
-The opening journal is posted into the first open period of the new year and uses the configured active default platform currency as its base currency. The journal must balance exactly; if it does not, the operation is rejected for review. A unique source type/source ID prevents duplicate opening journals.
+Each fiscal year stores its base-currency code when it is created. Journal posting checks that the platform default currency still matches that snapshot; changing the platform base currency mid-year blocks further posting until the original setting is restored. The opening journal is posted into the first open period of the new year and requires the previous and next fiscal years to share the same base-currency snapshot. The journal must balance exactly; if it does not, the operation is rejected for review. A unique source type/source ID prevents duplicate opening journals.
 
 ## Controls and limitations
 
@@ -27,3 +27,5 @@ The opening journal is posted into the first open period of the new year and use
 - Retained earnings account selection is explicit; the service does not guess an account by name.
 - Base-currency snapshots on posted journal lines are used. The service does not recalculate historical FX rates.
 - This is a year-end close and carry-forward foundation. It does not replace jurisdiction-specific statutory closing, tax adjustments, audit approval, consolidation, or retained-earnings appropriation workflows.
+
+A new migration (`2026_12_01_000029_add_fiscal_year_base_currency_snapshot`) adds the fiscal-year currency snapshot. The phpMyAdmin installer includes the final column and records this migration.

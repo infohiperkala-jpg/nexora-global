@@ -2,19 +2,19 @@
 
 declare(strict_types=1);
 
-namespace App\\Services\\Inventory;
+namespace App\Services\Inventory;
 
-use App\\Models\\InventoryMovement;
-use App\\Models\\Product;
-use App\\Models\\ProductVariant;
-use App\\Models\\PurchaseOrder;
-use App\\Models\\PurchaseOrderLine;
-use App\\Models\\PurchaseReceipt;
-use App\\Models\\Warehouse;
-use App\\Models\\WarehouseStock;
-use App\\Models\\WarehouseStockMovement;
-use Illuminate\\Support\\Facades\\DB;
-use Illuminate\\Validation\\ValidationException;
+use App\Models\InventoryMovement;
+use App\Models\Product;
+use App\Models\ProductVariant;
+use App\Models\PurchaseOrder;
+use App\Models\PurchaseOrderLine;
+use App\Models\PurchaseReceipt;
+use App\Models\Warehouse;
+use App\Models\WarehouseStock;
+use App\Models\WarehouseStockMovement;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 final class PurchaseReceivingService
 {

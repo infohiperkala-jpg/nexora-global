@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services\Payments;
 
+use App\Models\OrderItem;
 use App\Models\OrderReturnRequest;
 use App\Models\PaymentAttempt;
 use App\Models\RefundAttempt;
@@ -18,8 +19,10 @@ class RefundService
     public function initiate(OrderReturnRequest $request, int $adminId, string $amount, string $idempotencyKey, RefundGatewayRegistry $gateways): RefundAttempt
     {
         $refund = DB::transaction(function () use ($request, $adminId, $amount, $idempotencyKey): RefundAttempt {
+            $snapshot = OrderReturnRequest::query()->findOrFail($request->id);
+            $item = OrderItem::query()->whereKey($snapshot->order_item_id)->lockForUpdate()->firstOrFail();
             $locked = OrderReturnRequest::query()->whereKey($request->id)->lockForUpdate()->firstOrFail();
-            if ($locked->status !== 'refund_pending') {
+            if (! in_array($locked->status, ['refund_pending', 'partially_refunded'], true)) {
                 throw ValidationException::withMessages(['return' => 'Only return requests awaiting refund can be submitted to a provider.']);
             }
 
@@ -37,16 +40,20 @@ class RefundService
 
             try {
                 $normalized = DecimalAmount::normalize($amount);
-                $lineCap = DecimalAmount::multiply((string) $locked->orderItem->unit_price, (string) $locked->quantity);
+                $lineCap = DecimalAmount::multiply((string) $item->unit_price, (string) $locked->quantity);
+                if (DecimalAmount::compare($lineCap, (string) $item->line_total) > 0) {
+                    $lineCap = DecimalAmount::normalize((string) $item->line_total);
+                }
                 if (DecimalAmount::compare($normalized, '0') <= 0 || DecimalAmount::compare($normalized, $lineCap) > 0 || DecimalAmount::compare($normalized, (string) $payment->amount) > 0) {
                     throw ValidationException::withMessages(['amount' => 'Refund amount must be positive and cannot exceed the returned quantity value.']);
                 }
                 $reserved = '0.000000000';
-                foreach (RefundAttempt::query()->where('order_return_request_id', $locked->id)
+                $returnIds = OrderReturnRequest::query()->where('order_item_id', $item->id)->pluck('id');
+                foreach (RefundAttempt::query()->whereIn('order_return_request_id', $returnIds)
                     ->whereIn('status', ['created', 'pending', 'requires_review', 'verified_pending_accounting', 'accounted'])->lockForUpdate()->pluck('amount') as $prior) {
                     $reserved = DecimalAmount::add($reserved, (string) $prior);
                 }
-                if (DecimalAmount::compare(DecimalAmount::add($reserved, $normalized), $lineCap) > 0) {
+                if (DecimalAmount::compare(DecimalAmount::add($reserved, $normalized), (string) $item->line_total) > 0) {
                     throw ValidationException::withMessages(['amount' => 'This refund would exceed the remaining refundable value for this order line.']);
                 }
             } catch (\InvalidArgumentException) {

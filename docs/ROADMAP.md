@@ -49,7 +49,7 @@ Status: [x] implemented and CI-checked; [~] partial foundation; [ ] not implemen
 
 ## Phase 5 — Payments, credit and accounting
 - [~] Provider adapter contract, payment attempts, verified-webhook boundary and unconnected-by-default registry; real provider adapters and sandbox tests remain outstanding.
-- [~] Payment attempts, webhook event idempotency and balanced collection journal foundation; verified refunds and provider reconciliation remain outstanding.
+- [~] Payment attempts, webhook event idempotency and balanced collection journal foundation; refund attempts and verified webhook boundary are modeled, while provider adapters, settlement-aware reversal journals and reconciliation remain outstanding.
 - [~] Return-request lifecycle with no premature refund status or ledger posting; provider-verified refund execution and balanced reversal accounting remain outstanding.
 - [ ] Installment schedules and credit eligibility boundaries.
 - [~] Initial double-entry clearing/liability accounts and payment posting.
@@ -84,7 +84,7 @@ Do not implement fake integrations, fake balances, simulated successful payments
 - [x] Buyer return requests scoped to their own paid order lines and confirmed-delivered seller fulfillment.
 - [x] Database-configured return window and cumulative quantity limits across active requests.
 - [x] Administrator review, returned-item receipt and refund-pending workflow.
-- [~] Provider-verified refund events, partial-refund reconciliation and balanced reversal journals remain outstanding.
+- [~] Refund attempts, refund webhook deduplication, provider contract boundary and exact amount reservations are implemented; verified successes remain on accounting hold until settlement-aware vendor recovery and balanced reversal journals are completed.
 - [ ] Disputes, chargebacks, evidence retention and vendor recovery/negative-balance policy.
 
 ## Phase 9 — Dynamic workflow engine foundation

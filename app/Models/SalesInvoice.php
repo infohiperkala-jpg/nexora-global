@@ -15,7 +15,7 @@ class SalesInvoice extends Model
     {
         static::updating(function (self $invoice): void {
             if ($invoice->getOriginal('status') === 'issued') {
-                $allowed = ['status', 'void_reason', 'updated_at'];
+                $allowed = ['status', 'void_reason', 'voided_by', 'voided_at', 'updated_at'];
                 if (array_diff(array_keys($invoice->getDirty()), $allowed) !== []) {
                     throw new LogicException('Issued invoice snapshots are immutable.');
                 }

@@ -12,6 +12,8 @@ on:
       - 'resources/**'
       - 'routes/**'
       - 'tests/**'
+      - 'docs/**'
+      - 'deploy/cpanel/**'
       - 'composer.json'
       - '.github/workflows/cpanel-package.yml'
       - 'VERSION'

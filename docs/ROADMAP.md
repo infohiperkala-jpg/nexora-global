@@ -160,3 +160,14 @@ Do not implement fake integrations, fake balances, simulated successful payments
 - [ ] Produce cPanel-ready ZIP and document both private-app/public-document-root and `public_html` bridge layouts.
 
 **Acceptance:** installer and updater pass security-focused feature tests, package integrity tests, interrupted-upload tests and clean-host installation tests. A 2,000 MB UI limit must never be represented as guaranteed unless the actual hosting stack supports it; browser upload and host-level limits must be measured and displayed honestly. No live hosting installation is considered verified until tested on a real cPanel account with backup/restore.
+
+
+## Phase 15 — Sales invoices and proformas
+- [x] Store-level legal identity profile and sequential invoice numbering foundation.
+- [x] Order-derived per-store proforma, official and informal sales documents with immutable line snapshots.
+- [x] Proforma issue lifecycle without accounting journal posting.
+- [x] Official invoice issuance gate requiring administrator-enabled jurisdiction profile and seller legal identifiers.
+- [x] Issued-document immutability and reasoned void history.
+- [~] Country-specific tax engines, certified e-invoice integrations, credit/debit notes, receivables settlement and automated sales journals remain outstanding.
+
+**Acceptance:** invoice lifecycle tests must pass on SQLite and MySQL, and the phpMyAdmin installer must include the same invoice tables and migration record. No country tax compliance is claimed by this generic foundation.

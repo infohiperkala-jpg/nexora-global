@@ -9,7 +9,7 @@ use App\\Models\\AccountingJournal;
 use App\\Models\\AccountingPeriod;
 use App\\Models\\InventoryAccountMapping;
 use App\\Models\\PurchaseOrder;
-use App\\Models\\PurchaseReceipt;
+use App\\Models\\PurchaseReceipt;\nuse App\\Models\\Store;
 use App\\Services\\Accounting\\JournalPostingService;
 use App\\Support\\DecimalAmount;
 use Illuminate\\Validation\\ValidationException;
@@ -90,7 +90,7 @@ final class GoodsReceiptAccountingService
         }
 
         $rate = DecimalAmount::normalize((string) $order->exchange_rate_to_base, 12);
-        $vendorProfileId = $receipt->store()->value('vendor_profile_id');
+        $vendorProfileId = Store::query()->whereKey($receipt->store_id)->value('vendor_profile_id');
         $journal = $this->journals->createDraft([
             'fiscal_year_id' => $period->fiscal_year_id,
             'period_id' => $period->id,

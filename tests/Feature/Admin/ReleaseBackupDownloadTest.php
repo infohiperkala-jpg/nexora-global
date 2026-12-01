@@ -78,7 +78,7 @@ class ReleaseBackupDownloadTest extends TestCase
         $response = app(ReleaseBackupDownloadService::class)->fileBackup($this->plan->plan_uuid, $this->owner);
 
         self::assertSame(Storage::disk('local')->path($path), $response->getFile()->getPathname());
-        self::assertSame('nexora-file-backup-'.$uuid.'.zip', $response->getFile()->getFilename());
+        self::assertStringContainsString('nexora-file-backup-'.$uuid.'.zip', (string) $response->headers->get('Content-Disposition'));
     }
 
     public function test_owner_can_download_a_database_backup_after_integrity_verification(): void
@@ -107,7 +107,7 @@ class ReleaseBackupDownloadTest extends TestCase
         $response = app(ReleaseBackupDownloadService::class)->databaseBackup($this->plan->plan_uuid, $this->owner);
 
         self::assertSame(Storage::disk('local')->path($path), $response->getFile()->getPathname());
-        self::assertSame('nexora-database-backup-'.$uuid.'.sql.gz', $response->getFile()->getFilename());
+        self::assertStringContainsString('nexora-database-backup-'.$uuid.'.sql.gz', (string) $response->headers->get('Content-Disposition'));
     }
 
     public function test_download_rejects_a_backup_whose_archive_hash_has_changed(): void

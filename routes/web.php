@@ -14,6 +14,7 @@ use App\Http\Controllers\Admin\FulfillmentController as AdminFulfillmentControll
 use App\Http\Controllers\Admin\ProductReviewController;
 use App\Http\Controllers\Admin\PlatformSettingController;
 use App\Http\Controllers\Admin\VendorReviewController;
+use App\Http\Controllers\Admin\WorkflowDesignerController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\CatalogController;
@@ -86,6 +87,13 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:super-admin'])
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
     Route::get('/finance', [AdminFinanceController::class, 'index'])->name('finance.index');
     Route::get('/fulfillments', [AdminFulfillmentController::class, 'index'])->name('fulfillments.index');
+    Route::get('/workflows', [WorkflowDesignerController::class, 'index'])->name('workflows.index');
+    Route::post('/workflows', [WorkflowDesignerController::class, 'storeWorkflow'])->name('workflows.store');
+    Route::post('/workflows/{workflow}/statuses', [WorkflowDesignerController::class, 'storeStatus'])->name('workflows.statuses.store');
+    Route::put('/workflows/{workflow}/statuses/{status}', [WorkflowDesignerController::class, 'updateStatus'])->name('workflows.statuses.update');
+    Route::post('/workflows/{workflow}/transitions', [WorkflowDesignerController::class, 'storeTransition'])->name('workflows.transitions.store');
+    Route::post('/workflows/{workflow}/transitions/{transition}/toggle', [WorkflowDesignerController::class, 'toggleTransition'])->name('workflows.transitions.toggle');
+    Route::post('/workflows/{workflow}/toggle', [WorkflowDesignerController::class, 'toggleWorkflow'])->name('workflows.toggle');
     Route::get('/returns', [AdminOrderReturnController::class, 'index'])->name('returns.index');
     Route::post('/returns/{returnRequest}/review', [AdminOrderReturnController::class, 'review'])->name('returns.review');
     Route::post('/returns/{returnRequest}/received', [AdminOrderReturnController::class, 'received'])->name('returns.received');

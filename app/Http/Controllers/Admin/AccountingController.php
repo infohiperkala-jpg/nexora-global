@@ -300,4 +300,36 @@ class AccountingController extends Controller
 
         return view('admin.accounting.financial-statements', $reports->build($data['from'], $data['to']));
     }
+
+    public function storeInventoryAccountMapping(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'store_id' => ['required', 'integer', 'exists:stores,id'],
+            'inventory_account_id' => ['required', 'integer', 'different:grni_account_id', 'exists:accounting_accounts,id'],
+            'grni_account_id' => ['required', 'integer', 'exists:accounting_accounts,id'],
+        ]);
+
+        $inventory = AccountingAccount::query()->where('allows_posting', true)->where('is_active', true)->findOrFail((int) $data['inventory_account_id']);
+        $grni = AccountingAccount::query()->where('allows_posting', true)->where('is_active', true)->findOrFail((int) $data['grni_account_id']);
+        if ($inventory->account_class !== 'asset' || $grni->account_class !== 'liability') {
+            throw \\Illuminate\\Validation\\ValidationException::withMessages([
+                'inventory_account_id' => 'Inventory must be an active posting asset account.',
+                'grni_account_id' => 'GRNI must be an active posting liability account.',
+            ]);
+        }
+
+        $existing = InventoryAccountMapping::query()->where('store_id', (int) $data['store_id'])->first();
+        InventoryAccountMapping::query()->updateOrCreate(
+            ['store_id' => (int) $data['store_id']],
+            [
+                'inventory_account_id' => $inventory->id,
+                'grni_account_id' => $grni->id,
+                'created_by' => $existing?->created_by ?? (int) $request->user()->id,
+                'updated_by' => (int) $request->user()->id,
+            ]
+        );
+
+        return back()->with('status', 'Inventory and GRNI accounts mapped for the store.');
+    }
+
 }

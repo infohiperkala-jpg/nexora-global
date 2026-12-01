@@ -36,8 +36,8 @@ final class SupplierStatementCsvImportService
             throw ValidationException::withMessages(['file' => 'فایل CSV هیچ ردیف تراکنشی ندارد.']);
         }
 
-        $path = 'supplier-statements/'.$supplier->id.'/'.$hash.'.csv';
-        if (! Storage::disk('local')->putFileAs('supplier-statements/'.$supplier->id, $file, $hash.'.csv')) {
+        $path = 'supplier-statements/'.$supplier->id.'/'.Str::uuid().'.csv';
+        if (! Storage::disk('local')->putFileAs('supplier-statements/'.$supplier->id, $file, basename($path))) {
             throw ValidationException::withMessages(['file' => 'ذخیره امن فایل صورت‌حساب ناموفق بود.']);
         }
 

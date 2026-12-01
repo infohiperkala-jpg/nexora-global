@@ -55,7 +55,11 @@ class ReleaseBackupService
                 $disk->makeDirectory('release-backups');
                 $absoluteArchive = $disk->path($relativeArchive);
                 $parent = dirname($absoluteArchive);
-                if (is_link($parent) || ! is_dir($parent)) {
+                $privateRoot = realpath($disk->path(''));
+                $resolvedParent = realpath($parent);
+                if ($privateRoot === false || $resolvedParent === false || is_link($parent)
+                    || ! is_dir($parent)
+                    || ! str_starts_with($resolvedParent.DIRECTORY_SEPARATOR, rtrim($privateRoot, DIRECTORY_SEPARATOR).DIRECTORY_SEPARATOR)) {
                     throw new RuntimeException('The private backup directory is missing or unsafe.');
                 }
 
@@ -257,7 +261,7 @@ class ReleaseBackupService
         if ($path === '' || strlen($path) > 1024 || str_contains($path, '\\') || str_contains($path, "\0")
             || str_starts_with($path, '/') || preg_match('/^[A-Za-z]:/', $path)
             || in_array('.', explode('/', $path), true) || in_array('..', explode('/', $path), true)
-            || strtolower($path) === 'manifest.json') {
+            || in_array(strtolower($path), ['manifest.json', '.htaccess', '.user.ini'], true)) {
             throw new RuntimeException('The saved release plan contains an unsafe backup path.');
         }
         $lower = strtolower($path);

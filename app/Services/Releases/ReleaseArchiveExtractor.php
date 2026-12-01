@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace App\\Services\\Releases;
+namespace App\Services\Releases;
 
-use App\\Models\\ReleaseUpload;
-use Illuminate\\Support\\Facades\\DB;
-use Illuminate\\Support\\Facades\\Storage;
+use App\Models\ReleaseUpload;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use InvalidArgumentException;
 use RuntimeException;
 use Throwable;
@@ -257,9 +257,9 @@ class ReleaseArchiveExtractor
             }
         }
 
-        $iterator = new \\RecursiveIteratorIterator(
-            new \\RecursiveDirectoryIterator($root, \\FilesystemIterator::SKIP_DOTS),
-            \\RecursiveIteratorIterator::SELF_FIRST
+        $iterator = new \RecursiveIteratorIterator(
+            new \RecursiveDirectoryIterator($root, \FilesystemIterator::SKIP_DOTS),
+            \RecursiveIteratorIterator::SELF_FIRST
         );
         $seen = [];
         foreach ($iterator as $item) {

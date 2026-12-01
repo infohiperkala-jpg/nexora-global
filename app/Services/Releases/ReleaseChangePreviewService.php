@@ -59,6 +59,8 @@ class ReleaseChangePreviewService
             throw new RuntimeException('Unable to resolve the private extracted release tree.');
         }
 
+        $this->assertStagingTreeMatches($stagingRoot, $manifest['files']);
+
         $applicationRoot = realpath(base_path());
         if ($applicationRoot === false || is_link(base_path())) {
             throw new RuntimeException('Unable to resolve the live application root safely.');
@@ -203,4 +205,44 @@ class ReleaseChangePreviewService
         }
         return $value;
     }
+
+    private function assertStagingTreeMatches(string $root, array $files): void
+    {
+        $expected = [];
+        foreach ($files as $file) {
+            $expected[$file['path']] = true;
+        }
+
+        $iterator = new \RecursiveIteratorIterator(
+            new \RecursiveDirectoryIterator($root, \FilesystemIterator::SKIP_DOTS),
+            \RecursiveIteratorIterator::SELF_FIRST
+        );
+        foreach ($iterator as $item) {
+            if ($item->isLink()) {
+                throw new RuntimeException('The private staging tree contains a symbolic link.');
+            }
+            $relative = str_replace(DIRECTORY_SEPARATOR, '/', substr($item->getPathname(), strlen($root) + 1));
+            if ($item->isFile() && ! isset($expected[$relative])) {
+                throw new RuntimeException("The private staging tree contains an unexpected file [{$relative}].");
+            }
+            if ($item->isDir()) {
+                $prefix = $relative.'/';
+                $belongs = false;
+                foreach (array_keys($expected) as $path) {
+                    if (str_starts_with($path, $prefix)) {
+                        $belongs = true;
+                        break;
+                    }
+                }
+                if (! $belongs) {
+                    throw new RuntimeException("The private staging tree contains an unexpected directory [{$relative}].");
+                }
+            }
+            if (! $item->isFile() && ! $item->isDir()) {
+                throw new RuntimeException('The private staging tree contains a special filesystem entry.');
+            }
+        }
+    }
+
+
 }

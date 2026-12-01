@@ -326,3 +326,17 @@ Do not implement fake integrations, fake balances, simulated successful payments
 - [x] PHP 8.3: 154 tests / 770 assertions (1 skipped); MySQL restore rehearsal 1 test / 16 assertions; MySQL 8 migrations and phpMyAdmin import passed, run `46724914624`.
 - [x] PHP 8.4 cPanel package: run `46724914681`, artifact `15527349379`, 7,552,077 bytes, SHA-256 `eb8a9569f2f6cf32e4c2de9e542e3bd38abf9150933c27a1979e968f46f95fe6`, expires 2026-12-15.
 - [ ] Production restore rehearsal, user-upload backup, live activation, migrations and rollback remain outstanding.
+
+
+## Phase 058 — immutable backup-pair verification (initial CI verified; hardening in progress)
+- [x] Add a creator-owned immutable verification record bound to one preflight plan, one verified file backup and one verified MySQL backup.
+- [x] Recheck private paths, regular-file status, exact archive byte lengths and SHA-256 digests before recording success.
+- [x] Verify embedded ZIP manifest identity, exact archive inventory, every file-entry size/hash, and reject unsafe paths, duplicates and ZIP special entries.
+- [x] Verify GZIP decompression and SQL content SHA-256; cross-check database manifest release identity and reference to the exact file-backup archive hash.
+- [x] Add a Super Admin-only throttled endpoint and browser control; verification does not restore data or mutate live files.
+- [x] Mirror the verification table in Laravel migration and phpMyAdmin SQL installer.
+- [x] Initial PHP 8.3 CI: 156 tests / 783 assertions (1 skipped), MySQL 8 migrations and phpMyAdmin import; dedicated MySQL restore rehearsal 1 test / 16 assertions: run `46730217216`.
+- [x] Initial PHP 8.4 cPanel package: run `46730217367`, artifact `15532593660`, 7,566,524 bytes, SHA-256 `d24d6b34a71071b8bad6d050b1de2bf43c94d83d47ec0100978417880cf05e80`, expires 2026-12-15.
+- [~] Additional manifest inventory consistency checks added after this CI run; rerun CI and expand adversarial tamper, traversal, special-entry, GZIP-truncation, ownership and stale-plan tests.
+- [ ] Actual restore rehearsal of a matched file/database pair in isolated disposable environments; live activation, replacement, migrations and rollback remain disabled.
+

@@ -10,6 +10,7 @@ use App\Models\Order;
 use App\Models\OrderStatusHistory;
 use App\Models\VendorFulfillment;
 use App\Models\VendorProfile;
+use App\Services\Inventory\WarehouseOrderAllocationService;
 use App\Services\OrderWorkflowAdapter;
 use App\Services\FulfillmentWorkflowAdapter;
 use Illuminate\Support\Facades\DB;
@@ -42,9 +43,9 @@ class VendorFulfillmentService
         }, 3);
     }
 
-    public function markShipped(VendorFulfillment $fulfillment, VendorProfile $vendor, int $actorId, string $carrier, string $tracking, ?string $note): void
+    public function markShipped(VendorFulfillment $fulfillment, VendorProfile $vendor, int $actorId, string $carrier, string $tracking, ?string $note, WarehouseOrderAllocationService $warehouseAllocation): void
     {
-        DB::transaction(function () use ($fulfillment, $vendor, $actorId, $carrier, $tracking, $note): void {
+        DB::transaction(function () use ($fulfillment, $vendor, $actorId, $carrier, $tracking, $note, $warehouseAllocation): void {
             $locked = VendorFulfillment::query()->whereKey($fulfillment->id)->lockForUpdate()->firstOrFail();
             $store = $locked->store()->firstOrFail();
             abort_unless((int) $store->vendor_profile_id === (int) $vendor->id, 404);
@@ -54,6 +55,7 @@ class VendorFulfillmentService
                 throw ValidationException::withMessages(['fulfillment' => 'This fulfillment is not ready to be shipped.']);
             }
 
+            $warehouseAllocation->shipForFulfillment((int) $order->id, (int) $store->id, $actorId);
             $locked->update([
                 'status' => 'shipped',
                 'carrier_name' => $carrier,

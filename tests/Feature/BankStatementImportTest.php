@@ -51,20 +51,20 @@ class BankStatementImportTest extends TestCase
     public function test_csv_import_is_audited_and_duplicate_rows_are_skipped_on_repeat_import(): void
     {
         [$user, $reconciliation] = $this->reconciliation();
-        $csv = "date,description,amount,reference\n2026-12-01,Customer payment,125.50,REF-1\n2026-12-02,Bank fee,-2.50,REF-2\n";
+        $csv = "date,description,amount,reference\n2026-12-01,Customer payment,125.50,REF-1\n2026-12-02,Bank fee,-2.50,REF-2\n2026-12-03,Repeated-looking transaction,-1.00,\n2026-12-03,Repeated-looking transaction,-1.00,\n";
         $file = UploadedFile::fake()->createWithContent('statement.csv', $csv);
         $service = app(BankStatementImportService::class);
 
         $first = $service->import($reconciliation, $file, $user->id);
         $second = $service->import($reconciliation->fresh(), UploadedFile::fake()->createWithContent('statement.csv', $csv), $user->id);
 
-        $this->assertSame(2, $first['imported']);
+        $this->assertSame(4, $first['imported']);
         $this->assertSame(0, $first['duplicated']);
         $this->assertSame(0, $second['imported']);
-        $this->assertSame(2, $second['duplicated']);
-        $this->assertDatabaseCount('bank_statement_lines', 2);
+        $this->assertSame(4, $second['duplicated']);
+        $this->assertDatabaseCount('bank_statement_lines', 4);
         $this->assertDatabaseCount('bank_statement_imports', 2);
-        $this->assertDatabaseHas('bank_statement_imports', ['rows_seen' => 2, 'rows_imported' => 0, 'rows_duplicated' => 2]);
+        $this->assertDatabaseHas('bank_statement_imports', ['rows_seen' => 4, 'rows_imported' => 0, 'rows_duplicated' => 4]);
     }
 
     public function test_ofx_sgml_import_reads_transactions_without_closing_transaction_tags(): void

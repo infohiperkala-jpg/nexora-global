@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace App\\Services;
+namespace App\Services;
 
-use App\\Models\\Order;
-use App\\Models\\WorkflowDefinition;
-use App\\Models\\WorkflowInstance;
-use App\\Services\\WorkflowEngine;
-use Illuminate\\Support\\Facades\\Log;
+use App\Models\Order;
+use App\Models\WorkflowDefinition;
+use App\Models\WorkflowInstance;
+use App\Services\WorkflowEngine;
+use Illuminate\Support\Facades\Log;
 use Throwable;
 
 /**
@@ -89,7 +89,7 @@ class OrderWorkflowAdapter
                 return;
             }
 
-            $actor = $actorId ? \\App\\Models\\User::query()->find($actorId) : null;
+            $actor = $actorId ? \App\Models\User::query()->find($actorId) : null;
             $this->engine->transition($instance, $target->id, $actor, $note);
         } catch (Throwable $exception) {
             // The mirror is secondary. Never turn a committed order/payment event

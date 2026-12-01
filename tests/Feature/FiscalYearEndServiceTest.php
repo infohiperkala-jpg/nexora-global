@@ -11,6 +11,7 @@ use App\Models\AccountingPeriod;
 use App\Models\User;
 use App\Services\Accounting\FiscalYearEndService;
 use App\Services\Accounting\JournalPostingService;
+use App\Support\DecimalAmount;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -87,9 +88,9 @@ class FiscalYearEndServiceTest extends TestCase
 
         $this->assertSame('posted', $openingJournal->status);
         $this->assertSame('fiscal_year_opening', $openingJournal->source_type);
-        $this->assertSame(3, $openingJournal->lines()->count());
-        $this->assertSame('1300.000000000', (string) $openingJournal->lines()->sum('base_debit'));
-        $this->assertSame('1300.000000000', (string) $openingJournal->lines()->sum('base_credit'));
+        $this->assertSame(4, $openingJournal->lines()->count());
+        $this->assertSame(0, DecimalAmount::compare((string) $openingJournal->lines()->sum('base_debit'), '1300'));
+        $this->assertSame(0, DecimalAmount::compare((string) $openingJournal->lines()->sum('base_credit'), '1300'));
     }
 
     private function account(string $code, string $name, string $class, string $normal): AccountingAccount

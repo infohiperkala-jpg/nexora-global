@@ -471,6 +471,9 @@ class ReleaseChunkUploadTest extends TestCase
         self::assertFalse($preview['applied']);
         self::assertSame($original, file_get_contents($livePath));
         self::assertSame($extracted->extraction_path, $upload->fresh()->extraction_path);
+        Storage::disk('local')->put($extracted->extraction_path.'/unexpected.txt', 'not in signed inventory');
+        $this->expectException(RuntimeException::class);
+        app(ReleaseChangePreviewService::class)->preview($upload->upload_uuid);
     }
 
 

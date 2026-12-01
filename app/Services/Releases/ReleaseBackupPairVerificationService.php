@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace App\\Services\\Releases;
+namespace App\Services\Releases;
 
-use App\\Models\\ReleaseBackupPairVerification;
-use App\\Models\\ReleaseUpdatePlan;
-use App\\Models\\User;
-use Illuminate\\Support\\Facades\\DB;
-use Illuminate\\Support\\Facades\\Storage;
-use Illuminate\\Support\\Str;
+use App\Models\ReleaseBackupPairVerification;
+use App\Models\ReleaseUpdatePlan;
+use App\Models\User;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use RuntimeException;
 use ZipArchive;
 
@@ -172,8 +172,8 @@ class ReleaseBackupPairVerificationService
             $seen = [];
             foreach ($manifest['files'] as $entry) {
                 $name = $entry['path'] ?? null;
-                if (! is_string($name) || $name === '' || str_contains($name, '\\\\') || str_contains($name, chr(0))
-                    || str_starts_with($name, '/') || preg_match('~(^|/)\\.\\.?(/|$)~', $name)) {
+                if (! is_string($name) || $name === '' || str_contains($name, '\\') || str_contains($name, chr(0))
+                    || str_starts_with($name, '/') || preg_match('~(^|/)\.\.?(/|$)~', $name)) {
                     throw new RuntimeException('The file backup manifest contains an unsafe path.');
                 }
                 $key = strtolower($name);

@@ -456,7 +456,7 @@ class ReleaseChunkUploadTest extends TestCase
         $service = app(ReleaseChunkUploadService::class);
         $upload = $service->start([
             'original_name' => 'preview.zip', 'total_bytes' => strlen($bytes),
-            'chunk_bytes' => strlen($bytes), 'chunk_count' => 1, 'sha256' => hash('sha256', $bytes),
+            'chunk_bytes' => 1024, 'chunk_count' => (int) ceil(strlen($bytes) / 1024), 'sha256' => hash('sha256', $bytes),
         ], $user);
         $archivePath = 'release-staging/'.$upload->upload_uuid.'/package.zip';
         Storage::disk('local')->put($archivePath, $bytes);

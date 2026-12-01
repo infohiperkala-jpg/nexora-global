@@ -329,14 +329,14 @@ Do not implement fake integrations, fake balances, simulated successful payments
 
 
 ## Phase 058 — immutable backup-pair verification (initial CI verified; hardening in progress)
-- [x] Add a creator-owned immutable verification record bound to one preflight plan, one verified file backup and one verified MySQL backup.
+- [x] Add an immutable creator-owned verification record bound to one preflight plan, one verified file backup and one verified MySQL backup.
 - [x] Recheck private paths, regular-file status, exact archive byte lengths and SHA-256 digests before recording success.
-- [x] Verify embedded ZIP manifest identity, exact archive inventory, every file-entry size/hash, and reject unsafe paths, duplicates and ZIP special entries.
-- [x] Verify GZIP decompression and SQL content SHA-256; cross-check database manifest release identity and reference to the exact file-backup archive hash.
-- [x] Add a Super Admin-only throttled endpoint and browser control; verification does not restore data or mutate live files.
-- [x] Mirror the verification table in Laravel migration and phpMyAdmin SQL installer.
+- [x] Verify embedded ZIP manifest identity, exact archive inventory, every file-entry size/hash, safe paths, duplicate names and ZIP special entries.
+- [x] Verify GZIP through bounded streaming inflate; require the true stream-end marker and exact compressed-byte consumption.
+- [x] Cross-check release identity, database content/archive digests, byte counts, file-backup reference and table/row inventory totals.
+- [x] Revalidate locked plan/backup metadata and canonical immutable-record digest before idempotent reuse.
+- [x] Add tests for truncated GZIP, unexpected ZIP entries, inconsistent table inventory, mismatched backup reference, owner isolation and stale/expired plans.
 - [x] Initial PHP 8.3 CI: 156 tests / 783 assertions (1 skipped), MySQL 8 migrations and phpMyAdmin import; dedicated MySQL restore rehearsal 1 test / 16 assertions: run `46730217216`.
 - [x] Initial PHP 8.4 cPanel package: run `46730217367`, artifact `15532593660`, 7,566,524 bytes, SHA-256 `d24d6b34a71071b8bad6d050b1de2bf43c94d83d47ec0100978417880cf05e80`, expires 2026-12-15.
-- [~] Additional manifest inventory consistency checks added after this CI run; rerun CI and expand adversarial tamper, traversal, special-entry, GZIP-truncation, ownership and stale-plan tests.
+- [~] Latest hardening and adversarial tests require fresh PHP 8.3 / MySQL 8 / PHP 8.4 cPanel CI confirmation.
 - [ ] Actual restore rehearsal of a matched file/database pair in isolated disposable environments; live activation, replacement, migrations and rollback remain disabled.
-

@@ -41,7 +41,7 @@ class BankReconciliationController extends Controller
         if (! $account->allows_posting || ! $account->is_active || $account->account_class !== 'asset') {
             return back()->withErrors(['accounting_account_id' => 'Select an active posting asset account.'])->withInput();
         }
-        AccountingBankAccount::query()->create($data + ['currency_code' => strtoupper($data['currency_code']), 'created_by' => $request->user()->id]);
+        AccountingBankAccount::query()->create(array_merge($data, ['currency_code' => strtoupper($data['currency_code']), 'created_by' => $request->user()->id]));
 
         return back()->with('status', 'Bank account linked to the chart of accounts.');
     }

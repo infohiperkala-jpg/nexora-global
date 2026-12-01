@@ -35,3 +35,15 @@ Not yet implemented: option-combination generation, variant-specific images/barc
 - Warehouse quantities and movements are kept in dedicated tables and do not masquerade as global inventory movements.
 
 Scope boundary: checkout still reserves against the existing product/variant global stock projection and does not yet choose a warehouse or decrement warehouse-level balances. This foundation must not be interpreted as warehouse-aware order fulfillment or shipping allocation.
+
+
+## Warehouse-aware order reservation and shipping
+
+- When a store has active warehouses, tracked order lines reserve stock across its warehouse balances, preferring the default warehouse and then other active locations.
+- A warehouse reservation increases reserved quantity without changing physical on-hand quantity. Available-to-promise is on-hand minus reserved.
+- Checkout still decrements the global product/variant stock projection through the existing inventory ledger. If warehouse locations are configured but cannot cover the full order line, checkout fails transactionally.
+- Buyer cancellation releases each warehouse reservation and restores the global product/variant projection.
+- Seller shipment converts each reserved allocation into an outbound physical movement: on-hand and reserved quantities both decrease; the global product/variant projection is not decremented a second time.
+- Stores without warehouse setup retain the legacy global-inventory behavior. No warehouse allocation is fabricated for historic orders.
+
+The allocation table records order item, warehouse, quantity and reserved/shipped/released state. Warehouse movement rows separately record on-hand and reserved before/after values.

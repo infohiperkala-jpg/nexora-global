@@ -11,6 +11,7 @@ use App\Models\Product;
 use App\Models\ProductImage;
 use App\Models\PlatformCurrency;
 use App\Models\ProductPrice;
+use App\Services\Inventory\InventoryMovementService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -42,12 +43,12 @@ class ProductController extends Controller
         ]);
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(Request $request, InventoryMovementService $inventory): RedirectResponse
     {
         $store = $this->approvedStore($request);
         $data = $this->validated($request);
 
-        $product = DB::transaction(function () use ($request, $store, $data): Product {
+        $product = DB::transaction(function () use ($request, $store, $data, $inventory): Product {
             $product = $store->products()->create([
                 ...$data['product'],
                 'slug' => $this->uniqueSlug($store->id, $data['product']['name']),
@@ -56,6 +57,7 @@ class ProductController extends Controller
                 'visibility' => 'public',
             ]);
 
+            $inventory->recordOpening($product, (int) $request->user()->id);
             $this->savePrices($product, $data['prices']);
             $this->saveImages($request, $product);
 
@@ -79,18 +81,25 @@ class ProductController extends Controller
         ]);
     }
 
-    public function update(Request $request, Product $product): RedirectResponse
+    public function update(Request $request, Product $product, InventoryMovementService $inventory): RedirectResponse
     {
         $this->assertOwnsProduct($request, $product);
         $data = $this->validated($request, $product);
 
-        DB::transaction(function () use ($request, $product, $data): void {
+        DB::transaction(function () use ($request, $product, $data, $inventory): void {
+            $stockTarget = (int) $data['product']['stock_quantity'];
+            $stockNote = (string) ($data['stock_adjustment_note'] ?? 'Vendor stock adjustment from product editor.');
+            if ($stockTarget !== (int) $product->stock_quantity && trim($stockNote) === '') {
+                throw ValidationException::withMessages(['stock_adjustment_note' => 'A reason is required when changing stock.']);
+            }
+            unset($data['product']['stock_quantity']);
             $product->update([
                 ...$data['product'],
                 'attributes' => $data['attributes'],
                 'status' => 'pending_review',
             ]);
 
+            $inventory->setStock($product, $stockTarget, (int) $request->user()->id, $stockNote);
             $product->prices()->delete();
             $this->savePrices($product, $data['prices']);
             $this->saveImages($request, $product);
@@ -150,6 +159,7 @@ class ProductController extends Controller
             'short_description' => ['nullable', 'string', 'max:1000'],
             'description' => ['nullable', 'string', 'max:30000'],
             'stock_quantity' => ['required', 'integer', 'min:0'],
+            'stock_adjustment_note' => ['nullable', 'string', 'max:255'],
             'track_inventory' => ['nullable', 'boolean'],
             'weight_kg' => ['nullable', 'numeric', 'min:0', 'max:99999999'],
             'attributes' => ['nullable', 'array'],
@@ -238,6 +248,7 @@ class ProductController extends Controller
             ],
             'attributes' => $attributes,
             'prices' => $prices,
+            'stock_adjustment_note' => $data['stock_adjustment_note'] ?? null,
         ];
     }
 

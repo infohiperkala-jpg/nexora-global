@@ -19,6 +19,9 @@ return new class extends Migration
             $table->decimal('maximum_principal', 24, 9);
             $table->unsignedSmallInteger('monthly_interest_bps')->default(0);
             $table->unsignedSmallInteger('maximum_term_months');
+            $table->foreignId('loan_receivable_account_id')->constrained('accounting_accounts')->restrictOnDelete();
+            $table->foreignId('cash_account_id')->constrained('accounting_accounts')->restrictOnDelete();
+            $table->foreignId('interest_income_account_id')->constrained('accounting_accounts')->restrictOnDelete();
             $table->boolean('is_active')->default(true);
             $table->text('terms')->nullable();
             $table->foreignId('created_by')->nullable()->constrained('users')->nullOnDelete();
@@ -88,6 +91,10 @@ return new class extends Migration
             $table->foreignId('credit_installment_id')->nullable()->constrained('credit_installments')->restrictOnDelete();
             $table->string('transaction_type', 20);
             $table->decimal('amount', 24, 9);
+            $table->decimal('principal_component', 24, 9)->default(0);
+            $table->decimal('interest_component', 24, 9)->default(0);
+            $table->decimal('exchange_rate', 24, 12)->default(1);
+            $table->foreignId('accounting_journal_id')->nullable()->constrained('accounting_journals')->restrictOnDelete();
             $table->char('currency_code', 3);
             $table->string('external_reference', 120)->nullable();
             $table->string('status', 20)->default('pending_verification');

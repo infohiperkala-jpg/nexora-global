@@ -12,6 +12,12 @@ class AccountingErpRegistry
     /** @var array<string, AccountingErpConnector> */
     private array $connectors = [];
 
+    public function __construct()
+    {
+        $this->register(new SepidarConnector());
+        $this->register(new RahkaranConnector());
+    }
+
     public function register(AccountingErpConnector $connector): void
     {
         $this->connectors[$connector->code()] = $connector;

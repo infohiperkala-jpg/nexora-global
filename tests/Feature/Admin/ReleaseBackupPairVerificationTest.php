@@ -1,0 +1,180 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\\Feature\\Admin;
+
+use App\\Models\\ReleaseBackup;
+use App\\Models\\ReleaseDatabaseBackup;
+use App\\Models\\ReleaseUpdatePlan;
+use App\\Models\\User;
+use App\\Services\\Releases\\ReleaseBackupPairVerificationService;
+use App\\Services\\Releases\\ReleaseChunkUploadService;
+use Illuminate\\Foundation\\Testing\\RefreshDatabase;
+use Illuminate\\Support\\Facades\\Storage;
+use Illuminate\\Support\\Str;
+use RuntimeException;
+use Tests\\TestCase;
+use ZipArchive;
+
+class ReleaseBackupPairVerificationTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private User $owner;
+    private ReleaseUpdatePlan $plan;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        Storage::fake('local');
+        $this->owner = User::query()->create([
+            'name' => 'Pair Verifier',
+            'email' => 'pair-verifier-'.Str::uuid().'@example.test',
+            'password' => 'test-password',
+        ]);
+        $upload = app(ReleaseChunkUploadService::class)->start([
+            'original_name' => 'pair.zip',
+            'total_bytes' => 1,
+            'chunk_bytes' => 1,
+            'chunk_count' => 1,
+            'sha256' => hash('sha256', 'x'),
+        ], $this->owner);
+        $this->plan = ReleaseUpdatePlan::query()->create([
+            'plan_uuid' => (string) Str::uuid(),
+            'release_upload_id' => $upload->id,
+            'created_by' => $this->owner->id,
+            'status' => 'fully_backed_up',
+            'release_id' => 'nexora-pair-test',
+            'release_version' => '1.2.3',
+            'manifest_sha256' => str_repeat('a', 64),
+            'preview_sha256' => str_repeat('b', 64),
+            'summary' => [],
+            'preview' => ['changes' => []],
+            'expires_at' => now()->addHour(),
+        ]);
+    }
+
+    public function test_a_matching_pair_is_reverified_and_recorded_immutably(): void
+    {
+        if (! extension_loaded('zip') || ! function_exists('gzencode')) {
+            $this->markTestSkipped('ZIP and zlib extensions are required.');
+        }
+
+        $fileUuid = (string) Str::uuid();
+        $fileBytes = 'release file payload';
+        $fileManifest = [
+            'schema_version' => 1,
+            'product' => 'NEXORA GLOBAL FILE BACKUP',
+            'backup_id' => $fileUuid,
+            'plan_id' => $this->plan->plan_uuid,
+            'release_id' => $this->plan->release_id,
+            'release_version' => $this->plan->release_version,
+            'created_at' => now()->toIso8601String(),
+            'files' => [[
+                'path' => 'app/example.php',
+                'size' => strlen($fileBytes),
+                'sha256' => hash('sha256', $fileBytes),
+            ]],
+        ];
+        $zipPath = Storage::disk('local')->path('release-backups/'.$fileUuid.'.zip');
+        Storage::disk('local')->makeDirectory('release-backups');
+        $zip = new ZipArchive();
+        self::assertTrue($zip->open($zipPath, ZipArchive::CREATE | ZipArchive::OVERWRITE) === true);
+        $zip->addFromString('files/app/example.php', $fileBytes);
+        $zip->addFromString('backup-manifest.json', $this->canonicalJson($fileManifest));
+        self::assertTrue($zip->close());
+        $fileHash = hash_file('sha256', $zipPath);
+        $fileSize = filesize($zipPath);
+        self::assertIsString($fileHash);
+        self::assertIsInt($fileSize);
+
+        $fileBackup = ReleaseBackup::query()->create([
+            'backup_uuid' => $fileUuid,
+            'release_update_plan_id' => $this->plan->id,
+            'created_by' => $this->owner->id,
+            'status' => 'verified',
+            'storage_path' => 'release-backups/'.$fileUuid.'.zip',
+            'archive_sha256' => $fileHash,
+            'archive_bytes' => $fileSize,
+            'file_count' => 1,
+            'manifest' => $fileManifest,
+            'verified_at' => now(),
+        ]);
+
+        $sql = 'CREATE TABLE example (id INT);';
+        $gzip = gzencode($sql);
+        self::assertIsString($gzip);
+        $dbUuid = (string) Str::uuid();
+        Storage::disk('local')->put('release-database-backups/'.$dbUuid.'.sql.gz', $gzip);
+        $dbHash = hash('sha256', $gzip);
+        $dbManifest = [
+            'schema_version' => 1,
+            'product' => 'NEXORA GLOBAL MYSQL BACKUP',
+            'backup_id' => $dbUuid,
+            'plan_id' => $this->plan->plan_uuid,
+            'release_id' => $this->plan->release_id,
+            'release_version' => $this->plan->release_version,
+            'database_name' => 'test',
+            'server_version' => '8.0',
+            'created_at' => now()->toIso8601String(),
+            'tables' => [['name' => 'example', 'engine' => 'InnoDB', 'rows' => 0]],
+            'table_count' => 1,
+            'row_count' => 0,
+            'content_bytes' => strlen($sql),
+            'content_sha256' => hash('sha256', $sql),
+            'archive_bytes' => strlen($gzip),
+            'archive_sha256' => $dbHash,
+            'file_backup_sha256' => $fileHash,
+        ];
+        $databaseBackup = ReleaseDatabaseBackup::query()->create([
+            'backup_uuid' => $dbUuid,
+            'release_update_plan_id' => $this->plan->id,
+            'created_by' => $this->owner->id,
+            'status' => 'verified',
+            'storage_path' => 'release-database-backups/'.$dbUuid.'.sql.gz',
+            'archive_sha256' => $dbHash,
+            'content_sha256' => hash('sha256', $sql),
+            'archive_bytes' => strlen($gzip),
+            'content_bytes' => strlen($sql),
+            'table_count' => 1,
+            'row_count' => 0,
+            'manifest' => $dbManifest,
+            'verified_at' => now(),
+        ]);
+
+        $service = app(ReleaseBackupPairVerificationService::class);
+        $record = $service->verify($this->plan->plan_uuid, $this->owner);
+        self::assertSame($fileBackup->id, $record->file_backup_id);
+        self::assertSame($databaseBackup->id, $record->database_backup_id);
+        self::assertSame($fileHash, $record->file_archive_sha256);
+        self::assertSame($dbHash, $record->database_archive_sha256);
+        self::assertSame(1, \\App\\Models\\ReleaseBackupPairVerification::query()->count());
+
+        $again = $service->verify($this->plan->plan_uuid, $this->owner);
+        self::assertSame($record->id, $again->id);
+        self::assertSame(1, \\App\\Models\\ReleaseBackupPairVerification::query()->count());
+    }
+
+    public function test_verification_fails_closed_when_one_backup_is_missing(): void
+    {
+        $this->expectException(RuntimeException::class);
+        app(ReleaseBackupPairVerificationService::class)->verify($this->plan->plan_uuid, $this->owner);
+    }
+
+    private function canonicalJson(array $value): string
+    {
+        $sort = function (array $items) use (&$sort): array {
+            if (! array_is_list($items)) {
+                ksort($items, SORT_STRING);
+            }
+            foreach ($items as $key => $item) {
+                if (is_array($item)) {
+                    $items[$key] = $sort($item);
+                }
+            }
+            return $items;
+        };
+        return json_encode($sort($value), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
+    }
+}

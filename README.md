@@ -124,3 +124,14 @@ Build and verify one bounded phase at a time. Do not treat this repository as pr
 - Withdrawal requests are balance-checked, reserved on approval and recorded as balanced ledger transfers. Recording a payout requires an external reference; the application does not send money.
 - Vendor earnings are not yet generated because verified fulfillment and settlement posting remain future work. New sellers therefore have no withdrawable balance until genuine payable ledger entries exist.
 - See `docs/VENDOR_FINANCE.md` for exact behavior and limitations.
+
+
+## Vendor fulfillment and delivery settlement
+
+- Verified payment success opens one fulfillment per store in the order.
+- Sellers manage their own shipment details at `/vendor/fulfillments`; customers can see tracking details on the order page.
+- Administrators review evidence and confirm delivery at `/admin/fulfillments`.
+- Confirmed delivery posts a balanced journal: customer order liability debit, vendor net payable credit and platform commission revenue credit.
+- Seller balances are therefore generated from confirmed delivered order lines, not fabricated or manually edited.
+- Shipping and tax allocation, carrier integrations, buyer proof-of-delivery, refunds and automated payouts remain future work.
+- See `docs/VENDOR_FULFILLMENT_AND_SETTLEMENT.md`.

@@ -99,6 +99,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:super-admin'])
     Route::get('/orders/{order}', [AdminOrderController::class, 'show'])->whereNumber('order')->name('orders.show');
     Route::get('/customers/{customer}', [CustomerController::class, 'show'])->whereNumber('customer')->name('customers.show');
     Route::post('/customers/{customer}/folders', [DocumentArchiveController::class, 'createCustomerFolder'])->name('customers.folders.store');
+    Route::get('/documents', [DocumentArchiveController::class, 'index'])->name('documents.index');
     Route::post('/documents', [DocumentArchiveController::class, 'store'])->name('documents.store');
     Route::get('/documents/{document}/download', [DocumentArchiveController::class, 'download'])->name('documents.download');
     Route::delete('/documents/{document}', [DocumentArchiveController::class, 'destroy'])->name('documents.destroy');

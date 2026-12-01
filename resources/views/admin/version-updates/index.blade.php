@@ -424,6 +424,7 @@
                 '. Database included: yes. Live files changed: no. User-uploaded files and external provider state are not included; restore and activation remain disabled.';
             localStorage.setItem('nexora-release-database-backup-ready', '1');
             databaseBackupDownloadButton.disabled = false;
+            verifyBackupPairButton.disabled = false;
         } catch (error) {
             planStatus.textContent = error.message + ' No live application files were changed.';
             databaseBackupButton.disabled = false;

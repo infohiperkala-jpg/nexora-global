@@ -12,6 +12,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Auth;
 use InvalidArgumentException;
+use RuntimeException;
 use Tests\TestCase;
 use ZipArchive;
 
@@ -396,7 +397,7 @@ class ReleaseChunkUploadTest extends TestCase
         self::assertSame('verified', $extracted->status);
         self::assertSame($extracted->extraction_path, app(ReleaseArchiveExtractor::class)->extract($upload->upload_uuid)->extraction_path);
         Storage::disk('local')->put($file, 'tampered private staged file');
-        $this->expectException(\RuntimeException::class);
+        $this->expectException(RuntimeException::class);
         app(ReleaseArchiveExtractor::class)->extract($upload->upload_uuid);
     }
 

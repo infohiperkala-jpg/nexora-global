@@ -1,0 +1,97 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Models\AccountingAccount;
+use App\Models\AccountingBankAccount;
+use App\Models\BankReconciliation;
+use App\Models\BankStatementLine;
+use App\Models\AccountingJournalLine;
+use App\Services\Accounting\BankReconciliationService;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
+use Illuminate\View\View;
+
+class BankReconciliationController extends Controller
+{
+    public function index(): View
+    {
+        return view('admin.accounting.bank-reconciliation', [
+            'accounts' => AccountingAccount::query()->where('allows_posting', true)->where('is_active', true)->orderBy('code')->get(),
+            'bankAccounts' => AccountingBankAccount::query()->with('accountingAccount')->where('is_active', true)->orderBy('bank_name')->get(),
+            'reconciliations' => BankReconciliation::query()->with('bankAccount.accountingAccount', 'lines.matchedJournalLine.journal')->latest('statement_date')->limit(50)->get(),
+        ]);
+    }
+
+    public function storeBankAccount(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'accounting_account_id' => ['required', 'integer', 'exists:accounting_accounts,id', 'unique:accounting_bank_accounts,accounting_account_id'],
+            'bank_name' => ['required', 'string', 'max:120'],
+            'account_name' => ['required', 'string', 'max:120'],
+            'account_reference' => ['nullable', 'string', 'max:80'],
+            'currency_code' => ['required', 'string', 'size:3', 'regex:/^[A-Za-z]{3}$/'],
+        ]);
+        $account = AccountingAccount::query()->findOrFail($data['accounting_account_id']);
+        if (! $account->allows_posting || ! $account->is_active || $account->account_class !== 'asset') {
+            return back()->withErrors(['accounting_account_id' => 'Select an active posting asset account.'])->withInput();
+        }
+        AccountingBankAccount::query()->create($data + ['currency_code' => strtoupper($data['currency_code']), 'created_by' => $request->user()->id]);
+
+        return back()->with('status', 'Bank account linked to the chart of accounts.');
+    }
+
+    public function storeReconciliation(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'bank_account_id' => ['required', 'integer', 'exists:accounting_bank_accounts,id'],
+            'statement_date' => ['required', 'date'],
+            'statement_ending_balance' => ['required', 'numeric'],
+        ]);
+        $bank = AccountingBankAccount::query()->where('is_active', true)->findOrFail($data['bank_account_id']);
+        $reconciliation = BankReconciliation::query()->create([
+            'bank_account_id' => $bank->id,
+            'statement_date' => $data['statement_date'],
+            'statement_ending_balance' => $data['statement_ending_balance'],
+            'currency_code' => $bank->currency_code,
+            'status' => 'draft',
+            'created_by' => $request->user()->id,
+        ]);
+
+        return redirect()->route('admin.accounting.bank-reconciliations.index')->with('status', 'Reconciliation draft #'.$reconciliation->id.' created. Enter statement lines to begin matching.');
+    }
+
+    public function storeStatementLine(Request $request, BankReconciliation $reconciliation): RedirectResponse
+    {
+        abort_unless($reconciliation->status === 'draft', 409, 'Completed reconciliations are locked.');
+        $data = $request->validate([
+            'transaction_date' => ['required', 'date', 'before_or_equal:'.$reconciliation->statement_date->toDateString()],
+            'bank_reference' => ['nullable', 'string', 'max:120'],
+            'description' => ['required', 'string', 'max:255'],
+            'signed_amount' => ['required', 'numeric', 'not_in:0'],
+        ]);
+        BankStatementLine::query()->create($data + ['bank_reconciliation_id' => $reconciliation->id]);
+
+        return back()->with('status', 'Statement line added. Match it to a posted journal line.');
+    }
+
+    public function matchStatementLine(Request $request, BankStatementLine $line, BankReconciliationService $service): RedirectResponse
+    {
+        $data = $request->validate(['journal_line_id' => ['required', 'integer', 'exists:accounting_journal_lines,id']]);
+        $service->match($line, AccountingJournalLine::query()->findOrFail($data['journal_line_id']), (int) $request->user()->id);
+
+        return back()->with('status', 'Statement line matched to a posted journal line.');
+    }
+
+    public function complete(Request $request, BankReconciliation $reconciliation, BankReconciliationService $service): RedirectResponse
+    {
+        $service->complete($reconciliation, (int) $request->user()->id);
+
+        return back()->with('status', 'Statement-line matching completed and locked.');
+    }
+}

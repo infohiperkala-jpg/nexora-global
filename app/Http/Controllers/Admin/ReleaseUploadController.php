@@ -9,6 +9,7 @@ use App\Models\ReleaseUpload;
 use App\Services\Releases\ReleaseArchiveInspector;
 use App\Services\Releases\ReleaseChunkUploadService;
 use App\Services\Releases\ReleaseArchiveExtractor;
+use App\Services\Releases\ReleaseChangePreviewService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use InvalidArgumentException;
@@ -116,6 +117,20 @@ class ReleaseUploadController extends Controller
             'extracted_at' => $record->extracted_at?->toIso8601String(),
             'activated' => false,
         ]);
+    }
+
+
+    public function preview(string $upload, Request $request, ReleaseChangePreviewService $preview): JsonResponse
+    {
+        $this->assertOwner($upload, $request);
+
+        try {
+            return response()->json($preview->preview($upload));
+        } catch (InvalidArgumentException $exception) {
+            return response()->json(['message' => $exception->getMessage()], 422);
+        } catch (\\RuntimeException $exception) {
+            return response()->json(['message' => $exception->getMessage()], 409);
+        }
     }
 
     public function abort(string $upload, Request $request, ReleaseChunkUploadService $service): JsonResponse

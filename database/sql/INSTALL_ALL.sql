@@ -1449,6 +1449,8 @@ CREATE TABLE inventory_account_mappings (
  store_id BIGINT UNSIGNED NOT NULL,
  inventory_account_id BIGINT UNSIGNED NOT NULL,
  grni_account_id BIGINT UNSIGNED NOT NULL,
+ accounts_payable_account_id BIGINT UNSIGNED NULL,
+ purchase_price_variance_account_id BIGINT UNSIGNED NULL,
  created_by BIGINT UNSIGNED NULL,
  updated_by BIGINT UNSIGNED NULL,
  created_at TIMESTAMP NULL,
@@ -1456,9 +1458,13 @@ CREATE TABLE inventory_account_mappings (
  PRIMARY KEY(id),
  UNIQUE KEY inventory_account_mappings_store_unique(store_id),
  KEY inventory_account_mappings_accounts_idx(inventory_account_id,grni_account_id),
+ KEY inventory_account_mappings_ap_idx(accounts_payable_account_id),
+ KEY inventory_account_mappings_variance_idx(purchase_price_variance_account_id),
  CONSTRAINT inventory_account_mappings_store_fk FOREIGN KEY(store_id) REFERENCES stores(id) ON DELETE CASCADE,
  CONSTRAINT inventory_account_mappings_inventory_fk FOREIGN KEY(inventory_account_id) REFERENCES accounting_accounts(id) ON DELETE RESTRICT,
  CONSTRAINT inventory_account_mappings_grni_fk FOREIGN KEY(grni_account_id) REFERENCES accounting_accounts(id) ON DELETE RESTRICT,
+ CONSTRAINT inventory_account_mappings_ap_fk FOREIGN KEY(accounts_payable_account_id) REFERENCES accounting_accounts(id) ON DELETE RESTRICT,
+ CONSTRAINT inventory_account_mappings_variance_fk FOREIGN KEY(purchase_price_variance_account_id) REFERENCES accounting_accounts(id) ON DELETE RESTRICT,
  CONSTRAINT inventory_account_mappings_created_by_fk FOREIGN KEY(created_by) REFERENCES users(id) ON DELETE SET NULL,
  CONSTRAINT inventory_account_mappings_updated_by_fk FOREIGN KEY(updated_by) REFERENCES users(id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -1550,6 +1556,76 @@ CREATE TABLE sales_invoice_lines (
  CONSTRAINT sales_invoice_lines_order_item_fk FOREIGN KEY(order_item_id) REFERENCES order_items(id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+
+CREATE TABLE supplier_invoices (
+ id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+ store_id BIGINT UNSIGNED NOT NULL,
+ supplier_id BIGINT UNSIGNED NOT NULL,
+ purchase_order_id BIGINT UNSIGNED NOT NULL,
+ supplier_invoice_number VARCHAR(80) NOT NULL,
+ status VARCHAR(20) NOT NULL DEFAULT 'draft',
+ currency_code CHAR(3) NOT NULL,
+ invoice_date DATE NOT NULL,
+ due_date DATE NULL,
+ exchange_rate_to_base DECIMAL(24,12) NOT NULL,
+ subtotal DECIMAL(24,9) NOT NULL DEFAULT 0,
+ tax_total DECIMAL(24,9) NOT NULL DEFAULT 0,
+ grand_total DECIMAL(24,9) NOT NULL DEFAULT 0,
+ matched_grni_base_total DECIMAL(24,9) NULL,
+ invoice_base_total DECIMAL(24,9) NULL,
+ price_variance_base_total DECIMAL(24,9) NULL,
+ tax_status VARCHAR(30) NOT NULL DEFAULT 'not_assessed',
+ accounting_journal_id BIGINT UNSIGNED NULL,
+ created_by BIGINT UNSIGNED NULL,
+ matched_by BIGINT UNSIGNED NULL,
+ matched_at TIMESTAMP NULL,
+ posted_by BIGINT UNSIGNED NULL,
+ posted_at TIMESTAMP NULL,
+ void_reason TEXT NULL,
+ created_at TIMESTAMP NULL,
+ updated_at TIMESTAMP NULL,
+ PRIMARY KEY(id),
+ UNIQUE KEY supplier_invoice_vendor_number_unique(store_id,supplier_id,supplier_invoice_number),
+ KEY supplier_invoice_status_date_idx(store_id,status,invoice_date),
+ CONSTRAINT supplier_invoices_store_fk FOREIGN KEY(store_id) REFERENCES stores(id) ON DELETE RESTRICT,
+ CONSTRAINT supplier_invoices_supplier_fk FOREIGN KEY(supplier_id) REFERENCES suppliers(id) ON DELETE RESTRICT,
+ CONSTRAINT supplier_invoices_order_fk FOREIGN KEY(purchase_order_id) REFERENCES purchase_orders(id) ON DELETE RESTRICT,
+ CONSTRAINT supplier_invoices_journal_fk FOREIGN KEY(accounting_journal_id) REFERENCES accounting_journals(id) ON DELETE RESTRICT,
+ CONSTRAINT supplier_invoices_created_by_fk FOREIGN KEY(created_by) REFERENCES users(id) ON DELETE SET NULL,
+ CONSTRAINT supplier_invoices_matched_by_fk FOREIGN KEY(matched_by) REFERENCES users(id) ON DELETE SET NULL,
+ CONSTRAINT supplier_invoices_posted_by_fk FOREIGN KEY(posted_by) REFERENCES users(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE supplier_invoice_lines (
+ id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+ supplier_invoice_id BIGINT UNSIGNED NOT NULL,
+ purchase_order_line_id BIGINT UNSIGNED NOT NULL,
+ invoiced_quantity BIGINT UNSIGNED NOT NULL,
+ unit_cost DECIMAL(24,9) NOT NULL,
+ line_subtotal DECIMAL(24,9) NOT NULL,
+ created_at TIMESTAMP NULL,
+ updated_at TIMESTAMP NULL,
+ PRIMARY KEY(id),
+ UNIQUE KEY supplier_invoice_po_line_unique(supplier_invoice_id,purchase_order_line_id),
+ CONSTRAINT supplier_invoice_lines_invoice_fk FOREIGN KEY(supplier_invoice_id) REFERENCES supplier_invoices(id) ON DELETE CASCADE,
+ CONSTRAINT supplier_invoice_lines_po_line_fk FOREIGN KEY(purchase_order_line_id) REFERENCES purchase_order_lines(id) ON DELETE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE supplier_invoice_receipt_allocations (
+ id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+ supplier_invoice_line_id BIGINT UNSIGNED NOT NULL,
+ purchase_receipt_line_id BIGINT UNSIGNED NOT NULL,
+ matched_quantity BIGINT UNSIGNED NOT NULL,
+ grni_base_value DECIMAL(24,9) NOT NULL,
+ created_at TIMESTAMP NULL,
+ updated_at TIMESTAMP NULL,
+ PRIMARY KEY(id),
+ UNIQUE KEY supplier_invoice_receipt_alloc_unique(supplier_invoice_line_id,purchase_receipt_line_id),
+ KEY supplier_invoice_receipt_line_idx(purchase_receipt_line_id),
+ CONSTRAINT supplier_invoice_alloc_line_fk FOREIGN KEY(supplier_invoice_line_id) REFERENCES supplier_invoice_lines(id) ON DELETE CASCADE,
+ CONSTRAINT supplier_invoice_alloc_receipt_fk FOREIGN KEY(purchase_receipt_line_id) REFERENCES purchase_receipt_lines(id) ON DELETE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 INSERT INTO migrations (migration, batch) VALUES
 ('2026_11_30_000001_create_users_table', 1),
 ('2026_11_30_000002_create_roles_table', 1),
@@ -1589,6 +1665,7 @@ INSERT INTO migrations (migration, batch) VALUES
 ('2026_12_01_000037_create_procurement_and_receiving_tables', 1),
 ('2026_12_01_000038_add_weighted_average_inventory_valuation', 1),
 ('2026_12_01_000039_create_inventory_account_mappings_table', 1),
-('2026_12_01_000040_create_sales_invoice_tables', 1);
+('2026_12_01_000040_create_sales_invoice_tables', 1),
+('2026_12_01_000041_create_supplier_invoice_matching_tables', 1);
 
 SET FOREIGN_KEY_CHECKS = 1;

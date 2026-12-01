@@ -8,6 +8,7 @@ use App\Models\PlatformCurrency;
 use App\Models\Product;
 use App\Models\ProductPrice;
 use App\Models\ProductVariant;
+use App\Models\Order;
 use App\Models\Store;
 use App\Models\User;
 use App\Models\VendorProfile;
@@ -105,7 +106,7 @@ class CartCheckoutTest extends TestCase
 
         $key = (string) Str::uuid();
         $this->post(route('cart.checkout'), ['idempotency_key' => $key])->assertRedirect();
-        $order = \\App\\Models\\Order::query()->firstOrFail();
+        $order = Order::query()->firstOrFail();
         $line = $order->items()->firstOrFail();
 
         $this->assertSame('TEST-BLACK-L', $line->sku);

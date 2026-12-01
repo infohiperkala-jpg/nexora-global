@@ -1,10 +1,10 @@
 # NEXORA GLOBAL — Project checkpoint
 
-Current development checkpoint: **Phase 048 — signed release ZIP inspection foundation** (implementation committed; CI verification pending).
+Current development checkpoint: **Phase 048 — signed release ZIP inspection foundation** (CI verified).
 
 Repository: https://github.com/infohiperkala-jpg/nexora-global  
 Branch: `main`  
-Latest verified application CI run: `46695699784` — success (PHP lint, SQLite migrations, route registration, Blade compilation, PHPUnit, MySQL 8 migrations and phpMyAdmin SQL import); 116 tests / 525 assertions.
+Latest verified application CI run: `46697202328` — success (PHP lint, SQLite migrations, route registration, Blade compilation, PHPUnit, MySQL 8 migrations and phpMyAdmin SQL import); 124 tests / 585 assertions.
 
 ## Implemented through this checkpoint
 
@@ -45,11 +45,13 @@ Latest verified application CI run: `46695699784` — success (PHP lint, SQLite 
 - [x] Reject malformed/traversal paths, extra/missing/case-colliding entries, symlinks/special files, encrypted/unsupported entries and excessive size/compression ratios.
 - [x] Stream archive contents through SHA-256 without extracting files; fail closed if PHP `ext-zip` is unavailable.
 - [x] Add archive tests for valid packages, tampering, unexpected/missing entries, traversal and compression-ratio limits.
-- [ ] Verify the new tests and PHP 8.4 cPanel package in CI; extraction and activation remain disabled.
+- [x] Verify PHP 8.3 application CI, including MySQL 8 migrations and phpMyAdmin SQL import: run `46697202328`, 124 tests / 585 assertions.
+- [x] Build and test the PHP 8.4 cPanel package: run `46697202302`, 124 tests / 585 assertions; artifact `15514782218`, 7,494,197 bytes, SHA-256 `f0b1e87bad0df4ab4bc1c4082e71f530b13cf62460c2f49764bd1107503b1fb2`, expires 2026-12-15.
+- [x] Extraction and activation remain disabled.
 
 ## Next development item
 
-Next: complete CI verification for Phase 048, then design private resumable staging and safe extraction. Extraction and activation remain disabled until a separate reviewed phase. Extraction and activation remain disabled. secure package verification, private staged uploads, backup/rollback and effective host-limit reporting; then OFX/MT940/CAMT.053 intake, automated matching suggestions, jurisdiction-specific tax calculation and sales receivables. Phase 044 was verified in CI run `46682778832` with 104 tests and 461 assertions. Phase 045 passed CI run `46684553376` with 106 tests and 470 assertions. Supplier invoice tax is currently blocked when non-zero; no tax treatment or country compliance is assumed. Phase 042 passed CI run `46678374590` with 101 tests and 448 assertions. Phase 043 passed CI run `46680926574` with 102 tests and 454 assertions. A PHP 8.4 cPanel production-dependency ZIP was also built successfully in run `46678689215` (artifact `15504606527`, 7,459,587 bytes, SHA-256 `ad9473e86f5c5d2c7295a7dceec80dcf91f2cfef74700380b1a11250c39efab2`, expires 2026-12-15). This is a source package with `vendor`, not the guided installer or updater; those remain pending.
+Next: design private resumable staging and safe extraction as a separate reviewed phase. Extraction and activation remain disabled. Extraction and activation remain disabled. secure package verification, private staged uploads, backup/rollback and effective host-limit reporting; then OFX/MT940/CAMT.053 intake, automated matching suggestions, jurisdiction-specific tax calculation and sales receivables. Phase 044 was verified in CI run `46682778832` with 104 tests and 461 assertions. Phase 045 passed CI run `46684553376` with 106 tests and 470 assertions. Supplier invoice tax is currently blocked when non-zero; no tax treatment or country compliance is assumed. Phase 042 passed CI run `46678374590` with 101 tests and 448 assertions. Phase 043 passed CI run `46680926574` with 102 tests and 454 assertions. A PHP 8.4 cPanel production-dependency ZIP was also built successfully in run `46678689215` (artifact `15504606527`, 7,459,587 bytes, SHA-256 `ad9473e86f5c5d2c7295a7dceec80dcf91f2cfef74700380b1a11250c39efab2`, expires 2026-12-15). This is a source package with `vendor`, not the guided installer or updater; those remain pending.
 
 ## Required delivery work — cPanel installer and updater
 
@@ -86,4 +88,4 @@ Phase 046 CI: application run `46694163751` succeeded. PHP 8.4 cPanel package ru
 
 
 Phase 047 verification: application workflow run `46695699784` succeeded with 116 tests and 525 assertions. cPanel PHP 8.4 package workflow run `46694949129` succeeded and includes the signed-manifest verifier/config/schema. Artifact `NEXORA-GLOBAL-cPanel-PHP84` ID `15513326878`, size 7,489,291 bytes, SHA-256 `f54686bf8b7f2668ec4da6c8dd71e748d01188ea41023d8e459dfa775c7f7892`, expires 2026-12-15. The cPanel package build preceded test-only and documentation/checkpoint commits; no application runtime code changed after that package build. It has not been installed on the live cPanel account.
-\n\nPhase 048 implementation adds `ReleaseArchiveInspector` and bounded `release.archive` settings. It validates `manifest.json` with the out-of-band RSA trust key, checks all archive entries against the signed inventory, hashes files by streaming, and performs no extraction. CI status is pending at this checkpoint update.\n
+\n\nPhase 048 implementation adds `ReleaseArchiveInspector` and bounded `release.archive` settings. It validates `manifest.json` with the out-of-band RSA trust key, checks all archive entries against the signed inventory, hashes files by streaming, and performs no extraction. CI status is pending at this checkpoint update.\n\n\nPhase 048 CI verification: PHP 8.3 application run `46697202328` succeeded with 124 tests / 585 assertions, including MySQL 8 migrations and phpMyAdmin SQL import. PHP 8.4 cPanel package run `46697202302` succeeded with 124 tests / 585 assertions. Artifact `NEXORA-GLOBAL-cPanel-PHP84` ID `15514782218`, 7,494,197 bytes, SHA-256 `f0b1e87bad0df4ab4bc1c4082e71f530b13cf62460c2f49764bd1107503b1fb2`, expires 2026-12-15. It is not installed on the live cPanel account.\n

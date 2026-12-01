@@ -12,6 +12,7 @@ use App\Services\Releases\ReleaseArchiveExtractor;
 use App\Services\Releases\ReleaseChangePreviewService;
 use App\Services\Releases\ReleaseUpdatePlanService;
 use App\Services\Releases\ReleaseBackupService;
+use App\Services\Releases\ReleaseDatabaseBackupService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use InvalidArgumentException;
@@ -157,6 +158,30 @@ class ReleaseUploadController extends Controller
             'summary' => $plan->summary,
             'expires_at' => $plan->expires_at->toIso8601String(),
             'validated_at' => null,
+        ], 201);
+    }
+
+    public function createDatabaseBackup(string $plan, Request $request, ReleaseDatabaseBackupService $backups): JsonResponse
+    {
+        try {
+            $backup = $backups->create($plan, $request->user());
+        } catch (InvalidArgumentException $exception) {
+            return response()->json(['message' => $exception->getMessage()], 422);
+        } catch (RuntimeException $exception) {
+            return response()->json(['message' => $exception->getMessage()], 409);
+        }
+
+        return response()->json([
+            'backup_id' => $backup->backup_uuid,
+            'status' => $backup->status,
+            'table_count' => $backup->table_count,
+            'row_count' => $backup->row_count,
+            'archive_bytes' => $backup->archive_bytes,
+            'archive_sha256' => $backup->archive_sha256,
+            'content_sha256' => $backup->content_sha256,
+            'verified_at' => $backup->verified_at->toIso8601String(),
+            'database_included' => true,
+            'live_files_changed' => false,
         ], 201);
     }
 

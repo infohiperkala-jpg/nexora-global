@@ -229,9 +229,9 @@ class ReleaseBackupPairVerificationService
                     throw new RuntimeException('The file backup manifest contains an invalid file entry.');
                 }
                 $name = $entry['path'] ?? null;
-                if (! is_string($name) || $name === '' || str_contains($name, '\\') || str_contains($name, chr(0))
-                    || str_starts_with($name, '/') || preg_match('~(^|/)\.\.?(/|$)~', $name)) {
-                    throw new RuntimeException('The file backup manifest contains an unsafe path.');
+                if (! is_string($name) || ! $this->isSafeBackupPath($name)) {
+                    throw new RuntimeException('The file backup manifest contains an unsafe or protected path.');
+                }
                 }
                 $key = strtolower($name);
                 if (isset($seen[$key])) {
@@ -277,6 +277,30 @@ class ReleaseBackupPairVerificationService
         } finally {
             $zip->close();
         }
+    }
+
+    private function isSafeBackupPath(string $path): bool
+    {
+        if ($path === '' || strlen($path) > 1024 || str_contains($path, '\\\\')
+            || str_contains($path, chr(0)) || preg_match('/[\\x00-\\x1F\\x7F]/', $path)
+            || str_starts_with($path, '/') || preg_match('/^[A-Za-z]:/', $path)) {
+            return false;
+        }
+
+        $segments = explode('/', $path);
+        if (in_array('', $segments, true) || in_array('.', $segments, true) || in_array('..', $segments, true)) {
+            return false;
+        }
+
+        $lower = strtolower($path);
+        foreach (['.env', '.htaccess', '.user.ini', 'storage', 'public/storage', 'public/uploads',
+            'bootstrap/cache', 'vendor', 'config', 'database/sql', 'deploy/cpanel'] as $protected) {
+            if ($lower === $protected || str_starts_with($lower, $protected.'/')) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     private function validDatabaseTableInventory(array $manifest): bool

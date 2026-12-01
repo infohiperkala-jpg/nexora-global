@@ -1167,6 +1167,7 @@ CREATE TABLE credit_transactions (
  recorded_by BIGINT UNSIGNED NULL,
  verified_by BIGINT UNSIGNED NULL,
  verified_at TIMESTAMP NULL,
+ extracted_at TIMESTAMP NULL,
  created_at TIMESTAMP NULL,
  updated_at TIMESTAMP NULL,
  PRIMARY KEY (id),
@@ -1745,6 +1746,7 @@ CREATE TABLE release_uploads (
  received_bytes BIGINT UNSIGNED NOT NULL DEFAULT 0,
  expected_sha256 CHAR(64) NOT NULL,
  archive_path VARCHAR(500) NULL,
+ extraction_path VARCHAR(500) NULL,
  verified_manifest JSON NULL,
  expires_at TIMESTAMP NOT NULL,
  verified_at TIMESTAMP NULL,
@@ -1814,6 +1816,7 @@ INSERT INTO migrations (migration, batch) VALUES
 ('2026_12_01_000042_create_supplier_invoice_payments_table', 1),
 ('2026_12_01_000044_create_supplier_statement_reconciliation_tables', 1),
 ('2026_12_01_000045_create_supplier_statement_imports_table', 1),
-('2026_12_01_000049_create_release_chunk_upload_tables', 1);
+('2026_12_01_000049_create_release_chunk_upload_tables', 1),
+('2026_12_01_000050_add_private_extraction_metadata_to_release_uploads', 1);
 
 SET FOREIGN_KEY_CHECKS = 1;

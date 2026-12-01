@@ -205,6 +205,9 @@ class ReleaseBackupPairVerificationService
                 }
             }
             foreach ($manifest['files'] as $entry) {
+                if (! is_array($entry)) {
+                    throw new RuntimeException('The file backup manifest contains an invalid file entry.');
+                }
                 $name = $entry['path'] ?? null;
                 if (! is_string($name) || $name === '' || str_contains($name, '\\') || str_contains($name, chr(0))
                     || str_starts_with($name, '/') || preg_match('~(^|/)\.\.?(/|$)~', $name)) {
@@ -304,6 +307,7 @@ class ReleaseBackupPairVerificationService
         $ctx = hash_init('sha256');
         $contentBytes = 0;
         $archiveBytes = 0;
+        $maxContentBytes = max(1, (int) config('release.database_backup.max_total_bytes', 2147483648));
         try {
             while (! feof($input)) {
                 $chunk = fread($input, 4096);
@@ -323,6 +327,9 @@ class ReleaseBackupPairVerificationService
                     throw new RuntimeException('The database GZIP archive is malformed or truncated.');
                 }
                 $contentBytes += strlen($decoded);
+                if ($contentBytes > $maxContentBytes) {
+                    throw new RuntimeException('The decompressed database backup exceeds the configured verification limit.');
+                }
                 hash_update($ctx, $decoded);
             }
 

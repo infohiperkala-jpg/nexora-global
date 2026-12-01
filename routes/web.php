@@ -43,6 +43,7 @@ use App\Http\Controllers\Vendor\ProductController as VendorProductController;
 use App\Http\Controllers\Vendor\ProductVariantController;
 use App\Http\Controllers\Vendor\WarehouseController;
 use App\Http\Controllers\Vendor\WarehouseCycleCountController;
+use App\Http\Controllers\Vendor\PurchaseReceivingController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [StorefrontController::class, 'index'])->name('home');
@@ -108,6 +109,12 @@ Route::prefix('vendor')->name('vendor.')->middleware(['auth', 'role:vendor'])->g
     Route::post('/products/{product}/variants', [ProductVariantController::class, 'store'])->whereNumber('product')->name('products.variants.store');
     Route::put('/products/{product}/variants/{variant}', [ProductVariantController::class, 'update'])->whereNumber('product')->whereNumber('variant')->name('products.variants.update');
     Route::get('/warehouses', [WarehouseController::class, 'index'])->name('warehouses.index');
+    Route::get('/purchasing', [PurchaseReceivingController::class, 'index'])->name('purchasing.index');
+    Route::post('/purchasing/suppliers', [PurchaseReceivingController::class, 'storeSupplier'])->name('purchasing.suppliers.store');
+    Route::post('/purchasing/orders', [PurchaseReceivingController::class, 'storeOrder'])->name('purchasing.orders.store');
+    Route::post('/purchasing/orders/{order}/approve', [PurchaseReceivingController::class, 'approve'])->whereNumber('order')->name('purchasing.orders.approve');
+    Route::post('/purchasing/receipts', [PurchaseReceivingController::class, 'storeReceipt'])->name('purchasing.receipts.store');
+    Route::post('/purchasing/receipts/{receipt}/post', [PurchaseReceivingController::class, 'postReceipt'])->whereNumber('receipt')->name('purchasing.receipts.post');
     Route::get('/warehouses/cycle-counts', [WarehouseCycleCountController::class, 'index'])->name('warehouses.cycle-counts.index');
     Route::post('/warehouses/cycle-counts', [WarehouseCycleCountController::class, 'store'])->name('warehouses.cycle-counts.store');
     Route::post('/warehouses/cycle-counts/{count}/lines', [WarehouseCycleCountController::class, 'addLine'])->whereNumber('count')->name('warehouses.cycle-counts.lines.store');

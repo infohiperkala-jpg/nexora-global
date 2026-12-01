@@ -11,6 +11,7 @@ use App\Services\Releases\ReleaseArchiveExtractor;
 use App\Services\Releases\ReleaseChunkUploadService;
 use App\Services\Releases\ReleaseChangePreviewService;
 use App\Services\Releases\ReleaseUpdatePlanService;
+use App\Services\Releases\ReleaseBackupService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -601,6 +602,126 @@ class ReleaseChunkUploadTest extends TestCase
         $expired = app(ReleaseUpdatePlanService::class)->revalidate($plan->plan_uuid, $user);
         self::assertSame('expired', $expired->status);
         self::assertDatabaseHas('release_update_plans', ['plan_uuid' => $plan->plan_uuid, 'status' => 'expired']);
+    }
+
+
+
+    public function test_ready_plan_creates_a_private_verified_backup_of_replaced_and_deleted_files(): void
+    {
+        if (! extension_loaded('zip')) {
+            self::markTestSkipped('PHP ext-zip is required.');
+        }
+
+        $user = User::query()->create(['name' => 'Backup Owner', 'email' => 'backup-owner@example.test', 'password' => 'test-password']);
+        $upload = app(ReleaseChunkUploadService::class)->start([
+            'original_name' => 'backup-plan.zip', 'total_bytes' => 6, 'chunk_bytes' => 6,
+            'chunk_count' => 1, 'sha256' => hash('sha256', 'abcdef'),
+        ], $user);
+        $replacePath = 'app/Models/ReleaseUpload.php';
+        $deletePath = 'app/Models/ReleaseUploadChunk.php';
+        $replaceContent = file_get_contents(base_path($replacePath));
+        $deleteContent = file_get_contents(base_path($deletePath));
+        self::assertIsString($replaceContent);
+        self::assertIsString($deleteContent);
+
+        $plan = ReleaseUpdatePlan::query()->create([
+            'plan_uuid' => (string) \Illuminate\Support\Str::uuid(),
+            'release_upload_id' => $upload->id,
+            'created_by' => $user->id,
+            'status' => 'ready',
+            'release_id' => 'nexora-backup-test',
+            'release_version' => '1.2.3',
+            'manifest_sha256' => str_repeat('a', 64),
+            'preview_sha256' => str_repeat('b', 64),
+            'summary' => ['replace' => 1, 'delete' => 1],
+            'preview' => [
+                'changes' => [
+                    ['path' => $replacePath, 'action' => 'replace', 'current_size' => strlen($replaceContent), 'current_sha256' => hash('sha256', $replaceContent)],
+                    ['path' => $deletePath, 'action' => 'delete', 'current_size' => strlen($deleteContent), 'current_sha256' => hash('sha256', $deleteContent)],
+                    ['path' => 'app/NewFile.php', 'action' => 'add', 'current_size' => null, 'current_sha256' => null],
+                ],
+            ],
+            'expires_at' => now()->addMinutes(30),
+        ]);
+
+        $backup = app(ReleaseBackupService::class)->create($plan->plan_uuid, $user);
+
+        self::assertSame('verified', $backup->status);
+        self::assertSame(2, $backup->file_count);
+        self::assertSame('backed_up', $plan->fresh()->status);
+        self::assertSame(hash('sha256', $replaceContent), hash_file('sha256', base_path($replacePath)));
+        self::assertSame(hash('sha256', $deleteContent), hash_file('sha256', base_path($deletePath)));
+        Storage::disk('local')->assertExists($backup->storage_path);
+        self::assertSame($backup->archive_sha256, hash_file('sha256', Storage::disk('local')->path($backup->storage_path)));
+
+        $zip = new ZipArchive();
+        self::assertTrue($zip->open(Storage::disk('local')->path($backup->storage_path)) === true);
+        self::assertSame($replaceContent, $zip->getFromName('files/'.$replacePath));
+        self::assertSame($deleteContent, $zip->getFromName('files/'.$deletePath));
+        self::assertIsString($zip->getFromName('backup-manifest.json'));
+        $zip->close();
+    }
+
+    public function test_backup_refuses_a_live_file_that_changed_after_preflight(): void
+    {
+        $user = User::query()->create(['name' => 'Stale Backup Owner', 'email' => 'stale-backup-owner@example.test', 'password' => 'test-password']);
+        $upload = app(ReleaseChunkUploadService::class)->start([
+            'original_name' => 'stale-backup.zip', 'total_bytes' => 6, 'chunk_bytes' => 6,
+            'chunk_count' => 1, 'sha256' => hash('sha256', 'abcdef'),
+        ], $user);
+        $path = 'app/Models/ReleaseUpload.php';
+        $content = file_get_contents(base_path($path));
+        self::assertIsString($content);
+        $plan = ReleaseUpdatePlan::query()->create([
+            'plan_uuid' => (string) \Illuminate\Support\Str::uuid(),
+            'release_upload_id' => $upload->id,
+            'created_by' => $user->id,
+            'status' => 'ready',
+            'release_id' => 'nexora-stale-backup',
+            'release_version' => '1.2.3',
+            'manifest_sha256' => str_repeat('a', 64),
+            'preview_sha256' => str_repeat('b', 64),
+            'summary' => ['replace' => 1],
+            'preview' => ['changes' => [[
+                'path' => $path, 'action' => 'replace',
+                'current_size' => strlen($content), 'current_sha256' => str_repeat('0', 64),
+            ]]],
+            'expires_at' => now()->addMinutes(30),
+        ]);
+
+        try {
+            app(ReleaseBackupService::class)->create($plan->plan_uuid, $user);
+            self::fail('A changed live file must not be backed up as the approved preflight state.');
+        } catch (RuntimeException) {
+            self::assertSame('ready', $plan->fresh()->status);
+            self::assertDatabaseCount('release_backups', 0);
+        }
+    }
+
+    public function test_only_the_plan_creator_can_create_its_backup(): void
+    {
+        $owner = User::query()->create(['name' => 'Plan Owner', 'email' => 'backup-plan-owner@example.test', 'password' => 'test-password']);
+        $other = User::query()->create(['name' => 'Other Admin', 'email' => 'backup-other-admin@example.test', 'password' => 'test-password']);
+        $upload = app(ReleaseChunkUploadService::class)->start([
+            'original_name' => 'owner-check.zip', 'total_bytes' => 6, 'chunk_bytes' => 6,
+            'chunk_count' => 1, 'sha256' => hash('sha256', 'abcdef'),
+        ], $owner);
+        $plan = ReleaseUpdatePlan::query()->create([
+            'plan_uuid' => (string) \Illuminate\Support\Str::uuid(),
+            'release_upload_id' => $upload->id,
+            'created_by' => $owner->id,
+            'status' => 'ready',
+            'release_id' => 'nexora-owner-check',
+            'release_version' => '1.2.3',
+            'manifest_sha256' => str_repeat('a', 64),
+            'preview_sha256' => str_repeat('b', 64),
+            'summary' => [],
+            'preview' => ['changes' => []],
+            'expires_at' => now()->addMinutes(30),
+        ]);
+
+        $this->expectException(\Illuminate\Database\Eloquent\ModelNotFoundException::class);
+        app(ReleaseBackupService::class)->create($plan->plan_uuid, $other);
     }
 
 

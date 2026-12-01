@@ -32,7 +32,7 @@ class ReleaseChunkUploadTest extends TestCase
 
     public function test_release_upload_accepts_chunks_out_of_order_and_retries_identically(): void
     {
-        $user = User::factory()->create();
+        $user = User::query()->create(['name' => 'Release Tester', 'email' => 'release-tester@example.test', 'password' => 'test-password']);
         $service = app(ReleaseChunkUploadService::class);
         $content = 'abcdef';
         $upload = $service->start([

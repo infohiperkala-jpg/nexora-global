@@ -32,8 +32,8 @@ final class SupplierStatementReconciliationService
             'currency_code' => $currency,
             'period_start' => $data['period_start'],
             'period_end' => $data['period_end'],
-            'opening_balance' => DecimalAmount::normalize((string) $data['opening_balance'], 9),
-            'closing_balance' => DecimalAmount::normalize((string) $data['closing_balance'], 9),
+            'opening_balance' => $this->normalizeSigned((string) $data['opening_balance']),
+            'closing_balance' => $this->normalizeSigned((string) $data['closing_balance']),
             'status' => 'draft',
             'created_by' => $actorId,
         ]);

@@ -15,7 +15,7 @@
 <main>
     <p class="eyebrow">SUPER ADMIN · READ-ONLY DIAGNOSTICS</p>
     <h1>Version updates</h1>
-    <p class="muted">Host capability report before enabling package uploads or code activation.</p>
+    <p class="muted">Host limits and secure release-package intake. Code activation remains disabled.</p>
 
     <section class="summary">
         <div><span>Installed version</span><strong>{{ $version }}</strong></div>
@@ -155,6 +155,13 @@
                     const candidate = JSON.parse(saved);
                     session = await request(url(panel.dataset.statusUrl, candidate.upload_id));
                     activeUpload = candidate.upload_id;
+                    if (session.status === 'verified') {
+                        localStorage.removeItem(storageKey);
+                        activeUpload = null;
+                        setStatus('This package was already verified and is stored privately. Version: ' + (session.version || 'unknown') + '.');
+                        return;
+                    }
+                    if (session.status !== 'uploading') throw new Error('The saved upload session is no longer active.');
                 } catch (_) {
                     localStorage.removeItem(storageKey);
                     session = null;

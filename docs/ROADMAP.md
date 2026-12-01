@@ -252,3 +252,16 @@ Do not implement fake integrations, fake balances, simulated successful payments
 - [x] Verify PHP 8.3 / MySQL 8 / phpMyAdmin CI: run `46712040187`, 138 tests / 652 assertions.
 - [x] Build PHP 8.4 cPanel package: run `46712040055`, artifact `15522382324`, 7,519,043 bytes, SHA-256 `760d4b6cf62dd3ef72f13232a27d5d8719a1c8e836cd8943de4021045fcc7b19`.
 - [ ] Live file replacement, database backup, migrations, activation, release history and rollback remain outstanding.
+
+
+## Phase 052 — read-only live-file change preview (CI verified)
+- [x] Add a read-only service that compares the signed manifest inventory with the current application root.
+- [x] Recheck the original archive SHA-256, trusted signed manifest and private extracted tree before comparison.
+- [x] Validate each staged file size and SHA-256; reject unexpected files, symlinks, special entries and unsafe/out-of-root live targets.
+- [x] Classify each manifest path as add, replace or unchanged using live file existence, size and SHA-256.
+- [x] Return paginated results, summary counts, both current/release hashes, timestamp and explicit read-only/applied=false metadata.
+- [x] Add a throttled, owner-checked Super Admin endpoint and safe text-only browser rendering.
+- [x] Test replacement classification, no live-file mutation, unexpected staged-file rejection and rendered preview controls.
+- [x] Verify PHP 8.3 / MySQL 8 / phpMyAdmin CI: run `46715311530`, 139 tests / 667 assertions.
+- [x] Build PHP 8.4 cPanel package: run `46715311326`, artifact `15522304648`, 7,524,933 bytes, SHA-256 `d6a825df7785c96985323cdb649d1fe52d411825524980a5a5ac91374bfb3f78`.
+- [ ] No live files are copied or replaced; no deletion policy, backup, maintenance mode, migration execution, activation, release history or rollback exists yet.

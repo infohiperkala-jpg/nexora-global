@@ -50,8 +50,10 @@ class ReleaseArchiveExtractor
                 throw new InvalidArgumentException('Only a signed and verified release archive can be extracted.');
             }
             if ($upload->extraction_path !== null && $upload->extracted_at !== null) {
+                $expectedPath = "{$directory}/extracted";
                 $existing = Storage::disk('local')->path($upload->extraction_path);
-                if (is_dir($existing) && ! is_link($existing)) {
+                if ($upload->extraction_path === $expectedPath && is_dir($existing) && ! is_link($existing)) {
+                    $this->assertExistingExtractionMatches($existing, $upload->verified_manifest);
                     return $upload;
                 }
                 throw new RuntimeException('The recorded private extraction directory is missing or unsafe.');
@@ -239,4 +241,58 @@ class ReleaseArchiveExtractor
         }
         return $value;
     }
+
+    private function assertExistingExtractionMatches(string $root, array $manifest): void
+    {
+        $expected = [];
+        foreach ($manifest['files'] as $file) {
+            $expected[$file['path']] = $file;
+            $path = $root.DIRECTORY_SEPARATOR.str_replace('/', DIRECTORY_SEPARATOR, $file['path']);
+            if (is_link($path) || ! is_file($path) || filesize($path) !== $file['size']) {
+                throw new RuntimeException("A previously extracted release file is missing or unsafe [{$file['path']}].");
+            }
+            $hash = hash_file('sha256', $path);
+            if (! is_string($hash) || ! hash_equals($file['sha256'], $hash)) {
+                throw new RuntimeException("A previously extracted release file has changed [{$file['path']}].");
+            }
+        }
+
+        $iterator = new \\RecursiveIteratorIterator(
+            new \\RecursiveDirectoryIterator($root, \\FilesystemIterator::SKIP_DOTS),
+            \\RecursiveIteratorIterator::SELF_FIRST
+        );
+        $seen = [];
+        foreach ($iterator as $item) {
+            if ($item->isLink()) {
+                throw new RuntimeException('A previously extracted release tree contains a symbolic link.');
+            }
+            $relative = str_replace(DIRECTORY_SEPARATOR, '/', $iterator->getSubPathName());
+            if ($item->isFile()) {
+                if (! isset($expected[$relative])) {
+                    throw new RuntimeException("A previously extracted release tree contains an unexpected file [{$relative}].");
+                }
+                $seen[$relative] = true;
+            } elseif ($item->isDir()) {
+                $prefix = $relative.'/';
+                $belongs = false;
+                foreach (array_keys($expected) as $expectedPath) {
+                    if (str_starts_with($expectedPath, $prefix)) {
+                        $belongs = true;
+                        break;
+                    }
+                }
+                if (! $belongs) {
+                    throw new RuntimeException("A previously extracted release tree contains an unexpected directory [{$relative}].");
+                }
+            } else {
+                throw new RuntimeException('A previously extracted release tree contains a special filesystem entry.');
+            }
+        }
+
+        if (count($seen) !== count($expected)) {
+            throw new RuntimeException('The previously extracted release tree does not match the signed inventory.');
+        }
+    }
+
+
 }

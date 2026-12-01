@@ -75,6 +75,7 @@
         data-database-backup-plan-url="{{ route('admin.version-updates.plans.database-backup', ['plan' => '__PLAN__']) }}"
         data-file-backup-download-url="{{ route('admin.version-updates.plans.file-backup.download', ['plan' => '__PLAN__']) }}"
         data-database-backup-download-url="{{ route('admin.version-updates.plans.database-backup.download', ['plan' => '__PLAN__']) }}"
+        data-verify-backup-pair-url="{{ route('admin.version-updates.plans.verify-backup-pair', ['plan' => '__PLAN__']) }}"
         data-abort-url="{{ route('admin.version-updates.uploads.abort', ['upload' => '__UPLOAD__']) }}">
         <h2>Private resumable package upload</h2>
         <p class="muted">Each chunk is sent separately and stored outside the public web root. Select the same file and provide the same SHA-256 after reconnecting to resume an interrupted session. Verified packages can be expanded into a separate private staging directory; this does not change live application files.</p>
@@ -97,6 +98,7 @@
             <button type="button" id="release-database-backup" disabled>Create verified MySQL database backup</button>
             <button type="button" id="release-file-backup-download" disabled>Download verified file backup</button>
             <button type="button" id="release-database-backup-download" disabled>Download verified database backup</button>
+            <button type="button" id="release-verify-backup-pair" disabled>Verify backup pair</button>
         </div>
         <progress id="release-upload-progress" max="100" value="0"></progress>
         <p id="release-upload-status" class="muted" role="status" aria-live="polite">No package selected.</p>
@@ -129,6 +131,7 @@
     const databaseBackupButton = document.getElementById('release-database-backup');
     const fileBackupDownloadButton = document.getElementById('release-file-backup-download');
     const databaseBackupDownloadButton = document.getElementById('release-database-backup-download');
+    const verifyBackupPairButton = document.getElementById('release-verify-backup-pair');
     const planStatus = document.getElementById('release-plan-status');
     const progress = document.getElementById('release-upload-progress');
     const status = document.getElementById('release-upload-status');
@@ -147,6 +150,7 @@
         databaseBackupButton.disabled = !savedFileBackup;
         fileBackupDownloadButton.disabled = !savedFileBackup;
         databaseBackupDownloadButton.disabled = !(savedFileBackup && savedDatabaseBackup);
+        verifyBackupPairButton.disabled = !(savedFileBackup && savedDatabaseBackup);
     }
 
     const url = (template, upload, index) => template.replace('__UPLOAD__', encodeURIComponent(upload)).replace('__PLAN__', encodeURIComponent(upload)).replace('__INDEX__', String(index));
@@ -431,6 +435,26 @@
     fileBackupDownloadButton.addEventListener('click', () => {
         if (!activePlanId) return;
         window.location.assign(url(panel.dataset.fileBackupDownloadUrl, activePlanId));
+    });
+
+    verifyBackupPairButton.addEventListener('click', async () => {
+        if (!activePlanId || busy) return;
+        busy = true;
+        verifyBackupPairButton.disabled = true;
+        planStatus.textContent = 'Re-reading both private archives and verifying their manifests and SHA-256 digests…';
+        try {
+            const result = await request(url(panel.dataset.verifyBackupPairUrl, activePlanId), { method: 'POST' });
+            planStatus.textContent = 'Backup pair VERIFIED · ' + result.verification_id +
+                ' · file SHA-256 ' + result.file_archive_sha256 +
+                ' · database SHA-256 ' + result.database_archive_sha256 +
+                ' · verified ' + result.verified_at +
+                '. Live files changed: no. Database restored: no.';
+        } catch (error) {
+            planStatus.textContent = error.message + ' No live files or database contents were changed.';
+            verifyBackupPairButton.disabled = false;
+        } finally {
+            busy = false;
+        }
     });
 
     databaseBackupDownloadButton.addEventListener('click', () => {

@@ -662,6 +662,10 @@ class ReleaseChunkUploadTest extends TestCase
         self::assertSame($deleteContent, $zip->getFromName('files/'.$deletePath));
         self::assertIsString($zip->getFromName('backup-manifest.json'));
         $zip->close();
+
+        $retried = app(ReleaseBackupService::class)->create($plan->plan_uuid, $user);
+        self::assertSame($backup->backup_uuid, $retried->backup_uuid);
+        self::assertDatabaseCount('release_backups', 1);
     }
 
     public function test_backup_refuses_a_live_file_that_changed_after_preflight(): void

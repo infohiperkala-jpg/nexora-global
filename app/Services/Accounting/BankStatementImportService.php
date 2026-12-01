@@ -162,7 +162,7 @@ final class BankStatementImportService
 
     private function parseOfx(string $contents): array
     {
-        preg_match_all('/<STMTTRN>(.*?)<\/STMTTRN>/is', $contents, $transactions);
+        preg_match_all('/<STMTTRN>(.*?)(?=<STMTTRN>|<\/BANKTRANLIST>|$)/is', $contents, $transactions);
         $rows = [];
         foreach ($transactions[1] ?? [] as $index => $transaction) {
             $fields = [];

@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace App\\Services\\Inventory;
+namespace App\Services\Inventory;
 
-use App\\Models\\InventoryValuationLayer;
-use App\\Models\\PurchaseOrderLine;
-use App\\Models\\PurchaseReceipt;
-use App\\Models\\PurchaseReceiptLine;
-use App\\Models\\WarehouseStock;
-use App\\Support\\DecimalAmount;
-use Illuminate\\Validation\\ValidationException;
+use App\Models\InventoryValuationLayer;
+use App\Models\PurchaseOrderLine;
+use App\Models\PurchaseReceipt;
+use App\Models\PurchaseReceiptLine;
+use App\Models\WarehouseStock;
+use App\Support\DecimalAmount;
+use Illuminate\Validation\ValidationException;
 
 final class WeightedAverageCostingService
 {

@@ -177,13 +177,22 @@ class ReleaseBackupPairVerificationTest extends TestCase
             self::assertStringContainsString('GZIP', $exception->getMessage());
         }
 
-        // Recreate a valid database archive, then inject an unlisted ZIP entry.
+        // A database manifest must reference this exact file-backup archive.
         Storage::disk('local')->put('release-database-backups/'.$dbUuid.'.sql.gz', $gzip);
         $databaseBackup->update([
             'archive_sha256' => $dbHash,
             'archive_bytes' => strlen($gzip),
-            'manifest' => $dbManifest,
+            'manifest' => array_merge($dbManifest, ['file_backup_sha256' => str_repeat('f', 64)]),
         ]);
+        try {
+            $service->verify($this->plan->plan_uuid, $this->owner);
+            self::fail('A database manifest referencing a different file backup must be rejected.');
+        } catch (RuntimeException $exception) {
+            self::assertStringContainsString('manifest', strtolower($exception->getMessage()));
+        }
+
+        // Recreate the matching manifest, then inject an unlisted ZIP entry.
+        $databaseBackup->update(['manifest' => $dbManifest]);
         $zip = new ZipArchive();
         self::assertTrue($zip->open($zipPath) === true);
         self::assertTrue($zip->addFromString('unexpected.txt', 'not in the signed inventory'));

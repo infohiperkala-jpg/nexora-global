@@ -57,6 +57,8 @@ class ReleaseChunkUploadTest extends TestCase
         self::assertStringContainsString('Private resumable package upload', $html);
         self::assertStringContainsString('/admin/version-updates/uploads/__UPLOAD__/chunks/__INDEX__', $html);
         self::assertStringContainsString('release-upload-start', $html);
+        self::assertStringContainsString('release-extract', $html);
+        self::assertStringContainsString('/extract', $html);
     }
 
     public function test_release_upload_accepts_chunks_out_of_order_and_retries_identically(): void

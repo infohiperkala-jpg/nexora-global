@@ -4,7 +4,7 @@ Current development checkpoint: **Phase 058 — immutable backup-pair verificati
 
 Repository: https://github.com/infohiperkala-jpg/nexora-global  
 Branch: `main`  
-Last completed full application CI run: `46730217216` — success (PHP lint, SQLite migrations, route registration, Blade compilation, PHPUnit, MySQL 8 migrations and phpMyAdmin SQL import); 156 tests / 783 assertions, one skipped. MySQL 8 logical restore rehearsal: 1 test / 16 assertions. Latest PHP 8.4 cPanel package run: `46730217367` — success; artifact `15532593660`, 7,566,524 bytes, SHA-256 `d24d6b34a71071b8bad6d050b1de2bf43c94d83d47ec0100978417880cf05e80`, expires 2026-12-15.
+Last completed full application CI run: `46733293510` — success (PHP lint, SQLite migrations, route registration, Blade compilation, PHPUnit, MySQL 8 migrations and phpMyAdmin SQL import); 158 tests / 796 assertions, one skipped. MySQL 8 logical restore rehearsal: 1 test / 16 assertions. Latest PHP 8.4 cPanel package run: `46733293403` — success; artifact `15533842351`, 7,567,294 bytes, SHA-256 `21d30ef0359bef230658cca76d6e3a2790acd1f46786ef5ddb464e3c702c621f`, expires 2026-12-15.
 
 ## Implemented through this checkpoint
 
@@ -237,7 +237,7 @@ The logical snapshot includes application database base tables only. It rejects 
 
 This phase adds operational guidance only. It does not add a production restore button, production database overwrite, live file replacement/deletion, migration execution, activation or rollback.
 
-## Phase 058 — immutable backup-pair verification (hardening in progress)
+## Phase 058 — immutable backup-pair verification (CI verified; additional review ongoing)
 
 - Added `release_backup_pair_verifications` migration and Eloquent model, plus a Super Admin-only throttled endpoint and admin-page control.
 - Verification binds one plan, one file backup and one MySQL backup to the actor, timestamp, release identity, archive/content digests and canonical verification-payload SHA-256. A unique plan constraint prevents multiple success records for one plan.
@@ -246,7 +246,7 @@ This phase adds operational guidance only. It does not add a production restore 
 - Replaced `gzread()` verification with bounded streaming `inflate_add()` using `ZLIB_ENCODING_GZIP`. Acceptance requires `ZLIB_STREAM_END` and exact consumption of every compressed byte, rejecting truncated trailers and trailing data that `gzread()` may silently accept.
 - Strengthened final locked checks for plan identity, backup IDs/paths/statuses, byte counts, file/table/row counts, digests and manifests. Existing verification records are checked against the canonical snapshot hash before idempotent reuse.
 - Added feature tests for successful/idempotent verification, missing backup, truncated GZIP, unexpected ZIP entry, inconsistent table inventory, wrong backup cross-reference, owner isolation, and expired/stale plans.
-- [x] Initial workflow CI before the latest hardening: PHP 8.3 lint, SQLite suite (156 tests / 783 assertions; one skipped), MySQL 8 migrations, phpMyAdmin SQL import and dedicated MySQL restore rehearsal (1 test / 16 assertions): run `46730217216`.
-- [x] Initial PHP 8.4 cPanel package: run `46730217367`; artifact `15532593660`, 7,566,524 bytes, SHA-256 `d24d6b34a71071b8bad6d050b1de2bf43c94d83d47ec0100978417880cf05e80`, expires 2026-12-15.
-- [~] Latest GZIP, ZIP, metadata-lock and adversarial test changes are committed but require a fresh complete PHP 8.3 / MySQL 8 / PHP 8.4 cPanel CI pass.
+- [x] PHP 8.3 CI: 158 tests / 796 assertions (1 skipped), MySQL 8 migrations and phpMyAdmin SQL import; dedicated MySQL restore rehearsal 1 test / 16 assertions: run `46733293510`.
+- [x] PHP 8.4 cPanel package and test suite: run `46733293403`; artifact `15533842351`, 7,567,294 bytes, SHA-256 `21d30ef0359bef230658cca76d6e3a2790acd1f46786ef5ddb464e3c702c621f`, expires 2026-12-15.
+- [~] CI above covers code through commit `cd0f1eff`; a subsequent documentation-only checkpoint/roadmap commit is running through CI. Further ZIP symlink/path-variant and concurrency fault-injection tests remain desirable.
 - No extraction, import, restore, activation, file replacement or live database mutation is performed by this endpoint.

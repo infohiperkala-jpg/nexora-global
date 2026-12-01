@@ -1,10 +1,10 @@
 # NEXORA GLOBAL — Project checkpoint
 
-Current development checkpoint: **Phase 042 — supplier invoice payments and AP aging foundation** (CI verification pending).
+Last verified implementation checkpoint: **Phase 042 — supplier invoice payments and AP aging foundation**.
 
 Repository: https://github.com/infohiperkala-jpg/nexora-global  
 Branch: `main`  
-Latest verified CI run: `46668502710` — success (98 tests, 437 assertions; PHP lint, SQLite migrations, MySQL 8 migrations and phpMyAdmin SQL installer).
+Latest verified CI run: `46678374590` — success (101 tests, 448 assertions; PHP lint, SQLite migrations, MySQL 8 migrations and phpMyAdmin SQL installer).
 
 ## Implemented through this checkpoint
 
@@ -18,7 +18,7 @@ Latest verified CI run: `46668502710` — success (98 tests, 437 assertions; PHP
 
 ## Next development item
 
-Next: supplier remittance evidence and supplier statement reconciliation; then jurisdiction-specific tax calculation, sales receivables journals, and credit/debit notes. Supplier invoice tax is currently blocked when non-zero; no tax treatment or country compliance is assumed. Phase 042 requires CI verification before it becomes a verified checkpoint.
+Next: supplier remittance evidence and supplier statement reconciliation; then jurisdiction-specific tax calculation, sales receivables journals, and credit/debit notes. Supplier invoice tax is currently blocked when non-zero; no tax treatment or country compliance is assumed. Phase 042 passed CI run `46678374590` with 101 tests and 448 assertions.
 
 ## Required delivery work — cPanel installer and updater
 

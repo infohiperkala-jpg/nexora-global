@@ -310,6 +310,8 @@ class AccountingController extends Controller
             'store_id' => ['required', 'integer', 'exists:stores,id'],
             'inventory_account_id' => ['required', 'integer', 'different:grni_account_id', 'exists:accounting_accounts,id'],
             'grni_account_id' => ['required', 'integer', 'exists:accounting_accounts,id'],
+            'accounts_payable_account_id' => ['nullable', 'integer', 'exists:accounting_accounts,id'],
+            'purchase_price_variance_account_id' => ['nullable', 'integer', 'exists:accounting_accounts,id'],
         ]);
 
         $inventory = AccountingAccount::query()->where('allows_posting', true)->where('is_active', true)->findOrFail((int) $data['inventory_account_id']);
@@ -321,12 +323,21 @@ class AccountingController extends Controller
             ]);
         }
 
+        $payable = isset($data['accounts_payable_account_id']) ? AccountingAccount::query()->where('allows_posting', true)->where('is_active', true)->findOrFail((int) $data['accounts_payable_account_id']) : null;
+        $variance = isset($data['purchase_price_variance_account_id']) ? AccountingAccount::query()->where('allows_posting', true)->where('is_active', true)->findOrFail((int) $data['purchase_price_variance_account_id']) : null;
+        if (($payable && ($payable->account_class !== 'liability' || in_array($payable->id, [$inventory->id, $grni->id], true)))
+            || ($variance && ($variance->account_class !== 'expense' || in_array($variance->id, [$inventory->id, $grni->id, $payable?->id], true)))) {
+            throw ValidationException::withMessages(['accounts_payable_account_id' => 'Accounts payable must be a distinct liability account and price variance must be a distinct expense account.']);
+        }
+
         $existing = InventoryAccountMapping::query()->where('store_id', (int) $data['store_id'])->first();
         InventoryAccountMapping::query()->updateOrCreate(
             ['store_id' => (int) $data['store_id']],
             [
                 'inventory_account_id' => $inventory->id,
                 'grni_account_id' => $grni->id,
+                'accounts_payable_account_id' => $payable?->id,
+                'purchase_price_variance_account_id' => $variance?->id,
                 'created_by' => $existing?->created_by ?? (int) $request->user()->id,
                 'updated_by' => (int) $request->user()->id,
             ]

@@ -20,4 +20,20 @@
 <section class="panel"><h2>Receipt history</h2><div class="table-wrap"><table><thead><tr><th>Receipt</th><th>Purchase order</th><th>Warehouse</th><th>Items</th><th>Status / action</th></tr></thead><tbody>
 @forelse($receipts as $receipt)<tr><td>{{ $receipt->reference }}<small>{{ $receipt->received_at?->format('Y-m-d') }}</small></td><td>{{ $receipt->purchaseOrder->reference }}</td><td>{{ $receipt->warehouse->name }}</td><td>@foreach($receipt->lines as $line)<small>{{ $line->purchaseOrderLine->product->name }} × {{ $line->received_quantity }}</small>@endforeach</td><td>{{ $receipt->status }} @if($receipt->status==='draft')<form method="post" action="{{ route('vendor.purchasing.receipts.post',$receipt) }}">@csrf<button>Post receipt</button></form>@endif</td></tr>@empty<tr><td colspan="5">No receipts.</td></tr>@endforelse
 </tbody></table></div></section>
+<section class="panel"><h2>Submit supplier invoice</h2>
+<p class="muted">Only invoice quantities already received into stock can pass matching. The admin reviews and posts the invoice. Enter the supplier's invoice currency and the approved exchange rate to the store's base currency.</p>
+<form method="post" action="{{ route('vendor.purchasing.supplier-invoices.store') }}">@csrf
+<div class="grid">
+<label>Purchase order<select name="purchase_order_id" required>@foreach($orders->whereIn('status',['partially_received','received']) as $o)<option value="{{ $o->id }}">{{ $o->reference }} · {{ $o->supplier->name }} · {{ $o->currency_code }}</option>@endforeach</select></label>
+<label>Supplier invoice number<input name="supplier_invoice_number" maxlength="80" required></label>
+<label>Invoice date<input type="date" name="invoice_date" value="{{ now()->toDateString() }}" required></label>
+<label>Due date<input type="date" name="due_date"></label>
+<label>FX rate to base currency<input type="number" name="exchange_rate_to_base" min="0.000000000001" step="0.000000000001" value="1" required></label>
+</div>
+<p class="muted">For the selected purchase order, enter the purchase-order line ID, invoiced quantity and unit cost as printed on the supplier invoice.</p>
+<div class="line"><label>Purchase order line ID<input type="number" min="1" name="lines[0][purchase_order_line_id]" required></label><label>Invoiced quantity<input type="number" min="1" name="lines[0][invoiced_quantity]" required></label><label>Invoice unit cost<input type="number" min="0.000000001" step="0.000000001" name="lines[0][unit_cost]" required></label></div>
+<button @if($orders->whereIn('status',['partially_received','received'])->isEmpty()) disabled @endif>Submit invoice for review</button></form></section>
+<section class="panel"><h2>Submitted supplier invoices</h2><div class="table-wrap"><table><thead><tr><th>Supplier invoice</th><th>Supplier / PO</th><th>Amount</th><th>Status</th></tr></thead><tbody>
+@forelse($supplierInvoices as $invoice)<tr><td>{{ $invoice->supplier_invoice_number }}<small>{{ $invoice->invoice_date?->format('Y-m-d') }}</small></td><td>{{ $invoice->supplier?->name }} · {{ $invoice->purchaseOrder?->reference }}</td><td>{{ $invoice->currency_code }} {{ $invoice->grand_total }}</td><td>{{ $invoice->status }}</td></tr>@empty<tr><td colspan="4">No supplier invoices submitted.</td></tr>@endforelse
+</tbody></table></div></section>
 </main></body></html>

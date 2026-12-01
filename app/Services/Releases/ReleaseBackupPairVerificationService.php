@@ -236,7 +236,7 @@ class ReleaseBackupPairVerificationService
             try {
                 while (! feof($manifestStream)) {
                     $chunk = fread($manifestStream, 65536);
-                    if ($chunk === false) {
+                    if ($chunk === false || ($chunk === '' && ! feof($manifestStream))) {
                         throw new RuntimeException('The embedded file backup manifest could not be streamed.');
                     }
                     if ($chunk !== '') {

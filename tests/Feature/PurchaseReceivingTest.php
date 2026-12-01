@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-namespace Tests\\Feature;
+namespace Tests\Feature;
 
-use App\\Models\\Product;
-use App\\Models\\Role;
-use App\\Models\\Store;
-use App\\Models\\User;
-use App\\Models\\VendorProfile;
-use App\\Models\\Warehouse;
-use Illuminate\\Foundation\\Testing\\RefreshDatabase;
-use Tests\\TestCase;
+use App\Models\Product;
+use App\Models\Role;
+use App\Models\Store;
+use App\Models\User;
+use App\Models\VendorProfile;
+use App\Models\Warehouse;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
 
 class PurchaseReceivingTest extends TestCase
 {
@@ -32,12 +32,12 @@ class PurchaseReceivingTest extends TestCase
     {
         [$user,$store,$product,$warehouse]=$fixture;
         $this->actingAs($user)->post(route('vendor.purchasing.suppliers.store'),['name'=>'Acme Supply','code'=>'ACME','currency_code'=>'EUR'])->assertRedirect();
-        $supplier=\\App\\Models\\Supplier::query()->where('store_id',$store->id)->firstOrFail();
+        $supplier=\App\Models\Supplier::query()->where('store_id',$store->id)->firstOrFail();
         $this->post(route('vendor.purchasing.orders.store'),[
             'supplier_id'=>$supplier->id,'reference'=>'PO-100','ordered_at'=>now()->toDateString(),
             'lines'=>[['product_id'=>$product->id,'ordered_quantity'=>$quantity,'unit_cost'=>'2.500000']],
         ])->assertRedirect();
-        $order=\\App\\Models\\PurchaseOrder::query()->where('reference','PO-100')->firstOrFail();
+        $order=\App\Models\PurchaseOrder::query()->where('reference','PO-100')->firstOrFail();
         $this->post(route('vendor.purchasing.orders.approve',$order))->assertRedirect();
         return [$order,$order->lines()->firstOrFail()];
     }
@@ -50,7 +50,7 @@ class PurchaseReceivingTest extends TestCase
             'purchase_order_id'=>$order->id,'warehouse_id'=>$warehouse->id,'reference'=>'GR-100','received_at'=>now()->toDateString(),
             'lines'=>[['purchase_order_line_id'=>$line->id,'received_quantity'=>4]],
         ])->assertRedirect();
-        $receipt=\\App\\Models\\PurchaseReceipt::query()->where('reference','GR-100')->firstOrFail();
+        $receipt=\App\Models\PurchaseReceipt::query()->where('reference','GR-100')->firstOrFail();
         $this->post(route('vendor.purchasing.receipts.post',$receipt))->assertRedirect();
         $this->assertSame(8,(int)$product->fresh()->stock_quantity);
         $this->assertSame(4,(int)$warehouse->stocks()->value('quantity'));
@@ -80,7 +80,7 @@ class PurchaseReceivingTest extends TestCase
             'purchase_order_id'=>$order->id,'warehouse_id'=>$warehouse->id,'reference'=>'GR-102','received_at'=>now()->toDateString(),
             'lines'=>[['purchase_order_line_id'=>$line->id,'received_quantity'=>3]],
         ])->assertRedirect();
-        $receipt=\\App\\Models\\PurchaseReceipt::query()->where('reference','GR-102')->firstOrFail();
+        $receipt=\App\Models\PurchaseReceipt::query()->where('reference','GR-102')->firstOrFail();
         $this->post(route('vendor.purchasing.receipts.post',$receipt))->assertRedirect();
         $this->assertSame('received',$order->fresh()->status);
         $this->assertSame(7,(int)$product->fresh()->stock_quantity);

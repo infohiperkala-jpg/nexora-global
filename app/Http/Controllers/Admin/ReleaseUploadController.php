@@ -125,7 +125,8 @@ class ReleaseUploadController extends Controller
         $this->assertOwner($upload, $request);
 
         try {
-            return response()->json($preview->preview($upload));
+            $data = $request->validate(['page' => ['sometimes', 'integer', 'min:1']]);
+            return response()->json($preview->preview($upload, (int) ($data['page'] ?? 1)));
         } catch (InvalidArgumentException $exception) {
             return response()->json(['message' => $exception->getMessage()], 422);
         } catch (\\RuntimeException $exception) {

@@ -11,6 +11,7 @@ use App\Models\AccountingJournal;
 use App\Models\AccountingPeriod;
 use App\Models\User;
 use App\Models\VendorProfile;
+use App\Models\PlatformCurrency;
 use App\Services\Accounting\JournalPostingService;
 use App\Services\Accounting\FiscalPeriodClosingService;
 use App\Services\Accounting\GeneralLedgerReportService;
@@ -144,6 +145,7 @@ class AccountingController extends Controller
         ]);
 
         DB::transaction(function () use ($data): void {
+            $baseCurrency = PlatformCurrency::query()->where('is_default', true)->where('is_active', true)->firstOrFail();
             $start = CarbonImmutable::parse($data['starts_on'])->startOfDay();
             $end = CarbonImmutable::parse($data['ends_on'])->startOfDay();
             $overlap = AccountingFiscalYear::query()
@@ -157,6 +159,7 @@ class AccountingController extends Controller
             $year = AccountingFiscalYear::query()->create([
                 'code' => $data['code'],
                 'name' => $data['name'],
+                'base_currency_code' => $baseCurrency->code,
                 'starts_on' => $start,
                 'ends_on' => $end,
                 'status' => 'open',

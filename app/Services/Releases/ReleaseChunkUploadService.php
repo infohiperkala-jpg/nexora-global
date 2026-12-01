@@ -209,6 +209,36 @@ class ReleaseChunkUploadService
         return $verified;
     }
 
+    public function pruneExpired(int $limit = 100): int
+    {
+        $uuids = ReleaseUpload::query()
+            ->where('status', 'uploading')
+            ->where('expires_at', '<=', now())
+            ->orderBy('id')
+            ->limit(max(1, min($limit, 500)))
+            ->pluck('upload_uuid');
+
+        $pruned = 0;
+        foreach ($uuids as $uuid) {
+            $expired = DB::transaction(function () use ($uuid): ?ReleaseUpload {
+                $record = ReleaseUpload::query()->where('upload_uuid', $uuid)->lockForUpdate()->first();
+                if (! $record || $record->status !== 'uploading' || $record->expires_at->isFuture()) {
+                    return null;
+                }
+                $record->update(['status' => 'expired']);
+                return $record;
+            });
+
+            if ($expired) {
+                Storage::disk('local')->deleteDirectory("release-staging/{$expired->upload_uuid}");
+                $expired->chunks()->delete();
+                $pruned++;
+            }
+        }
+
+        return $pruned;
+    }
+
     public function abort(string $uuid, User $user): void
     {
         $upload = DB::transaction(function () use ($uuid, $user): ReleaseUpload {

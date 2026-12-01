@@ -42,7 +42,7 @@ jobs:
         run: |
           set -euo pipefail
           composer validate --no-check-publish
-          find app bootstrap config database/migrations public routes -type f -name '*.php' -print0 | xargs -0 -n1 php -l
+          find app bootstrap config database/migrations public routes deploy/cpanel/public_html -type f -name '*.php' -print0 | xargs -0 -n1 php -l
           php -l artisan
 
       - name: Run migrations and test suite on SQLite

@@ -1,10 +1,10 @@
 # NEXORA GLOBAL — Project checkpoint
 
-Current development checkpoint: **Phase 046 — read-only Super Admin version diagnostics** (CI verified).
+Current development checkpoint: **Phase 047 — signed release manifest foundation** (CI verified).
 
 Repository: https://github.com/infohiperkala-jpg/nexora-global  
 Branch: `main`  
-Latest verified application CI run: `46694163751` — success (PHP lint, SQLite migrations, route registration, Blade compilation, PHPUnit, MySQL 8 migrations and phpMyAdmin SQL import). Previous measured suite: 106 tests / 470 assertions; no new tests were added in Phase 046.
+Latest verified application CI run: `46695699784` — success (PHP lint, SQLite migrations, route registration, Blade compilation, PHPUnit, MySQL 8 migrations and phpMyAdmin SQL import); 116 tests / 525 assertions.
 
 ## Implemented through this checkpoint
 
@@ -39,11 +39,13 @@ Latest verified application CI run: `46694163751` — success (PHP lint, SQLite 
 - [x] Validate semantic version, release ID, PHP compatibility, required extensions, file inventory, SHA-256 format and duplicate paths.
 - [x] Reject absolute paths, traversal, backslashes, protected data/config/runtime paths and unknown manifest fields.
 - [x] Add unit coverage for valid signatures, modified payloads, missing trust key, duplicate paths and protected paths.
-- [ ] Verify CI, then implement ZIP-to-inventory verification and safe archive inspection; extraction remains disabled.
+- [x] Verify CI on PHP 8.3 with 116 tests / 525 assertions and MySQL 8/phpMyAdmin SQL import.
+- [x] Build a PHP 8.4 cPanel package containing the verifier foundation (artifact details below).
+- [ ] Implement ZIP-to-inventory verification and safe archive inspection; extraction remains disabled.
 
 ## Next development item
 
-Next: secure release manifest/signature format and private staging design, followed by resumable uploads, ZIP safety validation, backups and staged activation/rollback. secure package verification, private staged uploads, backup/rollback and effective host-limit reporting; then OFX/MT940/CAMT.053 intake, automated matching suggestions, jurisdiction-specific tax calculation and sales receivables. Phase 044 was verified in CI run `46682778832` with 104 tests and 461 assertions. Phase 045 passed CI run `46684553376` with 106 tests and 470 assertions. Supplier invoice tax is currently blocked when non-zero; no tax treatment or country compliance is assumed. Phase 042 passed CI run `46678374590` with 101 tests and 448 assertions. Phase 043 passed CI run `46680926574` with 102 tests and 454 assertions. A PHP 8.4 cPanel production-dependency ZIP was also built successfully in run `46678689215` (artifact `15504606527`, 7,459,587 bytes, SHA-256 `ad9473e86f5c5d2c7295a7dceec80dcf91f2cfef74700380b1a11250c39efab2`, expires 2026-12-15). This is a source package with `vendor`, not the guided installer or updater; those remain pending.
+Next: verify ZIP archive entries against the signed inventory, inspect ZIP metadata for traversal/symlinks/ZIP bombs, then design private resumable staging. Extraction and activation remain disabled. secure package verification, private staged uploads, backup/rollback and effective host-limit reporting; then OFX/MT940/CAMT.053 intake, automated matching suggestions, jurisdiction-specific tax calculation and sales receivables. Phase 044 was verified in CI run `46682778832` with 104 tests and 461 assertions. Phase 045 passed CI run `46684553376` with 106 tests and 470 assertions. Supplier invoice tax is currently blocked when non-zero; no tax treatment or country compliance is assumed. Phase 042 passed CI run `46678374590` with 101 tests and 448 assertions. Phase 043 passed CI run `46680926574` with 102 tests and 454 assertions. A PHP 8.4 cPanel production-dependency ZIP was also built successfully in run `46678689215` (artifact `15504606527`, 7,459,587 bytes, SHA-256 `ad9473e86f5c5d2c7295a7dceec80dcf91f2cfef74700380b1a11250c39efab2`, expires 2026-12-15). This is a source package with `vendor`, not the guided installer or updater; those remain pending.
 
 ## Required delivery work — cPanel installer and updater
 
@@ -77,3 +79,6 @@ Latest cPanel package artifact: run `46684553259`, artifact `NEXORA-GLOBAL-cPane
 \n\nLatest verified cPanel build: workflow run `46685286012` succeeded on PHP 8.4, including PHP lint for the bridge, SQLite migrations, all 106 tests / 470 assertions, production Composer dependencies and ZIP assembly. Artifact `NEXORA-GLOBAL-cPanel-PHP84` (ID `15505837651`, SHA-256 `ea74aa91e9782f3b8f688ce9668b1cbc76566028ead2079d12862a80e2d84faa`, expires 2026-12-15). The package is not yet a version updater and has not been installed on the user's live cPanel account.\n
 
 Phase 046 CI: application run `46694163751` succeeded. PHP 8.4 cPanel package run `46694156713` succeeded; artifact `NEXORA-GLOBAL-cPanel-PHP84` ID `15513131437`, size 7,485,852 bytes, SHA-256 `cf75ca45911de4bda2e56411190602a148cf400f0f9ecdf26845208b976ea55e`, expires 2026-12-15. The package is built but has not been installed on the live cPanel account.
+
+
+Phase 047 verification: application workflow run `46695699784` succeeded with 116 tests and 525 assertions. cPanel PHP 8.4 package workflow run `46694949129` succeeded and includes the signed-manifest verifier/config/schema. Artifact `NEXORA-GLOBAL-cPanel-PHP84` ID `15513326878`, size 7,489,291 bytes, SHA-256 `f54686bf8b7f2668ec4da6c8dd71e748d01188ea41023d8e459dfa775c7f7892`, expires 2026-12-15. The cPanel package build preceded test-only and documentation/checkpoint commits; no application runtime code changed after that package build. It has not been installed on the live cPanel account.

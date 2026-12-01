@@ -44,6 +44,6 @@ If you use the Super Admin release-upload page, configure a cPanel Cron Job to r
 /usr/local/bin/php -q /home/CPANEL_USER/nexora_app/artisan schedule:run >/dev/null 2>&1
 ```
 
-The application schedules the bounded `releases:prune-uploads` cleanup command hourly. Without the cPanel cron entry, expired upload sessions are not cleaned automatically and private chunks may continue using disk quota.
+The application schedules the bounded `releases:prune-uploads` cleanup command hourly and `releases:recover-assemblies` every ten minutes. Recovery waits until an assembly has been inactive for at least 15 minutes, then takes the same private per-upload file lock used by the live assembler. A still-running assembly is skipped; a complete archive is rechecked against its whole-file SHA-256 and signed ZIP manifest before being marked verified. A missing, truncated or invalid archive is rejected and its private staged files are removed. Without the cPanel cron entry, neither task runs automatically and stale private chunks may continue using disk quota.
 
 The release upload control also requires an out-of-band RSA public key in the private `nexora_app/.env` as `NEXORA_RELEASE_PUBLIC_KEY`. Do not copy the trust key from the uploaded ZIP. No release signing keypair or official production release package is provisioned by this repository yet.

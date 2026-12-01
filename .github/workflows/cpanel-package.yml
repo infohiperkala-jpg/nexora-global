@@ -92,8 +92,8 @@ jobs:
           EOF
           cd "$STAGE"
           find . -type f ! -name 'PACKAGE-SHA256SUMS.txt' -print0 | sort -z | xargs -0 sha256sum > PACKAGE-SHA256SUMS.txt
+          zip -qr "$RUNNER_TEMP/NEXORA-GLOBAL-cPanel-PHP84.zip" .
           cd "$RUNNER_TEMP"
-          zip -qr "NEXORA-GLOBAL-cPanel-PHP84.zip" "nexora-cpanel"
           sha256sum "NEXORA-GLOBAL-cPanel-PHP84.zip" > "NEXORA-GLOBAL-cPanel-PHP84.zip.sha256"
 
       - name: Upload package artifact

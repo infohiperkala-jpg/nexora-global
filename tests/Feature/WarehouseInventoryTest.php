@@ -63,7 +63,7 @@ class WarehouseInventoryTest extends TestCase
         $this->post(route('vendor.warehouses.transfers.dispatch', $transfer))->assertRedirect();
 
         $this->assertSame(6, $source->stocks()->value('quantity'));
-        $this->assertSame(0, $destination->stocks()->value('quantity'));
+        $this->assertSame(0, (int) $destination->stocks()->value('quantity'));
         $this->assertSame('in_transit', $transfer->fresh()->status);
 
         $this->post(route('vendor.warehouses.transfers.receive', $transfer))->assertRedirect();

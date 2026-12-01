@@ -93,7 +93,7 @@ Record a rehearsal as successful only when all of the following are true:
 
 A CI test that restores a test snapshot into a fresh MySQL database is valuable regression evidence, but it does not replace this host-specific rehearsal.
 
-## 7. Current implementation boundary
+## 8. Current implementation boundary
 
 The updater currently supports signed package verification, private upload, private extraction, read-only change preview, immutable preflight plans, private file backup, private MySQL snapshot and authenticated downloads.
 
@@ -101,7 +101,7 @@ It does **not** provide a production restore button, production database overwri
 
 Before any future live activation capability is considered, it needs a separately reviewed design for exclusive locking, maintenance mode, immediate pre-mutation revalidation, atomic/recoverable file activation, migration compatibility, database restore safety, rollback boundaries, audit records and recovery from process termination. Production restore must remain a separately authorized operation with explicit confirmation and a verified off-host backup.
 
-## 8. Hosting and retention considerations
+## 9. Hosting and retention considerations
 
 - PHP/web request timeouts, MySQL limits, phpMyAdmin import limits, temporary storage and cPanel quota vary by host.
 - A reported free-space value is not a guarantee of account quota.

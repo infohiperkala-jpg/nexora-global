@@ -29,6 +29,12 @@ class RefundService
                 throw ValidationException::withMessages(['payment' => 'A verified successful payment is required.']);
             }
 
+            $existing = RefundAttempt::query()->where('order_return_request_id', $locked->id)
+                ->where('idempotency_key', $idempotencyKey)->first();
+            if ($existing) {
+                return $existing;
+            }
+
             try {
                 $normalized = DecimalAmount::normalize($amount);
                 $lineCap = DecimalAmount::multiply((string) $locked->orderItem->unit_price, (string) $locked->quantity);
@@ -45,12 +51,6 @@ class RefundService
                 }
             } catch (\InvalidArgumentException) {
                 throw ValidationException::withMessages(['amount' => 'Enter a valid amount with up to nine decimal places.']);
-            }
-
-            $existing = RefundAttempt::query()->where('order_return_request_id', $locked->id)
-                ->where('idempotency_key', $idempotencyKey)->first();
-            if ($existing) {
-                return $existing;
             }
 
             return RefundAttempt::query()->create([

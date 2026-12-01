@@ -27,6 +27,7 @@ class AccountingController extends Controller
             'fiscalYears' => AccountingFiscalYear::query()->withCount(['periods', 'journals'])->latest('starts_on')->get(),
             'periods' => AccountingPeriod::query()->where('status', 'open')->with('fiscalYear')->orderByDesc('starts_on')->get(),
             'journals' => AccountingJournal::query()->with('period', 'lines.account')->latest('accounting_date')->limit(30)->get(),
+            'journalDocuments' => DB::table('documents')->where('documentable_type', 'accounting_journal')->whereIn('documentable_id', AccountingJournal::query()->pluck('id'))->latest()->get()->groupBy('documentable_id'),
             'trialBalance' => DB::table('accounting_accounts')
                 ->leftJoin('accounting_journal_lines', 'accounting_journal_lines.account_id', '=', 'accounting_accounts.id')
                 ->leftJoin('accounting_journals', function ($join): void {

@@ -7,6 +7,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Models\AccountingAccount;
+use App\Models\PaymentAttempt;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
@@ -32,6 +33,7 @@ class CustomerController extends Controller
         $customer->load(['roles', 'vendorProfile.stores']);
         $orders = $customer->orders()->with(['items', 'paymentAttempts.paymentMethod', 'returnRequests.refundAttempts'])
             ->latest()->paginate(15, ['*'], 'orders_page');
+        $paymentAttempts = PaymentAttempt::query()->with(['order', 'paymentMethod'])->whereHas('order', fn ($query) => $query->where('user_id', $customer->id))->latest()->limit(50)->get();
         $orderIds = $customer->orders()->pluck('id');
         $paymentIds = DB::table('payment_attempts')->join('orders', 'orders.id', '=', 'payment_attempts.order_id')->where('orders.user_id', $customer->id)->pluck('payment_attempts.id');
         $returnIds = $customer->returnRequests()->pluck('id');
@@ -47,13 +49,15 @@ class CustomerController extends Controller
         $withdrawalDocuments = $customer->vendorProfile ? DB::table('documents')->where('documentable_type', 'vendor_withdrawal')->whereIn('documentable_id', $withdrawals->pluck('id'))->latest()->get()->groupBy('documentable_id') : collect();
         $vendorDocuments = $customer->vendorProfile ? DB::table('documents')->where('documentable_type', 'vendor_profile')->where('documentable_id', $customer->vendorProfile->id)->latest()->get() : collect();
         $returns = $customer->returnRequests()->with('order')->latest()->limit(30)->get();
+        $returnCount = $customer->returnRequests()->count();
+        $documentCount = $documents->count() + $orderDocuments->flatten(1)->count() + $paymentDocuments->flatten(1)->count() + $returnDocuments->flatten(1)->count() + $withdrawalDocuments->flatten(1)->count() + $vendorDocuments->count();
         $accountingAccounts = AccountingAccount::query()->where('allows_posting', true)->where('is_active', true)->orderBy('code')->get();
         $vendorLedger = $customer->vendorProfile
             ? DB::table('ledger_entries')->where('vendor_profile_id', $customer->vendorProfile->id)->orderByDesc('id')->limit(30)->get()
             : collect();
 
         return view('admin.customers.show', compact(
-            'customer', 'orders', 'documents', 'folders', 'withdrawals', 'returns', 'vendorLedger', 'orderDocuments', 'paymentDocuments', 'returnDocuments', 'withdrawalDocuments', 'vendorDocuments', 'accountingAccounts'
+            'customer', 'orders', 'documents', 'folders', 'withdrawals', 'returns', 'vendorLedger', 'paymentAttempts', 'returnCount', 'documentCount', 'orderDocuments', 'paymentDocuments', 'returnDocuments', 'withdrawalDocuments', 'vendorDocuments', 'accountingAccounts'
         ));
     }
 }

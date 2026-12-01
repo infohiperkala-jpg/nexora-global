@@ -11,6 +11,7 @@ use App\Models\BankReconciliation;
 use App\Models\BankStatementLine;
 use App\Models\AccountingJournalLine;
 use App\Services\Accounting\BankReconciliationService;
+use App\Services\Accounting\BankStatementImportService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -24,7 +25,7 @@ class BankReconciliationController extends Controller
         return view('admin.accounting.bank-reconciliation', [
             'accounts' => AccountingAccount::query()->where('allows_posting', true)->where('is_active', true)->orderBy('code')->get(),
             'bankAccounts' => AccountingBankAccount::query()->with('accountingAccount')->where('is_active', true)->orderBy('bank_name')->get(),
-            'reconciliations' => BankReconciliation::query()->with('bankAccount.accountingAccount', 'lines.matchedJournalLine.journal')->latest('statement_date')->limit(50)->get(),
+            'reconciliations' => BankReconciliation::query()->with('bankAccount.accountingAccount', 'lines.matchedJournalLine.journal', 'imports.importedBy')->latest('statement_date')->limit(50)->get(),
         ]);
     }
 
@@ -78,6 +79,16 @@ class BankReconciliationController extends Controller
         BankStatementLine::query()->create($data + ['bank_reconciliation_id' => $reconciliation->id]);
 
         return back()->with('status', 'Statement line added. Match it to a posted journal line.');
+    }
+
+    public function importStatement(Request $request, BankReconciliation $reconciliation, BankStatementImportService $service): RedirectResponse
+    {
+        $data = $request->validate([
+            'statement_file' => ['required', 'file', 'max:5120', 'mimes:csv,txt,ofx'],
+        ]);
+        $result = $service->import($reconciliation, $data['statement_file'], (int) $request->user()->id);
+
+        return back()->with('status', 'Import complete: '.$result['imported'].' added, '.$result['duplicated'].' duplicate rows skipped, '.$result['seen'].' rows read.');
     }
 
     public function matchStatementLine(Request $request, BankStatementLine $line, BankReconciliationService $service): RedirectResponse

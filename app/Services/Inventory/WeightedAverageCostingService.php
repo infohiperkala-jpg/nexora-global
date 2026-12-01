@@ -36,7 +36,7 @@ final class WeightedAverageCostingService
         $baseUnitCost = DecimalAmount::multiply($transactionUnitCost, DecimalAmount::normalize($rate, 9), 9);
         $baseTotalCost = DecimalAmount::multiply($baseUnitCost, (string) $receiptLine->received_quantity, 9);
         $valueBefore = DecimalAmount::normalize((string) $stock->inventory_value, 9);
-        if ($quantityBefore > 0 && DecimalAmount::compare($valueBefore, '0', 9) <= 0) {
+        if ($quantityBefore > 0 && $stock->valuation_currency_code === null) {
             throw ValidationException::withMessages(['valuation' => 'Opening warehouse stock has no cost basis. Record its opening valuation before receiving additional units.']);
         }
 

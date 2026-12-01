@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class InventoryMovement extends Model
 {
     protected $fillable = [
-        'product_id', 'movement_type', 'quantity_change', 'quantity_before',
+        'product_id', 'product_variant_id', 'movement_type', 'quantity_change', 'quantity_before',
         'quantity_after', 'reference_type', 'reference_id', 'actor_user_id', 'note',
     ];
 
@@ -21,6 +21,11 @@ class InventoryMovement extends Model
             'quantity_before' => 'integer',
             'quantity_after' => 'integer',
         ];
+    }
+
+    public function variant(): BelongsTo
+    {
+        return $this->belongsTo(ProductVariant::class, 'product_variant_id');
     }
 
     public function product(): BelongsTo

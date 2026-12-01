@@ -1,0 +1,29 @@
+name: Export complete NEXORA GLOBAL source
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout complete repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Create source archive
+        run: |
+          zip -r NEXORA-GLOBAL-source.zip . \
+            -x '.git/*' 'vendor/*' 'node_modules/*' '.env' '.env.*.local' \
+               'storage/logs/*' 'storage/framework/cache/*' 'storage/framework/sessions/*'
+          sha256sum NEXORA-GLOBAL-source.zip
+      - name: Upload source archive
+        uses: actions/upload-artifact@v4
+        with:
+          name: NEXORA-GLOBAL-source
+          path: NEXORA-GLOBAL-source.zip
+          if-no-files-found: error
+          retention-days: 14

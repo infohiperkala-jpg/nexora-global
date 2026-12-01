@@ -6,6 +6,7 @@ namespace Tests\Feature;
 
 use App\Models\AccountingAccount;
 use App\Models\AccountingFiscalYear;
+use App\Models\AccountingBankAccount;
 use App\Models\AccountingJournal;
 use App\Models\AccountingPeriod;
 use App\Models\InventoryAccountMapping;
@@ -19,12 +20,14 @@ use App\Models\Role;
 use App\Models\Store;
 use App\Models\Supplier;
 use App\Models\SupplierInvoiceReceiptAllocation;
+use App\Models\SupplierInvoicePayment;
 use App\Models\SupplierInvoiceAccountMapping;
 use App\Models\User;
 use App\Models\VendorProfile;
 use App\Models\Warehouse;
 use App\Services\Accounting\JournalPostingService;
 use App\Services\Accounting\SupplierInvoiceMatchingService;
+use App\Services\Accounting\SupplierInvoicePaymentService;
 use App\Services\Inventory\PurchaseReceivingService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Validation\ValidationException;
@@ -158,4 +161,59 @@ class SupplierInvoiceMatchingTest extends TestCase
             $this->assertSame(3, (int) SupplierInvoiceReceiptAllocation::query()->sum('matched_quantity'));
         }
     }
+
+    public function test_supplier_invoice_supports_partial_and_final_payments_with_balanced_native_journals(): void
+    {
+        $fixture = $this->fixture(4);
+        $invoice = $this->invoice($fixture, 'SUP-INV-PAY-001', 4);
+        $matching = app(SupplierInvoiceMatchingService::class);
+        $matching->post($matching->match($invoice, $fixture['user']->id), $fixture['user']->id, app(JournalPostingService::class));
+        $service = app(SupplierInvoicePaymentService::class);
+        $first = $service->recordAndPost([
+            'supplier_invoice_id' => $invoice->id, 'bank_account_id' => $fixture['bank']->id,
+            'payment_reference' => 'BANK-REF-001', 'payment_method' => 'bank_transfer',
+            'currency_code' => 'EUR', 'amount' => '5.000000000',
+            'exchange_rate_to_base' => '1.100000000000', 'payment_date' => '2026-12-01',
+        ], $fixture['user']->id, app(JournalPostingService::class));
+        $this->assertSame('posted', $first->status);
+        $this->assertSame('5.500000000', (string) $first->base_amount);
+        $this->assertSame('5.500000000', (string) $first->journal->lines->where('account_id', $fixture['payable']->id)->first()->debit);
+        $second = $service->recordAndPost([
+            'supplier_invoice_id' => $invoice->id, 'bank_account_id' => $fixture['bank']->id,
+            'payment_reference' => 'BANK-REF-002', 'payment_method' => 'bank_transfer',
+            'currency_code' => 'EUR', 'amount' => '5.000000000',
+            'exchange_rate_to_base' => '1.100000000000', 'payment_date' => '2026-12-01',
+        ], $fixture['user']->id, app(JournalPostingService::class));
+        $this->assertSame('5.500000000', (string) $second->base_amount);
+        $this->assertSame('10.000000000', (string) $invoice->payments()->sum('amount'));
+        $this->assertSame(2, AccountingJournal::query()->where('source_type', 'supplier_invoice_payment')->count());
+    }
+
+    public function test_supplier_invoice_payment_rejects_overpayment_and_reuses_same_reference_idempotently(): void
+    {
+        $fixture = $this->fixture(4);
+        $invoice = $this->invoice($fixture, 'SUP-INV-PAY-002', 4);
+        $matching = app(SupplierInvoiceMatchingService::class);
+        $matching->post($matching->match($invoice, $fixture['user']->id), $fixture['user']->id, app(JournalPostingService::class));
+        $service = app(SupplierInvoicePaymentService::class);
+        $data = [
+            'supplier_invoice_id' => $invoice->id, 'bank_account_id' => $fixture['bank']->id,
+            'payment_reference' => 'BANK-REF-IDEMPOTENT', 'payment_method' => 'bank_transfer',
+            'currency_code' => 'EUR', 'amount' => '10.000000000',
+            'exchange_rate_to_base' => '1.100000000000', 'payment_date' => '2026-12-01',
+        ];
+        $one = $service->recordAndPost($data, $fixture['user']->id, app(JournalPostingService::class));
+        $two = $service->recordAndPost($data, $fixture['user']->id, app(JournalPostingService::class));
+        $this->assertSame($one->id, $two->id);
+        $this->assertSame('11.000000000', (string) $one->base_amount);
+        $data['payment_reference'] = 'BANK-REF-OVER';
+        $data['amount'] = '0.000000001';
+        try {
+            $service->recordAndPost($data, $fixture['user']->id, app(JournalPostingService::class));
+            $this->fail('An overpayment must be rejected.');
+        } catch (ValidationException) {
+            $this->assertSame(1, SupplierInvoicePayment::query()->count());
+        }
+    }
+
 }

@@ -200,8 +200,22 @@ class ReleaseBackupPairVerificationService
             throw new RuntimeException('The file backup ZIP cannot be opened.');
         }
         try {
-            if ($zip->numFiles !== count($manifest['files']) + 1) {
-                throw new RuntimeException('The file backup ZIP has missing or unexpected entries.');
+            $maxFiles = max(1, (int) config('release.backup.max_files', 10000));
+            $maxExpandedBytes = max(1, (int) config('release.backup.max_total_bytes', 2147483648));
+            if (count($manifest['files']) > $maxFiles || $zip->numFiles !== count($manifest['files']) + 1) {
+                throw new RuntimeException('The file backup ZIP has missing, unexpected or excessive entries.');
+            }
+            $declaredExpandedBytes = 0;
+            foreach ($manifest['files'] as $entry) {
+                if (! is_array($entry) || ! is_int($entry['size'] ?? null) || $entry['size'] < 0
+                    || ! is_string($entry['sha256'] ?? null)
+                    || ! preg_match('/^[a-f0-9]{64}$/i', $entry['sha256'])) {
+                    throw new RuntimeException('The file backup manifest contains an invalid file size or SHA-256 digest.');
+                }
+                if ($entry['size'] > $maxExpandedBytes - $declaredExpandedBytes) {
+                    throw new RuntimeException('The file backup exceeds its configured expanded-content verification limit.');
+                }
+                $declaredExpandedBytes += $entry['size'];
             }
             $stored = $zip->getFromName('backup-manifest.json');
             if (! is_string($stored) || ! hash_equals(hash('sha256', $this->canonicalJson($manifest)), hash('sha256', $stored))) {
@@ -210,6 +224,7 @@ class ReleaseBackupPairVerificationService
             $seen = [];
             $archiveNames = [];
             $expectedNames = ['backup-manifest.json' => true];
+            $verifiedExpandedBytes = 0;
             for ($index = 0; $index < $zip->numFiles; $index++) {
                 $entryName = $zip->getNameIndex($index);
                 if (! is_string($entryName) || isset($archiveNames[strtolower($entryName)])) {
@@ -240,7 +255,7 @@ class ReleaseBackupPairVerificationService
                 $entryName = 'files/'.$name;
                 $expectedNames[strtolower($entryName)] = true;
                 $stat = $zip->statName($entryName);
-                if (! is_array($stat) || (int) ($stat['size'] ?? -1) !== (int) ($entry['size'] ?? -2)) {
+                if (! is_array($stat) || (int) ($stat['size'] ?? -1) !== $entry['size']) {
                     throw new RuntimeException('A file backup entry is missing or has an invalid size.');
                 }
                 $stream = $zip->getStream($entryName);
@@ -256,7 +271,13 @@ class ReleaseBackupPairVerificationService
                             throw new RuntimeException('A file backup entry could not be streamed.');
                         }
                         if ($chunk !== '') {
-                            $bytes += strlen($chunk);
+                            $chunkBytes = strlen($chunk);
+                            if ($chunkBytes > $entry['size'] - $bytes
+                                || $chunkBytes > $maxExpandedBytes - $verifiedExpandedBytes) {
+                                throw new RuntimeException('The file backup exceeds its configured expanded-content verification limit.');
+                            }
+                            $bytes += $chunkBytes;
+                            $verifiedExpandedBytes += $chunkBytes;
                             hash_update($ctx, $chunk);
                         }
                     }

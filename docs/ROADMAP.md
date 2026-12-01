@@ -171,3 +171,14 @@ Do not implement fake integrations, fake balances, simulated successful payments
 - [~] Country-specific tax engines, certified e-invoice integrations, credit/debit notes, receivables settlement and automated sales journals remain outstanding.
 
 **Acceptance:** invoice lifecycle tests must pass on SQLite and MySQL, and the phpMyAdmin installer must include the same invoice tables and migration record. No country tax compliance is claimed by this generic foundation.
+
+
+## Phase 16 — Supplier invoices and GRNI matching
+- [x] Vendor supplier-invoice draft submission tied to an approved purchase order.
+- [x] Admin three-way quantity matching against posted, not-yet-invoiced goods receipt lines.
+- [x] Exact GRNI value allocation across partial invoices, including rounding-residue preservation.
+- [x] Native accounts-payable journal posting with configured purchase-price / FX variance handling.
+- [x] Idempotent journal source linkage, immutable matched invoices, isolated admin styling and phpMyAdmin schema.
+- [~] Tax accounting, separate FX gain/loss, supplier credit/debit notes, payments, aging, remittance and supplier statement reconciliation remain outstanding.
+
+**Acceptance:** supplier invoice tests, SQLite and MySQL migrations, and the phpMyAdmin installer must pass. No tax treatment is assumed.

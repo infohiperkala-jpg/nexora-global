@@ -18,7 +18,10 @@ use Illuminate\Validation\ValidationException;
 
 final class PurchaseReceivingService
 {
-    public function __construct(private readonly WeightedAverageCostingService $costing) {}
+    public function __construct(
+        private readonly WeightedAverageCostingService $costing,
+        private readonly GoodsReceiptAccountingService $goodsReceiptAccounting
+    ) {}
 
     public function post(PurchaseReceipt $receipt, int $actorId): void
     {

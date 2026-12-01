@@ -312,7 +312,8 @@ class ReleaseBackupPairVerificationService
             return false;
         }
         foreach ($segments as $segment) {
-            if (str_starts_with(strtolower($segment), '.env')) {
+            $lowerSegment = strtolower($segment);
+            if (str_starts_with($lowerSegment, '.env') || in_array($lowerSegment, ['.htaccess', '.user.ini'], true)) {
                 return false;
             }
         }

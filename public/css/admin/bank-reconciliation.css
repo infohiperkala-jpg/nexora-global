@@ -11,3 +11,9 @@
 @media(max-width:640px){.bank-reconciliation .panel{padding:13px}.bank-reconciliation h1{font-size:24px}}
 
 .bank-reconciliation .import-form{margin:14px 0;padding:14px;border:1px dashed #94a3b8;border-radius:10px;background:#f8fafc}.bank-reconciliation .import-form .grid{align-items:end}.bank-reconciliation .import-form input[type=file]{max-width:100%;padding:8px;background:#fff}.bank-reconciliation .import-history{margin:12px 0;padding:12px 14px;background:#eff6ff;border-radius:9px;color:#1e3a8a}.bank-reconciliation .import-history ul{margin:8px 0 0;padding-left:20px}.bank-reconciliation .import-history li{margin:4px 0;font-size:13px}
+
+
+/* Exact-match recommendations and closing-balance verification */
+.bank-reconciliation .balance-check{margin:1rem 0;padding:1rem;border:1px solid #cbd5e1;border-radius:12px;background:#f8fafc}
+.bank-reconciliation .balance-check p{margin:.35rem 0}
+.bank-reconciliation td form small{display:block;margin:.35rem 0;color:#475569}

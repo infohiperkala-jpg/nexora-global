@@ -50,7 +50,7 @@ class VendorFinanceTest extends TestCase
     public function test_vendor_commission_override_takes_precedence_over_platform_default(): void
     {
         $vendor = $this->createVendorWithBalance('1.000000000');
-        VendorCommissionRule::query()->create(['scope_key' => 'platform', 'commission_bps' => 1000, 'effective_from' => now()->subDay(), 'is_active' => true]);
+        VendorCommissionRule::query()->where('scope_key', 'platform')->update(['commission_bps' => 1000, 'effective_from' => now()->subDay(), 'is_active' => true]);
         VendorCommissionRule::query()->create(['scope_key' => 'vendor:'.$vendor->id, 'vendor_profile_id' => $vendor->id, 'commission_bps' => 725, 'effective_from' => now()->subDay(), 'is_active' => true]);
         $this->assertSame(725, app(VendorFinanceService::class)->commissionBasisPoints($vendor));
     }

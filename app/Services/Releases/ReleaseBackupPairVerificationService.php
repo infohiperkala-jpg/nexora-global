@@ -290,6 +290,11 @@ class ReleaseBackupPairVerificationService
         if (in_array('', $segments, true) || in_array('.', $segments, true) || in_array('..', $segments, true)) {
             return false;
         }
+        foreach ($segments as $segment) {
+            if (str_starts_with(strtolower($segment), '.env')) {
+                return false;
+            }
+        }
 
         $lower = strtolower($path);
         foreach (['.env', '.htaccess', '.user.ini', 'storage', 'public/storage', 'public/uploads',

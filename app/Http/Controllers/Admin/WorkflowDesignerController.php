@@ -66,7 +66,7 @@ class WorkflowDesignerController extends Controller
                 throw ValidationException::withMessages(['is_initial' => 'The initial status cannot be changed after workflow instances exist.']);
             }
             if ($data['is_initial'] ?? false) {
-                $locked->statuses()->update(['is_initial' => false]);
+                WorkflowStatus::query()->where('workflow_definition_id', $locked->id)->update(['is_initial' => false]);
             }
             $status = $locked->statuses()->create($data + ['is_initial' => false, 'is_terminal' => false]);
             AuditLog::create([

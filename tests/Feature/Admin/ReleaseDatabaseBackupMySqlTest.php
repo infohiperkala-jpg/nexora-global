@@ -44,6 +44,7 @@ class ReleaseDatabaseBackupMySqlTest extends BaseTestCase
         if (DB::connection()->getDriverName() === 'mysql' && $this->planUuid !== null) {
             $plan = ReleaseUpdatePlan::query()->where('plan_uuid', $this->planUuid)->first();
             if ($plan) {
+                ReleaseBackupPairVerification::query()->where('release_update_plan_id', $plan->id)->delete();
                 ReleaseDatabaseBackup::query()->where('release_update_plan_id', $plan->id)->delete();
                 ReleaseBackup::query()->where('release_update_plan_id', $plan->id)->delete();
                 $plan->delete();

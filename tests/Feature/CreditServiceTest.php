@@ -114,8 +114,7 @@ class CreditServiceTest extends TestCase
         $contract->forceFill(['status' => 'active'])->save();
         $installment = $contract->installments()->firstOrFail();
         app(CreditService::class)->recordInstallmentPayment($contract, $installment, $f['customer']->id, '100', 'RESERVE-001');
-
-        $this->expectException(\\Illuminate\\Validation\\ValidationException::class);
+        $this->expectException(ValidationException::class);
         app(CreditService::class)->recordInstallmentPayment($contract, $installment, $f['customer']->id, (string) $installment->total_due, 'RESERVE-002');
     }
 
@@ -124,8 +123,7 @@ class CreditServiceTest extends TestCase
         $f = $this->fixture();
         $contract = app(CreditService::class)->approve($f['application'], $f['admin']->id, now()->toDateString());
         app(CreditService::class)->recordDisbursement($contract, $f['admin']->id, '1000', 'DISBURSE-001');
-
-        $this->expectException(\\RuntimeException::class);
+        $this->expectException(RuntimeException::class);
         app(CreditService::class)->recordDisbursement($contract, $f['admin']->id, '1000', 'DISBURSE-002');
     }
 
@@ -135,7 +133,7 @@ class CreditServiceTest extends TestCase
         $contract = app(CreditService::class)->approve($f['application'], $f['admin']->id, now()->toDateString());
         $contract->forceFill(['status' => 'active'])->save();
         $installment = $contract->installments()->firstOrFail();
-        $this->expectException(\Illuminate\Validation\ValidationException::class);
+        $this->expectException(ValidationException::class);
         app(CreditService::class)->recordInstallmentPayment($contract, $installment, $f['customer']->id, '9999', 'OVERPAY');
     }
 }

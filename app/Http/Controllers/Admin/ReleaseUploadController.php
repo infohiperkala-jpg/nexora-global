@@ -10,6 +10,7 @@ use App\Services\Releases\ReleaseArchiveInspector;
 use App\Services\Releases\ReleaseChunkUploadService;
 use App\Services\Releases\ReleaseArchiveExtractor;
 use App\Services\Releases\ReleaseChangePreviewService;
+use App\Services\Releases\ReleaseUpdatePlanService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use InvalidArgumentException;
@@ -133,6 +134,50 @@ class ReleaseUploadController extends Controller
         } catch (RuntimeException $exception) {
             return response()->json(['message' => $exception->getMessage()], 409);
         }
+    }
+
+
+    public function createPlan(string $upload, Request $request, ReleaseUpdatePlanService $plans): JsonResponse
+    {
+        $this->assertOwner($upload, $request);
+        try {
+            $plan = $plans->create($upload, $request->user());
+        } catch (InvalidArgumentException $exception) {
+            return response()->json(['message' => $exception->getMessage()], 422);
+        } catch (RuntimeException $exception) {
+            return response()->json(['message' => $exception->getMessage()], 409);
+        }
+
+        return response()->json([
+            'plan_id' => $plan->plan_uuid,
+            'status' => $plan->status,
+            'release_id' => $plan->release_id,
+            'version' => $plan->release_version,
+            'summary' => $plan->summary,
+            'expires_at' => $plan->expires_at->toIso8601String(),
+            'validated_at' => null,
+        ], 201);
+    }
+
+    public function revalidatePlan(string $plan, Request $request, ReleaseUpdatePlanService $plans): JsonResponse
+    {
+        try {
+            $record = $plans->revalidate($plan, $request->user());
+        } catch (InvalidArgumentException $exception) {
+            return response()->json(['message' => $exception->getMessage()], 422);
+        } catch (RuntimeException $exception) {
+            return response()->json(['message' => $exception->getMessage()], 409);
+        }
+
+        return response()->json([
+            'plan_id' => $record->plan_uuid,
+            'status' => $record->status,
+            'release_id' => $record->release_id,
+            'version' => $record->release_version,
+            'summary' => $record->summary,
+            'expires_at' => $record->expires_at->toIso8601String(),
+            'validated_at' => $record->validated_at?->toIso8601String(),
+        ]);
     }
 
     public function abort(string $upload, Request $request, ReleaseChunkUploadService $service): JsonResponse

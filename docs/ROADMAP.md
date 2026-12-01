@@ -315,3 +315,13 @@ Do not implement fake integrations, fake balances, simulated successful payments
 - [ ] Restore rehearsal into a separate empty database, verify restored row counts/checksums and test recovery.
 - [ ] Back up private user uploads and media files; external provider state and hosting configuration remain outside the backup.
 - [ ] Live activation, migration execution, maintenance mode and rollback remain disabled.
+
+
+## Phase 056 — MySQL snapshot, restore rehearsal and off-host download (CI pending)
+- [x] Export MySQL 8 InnoDB tables into a private gzip logical snapshot with bounded streaming and fail-closed unsupported-object checks.
+- [x] Record and verify archive/content hashes, table/row counts and backup manifest.
+- [x] Require the verified file backup first and bind both snapshots to one preflight plan.
+- [x] Add CI restore rehearsal into a newly created empty MySQL database.
+- [x] Add owner-scoped, integrity-checked backup downloads for off-host retention.
+- [ ] Verify current PHP 8.3 / MySQL 8 / phpMyAdmin and PHP 8.4 cPanel CI.
+- [ ] Production restore rehearsal, user-upload backup, live activation, migrations and rollback remain outstanding.

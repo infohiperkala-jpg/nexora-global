@@ -186,6 +186,9 @@ class ReleaseChunkUploadTest extends TestCase
         ];
         $canonical = json_encode($this->sortRecursively($unsigned), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
         self::assertTrue(openssl_sign($canonical, $signature, openssl_pkey_get_private($privateKey), OPENSSL_ALGO_SHA256));
+        if ($deletions !== []) {
+            $unsigned['deletions'] = $deletions;
+        }
         $manifest = $unsigned;
         $manifest['signature'] = ['algorithm' => 'RSA-SHA256', 'value' => base64_encode($signature)];
 
@@ -340,7 +343,7 @@ class ReleaseChunkUploadTest extends TestCase
         self::assertSame('assembling', $upload->fresh()->status);
     }
 
-    private function makeSignedArchiveBytes(string $relative = 'app/ReleaseExample.php', ?string $source = null): string
+    private function makeSignedArchiveBytes(string $relative = 'app/ReleaseExample.php', ?string $source = null, array $deletions = []): string
     {
         $key = openssl_pkey_new(['private_key_type' => OPENSSL_KEYTYPE_RSA, 'private_key_bits' => 2048]);
         self::assertNotFalse($key);
@@ -474,6 +477,39 @@ class ReleaseChunkUploadTest extends TestCase
         Storage::disk('local')->put($extracted->extraction_path.'/unexpected.txt', 'not in signed inventory');
         $this->expectException(RuntimeException::class);
         app(ReleaseChangePreviewService::class)->preview($upload->upload_uuid);
+    }
+
+
+
+    public function test_change_preview_includes_only_explicitly_signed_deletions_without_deleting_live_files(): void
+    {
+        if (! extension_loaded('zip')) {
+            self::markTestSkipped('PHP ext-zip is required.');
+        }
+
+        $relative = 'app/Models/ReleaseUpload.php';
+        $livePath = base_path($relative);
+        $original = file_get_contents($livePath);
+        self::assertIsString($original);
+        $bytes = $this->makeSignedArchiveBytes('app/ReleaseExample.php', '<?php return "signed";', [$relative]);
+        $user = User::query()->create(['name' => 'Release Deletion Preview', 'email' => 'release-delete-preview@example.test', 'password' => 'test-password']);
+        $upload = app(ReleaseChunkUploadService::class)->start([
+            'original_name' => 'preview-deletion.zip', 'total_bytes' => strlen($bytes),
+            'chunk_bytes' => 1024, 'chunk_count' => (int) ceil(strlen($bytes) / 1024), 'sha256' => hash('sha256', $bytes),
+        ], $user);
+        $archivePath = 'release-staging/'.$upload->upload_uuid.'/package.zip';
+        Storage::disk('local')->put($archivePath, $bytes);
+        $manifest = app(ReleaseArchiveInspector::class)->inspect(Storage::disk('local')->path($archivePath));
+        $upload->update(['status' => 'verified', 'archive_path' => $archivePath, 'verified_manifest' => $manifest, 'verified_at' => now()]);
+        app(ReleaseArchiveExtractor::class)->extract($upload->upload_uuid);
+
+        $preview = app(ReleaseChangePreviewService::class)->preview($upload->upload_uuid);
+
+        self::assertSame(1, $preview['summary']['delete']);
+        self::assertSame(0, $preview['summary']['delete_missing']);
+        self::assertSame($relative, $preview['deletions'][0]['path']);
+        self::assertSame('delete', $preview['deletions'][0]['action']);
+        self::assertSame($original, file_get_contents($livePath), 'A read-only preview must never delete a live file.');
     }
 
 

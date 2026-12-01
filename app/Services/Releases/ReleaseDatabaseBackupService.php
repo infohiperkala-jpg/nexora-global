@@ -148,7 +148,7 @@ class ReleaseDatabaseBackupService
                             }
                             $this->writeGzip($stream, $createSql.";\n\n");
 
-                            $columnQuery = $pdo->prepare('SELECT COLUMN_NAME, DATA_TYPE FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? ORDER BY ORDINAL_POSITION');
+                            $columnQuery = $pdo->prepare('SELECT COLUMN_NAME, DATA_TYPE, EXTRA FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? ORDER BY ORDINAL_POSITION');
                             $columnQuery->execute([$tableName]);
                             $columnRows = $columnQuery->fetchAll(PDO::FETCH_ASSOC);
                             $columnQuery->closeCursor();
@@ -156,6 +156,10 @@ class ReleaseDatabaseBackupService
                             $types = [];
                             foreach ($columnRows as $column) {
                                 $name = (string) $column['COLUMN_NAME'];
+                                $extra = strtolower((string) ($column['EXTRA'] ?? ''));
+                                if (str_contains($extra, 'generated') || str_contains($extra, 'invisible')) {
+                                    throw new RuntimeException("Database backup does not support generated or invisible columns [{$tableName}.{$name}].");
+                                }
                                 $columns[] = $name;
                                 $types[$name] = strtolower((string) $column['DATA_TYPE']);
                             }

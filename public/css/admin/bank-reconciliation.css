@@ -1,0 +1,11 @@
+/* Bank reconciliation module styles */
+.bank-reconciliation main{max-width:1180px;margin:28px auto;padding:0 18px}
+.bank-reconciliation .panel{background:var(--panel,#fff);border:1px solid var(--border,#dbe2ea);border-radius:12px;padding:20px;margin:18px 0;overflow-x:auto}
+.bank-reconciliation .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+.bank-reconciliation label{display:grid;gap:6px;font-weight:600}
+.bank-reconciliation input,.bank-reconciliation select{width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:7px;background:#fff;color:#0f172a}
+.bank-reconciliation button{padding:9px 14px;border:0;border-radius:7px;background:#174ea6;color:#fff;cursor:pointer;margin-top:10px}
+.bank-reconciliation table{width:100%;border-collapse:collapse;margin-top:16px;min-width:680px}
+.bank-reconciliation th,.bank-reconciliation td{padding:10px;border-bottom:1px solid #e2e8f0;text-align:left;vertical-align:top}
+.bank-reconciliation small{font-weight:400;color:#64748b}
+@media(max-width:640px){.bank-reconciliation .panel{padding:13px}.bank-reconciliation h1{font-size:24px}}

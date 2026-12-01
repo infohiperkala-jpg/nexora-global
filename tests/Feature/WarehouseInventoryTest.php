@@ -34,6 +34,67 @@ class WarehouseInventoryTest extends TestCase
         return [$user, $store, $product, $source, $destination];
     }
 
+
+    public function test_cycle_count_posts_variance_to_warehouse_and_global_inventory_ledgers(): void
+    {
+        [$user, $store, $product, $source] = $this->vendorFixture(12);
+        $this->actingAs($user)->post(route('vendor.warehouses.stock'), [
+            'warehouse_id' => $source->id, 'product_id' => $product->id,
+            'quantity' => 9, 'note' => 'Opening warehouse allocation',
+        ])->assertRedirect();
+
+        $this->post(route('vendor.warehouses.cycle-counts.store'), [
+            'warehouse_id' => $source->id, 'reference' => 'CC-1001', 'note' => 'Monthly stocktake',
+        ])->assertRedirect();
+        $count = \App\Models\WarehouseCycleCount::query()->where('reference', 'CC-1001')->firstOrFail();
+
+        $this->post(route('vendor.warehouses.cycle-counts.lines.store', $count), [
+            'product_id' => $product->id, 'counted_quantity' => 7,
+        ])->assertRedirect();
+
+        $line = $count->lines()->firstOrFail();
+        $this->assertSame(9, (int) $line->expected_quantity);
+        $this->assertSame(-2, (int) $line->variance);
+
+        $this->post(route('vendor.warehouses.cycle-counts.complete', $count))->assertRedirect();
+
+        $this->assertSame('completed', $count->fresh()->status);
+        $this->assertSame(7, (int) $source->stocks()->value('quantity'));
+        $this->assertSame(10, (int) $product->fresh()->stock_quantity);
+        $this->assertDatabaseHas('warehouse_stock_movements', [
+            'warehouse_id' => $source->id, 'movement_type' => 'cycle_count_adjustment',
+            'quantity_change' => -2, 'quantity_before' => 9, 'quantity_after' => 7,
+        ]);
+        $this->assertDatabaseHas('inventory_movements', [
+            'product_id' => $product->id, 'movement_type' => 'cycle_count_adjustment',
+            'quantity_change' => -2, 'quantity_before' => 12, 'quantity_after' => 10,
+            'reference_type' => 'warehouse_cycle_count', 'reference_id' => $count->id,
+        ]);
+        $this->post(route('vendor.warehouses.cycle-counts.complete', $count))->assertSessionHasErrors('count');
+        $this->assertSame(7, (int) $source->stocks()->value('quantity'));
+    }
+
+    public function test_cycle_count_rejects_stale_snapshot(): void
+    {
+        [$user, $store, $product, $source] = $this->vendorFixture(12);
+        $this->actingAs($user)->post(route('vendor.warehouses.stock'), [
+            'warehouse_id' => $source->id, 'product_id' => $product->id,
+            'quantity' => 9, 'note' => 'Opening warehouse allocation',
+        ])->assertRedirect();
+        $this->post(route('vendor.warehouses.cycle-counts.store'), [
+            'warehouse_id' => $source->id, 'reference' => 'CC-1002',
+        ])->assertRedirect();
+        $count = \App\Models\WarehouseCycleCount::query()->where('reference', 'CC-1002')->firstOrFail();
+        $this->post(route('vendor.warehouses.cycle-counts.lines.store', $count), [
+            'product_id' => $product->id, 'counted_quantity' => 7,
+        ])->assertRedirect();
+
+        $source->stocks()->firstOrFail()->update(['quantity' => 8]);
+        $this->post(route('vendor.warehouses.cycle-counts.complete', $count))->assertSessionHasErrors('count');
+        $this->assertSame('draft', $count->fresh()->status);
+        $this->assertSame(12, (int) $product->fresh()->stock_quantity);
+    }
+
     public function test_vendor_can_allocate_stock_and_transfer_it_between_warehouses(): void
     {
         [$user, $store, $product, $source, $destination] = $this->vendorFixture();

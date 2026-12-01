@@ -79,24 +79,25 @@ class ReleaseBackupPairVerificationService
                 || $lockedDatabase->release_update_plan_id !== $locked->id
                 || $lockedFile->created_by !== $user->id || $lockedDatabase->created_by !== $user->id
                 || $lockedFile->status !== 'verified' || $lockedDatabase->status !== 'verified'
+                || $lockedFile->backup_uuid !== $file->backup_uuid
+                || $lockedDatabase->backup_uuid !== $database->backup_uuid
+                || $lockedFile->storage_path !== $file->storage_path
+                || $lockedDatabase->storage_path !== $database->storage_path
                 || $lockedFile->archive_sha256 !== $file->archive_sha256
+                || $lockedFile->archive_bytes !== $file->archive_bytes
+                || $lockedFile->file_count !== $file->file_count
                 || $lockedDatabase->archive_sha256 !== $database->archive_sha256
+                || $lockedDatabase->archive_bytes !== $database->archive_bytes
                 || $lockedDatabase->content_sha256 !== $database->content_sha256
+                || $lockedDatabase->content_bytes !== $database->content_bytes
+                || $lockedDatabase->table_count !== $database->table_count
+                || $lockedDatabase->row_count !== $database->row_count
                 || $lockedFile->manifest !== $file->manifest || $lockedDatabase->manifest !== $database->manifest
+                || $locked->release_id !== $plan->release_id || $locked->release_version !== $plan->release_version
                 || $locked->plan_uuid !== $planUuid || $locked->created_by !== $user->id
                 || $this->currentHash($filePath) !== $file->archive_sha256
                 || $this->currentHash($databasePath) !== $database->archive_sha256) {
                 throw new RuntimeException('Backup metadata or files changed during pair verification. Start again with a fresh plan if needed.');
-            }
-
-            $existing = ReleaseBackupPairVerification::query()->where('release_update_plan_id', $locked->id)->first();
-            if ($existing) {
-                if ($existing->file_backup_id !== $file->id || $existing->database_backup_id !== $database->id
-                    || ! hash_equals($existing->file_archive_sha256, $file->archive_sha256)
-                    || ! hash_equals($existing->database_archive_sha256, $database->archive_sha256)) {
-                    throw new RuntimeException('An immutable verification record exists for a different backup pair.');
-                }
-                return $existing;
             }
 
             $payload = [
@@ -114,6 +115,25 @@ class ReleaseBackupPairVerificationService
                 'database_content_bytes' => (int) $database->content_bytes,
             ];
             $canonical = $this->canonicalJson($payload);
+            $payloadHash = hash('sha256', $canonical);
+
+            $existing = ReleaseBackupPairVerification::query()->where('release_update_plan_id', $locked->id)->first();
+            if ($existing) {
+                if ($existing->file_backup_id !== $file->id || $existing->database_backup_id !== $database->id
+                    || $existing->release_id !== $plan->release_id
+                    || $existing->release_version !== $plan->release_version
+                    || $existing->file_archive_bytes !== $file->archive_bytes
+                    || $existing->database_archive_bytes !== $database->archive_bytes
+                    || $existing->database_content_sha256 !== $database->content_sha256
+                    || $existing->database_content_bytes !== $database->content_bytes
+                    || $existing->verifier_version !== '1.0'
+                    || ! hash_equals($existing->file_archive_sha256, $file->archive_sha256)
+                    || ! hash_equals($existing->database_archive_sha256, $database->archive_sha256)
+                    || ! hash_equals($existing->verification_sha256, $payloadHash)) {
+                    throw new RuntimeException('An immutable verification record exists but its snapshot no longer matches the verified backup pair.');
+                }
+                return $existing;
+            }
 
             return ReleaseBackupPairVerification::query()->create([
                 'verification_uuid' => (string) Str::uuid(),

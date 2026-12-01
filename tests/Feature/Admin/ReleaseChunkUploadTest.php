@@ -366,4 +366,67 @@ class ReleaseChunkUploadTest extends TestCase
     }
 
 
+
+    public function test_verified_release_extracts_only_to_private_staging(): void
+    {
+        if (! extension_loaded('zip')) {
+            self::markTestSkipped('PHP ext-zip is required.');
+        }
+
+        $bytes = $this->makeSignedArchiveBytes();
+        $user = User::query()->create(['name' => 'Release Tester', 'email' => 'release-extract@example.test', 'password' => 'test-password']);
+        $upload = app(ReleaseChunkUploadService::class)->start([
+            'original_name' => 'release.zip', 'total_bytes' => strlen($bytes),
+            'chunk_bytes' => strlen($bytes), 'chunk_count' => 1, 'sha256' => hash('sha256', $bytes),
+        ], $user);
+        $archivePath = "release-staging/{$upload->upload_uuid}/package.zip";
+        Storage::disk('local')->put($archivePath, $bytes);
+        $manifest = app(ReleaseArchiveInspector::class)->inspect(Storage::disk('local')->path($archivePath));
+        $upload->update(['status' => 'verified', 'archive_path' => $archivePath, 'verified_manifest' => $manifest, 'verified_at' => now()]);
+
+        $extracted = app(ReleaseArchiveExtractor::class)->extract($upload->upload_uuid);
+
+        self::assertSame("release-staging/{$upload->upload_uuid}/extracted", $extracted->extraction_path);
+        self::assertNotNull($extracted->extracted_at);
+        $file = "release-staging/{$upload->upload_uuid}/extracted/app/ReleaseExample.php";
+        Storage::disk('local')->assertExists($file);
+        self::assertSame('<?php return "signed";', Storage::disk('local')->get($file));
+        self::assertSame('verified', $extracted->status);
+    }
+
+    public function test_extraction_rejects_an_archive_changed_after_verification(): void
+    {
+        if (! extension_loaded('zip')) {
+            self::markTestSkipped('PHP ext-zip is required.');
+        }
+
+        $bytes = $this->makeSignedArchiveBytes();
+        $user = User::query()->create(['name' => 'Release Tester', 'email' => 'release-tamper@example.test', 'password' => 'test-password']);
+        $upload = app(ReleaseChunkUploadService::class)->start([
+            'original_name' => 'release.zip', 'total_bytes' => strlen($bytes),
+            'chunk_bytes' => strlen($bytes), 'chunk_count' => 1, 'sha256' => hash('sha256', $bytes),
+        ], $user);
+        $archivePath = "release-staging/{$upload->upload_uuid}/package.zip";
+        Storage::disk('local')->put($archivePath, $bytes);
+        $manifest = app(ReleaseArchiveInspector::class)->inspect(Storage::disk('local')->path($archivePath));
+        $upload->update(['status' => 'verified', 'archive_path' => $archivePath, 'verified_manifest' => $manifest, 'verified_at' => now()]);
+        Storage::disk('local')->put($archivePath, 'tampered');
+
+        $this->expectException(InvalidArgumentException::class);
+        app(ReleaseArchiveExtractor::class)->extract($upload->upload_uuid);
+    }
+
+    public function test_unverified_release_cannot_be_extracted(): void
+    {
+        $user = User::query()->create(['name' => 'Release Tester', 'email' => 'release-unverified@example.test', 'password' => 'test-password']);
+        $upload = app(ReleaseChunkUploadService::class)->start([
+            'original_name' => 'release.zip', 'total_bytes' => 3,
+            'chunk_bytes' => 3, 'chunk_count' => 1, 'sha256' => hash('sha256', 'abc'),
+        ], $user);
+
+        $this->expectException(InvalidArgumentException::class);
+        app(ReleaseArchiveExtractor::class)->extract($upload->upload_uuid);
+    }
+
+
 }

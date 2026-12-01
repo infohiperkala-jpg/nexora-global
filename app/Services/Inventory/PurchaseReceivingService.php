@@ -18,6 +18,8 @@ use Illuminate\Validation\ValidationException;
 
 final class PurchaseReceivingService
 {
+    public function __construct(private readonly WeightedAverageCostingService $costing) {}
+
     public function post(PurchaseReceipt $receipt, int $actorId): void
     {
         DB::transaction(function () use ($receipt, $actorId): void {
@@ -60,6 +62,8 @@ final class PurchaseReceivingService
                 ]);
                 $stock->quantity = $before + (int) $receiptLine->received_quantity;
                 $stock->save();
+                $quantityAfter = $before + (int) $receiptLine->received_quantity;
+                $this->costing->apply($lockedReceipt, $receiptLine, $line, $stock, $before, $quantityAfter, $actorId);
 
                 if ($variant) {
                     $globalBefore = (int) $variant->stock_quantity;

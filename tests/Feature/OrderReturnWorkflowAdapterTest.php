@@ -17,14 +17,14 @@ use App\Models\WorkflowDefinition;
 use App\Models\WorkflowTransition;
 use App\Services\OrderReturnService;
 use App\Services\OrderReturnWorkflowAdapter;
-use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use Tests\TestCase;
 
 class OrderReturnWorkflowAdapterTest extends TestCase
 {
-    use RefreshDatabase;
+    use DatabaseMigrations;
 
     public function test_return_states_are_mirrored_only_through_configured_transitions(): void
     {

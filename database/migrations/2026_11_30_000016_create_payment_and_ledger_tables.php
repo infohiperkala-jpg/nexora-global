@@ -18,7 +18,7 @@ return new class extends Migration
             $table->string('driver', 100);
             $table->string('connection_status', 24)->default('not_connected');
             $table->boolean('is_active')->default(false);
-            $table->json('credentials')->nullable();
+            $table->text('credentials')->nullable();
             $table->json('settings')->nullable();
             $table->timestamps();
             $table->index(['is_active', 'connection_status']);

@@ -1201,6 +1201,27 @@ INSERT INTO roles (name, slug, description, created_at, updated_at) VALUES
 ('Vendor', 'vendor', 'Approved marketplace seller', NOW(), NOW()),
 ('Super Admin', 'super-admin', 'Platform-wide administrator', NOW(), NOW());
 
+CREATE TABLE inventory_movements (
+ id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+ product_id BIGINT UNSIGNED NOT NULL,
+ movement_type VARCHAR(32) NOT NULL,
+ quantity_change BIGINT NOT NULL,
+ quantity_before BIGINT UNSIGNED NOT NULL,
+ quantity_after BIGINT UNSIGNED NOT NULL,
+ reference_type VARCHAR(80) NULL,
+ reference_id BIGINT UNSIGNED NULL,
+ actor_user_id BIGINT UNSIGNED NULL,
+ note VARCHAR(255) NULL,
+ created_at TIMESTAMP NULL,
+ updated_at TIMESTAMP NULL,
+ PRIMARY KEY (id),
+ UNIQUE KEY inventory_movements_source_unique (product_id,movement_type,reference_type,reference_id),
+ KEY inventory_movements_product_created_idx (product_id,created_at),
+ KEY inventory_movements_reference_idx (reference_type,reference_id),
+ CONSTRAINT inventory_movements_product_fk FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE RESTRICT,
+ CONSTRAINT inventory_movements_actor_fk FOREIGN KEY (actor_user_id) REFERENCES users(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 INSERT INTO migrations (migration, batch) VALUES
 ('2026_11_30_000001_create_users_table', 1),
 ('2026_11_30_000002_create_roles_table', 1),
@@ -1231,6 +1252,7 @@ INSERT INTO migrations (migration, batch) VALUES
 ('2026_12_01_000028_create_bank_reconciliation_tables', 1),
 ('2026_12_01_000029_add_fiscal_year_base_currency_snapshot', 1),
 ('2026_12_01_000030_create_accounting_cash_flow_mappings_table', 1),
-('2026_12_01_000031_create_bank_statement_imports_table', 1);
+('2026_12_01_000031_create_bank_statement_imports_table', 1),
+('2026_12_01_000032_create_inventory_movements_table', 1);
 
 SET FOREIGN_KEY_CHECKS = 1;

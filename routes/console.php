@@ -7,3 +7,11 @@ use Illuminate\Support\Facades\Artisan;
 Artisan::command('nexora:about', function (): void {
     $this->info('NEXORA GLOBAL marketplace foundation');
 })->purpose('Display basic NEXORA application information');
+
+
+Artisan::command('releases:prune-uploads', function (ReleaseChunkUploadService $service): void {
+    $count = $service->pruneExpired();
+    $this->info("Expired release upload sessions cleaned: {$count}");
+})->purpose('Delete expired private release upload chunks');
+
+Schedule::command('releases:prune-uploads')->hourly()->withoutOverlapping();

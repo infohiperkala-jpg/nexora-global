@@ -346,7 +346,7 @@ class ReleaseChunkUploadTest extends TestCase
         $details = openssl_pkey_get_details($key);
         self::assertIsArray($details);
         config(['release.public_key' => $details['key']]);
-        $source = '<?php return "signed";';
+        $source ??= '<?php return "signed";';
         $unsigned = [
             'schema_version' => 1, 'product' => 'NEXORA GLOBAL', 'release_id' => 'nexora-recovery-test',
             'version' => '1.2.3', 'released_at' => '2026-12-01T12:00:00Z', 'minimum_php' => '8.3',

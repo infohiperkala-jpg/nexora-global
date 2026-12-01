@@ -25,7 +25,7 @@ Status: [x] implemented and CI-checked; [~] partial foundation; [ ] not implemen
 - [~] Store profiles; vendor teams and delegated staff permissions remain outstanding.
 - [x] Dynamic product categories, per-category attribute definitions, multi-currency prices, image uploads and translation data structures.
 - [x] Product moderation and publication lifecycle.
-- [ ] Product variants, inventory locations and stock movement history.
+- [~] Append-only inventory movement ledger records product opening stock, audited vendor adjustments, order reservations and buyer-cancellation releases; product variants, multiple warehouse locations, transfers, purchase receiving, stock valuation and automated reservation expiry remain outstanding.
 
 **Acceptance:** the initial seller product workflow and administrator moderation are implemented. Translated product editing, variants, stock ledger and production security testing remain outstanding.
 

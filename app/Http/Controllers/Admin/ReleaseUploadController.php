@@ -164,12 +164,20 @@ class ReleaseUploadController extends Controller
 
     public function downloadFileBackup(string $plan, Request $request, ReleaseBackupDownloadService $downloads)
     {
-        return $downloads->fileBackup($plan, $request->user());
+        try {
+            return $downloads->fileBackup($plan, $request->user());
+        } catch (RuntimeException $exception) {
+            return response()->json(['message' => $exception->getMessage()], 409);
+        }
     }
 
     public function downloadDatabaseBackup(string $plan, Request $request, ReleaseBackupDownloadService $downloads)
     {
-        return $downloads->databaseBackup($plan, $request->user());
+        try {
+            return $downloads->databaseBackup($plan, $request->user());
+        } catch (RuntimeException $exception) {
+            return response()->json(['message' => $exception->getMessage()], 409);
+        }
     }
 
     public function createDatabaseBackup(string $plan, Request $request, ReleaseDatabaseBackupService $backups): JsonResponse

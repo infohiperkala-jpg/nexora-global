@@ -19,8 +19,10 @@ class ReleaseChangePreviewService
      * Build a read-only comparison between a verified private release tree and
      * the current application. No files or database rows are changed.
      */
-    public function preview(string $uuid): array
+    public function preview(string $uuid, int $page = 1, int $perPage = 100): array
     {
+        $page = max(1, $page);
+        $perPage = min(200, max(1, $perPage));
         $upload = ReleaseUpload::query()->where('upload_uuid', $uuid)->firstOrFail();
         if ($upload->status !== 'verified' || ! is_array($upload->verified_manifest)) {
             throw new InvalidArgumentException('Only a verified release can be previewed.');
@@ -127,7 +129,13 @@ class ReleaseChangePreviewService
                 'unchanged' => $counts['unchanged'],
                 'release_bytes' => $totalBytes,
             ],
-            'changes' => $items,
+            'changes' => array_slice($items, ($page - 1) * $perPage, $perPage),
+            'pagination' => [
+                'page' => $page,
+                'per_page' => $perPage,
+                'total' => count($items),
+                'last_page' => max(1, (int) ceil(count($items) / $perPage)),
+            ],
             'deletions' => [],
             'read_only' => true,
             'applied' => false,

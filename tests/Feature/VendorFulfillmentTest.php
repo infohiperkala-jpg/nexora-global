@@ -38,7 +38,7 @@ class VendorFulfillmentTest extends TestCase
 
         $fulfillments->confirmDelivered($fulfillment, $admin->id, 'Carrier proof checked', app(VendorFinanceService::class));
 
-        $this->assertSame('delivered', $fulfillment->fresh()->status);
+        $this->assertSame('delivered', $fulfillment->fresh()->status);\n        $this->assertSame('delivered', $order->fresh()->status);
         $this->assertSame('112.500000000', app(VendorFinanceService::class)->balance($vendor, 'USD'));
         $this->assertDatabaseCount('ledger_transactions', 1);
         $entries = LedgerTransaction::query()->firstOrFail()->entries()->with('account')->get();

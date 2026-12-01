@@ -718,8 +718,7 @@ CREATE TABLE accounting_fiscal_years (
  closed_at TIMESTAMP NULL, closed_by BIGINT UNSIGNED NULL, created_at TIMESTAMP NULL, updated_at TIMESTAMP NULL,
  PRIMARY KEY (id), UNIQUE KEY accounting_fiscal_year_code_unique (code),
  KEY accounting_fiscal_year_status_dates_idx (status, starts_on, ends_on),
- CONSTRAINT accounting_fiscal_year_closed_by_fk FOREIGN KEY (closed_by) REFERENCES users(id) ON DELETE SET NULL,
- CONSTRAINT accounting_fiscal_year_base_currency_fk FOREIGN KEY (base_currency_code) REFERENCES platform_currencies(code) ON DELETE RESTRICT
+ CONSTRAINT accounting_fiscal_year_closed_by_fk FOREIGN KEY (closed_by) REFERENCES users(id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE accounting_periods (

@@ -247,6 +247,15 @@ class ReleaseArchiveExtractor
         $expected = [];
         foreach ($manifest['files'] as $file) {
             $expected[$file['path']] = $file;
+            $segments = explode('/', $file['path']);
+            array_pop($segments);
+            $parent = $root;
+            foreach ($segments as $segment) {
+                $parent .= DIRECTORY_SEPARATOR.$segment;
+                if (is_link($parent)) {
+                    throw new RuntimeException("A previously extracted release directory is a symbolic link [{$file['path']}].");
+                }
+            }
             $path = $root.DIRECTORY_SEPARATOR.str_replace('/', DIRECTORY_SEPARATOR, $file['path']);
             if (is_link($path) || ! is_file($path) || filesize($path) !== $file['size']) {
                 throw new RuntimeException("A previously extracted release file is missing or unsafe [{$file['path']}].");

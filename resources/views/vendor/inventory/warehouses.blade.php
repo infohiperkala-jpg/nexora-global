@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Warehouses — NEXORA GLOBAL</title><link rel="stylesheet" href="{{ asset('css/vendor/warehouses.css') }}"></head>
+<body><header><strong>NEXORA GLOBAL / Seller Center</strong></header><main>
+<h1>Multi-warehouse inventory</h1><p class="muted">Allocate existing product stock across your warehouses, then transfer quantities with dispatch and receipt records. Total product/variant stock remains the marketplace availability projection.</p>
+@if(session('status'))<p class="notice">{{ session('status') }}</p>@endif
+@if($errors->any())<div class="error"><ul>@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>@endif
+<section class="panel"><h2>Create warehouse</h2><form method="post" action="{{ route('vendor.warehouses.store') }}">@csrf<div class="grid">
+<label>Code<input name="code" maxlength="40" required></label><label>Name<input name="name" maxlength="160" required></label><label>Country code<input name="country_code" maxlength="2" placeholder="DE"></label><label>City<input name="city" maxlength="100"></label><label>Timezone<input name="timezone" value="UTC" required></label><label>Address<input name="address" maxlength="255"></label></div><label class="inline"><input type="checkbox" name="is_default" value="1"> Set as default warehouse</label><button>Create warehouse</button></form></section>
+<section class="panel"><h2>Your warehouses</h2><div class="cards">@forelse($warehouses as $warehouse)<article><strong>{{ $warehouse->name }}</strong><small>{{ $warehouse->code }} · {{ $warehouse->city }} · {{ $warehouse->stocks_count }} stock rows</small>@if($warehouse->is_default)<span>Default</span>@endif</article>@empty<p>No warehouses yet.</p>@endforelse</div></section>
+<section class="panel"><h2>Allocate existing stock</h2><p class="muted">Allocations cannot exceed the unallocated global product/variant stock. A reason is required for every change.</p><form method="post" action="{{ route('vendor.warehouses.stock') }}">@csrf<div class="grid">
+<label>Warehouse<select name="warehouse_id" required>@foreach($warehouses as $w)<option value="{{ $w->id }}">{{ $w->name }}</option>@endforeach</select></label>
+<label>Product<select name="product_id" required>@foreach($products as $p)<option value="{{ $p->id }}">{{ $p->name }} ({{ $p->sku }})</option>@endforeach</select></label>
+<label>Variant ID (leave blank for non-variant product)<input type="number" min="1" name="product_variant_id"></label>
+<label>Warehouse quantity<input type="number" min="0" name="quantity" required></label>
+<label>Reason<input name="note" maxlength="255" required></label></div><button @if($warehouses->isEmpty() || $products->isEmpty()) disabled @endif>Save allocation</button></form></section>
+<section class="panel"><h2>Create stock transfer</h2><form method="post" action="{{ route('vendor.warehouses.transfers.store') }}">@csrf<div class="grid">
+<label>Reference<input name="reference" maxlength="50" required></label><label>Source<select name="source_warehouse_id" required>@foreach($warehouses as $w)<option value="{{ $w->id }}">{{ $w->name }}</option>@endforeach</select></label><label>Destination<select name="destination_warehouse_id" required>@foreach($warehouses as $w)<option value="{{ $w->id }}">{{ $w->name }}</option>@endforeach</select></label></div>
+<label>Product<select name="lines[0][product_id]" required>@foreach($products as $p)<option value="{{ $p->id }}">{{ $p->name }}</option>@endforeach</select></label><label>Variant ID (if product has variants)<input type="number" min="1" name="lines[0][product_variant_id]"></label><label>Quantity<input type="number" min="1" name="lines[0][quantity]" required></label><label>Note<textarea name="note"></textarea></label><button @if($warehouses->count()<2 || $products->isEmpty()) disabled @endif>Create draft</button></form></section>
+<section class="panel"><h2>Transfer history</h2><div class="table-wrap"><table><thead><tr><th>Reference</th><th>Route</th><th>Items</th><th>Status</th><th>Action</th></tr></thead><tbody>
+@forelse($transfers as $transfer)<tr><td>{{ $transfer->reference }}<small>{{ $transfer->created_at }}</small></td><td>{{ $transfer->source->name }} → {{ $transfer->destination->name }}</td><td>@foreach($transfer->lines as $line)<small>{{ $line->product->name }} @if($line->variant) / {{ $line->variant->name }} @endif × {{ $line->quantity }}</small>@endforeach</td><td>{{ str_replace('_',' ',$transfer->status) }}</td><td>
+@if($transfer->status === 'draft')<form method="post" action="{{ route('vendor.warehouses.transfers.dispatch',$transfer) }}">@csrf<button>Dispatch</button></form>
+@elseif($transfer->status === 'in_transit')<form method="post" action="{{ route('vendor.warehouses.transfers.receive',$transfer) }}">@csrf<button>Receive</button></form>
+@else — @endif</td></tr>@empty<tr><td colspan="5">No transfers.</td></tr>@endforelse
+</tbody></table></div></section>
+</main></body></html>

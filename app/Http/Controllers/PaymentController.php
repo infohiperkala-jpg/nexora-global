@@ -45,7 +45,7 @@ class PaymentController extends Controller
             if ($lockedOrder->status !== 'pending_payment') {
                 throw ValidationException::withMessages(['payment' => 'This order is not awaiting payment.']);
             }
-            $existing = PaymentAttempt::query()->where('order_id', $lockedOrder->id)->where('status', 'created')->latest('id')->first();
+            $existing = PaymentAttempt::query()->where('order_id', $lockedOrder->id)->whereIn('status', ['created', 'requires_review'])->latest('id')->first();
             if ($existing) {
                 return $existing;
             }
@@ -71,7 +71,7 @@ class PaymentController extends Controller
             return redirect()->away($attempt->checkout_url);
         }
         if ($attempt->status !== 'created') {
-            return redirect()->route('payments.show', $order)->withErrors(['payment' => 'This payment attempt is no longer active. Start a new attempt.']);
+            return redirect()->route('payments.show', $order)->withErrors(['payment' => 'This payment attempt needs review. Do not retry payment until its status is reconciled.']);
         }
 
         try {
@@ -90,10 +90,10 @@ class PaymentController extends Controller
             return redirect()->away($session['checkout_url']);
         } catch (Throwable $exception) {
             if ($attempt->status === 'created' && ! $attempt->provider_reference) {
-                $attempt->update(['status' => 'failed', 'failure_reason' => 'Payment session initialization failed.']);
+                $attempt->update(['status' => 'requires_review', 'failure_reason' => 'Payment session outcome requires reconciliation.']);
             }
 
-            logger()->warning('Payment session initialization failed.', ['payment_attempt_id' => $attempt->id]);
+            logger()->warning('Payment session initialization requires review.', ['payment_attempt_id' => $attempt->id]);
 
             return redirect()->route('payments.show', $order)->withErrors([
                 'payment' => 'The payment session could not be started. No payment was collected.',

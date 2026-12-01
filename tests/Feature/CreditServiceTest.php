@@ -105,6 +105,28 @@ class CreditServiceTest extends TestCase
         $this->assertSame($debits, $credits);
     }
 
+    public function test_pending_installment_submissions_reserve_the_outstanding_amount(): void
+    {
+        $f = $this->fixture();
+        $contract = app(CreditService::class)->approve($f['application'], $f['admin']->id, now()->toDateString());
+        $contract->forceFill(['status' => 'active'])->save();
+        $installment = $contract->installments()->firstOrFail();
+        app(CreditService::class)->recordInstallmentPayment($contract, $installment, $f['customer']->id, '100', 'RESERVE-001');
+
+        $this->expectException(\\Illuminate\\Validation\\ValidationException::class);
+        app(CreditService::class)->recordInstallmentPayment($contract, $installment, $f['customer']->id, (string) $installment->total_due, 'RESERVE-002');
+    }
+
+    public function test_only_one_pending_disbursement_can_be_recorded(): void
+    {
+        $f = $this->fixture();
+        $contract = app(CreditService::class)->approve($f['application'], $f['admin']->id, now()->toDateString());
+        app(CreditService::class)->recordDisbursement($contract, $f['admin']->id, '1000', 'DISBURSE-001');
+
+        $this->expectException(\\RuntimeException::class);
+        app(CreditService::class)->recordDisbursement($contract, $f['admin']->id, '1000', 'DISBURSE-002');
+    }
+
     public function test_customer_cannot_submit_payment_above_installment_outstanding(): void
     {
         $f = $this->fixture();

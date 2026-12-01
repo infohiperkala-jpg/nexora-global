@@ -4,7 +4,7 @@ Last verified implementation checkpoint: **Phase 045 — supplier statement CSV 
 
 Repository: https://github.com/infohiperkala-jpg/nexora-global  
 Branch: `main`  
-Latest verified CI run: `46682778832` — success (104 tests, 461 assertions; PHP lint, SQLite migrations, MySQL 8 migrations and phpMyAdmin SQL installer).
+Latest verified application CI run: `46684553376` — success (106 tests, 470 assertions; PHP lint, SQLite migrations, MySQL 8 migrations and phpMyAdmin SQL installer).
 
 ## Implemented through this checkpoint
 
@@ -21,11 +21,11 @@ Latest verified CI run: `46682778832` — success (104 tests, 461 assertions; PH
 - Phase 042 adds manual supplier invoice payments, partial/final settlement, reference-based idempotency, overpayment prevention, immutable posted payment records, native AP/bank journals, and basic due/overdue/settled views. The phpMyAdmin installer includes the payment table.
 - Phase 043 adds private PDF/image remittance evidence for posted supplier payments, SHA-256 metadata, digital archive linkage and admin-only upload/download controls. No payment or journal values are changed.
 - Phase 044 adds manual supplier statements, exact invoice/payment line matching, duplicate-match prevention, opening-to-closing balance proof and immutable completed statements. The phpMyAdmin installer includes both statement tables.
-- Phase 045 adds strict CSV import (10 MiB / 10,000 rows), SHA-256 duplicate-file detection per supplier, private source storage and authenticated source download. The phpMyAdmin installer includes the import audit table.
+- Phase 045 adds strict CSV import (10 MiB / 10,000 rows), SHA-256 duplicate-file detection per supplier, private source storage and authenticated source download. The phpMyAdmin installer includes the import audit table.\n- cPanel first-run installation is implemented in `public/install.php`: HTTPS gate, PHP/extension checks, empty-MySQL validation, private `.env`, random APP_KEY, one-time `INSTALL_ALL.sql` import, first Super Admin and private installation lock. Public bridge templates are in `deploy/cpanel/public_html/`.
 
 ## Next development item
 
-Next: OFX/MT940/CAMT.053 intake, automated matching suggestions and discrepancy handling; then jurisdiction-specific tax calculation, sales receivables journals, and credit/debit notes. Phase 044 was verified in CI run `46682778832` with 104 tests and 461 assertions. Phase 045 passed CI run `46684553376` with 106 tests and 470 assertions. Supplier invoice tax is currently blocked when non-zero; no tax treatment or country compliance is assumed. Phase 042 passed CI run `46678374590` with 101 tests and 448 assertions. Phase 043 passed CI run `46680926574` with 102 tests and 454 assertions. A PHP 8.4 cPanel production-dependency ZIP was also built successfully in run `46678689215` (artifact `15504606527`, 7,459,587 bytes, SHA-256 `ad9473e86f5c5d2c7295a7dceec80dcf91f2cfef74700380b1a11250c39efab2`, expires 2026-12-15). This is a source package with `vendor`, not the guided installer or updater; those remain pending.
+Next: Super Admin version updater, secure package verification, private staged uploads, backup/rollback and effective host-limit reporting; then OFX/MT940/CAMT.053 intake, automated matching suggestions, jurisdiction-specific tax calculation and sales receivables. Phase 044 was verified in CI run `46682778832` with 104 tests and 461 assertions. Phase 045 passed CI run `46684553376` with 106 tests and 470 assertions. Supplier invoice tax is currently blocked when non-zero; no tax treatment or country compliance is assumed. Phase 042 passed CI run `46678374590` with 101 tests and 448 assertions. Phase 043 passed CI run `46680926574` with 102 tests and 454 assertions. A PHP 8.4 cPanel production-dependency ZIP was also built successfully in run `46678689215` (artifact `15504606527`, 7,459,587 bytes, SHA-256 `ad9473e86f5c5d2c7295a7dceec80dcf91f2cfef74700380b1a11250c39efab2`, expires 2026-12-15). This is a source package with `vendor`, not the guided installer or updater; those remain pending.
 
 ## Required delivery work — cPanel installer and updater
 
@@ -56,3 +56,4 @@ When work resumes, inspect the current `main` branch and CI state first. Resume 
 
 
 Latest cPanel package artifact: run `46684553259`, artifact `NEXORA-GLOBAL-cPanel-PHP84`, SHA-256 `212f8056d6885baf428b3610eef9e779bfb3be4efbab86960335b1edb99781df`, expires 2026-12-15. It is a dependency-bundled application ZIP, not yet a guided web installer or updater.
+\n\nLatest verified cPanel build: workflow run `46685286012` succeeded on PHP 8.4, including PHP lint for the bridge, SQLite migrations, all 106 tests / 470 assertions, production Composer dependencies and ZIP assembly. Artifact `NEXORA-GLOBAL-cPanel-PHP84` (ID `15505837651`, SHA-256 `ea74aa91e9782f3b8f688ce9668b1cbc76566028ead2079d12862a80e2d84faa`, expires 2026-12-15). The package is not yet a version updater and has not been installed on the user's live cPanel account.\n

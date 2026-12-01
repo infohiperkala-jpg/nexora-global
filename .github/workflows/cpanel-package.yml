@@ -1,0 +1,107 @@
+name: Build cPanel package (PHP 8.4)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'app/**'
+      - 'bootstrap/**'
+      - 'config/**'
+      - 'database/**'
+      - 'public/**'
+      - 'resources/**'
+      - 'routes/**'
+      - 'composer.json'
+      - '.github/workflows/cpanel-package.yml'
+      - 'VERSION'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up PHP 8.4
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: ctype, curl, dom, fileinfo, filter, hash, mbstring, openssl, pcre, pdo, pdo_sqlite, tokenizer, xml
+          coverage: none
+          tools: composer:v2
+
+      - name: Resolve and lock dependencies
+        run: composer update --no-interaction --prefer-dist --no-progress
+
+      - name: Validate PHP source and Composer files
+        shell: bash
+        run: |
+          set -euo pipefail
+          composer validate --no-check-publish
+          find app bootstrap config database/migrations public routes -type f -name '*.php' -print0 | xargs -0 -n1 php -l
+          php -l artisan
+
+      - name: Run migrations and test suite on SQLite
+        env:
+          DB_CONNECTION: sqlite
+          DB_DATABASE: ':memory:'
+        run: |
+          cp .env.example .env
+          php artisan key:generate --force
+          php artisan migrate --force
+          php artisan route:list --except-vendor
+          vendor/bin/phpunit
+
+      - name: Keep production dependencies only
+        run: |
+          composer install --no-dev --no-interaction --prefer-dist --no-progress --optimize-autoloader
+          composer dump-autoload --no-dev --optimize --classmap-authoritative
+
+      - name: Assemble cPanel source package
+        shell: bash
+        run: |
+          set -euo pipefail
+          VERSION="$(tr -d '\r\n' < VERSION)"
+          STAGE="$RUNNER_TEMP/nexora-cpanel"
+          mkdir -p "$STAGE"
+          rsync -a ./ "$STAGE/" \
+            --exclude='.git/' \
+            --exclude='.github/' \
+            --exclude='tests/' \
+            --exclude='phpunit.xml' \
+            --exclude='.env' \
+            --exclude='.env.*' \
+            --exclude='storage/logs/*' \
+            --exclude='storage/framework/cache/data/*' \
+            --exclude='storage/framework/sessions/*' \
+            --exclude='storage/framework/views/*'
+          cat > "$STAGE/CPANEL-PACKAGE-STATUS.txt" <<EOF
+          NEXORA GLOBAL cPanel package
+          Version: $VERSION
+          PHP target: 8.4
+          Composer dependencies: included (production only)
+          Package type: application source package, NOT an automatic installer
+          Installation wizard: not included
+          Public-root bridge: not included
+          Database: must be initialized separately using the documented single method
+          Do not expose this application directory as the public document root.
+          EOF
+          cd "$STAGE"
+          find . -type f ! -name 'PACKAGE-SHA256SUMS.txt' -print0 | sort -z | xargs -0 sha256sum > PACKAGE-SHA256SUMS.txt
+          cd "$RUNNER_TEMP"
+          zip -qr "NEXORA-GLOBAL-cPanel-PHP84.zip" "nexora-cpanel"
+          sha256sum "NEXORA-GLOBAL-cPanel-PHP84.zip" > "NEXORA-GLOBAL-cPanel-PHP84.zip.sha256"
+
+      - name: Upload package artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: NEXORA-GLOBAL-cPanel-PHP84
+          path: |
+            ${{ runner.temp }}/NEXORA-GLOBAL-cPanel-PHP84.zip
+            ${{ runner.temp }}/NEXORA-GLOBAL-cPanel-PHP84.zip.sha256
+          if-no-files-found: error
+          retention-days: 14

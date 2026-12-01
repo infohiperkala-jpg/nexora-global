@@ -21,6 +21,7 @@ use App\Models\Store;
 use App\Models\Supplier;
 use App\Models\SupplierInvoiceReceiptAllocation;
 use App\Models\SupplierInvoicePayment;
+use App\Models\SupplierStatement;
 use App\Models\SupplierInvoiceAccountMapping;
 use App\Models\User;
 use App\Models\VendorProfile;
@@ -28,6 +29,7 @@ use App\Models\Warehouse;
 use App\Services\Accounting\JournalPostingService;
 use App\Services\Accounting\SupplierInvoiceMatchingService;
 use App\Services\Accounting\SupplierInvoicePaymentService;
+use App\Services\Accounting\SupplierStatementReconciliationService;
 use App\Services\Inventory\PurchaseReceivingService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -319,7 +321,7 @@ class SupplierInvoiceMatchingTest extends TestCase
         try {
             $invoiceLine->update(['description' => 'mutated']);
             $this->fail('Matched supplier statement lines must be immutable.');
-        } catch (\\RuntimeException) {
+        } catch (\RuntimeException) {
             $this->assertSame('SUP-STMT-INV-001', $invoiceLine->fresh()->external_reference);
         }
     }

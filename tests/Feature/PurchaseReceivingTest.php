@@ -4,6 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Feature;
 
+use App\Models\AccountingAccount;
+use App\Models\AccountingFiscalYear;
+use App\Models\AccountingPeriod;
+use App\Models\AccountingJournal;
+use App\Models\InventoryAccountMapping;
 use App\Models\Product;
 use App\Models\Role;
 use App\Models\Store;

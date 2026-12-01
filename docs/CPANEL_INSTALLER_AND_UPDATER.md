@@ -10,10 +10,14 @@
 - `deploy/cpanel/README.md`: no-SSH cPanel copy/install instructions.
 - The PHP 8.4 package workflow includes production Composer dependencies and the bridge templates.
 
+### Implemented
+- Super Admin-only, read-only version diagnostics page at `/admin/version-updates`, showing the installed `VERSION`, PHP runtime/SAPI, PHP upload and POST limits, execution/memory limits, visible filesystem space, storage writability and required extension presence.
+- Diagnostics explicitly disclose that web-server/proxy request limits and cPanel account quota are not measurable from PHP, and do not claim 2,000 MB upload support.
+
 ### Not implemented
-- Admin version updater and release history UI.
+- Release history UI and package upload/apply workflow.
 - ZIP signature/manifest verification and protected-path extraction engine.
-- Resumable/chunked uploads up to 2,000 MB, server-limit diagnostics and private staging.
+- Resumable/chunked uploads up to 2,000 MB and private package staging.
 - Automated database backup, staged activation, rollback and update audit.
 - Fully automated static-asset synchronization to `public_html`; current guide requires copying public asset directories from the private app's `public/` directory.
 - Installer currently imports `database/sql/INSTALL_ALL.sql`; it does not run Laravel migrations a second time.

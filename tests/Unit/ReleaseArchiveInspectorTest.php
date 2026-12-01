@@ -60,7 +60,7 @@ class ReleaseArchiveInspectorTest extends TestCase
 
     public function test_unlisted_archive_file_is_rejected(): void
     {
-        $archive = $this->archive(['app/Example.php' => 'safe', 'app/Extra.php' => 'extra']);
+        $archive = $this->archive(['app/Example.php' => 'safe', 'app/Extra.php' => 'extra'], ['app/Example.php' => 'safe']);
         $this->expectException(InvalidArgumentException::class);
         app(ReleaseArchiveInspector::class)->inspect($archive);
     }

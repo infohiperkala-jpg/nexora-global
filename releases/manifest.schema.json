@@ -76,6 +76,15 @@
         }
       }
     },
+    "deletions": {
+      "type": "array",
+      "description": "Explicit signed relative file paths to remove during a future activation. Absence means no deletions.",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
     "signature": {
       "type": "object",
       "additionalProperties": false,

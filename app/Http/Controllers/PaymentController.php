@@ -64,6 +64,13 @@ class PaymentController extends Controller
             ]);
         }, 3);
 
+        if ($attempt->provider_reference && $attempt->checkout_url) {
+            return redirect()->away($attempt->checkout_url);
+        }
+        if ($attempt->status !== 'created') {
+            return redirect()->route('payments.show', $order)->withErrors(['payment' => 'This payment attempt is no longer active. Start a new attempt.']);
+        }
+
         try {
             $method = $attempt->paymentMethod;
             $gateway = $gateways->resolve($method);
@@ -73,6 +80,7 @@ class PaymentController extends Controller
             }
             $attempt->update([
                 'provider_reference' => $session['provider_reference'],
+                'checkout_url' => $session['checkout_url'],
                 'expires_at' => $session['expires_at'] ?? null,
             ]);
 

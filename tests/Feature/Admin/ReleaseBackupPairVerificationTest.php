@@ -303,6 +303,39 @@ class ReleaseBackupPairVerificationTest extends TestCase
         } catch (RuntimeException $exception) {
             self::assertStringContainsString('symlink', strtolower($exception->getMessage()));
         }
+
+        // Even a structurally valid archive must not smuggle protected paths.
+        $protectedManifest = array_merge($fileManifest, [
+            'files' => [[
+                'path' => '.env',
+                'size' => strlen($fileBytes),
+                'sha256' => hash('sha256', $fileBytes),
+            ]],
+        ]);
+        $zip = new ZipArchive();
+        self::assertTrue($zip->open($zipPath, ZipArchive::CREATE | ZipArchive::OVERWRITE) === true);
+        self::assertTrue($zip->addFromString('files/.env', $fileBytes));
+        self::assertTrue($zip->addFromString('backup-manifest.json', $this->canonicalJson($protectedManifest)));
+        self::assertTrue($zip->close());
+        $protectedZipHash = hash_file('sha256', $zipPath);
+        $protectedZipBytes = filesize($zipPath);
+        self::assertIsString($protectedZipHash);
+        self::assertIsInt($protectedZipBytes);
+        $fileBackup->update([
+            'archive_sha256' => $protectedZipHash,
+            'archive_bytes' => $protectedZipBytes,
+            'manifest' => $protectedManifest,
+        ]);
+        $databaseBackup->update([
+            'manifest' => array_merge($dbManifest, ['file_backup_sha256' => $protectedZipHash]),
+        ]);
+
+        try {
+            $service->verify($this->plan->plan_uuid, $this->owner);
+            self::fail('A protected .env path must never be accepted in a file backup.');
+        } catch (RuntimeException $exception) {
+            self::assertStringContainsString('protected path', strtolower($exception->getMessage()));
+        }
     }
 
     public function test_verification_fails_closed_when_one_backup_is_missing(): void

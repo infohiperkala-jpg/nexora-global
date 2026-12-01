@@ -17,6 +17,11 @@ class Store extends Model
         return $this->belongsTo(VendorProfile::class);
     }
 
+    public function warehouses(): HasMany
+    {
+        return $this->hasMany(Warehouse::class);
+    }
+
     public function products(): HasMany
     {
         return $this->hasMany(Product::class);

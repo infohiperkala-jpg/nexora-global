@@ -91,7 +91,7 @@ Do not implement fake integrations, fake balances, simulated successful payments
 - [x] Database-backed workflow definitions, custom statuses, allowed transitions, runtime instances and transition history.
 - [x] Administrator workflow designer with status colors/order, initial and terminal flags, role restrictions, required notes and audit logging.
 - [x] Runtime service with row locking, idempotent start, configured-transition validation and terminal completion.
-- [~] Order workflow adapter mirrors checkout, verified payment, buyer cancellation and final delivery after commit; payment, fulfillment, return and vendor adapters remain outstanding.
+- [~] Order adapter mirrors checkout, verified payment, buyer cancellation and final delivery; fulfillment adapter mirrors per-store opening, seller shipment and administrator-confirmed delivery after commit. Return/vendor adapters and customer-facing workflow history remain outstanding.
 - [ ] Conditional transitions, translated labels, visual graph editor, notifications and scheduled transitions.
 
 **Acceptance:** workflow engine feature tests cover idempotent start, status transition, role/note constraints, terminal completion and rejection of unconfigured paths. The engine cannot independently authorize the underlying business entity; callers must enforce entity authorization.

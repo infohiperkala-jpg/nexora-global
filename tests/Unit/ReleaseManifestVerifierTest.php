@@ -50,7 +50,7 @@ class ReleaseManifestVerifierTest extends TestCase
     public function test_path_traversal_and_protected_paths_are_rejected(): void
     {
         config(['release.public_key' => $this->publicKey]);
-        foreach (['../.env', '.env', 'storage/app/private/secret.pdf', 'public/uploads/customer.pdf', 'app/../../.env'] as $path) {
+        foreach (['../.env', '.env', '.env.production', 'storage/app/private/secret.pdf', 'public/uploads/customer.pdf', 'config/app.php', 'app/../../.env'] as $path) {
             try {
                 app(ReleaseManifestVerifier::class)->verify($this->signedManifest($path));
                 self::fail("Unsafe path [{$path}] was accepted.");

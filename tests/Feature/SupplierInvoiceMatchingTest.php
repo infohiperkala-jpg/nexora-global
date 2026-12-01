@@ -30,6 +30,7 @@ use App\Services\Accounting\JournalPostingService;
 use App\Services\Accounting\SupplierInvoiceMatchingService;
 use App\Services\Accounting\SupplierInvoicePaymentService;
 use App\Services\Accounting\SupplierStatementReconciliationService;
+use App\Services\Accounting\SupplierStatementCsvImportService;
 use App\Services\Inventory\PurchaseReceivingService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -348,6 +349,50 @@ class SupplierInvoiceMatchingTest extends TestCase
             $this->fail('A closing balance that does not reconcile must be rejected.');
         } catch (ValidationException) {
             $this->assertSame('draft', $statement->fresh()->status);
+        }
+    }
+
+
+
+    public function test_supplier_statement_csv_import_stores_private_source_and_rejects_duplicate_file(): void
+    {
+        Storage::fake('local');
+        $fixture = $this->fixture(4);
+        $csv = "transaction_date,entry_type,external_reference,description,signed_amount\n"
+            ."2026-12-01,invoice,SUP-CSV-INV-001,Goods invoice,10.000000000\n"
+            ."2026-12-02,payment,SUP-CSV-PAY-001,Bank transfer,-4.000000000\n";
+        $file = UploadedFile::fake()->createWithContent('supplier-statement.csv', $csv);
+        $service = app(SupplierStatementCsvImportService::class);
+        $statement = $service->import($file, [
+            'supplier_id' => $fixture['supplier']->id,
+            'statement_reference' => 'CSV-STATEMENT-001',
+            'currency_code' => 'EUR',
+            'period_start' => '2026-12-01',
+            'period_end' => '2026-12-31',
+            'opening_balance' => '0',
+            'closing_balance' => '6',
+        ], $fixture['user']->id);
+
+        $this->assertSame(2, $statement->lines->count());
+        $this->assertSame('draft', $statement->status);
+        $this->assertSame(2, $statement->import->imported_rows);
+        Storage::disk('local')->assertExists($statement->import->storage_path);
+        $this->assertSame(hash('sha256', $csv), $statement->import->sha256);
+
+        try {
+            $duplicate = UploadedFile::fake()->createWithContent('duplicate.csv', $csv);
+            $service->import($duplicate, [
+                'supplier_id' => $fixture['supplier']->id,
+                'statement_reference' => 'CSV-STATEMENT-DUPLICATE',
+                'currency_code' => 'EUR',
+                'period_start' => '2026-12-01',
+                'period_end' => '2026-12-31',
+                'opening_balance' => '0',
+                'closing_balance' => '6',
+            ], $fixture['user']->id);
+            $this->fail('A duplicate supplier statement file must be rejected.');
+        } catch (ValidationException) {
+            $this->assertSame(1, SupplierStatement::query()->count());
         }
     }
 

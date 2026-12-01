@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Finance operations — NEXORA GLOBAL</title>
-<link rel="stylesheet" href="{{ asset('css/admin/finance.css') }}"></head>
+<link rel="stylesheet" href="{{ asset('css/admin/finance.css') }}"><link rel="stylesheet" href="{{ asset('css/admin/digital-archive.css') }}"></head>
 <body><header><strong>NEXORA GLOBAL / Finance operations</strong> · <a style="color:white" href="{{ route('admin.dashboard') }}">Dashboard</a></header><main>
 <h1>Finance operations</h1><p class="muted">Commission configuration, withdrawal review and posted ledger activity. No payment provider is activated or called from this screen.</p>
 @if(session('status'))<p class="status">{{ session('status') }}</p>@endif

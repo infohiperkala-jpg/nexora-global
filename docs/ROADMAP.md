@@ -80,6 +80,15 @@ Status: [x] implemented and CI-checked; [~] partial foundation; [ ] not implemen
 Do not implement fake integrations, fake balances, simulated successful payments in production, or placeholder credentials. Use explicit sandbox fixtures in automated tests only. Prioritize a small, reliable launch region and expand market-by-market.
 
 
+## Phase 9 — Dynamic workflow engine foundation
+- [x] Database-backed workflow definitions, custom statuses, allowed transitions, runtime instances and transition history.
+- [x] Administrator workflow designer with status colors/order, initial and terminal flags, role restrictions, required notes and audit logging.
+- [x] Runtime service with row locking, idempotent start, configured-transition validation and terminal completion.
+- [~] Module adapters for existing order, payment, fulfillment, return and vendor state machines; these remain domain-owned until each adapter is implemented and tested.
+- [ ] Conditional transitions, translated labels, visual graph editor, notifications and scheduled transitions.
+
+**Acceptance:** workflow engine feature tests cover idempotent start, status transition, role/note constraints, terminal completion and rejection of unconfigured paths. The engine cannot independently authorize the underlying business entity; callers must enforce entity authorization.
+
 ## Phase 8 — Returns and refund controls
 - [x] Buyer return requests scoped to their own paid order lines and confirmed-delivered seller fulfillment.
 - [x] Database-configured return window and cumulative quantity limits across active requests.

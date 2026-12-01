@@ -15,6 +15,7 @@ use App\Services\Accounting\JournalPostingService;
 use App\Services\Accounting\FiscalPeriodClosingService;
 use App\Services\Accounting\GeneralLedgerReportService;
 use App\Services\Accounting\FinancialStatementReportService;
+use App\Services\Accounting\FiscalYearEndService;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -228,11 +229,30 @@ class AccountingController extends Controller
         return back()->with('status', 'Accounting period closed and locked.');
     }
 
-    public function closeFiscalYear(Request $request, AccountingFiscalYear $year, FiscalPeriodClosingService $closing): RedirectResponse
+    public function closeFiscalYear(Request $request, AccountingFiscalYear $year, FiscalYearEndService $yearEnd): RedirectResponse
     {
-        $closing->closeFiscalYear($year, (int) $request->user()->id);
+        $data = $request->validate([
+            'retained_earnings_account_id' => ['required', 'integer', 'exists:accounting_accounts,id'],
+        ]);
+        $journal = $yearEnd->close($year, (int) $data['retained_earnings_account_id'], (int) $request->user()->id);
 
-        return back()->with('status', 'Fiscal year closed and locked.');
+        return back()->with('status', $journal
+            ? 'Year-end closing journal '.$journal->journal_number.' posted; final period and fiscal year are closed.'
+            : 'No profit-and-loss balances existed. Final period and fiscal year are closed without a closing journal.');
+    }
+
+    public function createOpeningBalances(Request $request, AccountingFiscalYear $year, FiscalYearEndService $yearEnd): RedirectResponse
+    {
+        $data = $request->validate([
+            'previous_fiscal_year_id' => ['required', 'integer', 'exists:accounting_fiscal_years,id'],
+        ]);
+        $journal = $yearEnd->createOpeningBalances(
+            $year,
+            AccountingFiscalYear::query()->findOrFail((int) $data['previous_fiscal_year_id']),
+            (int) $request->user()->id
+        );
+
+        return back()->with('status', 'Opening balances posted in journal '.$journal->journal_number.'.');
     }
 
 

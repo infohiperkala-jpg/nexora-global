@@ -94,8 +94,8 @@
 
     <section class="panel">
         <h2>Updater availability</h2>
-        <p><span class="state">Private chunk upload + signature inspection only</span></p>
-        <p>Resumable chunk upload, signed archive verification and isolated extraction into a private staging directory are available to Super Admins. The extracted tree remains outside the live application and public web root. No uploaded archive is executed, copied over the application, or activated. Backups and rollback are not enabled.</p>
+        <p><span class="state">Private intake + isolated extraction + read-only change preview</span></p>
+        <p>Resumable chunk upload, signed archive verification, isolated private extraction and a paginated read-only comparison against live application files are available to Super Admins. The preview classifies manifest files as new, replace or unchanged, validates the staged tree, and shows SHA-256 values without writing to live paths. It is a point-in-time comparison only: it does not reserve files, infer deletions, create backups, replace files, run migrations, or activate a release. Backups and rollback are not enabled.</p>
     </section>
 
     <p><a href="{{ route('admin.dashboard') }}">← Back to administration</a></p>

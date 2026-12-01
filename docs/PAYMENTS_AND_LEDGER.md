@@ -23,6 +23,9 @@ Funds remain a liability pending fulfillment and later vendor settlement. This i
 ## Not connected / not included
 
 - No real provider driver or credentials are included. `config/payments.php` intentionally has an empty driver registry.
+- Refund attempts and refund webhook events use separate tables and a `RefundGateway` contract/registry. A driver must implement both payment and refund contracts; none is registered by default.
+- Refund initiation checks the returned-quantity value, captured payment amount and cumulative reserved refund amount using exact decimal string arithmetic. Provider events must match refund reference, original payment reference, amount and currency and are deduplicated per method.
+- Verified refund successes are held as `verified_pending_accounting`; they are not marked refunded and no reversal journal is posted yet. Delivery settlement may already have transferred liability into vendor payable and commission, so a safe reversal requires settlement-aware vendor recovery and commission allocation first. See `docs/REFUND_PROCESSING.md`.
 - Payment methods remain unavailable until an administrator provisions a reviewed driver and completes sandbox verification.
 - No fake success, manual paid toggle, credit balance, installment credit decision, refund or payout is implemented. An uncertain checkout response requires manual reconciliation before another attempt.
 - Failed/cancelled provider events mark an attempt but do not change the order to paid.

@@ -1,0 +1,125 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Models\AccountingAccount;
+use App\Models\AccountingFiscalYear;
+use App\Models\AccountingJournal;
+use App\Services\Accounting\JournalPostingService;
+use Carbon\CarbonImmutable;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
+use Illuminate\View\View;
+
+class AccountingController extends Controller
+{
+    public function index(): View
+    {
+        return view('admin.accounting.index', [
+            'accounts' => AccountingAccount::query()->with('parent')->orderBy('code')->get(),
+            'fiscalYears' => AccountingFiscalYear::query()->withCount(['periods', 'journals'])->latest('starts_on')->get(),
+            'journals' => AccountingJournal::query()->with('period', 'lines.account')->latest('accounting_date')->limit(30)->get(),
+        ]);
+    }
+
+    public function storeAccount(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'parent_id' => ['nullable', 'integer', 'exists:accounting_accounts,id'],
+            'code' => ['required', 'string', 'max:40', 'regex:/^[A-Za-z0-9._-]+$/', 'unique:accounting_accounts,code'],
+            'name' => ['required', 'string', 'max:160'],
+            'account_class' => ['required', Rule::in(['asset', 'liability', 'equity', 'revenue', 'expense', 'cost'])],
+            'normal_balance' => ['required', Rule::in(['debit', 'credit'])],
+            'allows_posting' => ['nullable', 'boolean'],
+        ]);
+
+        DB::transaction(function () use ($data): void {
+            $parent = null;
+            if (! empty($data['parent_id'])) {
+                $parent = AccountingAccount::query()->lockForUpdate()->findOrFail($data['parent_id']);
+                if ($parent->account_class !== $data['account_class']) {
+                    abort(422, 'Child accounts must use the same account class as their parent.');
+                }
+                if ($parent->level >= 20) {
+                    abort(422, 'The chart-of-accounts hierarchy is limited to 20 levels.');
+                }
+                if ($parent->allows_posting) {
+                    $parent->update(['allows_posting' => false]);
+                }
+            }
+
+            AccountingAccount::query()->create([
+                'parent_id' => $parent?->id,
+                'code' => $data['code'],
+                'name' => $data['name'],
+                'account_class' => $data['account_class'],
+                'normal_balance' => $data['normal_balance'],
+                'level' => $parent ? $parent->level + 1 : 1,
+                'allows_posting' => $parent ? (bool) ($data['allows_posting'] ?? true) : (bool) ($data['allows_posting'] ?? true),
+                'is_system' => false,
+                'is_active' => true,
+            ]);
+        }, 3);
+
+        return back()->with('status', 'Account created.');
+    }
+
+    public function storeFiscalYear(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'code' => ['required', 'string', 'max:30', 'unique:accounting_fiscal_years,code'],
+            'name' => ['required', 'string', 'max:120'],
+            'starts_on' => ['required', 'date'],
+            'ends_on' => ['required', 'date', 'after_or_equal:starts_on'],
+        ]);
+
+        DB::transaction(function () use ($data, $request): void {
+            $start = CarbonImmutable::parse($data['starts_on'])->startOfDay();
+            $end = CarbonImmutable::parse($data['ends_on'])->startOfDay();
+            $overlap = AccountingFiscalYear::query()
+                ->whereDate('starts_on', '<=', $end->toDateString())
+                ->whereDate('ends_on', '>=', $start->toDateString())
+                ->exists();
+            if ($overlap) {
+                abort(422, 'Fiscal-year dates cannot overlap another fiscal year.');
+            }
+
+            $year = AccountingFiscalYear::query()->create([
+                'code' => $data['code'],
+                'name' => $data['name'],
+                'starts_on' => $start,
+                'ends_on' => $end,
+                'status' => 'open',
+            ]);
+
+            $cursor = $start->startOfMonth();
+            while ($cursor->lessThanOrEqualTo($end)) {
+                $periodStart = $cursor->lessThan($start) ? $start : $cursor;
+                $monthEnd = $cursor->endOfMonth();
+                $periodEnd = $monthEnd->greaterThan($end) ? $end : $monthEnd;
+                $year->periods()->create([
+                    'code' => $cursor->format('Y-m'),
+                    'name' => $cursor->format('F Y'),
+                    'starts_on' => $periodStart,
+                    'ends_on' => $periodEnd,
+                    'status' => 'open',
+                ]);
+                $cursor = $cursor->addMonth()->startOfMonth();
+            }
+        }, 3);
+
+        return back()->with('status', 'Fiscal year and its monthly periods created.');
+    }
+
+    public function postJournal(Request $request, AccountingJournal $journal, JournalPostingService $posting): RedirectResponse
+    {
+        $posting->post($journal, (int) $request->user()->id);
+
+        return back()->with('status', 'Journal posted and locked.');
+    }
+}

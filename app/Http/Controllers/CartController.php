@@ -36,7 +36,7 @@ class CartController extends Controller
     {
         $request->validate(['currency' => ['nullable', 'string', 'size:3', 'regex:/^[A-Za-z]{3}$/']]);
         $cart = $this->activeCart($request);
-        $cart->load(['items.product.images', 'items.product.store', 'items.price']);
+        $cart->load(['items.product.images', 'items.product.store', 'items.price', 'items.variant']);
         $checkoutKey = (string) Str::uuid();
 
         return view('cart.index', compact('cart', 'checkoutKey'));

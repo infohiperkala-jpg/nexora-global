@@ -914,6 +914,43 @@ CREATE TABLE workflow_transition_logs (
  CONSTRAINT workflow_logs_actor_fk FOREIGN KEY (actor_user_id) REFERENCES users(id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE support_tickets (
+ id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+ ticket_number VARCHAR(40) NOT NULL,
+ user_id BIGINT UNSIGNED NOT NULL,
+ assigned_to BIGINT UNSIGNED NULL,
+ subject VARCHAR(190) NOT NULL,
+ category VARCHAR(60) NOT NULL DEFAULT 'general',
+ priority VARCHAR(16) NOT NULL DEFAULT 'normal',
+ status VARCHAR(24) NOT NULL DEFAULT 'open',
+ last_reply_at TIMESTAMP NULL,
+ resolved_at TIMESTAMP NULL,
+ closed_at TIMESTAMP NULL,
+ created_at TIMESTAMP NULL,
+ updated_at TIMESTAMP NULL,
+ PRIMARY KEY (id),
+ UNIQUE KEY support_tickets_ticket_number_unique (ticket_number),
+ KEY support_tickets_user_status_idx (user_id, status, updated_at),
+ KEY support_tickets_queue_idx (status, priority, updated_at),
+ KEY support_tickets_assignee_idx (assigned_to, status),
+ CONSTRAINT support_tickets_user_fk FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE RESTRICT,
+ CONSTRAINT support_tickets_assignee_fk FOREIGN KEY (assigned_to) REFERENCES users(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE support_ticket_messages (
+ id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+ ticket_id BIGINT UNSIGNED NOT NULL,
+ sender_user_id BIGINT UNSIGNED NULL,
+ body TEXT NOT NULL,
+ is_internal TINYINT(1) NOT NULL DEFAULT 0,
+ created_at TIMESTAMP NULL,
+ updated_at TIMESTAMP NULL,
+ PRIMARY KEY (id),
+ KEY support_ticket_messages_timeline_idx (ticket_id, created_at),
+ CONSTRAINT support_ticket_messages_ticket_fk FOREIGN KEY (ticket_id) REFERENCES support_tickets(id) ON DELETE RESTRICT,
+ CONSTRAINT support_ticket_messages_sender_fk FOREIGN KEY (sender_user_id) REFERENCES users(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 INSERT INTO ledger_accounts (code, name, account_type, is_system, is_active, created_at, updated_at) VALUES
 ('PAYMENT_CLEARING', 'Payment processor clearing', 'asset', 1, 1, NOW(), NOW()),
 ('CUSTOMER_ORDER_LIABILITY', 'Customer order funds held', 'liability', 1, 1, NOW(), NOW()),
@@ -959,6 +996,7 @@ INSERT INTO migrations (migration, batch) VALUES
 ('2026_11_30_000021_create_refund_processing_tables', 1),
 ('2026_11_30_000022_add_settlement_aware_refund_accounting', 1),
 ('2026_12_01_000024_create_native_accounting_core_tables', 1),
-('2026_12_01_000025_create_digital_archive_and_accounting_parties', 1);
+('2026_12_01_000025_create_digital_archive_and_accounting_parties', 1),
+('2026_12_01_000026_create_support_ticket_tables', 1);
 
 SET FOREIGN_KEY_CHECKS = 1;

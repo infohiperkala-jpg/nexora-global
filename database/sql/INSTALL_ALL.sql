@@ -1256,6 +1256,60 @@ ALTER TABLE inventory_movements
  ADD KEY inventory_variant_created_idx (product_variant_id,created_at),
  ADD CONSTRAINT inventory_movements_variant_fk FOREIGN KEY (product_variant_id) REFERENCES product_variants(id) ON DELETE SET NULL;
 
+CREATE TABLE warehouses (
+ id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT, store_id BIGINT UNSIGNED NOT NULL, code VARCHAR(40) NOT NULL, name VARCHAR(160) NOT NULL,
+ country_code CHAR(2) NULL, city VARCHAR(100) NULL, address VARCHAR(255) NULL, timezone VARCHAR(64) NOT NULL DEFAULT 'UTC',
+ is_default TINYINT(1) NOT NULL DEFAULT 0, is_active TINYINT(1) NOT NULL DEFAULT 1, created_at TIMESTAMP NULL, updated_at TIMESTAMP NULL,
+ PRIMARY KEY(id), UNIQUE KEY warehouses_store_code_unique(store_id,code), KEY warehouses_store_active_idx(store_id,is_active),
+ CONSTRAINT warehouses_store_fk FOREIGN KEY(store_id) REFERENCES stores(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE warehouse_stocks (
+ id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT, warehouse_id BIGINT UNSIGNED NOT NULL, product_id BIGINT UNSIGNED NOT NULL,
+ product_variant_id BIGINT UNSIGNED NULL, stock_key VARCHAR(100) NOT NULL, quantity BIGINT UNSIGNED NOT NULL DEFAULT 0,
+ created_at TIMESTAMP NULL, updated_at TIMESTAMP NULL, PRIMARY KEY(id), UNIQUE KEY warehouse_stock_key_unique(warehouse_id,stock_key),
+ KEY warehouse_stocks_product_variant_idx(product_id,product_variant_id),
+ CONSTRAINT warehouse_stocks_warehouse_fk FOREIGN KEY(warehouse_id) REFERENCES warehouses(id) ON DELETE CASCADE,
+ CONSTRAINT warehouse_stocks_product_fk FOREIGN KEY(product_id) REFERENCES products(id) ON DELETE RESTRICT,
+ CONSTRAINT warehouse_stocks_variant_fk FOREIGN KEY(product_variant_id) REFERENCES product_variants(id) ON DELETE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE warehouse_transfers (
+ id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT, store_id BIGINT UNSIGNED NOT NULL, source_warehouse_id BIGINT UNSIGNED NOT NULL,
+ destination_warehouse_id BIGINT UNSIGNED NOT NULL, reference VARCHAR(50) NOT NULL, status VARCHAR(20) NOT NULL DEFAULT 'draft', note TEXT NULL,
+ created_by BIGINT UNSIGNED NULL, dispatched_by BIGINT UNSIGNED NULL, received_by BIGINT UNSIGNED NULL, dispatched_at TIMESTAMP NULL,
+ received_at TIMESTAMP NULL, created_at TIMESTAMP NULL, updated_at TIMESTAMP NULL, PRIMARY KEY(id), UNIQUE KEY warehouse_transfers_store_reference_unique(store_id,reference),
+ KEY warehouse_transfers_store_status_idx(store_id,status,created_at),
+ CONSTRAINT warehouse_transfers_store_fk FOREIGN KEY(store_id) REFERENCES stores(id) ON DELETE CASCADE,
+ CONSTRAINT warehouse_transfers_source_fk FOREIGN KEY(source_warehouse_id) REFERENCES warehouses(id) ON DELETE RESTRICT,
+ CONSTRAINT warehouse_transfers_destination_fk FOREIGN KEY(destination_warehouse_id) REFERENCES warehouses(id) ON DELETE RESTRICT,
+ CONSTRAINT warehouse_transfers_created_by_fk FOREIGN KEY(created_by) REFERENCES users(id) ON DELETE SET NULL,
+ CONSTRAINT warehouse_transfers_dispatched_by_fk FOREIGN KEY(dispatched_by) REFERENCES users(id) ON DELETE SET NULL,
+ CONSTRAINT warehouse_transfers_received_by_fk FOREIGN KEY(received_by) REFERENCES users(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE warehouse_transfer_lines (
+ id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT, transfer_id BIGINT UNSIGNED NOT NULL, product_id BIGINT UNSIGNED NOT NULL,
+ product_variant_id BIGINT UNSIGNED NULL, stock_key VARCHAR(100) NOT NULL, quantity BIGINT UNSIGNED NOT NULL,
+ created_at TIMESTAMP NULL, updated_at TIMESTAMP NULL, PRIMARY KEY(id), UNIQUE KEY warehouse_transfer_line_stock_unique(transfer_id,stock_key),
+ CONSTRAINT warehouse_transfer_lines_transfer_fk FOREIGN KEY(transfer_id) REFERENCES warehouse_transfers(id) ON DELETE CASCADE,
+ CONSTRAINT warehouse_transfer_lines_product_fk FOREIGN KEY(product_id) REFERENCES products(id) ON DELETE RESTRICT,
+ CONSTRAINT warehouse_transfer_lines_variant_fk FOREIGN KEY(product_variant_id) REFERENCES product_variants(id) ON DELETE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE warehouse_stock_movements (
+ id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT, warehouse_id BIGINT UNSIGNED NOT NULL, product_id BIGINT UNSIGNED NOT NULL,
+ product_variant_id BIGINT UNSIGNED NULL, transfer_id BIGINT UNSIGNED NULL, movement_type VARCHAR(24) NOT NULL,
+ quantity_change BIGINT NOT NULL, quantity_before BIGINT UNSIGNED NOT NULL, quantity_after BIGINT UNSIGNED NOT NULL,
+ actor_user_id BIGINT UNSIGNED NULL, note VARCHAR(255) NULL, created_at TIMESTAMP NULL, updated_at TIMESTAMP NULL, PRIMARY KEY(id),
+ KEY warehouse_stock_movement_lookup_idx(warehouse_id,product_id,created_at), KEY warehouse_stock_movements_transfer_type_idx(transfer_id,movement_type),
+ CONSTRAINT warehouse_stock_movements_warehouse_fk FOREIGN KEY(warehouse_id) REFERENCES warehouses(id) ON DELETE RESTRICT,
+ CONSTRAINT warehouse_stock_movements_product_fk FOREIGN KEY(product_id) REFERENCES products(id) ON DELETE RESTRICT,
+ CONSTRAINT warehouse_stock_movements_variant_fk FOREIGN KEY(product_variant_id) REFERENCES product_variants(id) ON DELETE RESTRICT,
+ CONSTRAINT warehouse_stock_movements_transfer_fk FOREIGN KEY(transfer_id) REFERENCES warehouse_transfers(id) ON DELETE RESTRICT,
+ CONSTRAINT warehouse_stock_movements_actor_fk FOREIGN KEY(actor_user_id) REFERENCES users(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 INSERT INTO migrations (migration, batch) VALUES
 ('2026_11_30_000001_create_users_table', 1),
 ('2026_11_30_000002_create_roles_table', 1),
@@ -1288,6 +1342,7 @@ INSERT INTO migrations (migration, batch) VALUES
 ('2026_12_01_000030_create_accounting_cash_flow_mappings_table', 1),
 ('2026_12_01_000031_create_bank_statement_imports_table', 1),
 ('2026_12_01_000032_create_inventory_movements_table', 1),
-('2026_12_01_000033_create_product_variants_table', 1);
+('2026_12_01_000033_create_product_variants_table', 1),
+('2026_12_01_000034_create_multi_warehouse_inventory_tables', 1);
 
 SET FOREIGN_KEY_CHECKS = 1;

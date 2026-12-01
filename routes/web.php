@@ -40,6 +40,7 @@ use App\Http\Controllers\Vendor\ApplicationController;
 use App\Http\Controllers\Vendor\FinanceController as VendorFinanceController;
 use App\Http\Controllers\Vendor\FulfillmentController as VendorFulfillmentController;
 use App\Http\Controllers\Vendor\ProductController as VendorProductController;
+use App\Http\Controllers\Vendor\ProductVariantController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [StorefrontController::class, 'index'])->name('home');
@@ -101,6 +102,9 @@ Route::middleware('auth')->group(function (): void {
 
 Route::prefix('vendor')->name('vendor.')->middleware(['auth', 'role:vendor'])->group(function (): void {
     Route::resource('products', VendorProductController::class)->except(['show']);
+    Route::get('/products/{product}/variants', [ProductVariantController::class, 'index'])->whereNumber('product')->name('products.variants.index');
+    Route::post('/products/{product}/variants', [ProductVariantController::class, 'store'])->whereNumber('product')->name('products.variants.store');
+    Route::put('/products/{product}/variants/{variant}', [ProductVariantController::class, 'update'])->whereNumber('product')->whereNumber('variant')->name('products.variants.update');
     Route::get('/finance', [VendorFinanceController::class, 'index'])->name('finance.index');
     Route::post('/finance/withdrawals', [VendorFinanceController::class, 'requestWithdrawal'])->middleware('throttle:5,1')->name('finance.withdrawals.store');
     Route::get('/fulfillments', [VendorFulfillmentController::class, 'index'])->name('fulfillments.index');

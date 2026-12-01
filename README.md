@@ -115,3 +115,12 @@ Build and verify one bounded phase at a time. Do not treat this repository as pr
 - Payment attempts and verified webhook processing are modeled behind a provider contract; no real provider is enabled by default.
 - Successful provider-confirmed payments post a balanced two-entry ledger journal (processor clearing / customer order liability).
 - See `docs/PAYMENTS_AND_LEDGER.md`. Real provider credentials, signature verification, refunds and payouts are intentionally not configured yet.
+
+
+## Vendor finance foundation
+
+- Seller Center finance page: `/vendor/finance`; balances are calculated from vendor-dimension ledger entries, not editable wallet fields.
+- Administrators manage the platform commission rate and vendor-specific overrides at `/admin/finance`.
+- Withdrawal requests are balance-checked, reserved on approval and recorded as balanced ledger transfers. Recording a payout requires an external reference; the application does not send money.
+- Vendor earnings are not yet generated because verified fulfillment and settlement posting remain future work. New sellers therefore have no withdrawable balance until genuine payable ledger entries exist.
+- See `docs/VENDOR_FINANCE.md` for exact behavior and limitations.

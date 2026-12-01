@@ -35,7 +35,10 @@ final class WeightedAverageCostingService
         $transactionUnitCost = DecimalAmount::normalize((string) $orderLine->unit_cost, 9);
         $baseUnitCost = DecimalAmount::multiply($transactionUnitCost, DecimalAmount::normalize($rate, 9), 9);
         $baseTotalCost = DecimalAmount::multiply($baseUnitCost, (string) $receiptLine->received_quantity, 9);
-        $valueBefore = DecimalAmount::normalize((string) $stock->inventory_value, 9);\n        if ($quantityBefore > 0 && DecimalAmount::compare($valueBefore, '0', 9) <= 0) {\n            throw ValidationException::withMessages(['valuation' => 'Opening warehouse stock has no cost basis. Record its opening valuation before receiving additional units.']);\n        }
+        $valueBefore = DecimalAmount::normalize((string) $stock->inventory_value, 9);
+        if ($quantityBefore > 0 && DecimalAmount::compare($valueBefore, '0', 9) <= 0) {
+            throw ValidationException::withMessages(['valuation' => 'Opening warehouse stock has no cost basis. Record its opening valuation before receiving additional units.']);
+        }
 
         if ($stock->valuation_currency_code !== null && $stock->valuation_currency_code !== $baseCurrency) {
             throw ValidationException::withMessages(['valuation' => 'This warehouse stock row uses a different base valuation currency. Resolve the currency migration before receiving more stock.']);

@@ -2,17 +2,18 @@
 
 declare(strict_types=1);
 
-namespace App\\Services\\Accounting;
+namespace App\Services\Accounting;
 
-use App\\Models\\AccountingFiscalYear;
-use App\\Models\\AccountingJournal;
-use App\\Models\\AccountingPeriod;
-use App\\Models\\InventoryAccountMapping;
-use App\\Models\\PurchaseOrder;
-use App\\Models\\PurchaseReceipt;\nuse App\\Models\\Store;
-use App\\Services\\Accounting\\JournalPostingService;
-use App\\Support\\DecimalAmount;
-use Illuminate\\Validation\\ValidationException;
+use App\Models\AccountingFiscalYear;
+use App\Models\AccountingJournal;
+use App\Models\AccountingPeriod;
+use App\Models\InventoryAccountMapping;
+use App\Models\PurchaseOrder;
+use App\Models\PurchaseReceipt;
+use App\Models\Store;
+use App\Services\Accounting\JournalPostingService;
+use App\Support\DecimalAmount;
+use Illuminate\Validation\ValidationException;
 use RuntimeException;
 
 final class GoodsReceiptAccountingService

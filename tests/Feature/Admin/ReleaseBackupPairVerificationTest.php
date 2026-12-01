@@ -206,6 +206,19 @@ class ReleaseBackupPairVerificationTest extends TestCase
             config(['release.backup.max_total_bytes' => $originalFileLimit]);
         }
 
+        // The embedded JSON manifest is streamed and size-bounded before
+        // its contents are hashed, avoiding an unbounded getFromName() read.
+        $originalManifestLimit = config('release.backup.max_manifest_bytes', 16777216);
+        config(['release.backup.max_manifest_bytes' => 1]);
+        try {
+            $service->verify($this->plan->plan_uuid, $this->owner);
+            self::fail('An oversized file backup manifest must be rejected.');
+        } catch (RuntimeException $exception) {
+            self::assertStringContainsString('manifest exceeds its configured verification limit', strtolower($exception->getMessage()));
+        } finally {
+            config(['release.backup.max_manifest_bytes' => $originalManifestLimit]);
+        }
+
         // A truncated gzip trailer can be silently accepted by gzread(); the
         // verifier must require the streaming inflater's real end marker.
         $truncated = substr($gzip, 0, -1);

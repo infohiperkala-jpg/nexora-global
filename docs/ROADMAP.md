@@ -290,3 +290,14 @@ Do not implement fake integrations, fake balances, simulated successful payments
 - [x] Mirror schema in `INSTALL_ALL.sql` and add lifecycle tests.
 - [ ] Verify PHP 8.3 / MySQL 8 / phpMyAdmin CI and PHP 8.4 cPanel artifact.
 - [ ] Keep activation, backups, rollback and live mutations disabled until separately implemented and reviewed.
+
+## Phase 055 — verified private file backup (CI pending)
+- [x] Create a private, creator-owned backup for each ready preflight plan.
+- [x] Include only existing replace and explicit delete targets; store a manifest with SHA-256, size and file metadata.
+- [x] Verify every ZIP entry and archive checksum after creation.
+- [x] Recheck all planned operations before and after backup; refuse stale live state.
+- [x] Enforce application file-count/byte ceilings and check reported free disk space.
+- [x] Make the backup endpoint idempotent and transition the plan to backed_up only after verification.
+- [x] Add updater control, tests and phpMyAdmin SQL schema.
+- [ ] Verify PHP 8.3 / MySQL 8 / phpMyAdmin CI and PHP 8.4 package.
+- [ ] Database backup, restore rehearsal, live activation, migration execution, rollback and maintenance mode remain outstanding.

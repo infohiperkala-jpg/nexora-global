@@ -95,8 +95,16 @@ class SalesInvoiceTest extends TestCase
         $service = app(SalesInvoiceService::class);
         $invoice = $service->issue($service->createFromOrder($order, $store->id, 'informal', $buyer->id), $buyer->id);
 
+        try {
+            $invoice->update(['buyer_name' => 'Tampered']);
+            $this->fail('Issued invoice header should be immutable.');
+        } catch (LogicException) {
+            $this->assertSame('issued', $invoice->fresh()->status);
+        }
+
+        $line = $invoice->lines()->firstOrFail();
         $this->expectException(LogicException::class);
-        $invoice->update(['buyer_name' => 'Tampered']);
+        $line->update(['description' => 'Tampered line']);
     }
 
     public function test_void_keeps_the_issued_invoice_record_and_reason(): void

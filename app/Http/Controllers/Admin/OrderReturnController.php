@@ -7,6 +7,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\OrderReturnRequest;
 use App\Models\RefundAttempt;
+use App\Models\Document;
 use App\Services\OrderReturnService;
 use App\Services\Payments\RefundAccountingService;
 use App\Services\Payments\RefundGatewayRegistry;
@@ -20,7 +21,8 @@ class OrderReturnController extends Controller
     public function index(): View
     {
         $returnRequests = OrderReturnRequest::query()->with(['order', 'orderItem', 'user', 'reviewer', 'refundAttempts'])->latest()->paginate(25);
-        return view('admin.returns.index', compact('returnRequests'));
+        $returnDocuments = Document::query()->where('documentable_type', 'return_request')->whereIn('documentable_id', $returnRequests->getCollection()->pluck('id'))->latest()->get()->groupBy('documentable_id');
+        return view('admin.returns.index', compact('returnRequests', 'returnDocuments'));
     }
 
     public function review(Request $request, OrderReturnRequest $returnRequest, OrderReturnService $service): RedirectResponse

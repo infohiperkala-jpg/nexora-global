@@ -1,6 +1,6 @@
 # NEXORA GLOBAL — Project checkpoint
 
-Current implementation checkpoint: **Phase 045 — supplier statement CSV intake** (CI verification pending).
+Last verified implementation checkpoint: **Phase 045 — supplier statement CSV intake**.
 
 Repository: https://github.com/infohiperkala-jpg/nexora-global  
 Branch: `main`  
@@ -25,7 +25,7 @@ Latest verified CI run: `46682778832` — success (104 tests, 461 assertions; PH
 
 ## Next development item
 
-Next: OFX/MT940/CAMT.053 intake, automated matching suggestions and discrepancy handling; then jurisdiction-specific tax calculation, sales receivables journals, and credit/debit notes. Phase 044 was verified in CI run `46682778832` with 104 tests and 461 assertions. Phase 045 is pending CI verification. Supplier invoice tax is currently blocked when non-zero; no tax treatment or country compliance is assumed. Phase 042 passed CI run `46678374590` with 101 tests and 448 assertions. Phase 043 passed CI run `46680926574` with 102 tests and 454 assertions. A PHP 8.4 cPanel production-dependency ZIP was also built successfully in run `46678689215` (artifact `15504606527`, 7,459,587 bytes, SHA-256 `ad9473e86f5c5d2c7295a7dceec80dcf91f2cfef74700380b1a11250c39efab2`, expires 2026-12-15). This is a source package with `vendor`, not the guided installer or updater; those remain pending.
+Next: OFX/MT940/CAMT.053 intake, automated matching suggestions and discrepancy handling; then jurisdiction-specific tax calculation, sales receivables journals, and credit/debit notes. Phase 044 was verified in CI run `46682778832` with 104 tests and 461 assertions. Phase 045 passed CI run `46684553376` with 106 tests and 470 assertions. Supplier invoice tax is currently blocked when non-zero; no tax treatment or country compliance is assumed. Phase 042 passed CI run `46678374590` with 101 tests and 448 assertions. Phase 043 passed CI run `46680926574` with 102 tests and 454 assertions. A PHP 8.4 cPanel production-dependency ZIP was also built successfully in run `46678689215` (artifact `15504606527`, 7,459,587 bytes, SHA-256 `ad9473e86f5c5d2c7295a7dceec80dcf91f2cfef74700380b1a11250c39efab2`, expires 2026-12-15). This is a source package with `vendor`, not the guided installer or updater; those remain pending.
 
 ## Required delivery work — cPanel installer and updater
 
@@ -53,3 +53,6 @@ Planned capabilities:
 ## Resume instruction
 
 When work resumes, inspect the current `main` branch and CI state first. Resume at the next accounting integration phase, while implementing the cPanel installer and versioned updater as separately testable delivery phases. Update this checkpoint whenever a phase is completed and CI is verified.
+
+
+Latest cPanel package artifact: run `46684553259`, artifact `NEXORA-GLOBAL-cPanel-PHP84`, SHA-256 `212f8056d6885baf428b3610eef9e779bfb3be4efbab86960335b1edb99781df`, expires 2026-12-15. It is a dependency-bundled application ZIP, not yet a guided web installer or updater.

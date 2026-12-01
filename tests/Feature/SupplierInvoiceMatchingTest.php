@@ -397,4 +397,32 @@ class SupplierInvoiceMatchingTest extends TestCase
     }
 
 
+
+    public function test_supplier_statement_csv_import_rejects_malformed_rows_without_partial_database_records(): void
+    {
+        Storage::fake('local');
+        $fixture = $this->fixture(4);
+        $csv = "transaction_date,entry_type,external_reference,description,signed_amount\n"
+            ."2026-12-01,invoice,SUP-CSV-BAD-001,Wrong date,10.00\n"
+            ."2026-12-02,payment,SUP-CSV-BAD-002,Wrong sign,4.00\n";
+        $file = UploadedFile::fake()->createWithContent('invalid-statement.csv', $csv);
+        try {
+            app(SupplierStatementCsvImportService::class)->import($file, [
+                'supplier_id' => $fixture['supplier']->id,
+                'statement_reference' => 'CSV-STATEMENT-BAD',
+                'currency_code' => 'EUR',
+                'period_start' => '2026-12-01',
+                'period_end' => '2026-12-31',
+                'opening_balance' => '0',
+                'closing_balance' => '14',
+            ], $fixture['user']->id);
+            $this->fail('Invalid invoice/payment signed amounts must be rejected.');
+        } catch (ValidationException) {
+            $this->assertSame(0, SupplierStatement::query()->count());
+            $this->assertSame(0, \\App\\Models\\SupplierStatementImport::query()->count());
+            $this->assertSame([], Storage::disk('local')->allFiles('supplier-statements'));
+        }
+    }
+
+
 }

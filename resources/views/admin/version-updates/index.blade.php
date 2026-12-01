@@ -184,7 +184,7 @@
                 const form = new FormData();
                 form.append('chunk', new Blob([buffer]), 'chunk-' + index + '.part');
                 form.append('sha256', chunkHash);
-                await request(url(panel.dataset.chunkUrl, activeUpload, index), { method: 'PUT', body: form });
+                await request(url(panel.dataset.chunkUrl, activeUpload, index), { method: 'POST', body: form });
                 progress.value = Math.round(((index + 1) / session.chunk_count) * 100);
                 setStatus('Uploaded chunk ' + (index + 1) + ' of ' + session.chunk_count + '.');
             }

@@ -92,6 +92,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:super-admin'])
     Route::get('/accounting', [AccountingController::class, 'index'])->name('accounting.index');
     Route::post('/accounting/accounts', [AccountingController::class, 'storeAccount'])->name('accounting.accounts.store');
     Route::post('/accounting/fiscal-years', [AccountingController::class, 'storeFiscalYear'])->name('accounting.fiscal-years.store');
+    Route::post('/accounting/journals', [AccountingController::class, 'storeJournal'])->name('accounting.journals.store');
     Route::post('/accounting/journals/{journal}/post', [AccountingController::class, 'postJournal'])->name('accounting.journals.post');
     Route::get('/fulfillments', [AdminFulfillmentController::class, 'index'])->name('fulfillments.index');
     Route::get('/workflows', [WorkflowDesignerController::class, 'index'])->name('workflows.index');

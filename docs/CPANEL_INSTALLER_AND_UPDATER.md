@@ -145,3 +145,12 @@ Release manifest schema version 1 now supports an optional `deletions` array of 
 The read-only preview reports existing deletion targets as `delete` and already-absent targets as `delete_missing`. These are informational operations only: the preview never removes files, and omitted release files never imply deletion. PHP 8.3/MySQL 8/phpMyAdmin CI passed (142 tests / 719 assertions, run `46717428258`). The PHP 8.4 cPanel package passed the same test suite (run `46717428603`, artifact `15525891007`, 7,528,053 bytes, artifact SHA-256 `1f3928a7349abf9f15d4fbe9f410c0d7f01e875b19`, expires 2026-12-15).
 
 Live deletion, file replacement, database backup, migration execution, activation and rollback remain disabled.
+
+
+## Phase 054 — immutable release preflight plans (CI pending)
+
+After a verified package has been privately extracted and previewed, a Super Admin can create a persisted preflight plan. It stores the creator, release ID/version, canonical manifest SHA-256, complete operation-preview SHA-256, summary, full JSON operation snapshot and a configurable expiry (`NEXORA_RELEASE_PLAN_TTL_MINUTES`, default 30 minutes). The updater interface creates the plan and immediately requests revalidation.
+
+Revalidation re-inspects the original private signed archive, rebuilds the preview against current live files, and compares both manifest and preview hashes. The plan transitions from `prepared` to `ready` only if both still match; otherwise it becomes `stale`. Expired plans become `expired`. Revalidation is serialized with a database row lock and is limited to the plan creator. The plan snapshot is informational and is not modified during revalidation.
+
+A `ready` plan is not authorization to apply a release. It does not back up or change any live file, run database migrations, enable maintenance mode, activate a version or provide rollback. No live updater has been deployed or enabled.

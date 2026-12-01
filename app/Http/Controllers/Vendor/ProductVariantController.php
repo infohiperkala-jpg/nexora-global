@@ -46,7 +46,7 @@ class ProductVariantController extends Controller
                 'is_active' => true,
             ]);
             $before = (int) $locked->stock_quantity;
-            $hadVariants = $locked->variants()->whereKeyNot($variant->id)->exists();
+            $hadVariants = $locked->variants()->where('id', '<>', $variant->id)->exists();
             $after = $hadVariants ? $before + (int) $variant->stock_quantity : (int) $variant->stock_quantity;
             $locked->forceFill(['stock_quantity' => $after])->save();
             if (! $hadVariants && $before > 0) {

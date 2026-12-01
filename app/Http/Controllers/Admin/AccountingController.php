@@ -174,6 +174,8 @@ class AccountingController extends Controller
             'lines.*.base_credit' => ['required', 'numeric', 'min:0'],
             'lines.*.exchange_rate' => ['required', 'numeric', 'gt:0'],
             'lines.*.description' => ['nullable', 'string', 'max:255'],
+            'lines.*.party_type' => ['nullable', Rule::in(['customer', 'vendor'])],
+            'lines.*.party_id' => ['nullable', 'integer', 'min:1'],
         ]);
 
         $period = AccountingPeriod::query()->findOrFail($data['period_id']);

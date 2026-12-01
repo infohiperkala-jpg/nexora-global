@@ -1,0 +1,17 @@
+/* Financial statements module */
+.financial-statements main{max-width:1240px;margin:28px auto;padding:0 18px}
+.financial-statements .panel{background:var(--panel,#fff);border:1px solid var(--border,#dbe2ea);border-radius:12px;padding:20px;margin:18px 0;overflow-x:auto}
+.financial-statements .filters{display:flex;align-items:end;gap:14px;flex-wrap:wrap}
+.financial-statements label{display:grid;gap:6px;font-weight:600}
+.financial-statements input{padding:10px;border:1px solid #cbd5e1;border-radius:7px}
+.financial-statements button{padding:10px 16px;border:0;border-radius:7px;background:#174ea6;color:#fff;cursor:pointer}
+.financial-statements .summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:18px 0}
+.financial-statements .tile{padding:14px;border:1px solid #e2e8f0;border-radius:9px;display:grid;gap:8px}
+.financial-statements .tile small,.financial-statements .muted{color:#64748b}
+.financial-statements .scroll{overflow-x:auto}
+.financial-statements table{width:100%;border-collapse:collapse;min-width:620px}
+.financial-statements th,.financial-statements td{padding:10px;border-bottom:1px solid #e2e8f0;text-align:left}
+.financial-statements .amount{text-align:right;font-variant-numeric:tabular-nums}
+.financial-statements tfoot th{border-top:2px solid #94a3b8}
+.financial-statements .note{background:#f8fafc}
+@media(max-width:640px){.financial-statements .panel{padding:13px}.financial-statements h1{font-size:24px}.financial-statements .filters{display:grid}}

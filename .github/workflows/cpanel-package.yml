@@ -85,11 +85,12 @@ jobs:
           Version: $VERSION
           PHP target: 8.4
           Composer dependencies: included (production only)
-          Package type: application source package, NOT an automatic installer
-          Installation wizard: not included
-          Public-root bridge: not included
-          Database: must be initialized separately using the documented single method
-          Do not expose this application directory as the public document root.
+          Package type: cPanel application package with first-run installer
+          Installation wizard: public/install.php (requires HTTPS and an empty MySQL database)
+          Public-root bridge template: deploy/cpanel/public_html/install.php
+          Copy the bridge template to the hosting public_html/install.php; keep nexora_app outside public_html.
+          Database: initialized by the installer from database/sql/INSTALL_ALL.sql
+          After successful installation, delete public_html/install.php and nexora_app/public/install.php.
           EOF
           cd "$STAGE"
           find . -type f ! -name 'PACKAGE-SHA256SUMS.txt' -print0 | sort -z | xargs -0 sha256sum > PACKAGE-SHA256SUMS.txt

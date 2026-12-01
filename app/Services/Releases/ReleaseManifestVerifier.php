@@ -135,6 +135,7 @@ class ReleaseManifestVerifier
         if (! is_array($deletions) || ! array_is_list($deletions)) {
             throw new InvalidArgumentException('Release deletions must be a list of relative file paths.');
         }
+        $allPaths = $filePaths;
         foreach ($deletions as $path) {
             if (! is_string($path) || $this->isUnsafePath($path)) {
                 throw new InvalidArgumentException('Release deletion contains an unsafe or protected path.');
@@ -144,11 +145,13 @@ class ReleaseManifestVerifier
                 throw new InvalidArgumentException("Release deletion duplicates a file or another path [{$path}].");
             }
             $seen[$normalized] = true;
-            foreach ($filePaths as $filePath) {
-                $fileNormalized = strtolower($filePath);
-                if (str_starts_with($fileNormalized, $normalized.'/') || str_starts_with($normalized, $fileNormalized.'/')) {
-                    throw new InvalidArgumentException("Release deletion conflicts with a file path [{$path}].");
-                }
+            $allPaths[] = $path;
+        }
+        $normalizedPaths = array_map('strtolower', $allPaths);
+        sort($normalizedPaths, SORT_STRING);
+        for ($index = 1, $count = count($normalizedPaths); $index < $count; $index++) {
+            if (str_starts_with($normalizedPaths[$index], $normalizedPaths[$index - 1].'/')) {
+                throw new InvalidArgumentException('Release inventory contains a file path that conflicts with a nested file or deletion.');
             }
         }
     }

@@ -21,6 +21,23 @@
 <button type="submit">ایجاد پیش‌نویس</button>
 </form>
 </section>
+<section class="panel">
+<h2>ورود فایل CSV تأمین‌کننده</h2>
+<p class="muted">حداکثر ۱۰ مگابایت و ۱۰٬۰۰۰ ردیف. فایل در فضای خصوصی ذخیره می‌شود. سرستون‌ها باید دقیقاً این موارد باشند:</p>
+<code>transaction_date,entry_type,external_reference,description,signed_amount</code>
+<p class="muted">تاریخ با قالب YYYY-MM-DD، نوع invoice یا payment، مبلغ فاکتور مثبت و مبلغ پرداخت منفی باشد. فایل تکراری برای همان تأمین‌کننده دوباره وارد نمی‌شود.</p>
+<form method="post" enctype="multipart/form-data" action="{{ route('admin.supplier-statements.import-csv') }}" class="form-grid">@csrf
+<label>تأمین‌کننده<select name="supplier_id" required>@foreach($suppliers as $supplier)<option value="{{ $supplier->id }}">{{ $supplier->name }} · {{ $supplier->currency_code }}</option>@endforeach</select></label>
+<label>شماره صورت‌حساب<input name="statement_reference" maxlength="100" required></label>
+<label>ارز<input name="currency_code" maxlength="3" placeholder="EUR" required></label>
+<label>شروع دوره<input type="date" name="period_start" required></label>
+<label>پایان دوره<input type="date" name="period_end" required></label>
+<label>مانده افتتاحیه<input type="number" step="0.000000001" name="opening_balance" value="0" required></label>
+<label>مانده پایانی<input type="number" step="0.000000001" name="closing_balance" required></label>
+<label>فایل CSV<input type="file" name="file" accept=".csv,text/csv" required></label>
+<button type="submit">اعتبارسنجی و ورود CSV</button>
+</form>
+</section>
 <section class="statement-list">
 @forelse($statements as $statement)
 <article class="panel">

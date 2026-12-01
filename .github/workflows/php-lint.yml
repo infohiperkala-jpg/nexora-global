@@ -69,3 +69,4 @@ jobs:
           DB_DATABASE=nexora_migration_test php artisan migrate --force
           mysql -h127.0.0.1 -uroot -proot nexora_import_test < database/sql/INSTALL_ALL.sql
           DB_DATABASE=nexora_import_test php artisan migrate:status
+          vendor/bin/phpunit -c phpunit.mysql.xml

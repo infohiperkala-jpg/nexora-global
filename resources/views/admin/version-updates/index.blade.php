@@ -3,6 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>NEXORA GLOBAL — Version updates</title>
     <link rel="stylesheet" href="{{ asset('css/admin/version-updates.css') }}">
 </head>
@@ -88,8 +89,8 @@
 
     <section class="panel">
         <h2>Updater availability</h2>
-        <p><span class="state">Diagnostics only</span></p>
-        <p>Package upload, signed-manifest verification, protected-path extraction, backups, staged activation and rollback are not enabled yet. No uploaded archive is executed or installed by this page.</p>
+        <p><span class="state">Private chunk upload + signature inspection only</span></p>
+        <p>Resumable chunk upload and signed archive verification are available to Super Admins. Protected-path extraction, backups, staged activation and rollback are not enabled. A verified package is only stored privately; no uploaded archive is executed or installed by this page.</p>
     </section>
 
     <p><a href="{{ route('admin.dashboard') }}">← Back to administration</a></p>

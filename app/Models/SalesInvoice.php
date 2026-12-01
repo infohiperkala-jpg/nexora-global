@@ -28,11 +28,11 @@ class SalesInvoice extends Model
         });
     }
 
-    protected $fillable = ['store_id', 'order_id', 'customer_id', 'document_type', 'status', 'invoice_number', 'currency_code', 'buyer_name', 'buyer_email', 'buyer_address', 'buyer_tax_number', 'seller_legal_name', 'seller_tax_number', 'seller_country_code', 'seller_address', 'subtotal', 'tax_total', 'grand_total', 'tax_status', 'issue_date', 'due_date', 'valid_until', 'issued_at', 'created_by', 'issued_by', 'notes', 'void_reason'];
+    protected $fillable = ['store_id', 'order_id', 'customer_id', 'document_type', 'status', 'invoice_number', 'currency_code', 'buyer_name', 'buyer_email', 'buyer_address', 'buyer_tax_number', 'seller_legal_name', 'seller_tax_number', 'seller_country_code', 'seller_address', 'subtotal', 'tax_total', 'grand_total', 'tax_status', 'issue_date', 'due_date', 'valid_until', 'issued_at', 'created_by', 'issued_by', 'voided_by', 'voided_at', 'notes', 'void_reason'];
 
     protected function casts(): array
     {
-        return ['subtotal' => 'decimal:9', 'tax_total' => 'decimal:9', 'grand_total' => 'decimal:9', 'issue_date' => 'date', 'due_date' => 'date', 'valid_until' => 'date', 'issued_at' => 'datetime'];
+        return ['subtotal' => 'decimal:9', 'tax_total' => 'decimal:9', 'grand_total' => 'decimal:9', 'issue_date' => 'date', 'due_date' => 'date', 'valid_until' => 'date', 'issued_at' => 'datetime', 'voided_at' => 'datetime'];
     }
 
     public function store(): BelongsTo { return $this->belongsTo(Store::class); }

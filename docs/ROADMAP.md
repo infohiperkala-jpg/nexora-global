@@ -95,3 +95,15 @@ Do not implement fake integrations, fake balances, simulated successful payments
 - [ ] Conditional transitions, translated labels, visual graph editor, notifications and scheduled transitions.
 
 **Acceptance:** workflow engine feature tests cover idempotent start, status transition, role/note constraints, terminal completion and rejection of unconfigured paths. The engine cannot independently authorize the underlying business entity; callers must enforce entity authorization.
+
+
+## Phase 10 — Accounting ERP integrations
+- [x] Separate connection profiles for Sepidar and Rahkaran with encrypted credentials and administrator health checks.
+- [x] External-code mappings for ledger accounts, currencies, vendors and other accounting entities.
+- [x] Balanced journal export snapshots, per-currency validation, SHA-256 hashes, idempotency keys, mapping-gap detection and audit logs.
+- [~] Sepidar health check uses its official documented GenerationVersion endpoint; Rahkaran health path is tenant-specific and must come from the licensed implementation partner.
+- [ ] Certified Sepidar voucher/document write adapter for the installed licensed API version.
+- [ ] Certified Rahkaran financial-document adapter using the customer's official REST/SOAP/WSDL contract.
+- [ ] Outbound bridge/agent for private Windows ERP networks, sandbox certification, reconciliation and multi-company/fiscal-period controls.
+
+**Acceptance:** no provider is reported as having posted a journal until its exact API contract, authentication, idempotency and external document reference are verified. See docs/ERP_INTEGRATIONS.md.

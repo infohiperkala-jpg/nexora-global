@@ -8,7 +8,7 @@ use App\Models\AccountingAccount;
 use App\Models\AccountingFiscalYear;
 use App\Models\AccountingJournal;
 use App\Models\AccountingPeriod;
-use App\Models\InventoryAccountMapping;
+use App\Models\SupplierInvoiceAccountMapping;
 use App\Models\PurchaseOrder;
 use App\Models\PurchaseOrderLine;
 use App\Models\PurchaseReceiptLine;
@@ -206,11 +206,12 @@ final class SupplierInvoiceMatchingService
                 throw ValidationException::withMessages(['tax_total' => 'ثبت مالیات خرید تا زمان پیکربندی حساب مالیات متوقف است.']);
             }
 
-            $mapping = InventoryAccountMapping::query()->where('store_id', $locked->store_id)->with(['grniAccount'])->first();
-            if (! $mapping || ! $mapping->accounts_payable_account_id) {
+            $inventoryMapping = InventoryAccountMapping::query()->where('store_id', $locked->store_id)->with('grniAccount')->first();
+            $mapping = SupplierInvoiceAccountMapping::query()->where('store_id', $locked->store_id)->first();
+            if (! $inventoryMapping || ! $mapping || ! $mapping->accounts_payable_account_id) {
                 throw ValidationException::withMessages(['accounting' => 'حساب پرداختنی تأمین‌کنندگان را در نگاشت حسابداری فروشگاه تعریف کنید.']);
             }
-            $grni = $mapping->grniAccount;
+            $grni = $inventoryMapping->grniAccount;
             $payable = AccountingAccount::query()->find($mapping->accounts_payable_account_id);
             $varianceAccount = $mapping->purchase_price_variance_account_id
                 ? AccountingAccount::query()->find($mapping->purchase_price_variance_account_id)

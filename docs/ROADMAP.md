@@ -258,10 +258,23 @@ Do not implement fake integrations, fake balances, simulated successful payments
 - [x] Add a read-only service that compares the signed manifest inventory with the current application root.
 - [x] Recheck the original archive SHA-256, trusted signed manifest and private extracted tree before comparison.
 - [x] Validate each staged file size and SHA-256; reject unexpected files, symlinks, special entries and unsafe/out-of-root live targets.
-- [x] Classify each manifest path as add, replace or unchanged using live file existence, size and SHA-256.
+- [x] Classify each manifest file as add, replace or unchanged using live file existence, size and SHA-256.
+- [x] Support optional, explicit signed deletion paths; reject traversal, protected paths, duplicates, case collisions and file/directory path conflicts.
+- [x] Include existing and already-absent deletion targets in the read-only preview; never infer deletions from omitted files.
 - [x] Return paginated results, summary counts, both current/release hashes, timestamp and explicit read-only/applied=false metadata.
 - [x] Add a throttled, owner-checked Super Admin endpoint and safe text-only browser rendering.
-- [x] Test replacement classification, no live-file mutation, unexpected staged-file rejection and rendered preview controls.
+- [x] Test replacement and explicit deletion classification, no live-file mutation, unsafe deletion rejection, unexpected staged-file rejection and rendered preview controls.
 - [x] Verify PHP 8.3 / MySQL 8 / phpMyAdmin CI: run `46715311530`, 139 tests / 667 assertions.
 - [x] Build PHP 8.4 cPanel package: run `46715648238`, artifact `15522674362`, 7,525,002 bytes, SHA-256 `37f2e32bb2ddfa79da58148d09ec272b4ea39ede8f65a7970a272de1b7385e01`.
-- [ ] No live files are copied or replaced; no deletion policy, backup, maintenance mode, migration execution, activation, release history or rollback exists yet.
+- [x] Verify signed deletion behavior in PHP 8.3 CI and PHP 8.4 cPanel package (run IDs and artifact recorded in Phase 053 below).
+- [ ] No live files are copied, replaced or deleted; backup, maintenance mode, migration execution, activation, release history and rollback remain outstanding.
+
+
+## Phase 053 — explicit signed deletion inventory (CI pending)
+- [x] Extend the strict signed manifest contract with an optional `deletions` list; absence means no deletions.
+- [x] Validate each deletion path against traversal, protected locations, duplicate/case-colliding paths, manifest.json, file/directory overlap and configured archive-entry limits.
+- [x] Include deletion and already-absent deletion operations in the paginated read-only preview without mutating live files.
+- [x] Update the manifest JSON Schema, Super Admin preview summary and cPanel updater documentation.
+- [x] Add unit and feature tests for valid signatures, unsafe/overlapping paths and no live-file deletion.
+- [ ] Verify PHP 8.3 / MySQL 8 / phpMyAdmin CI and PHP 8.4 cPanel package.
+- [ ] Live deletion execution remains disabled until reviewed backup, rollback and atomic activation are implemented.

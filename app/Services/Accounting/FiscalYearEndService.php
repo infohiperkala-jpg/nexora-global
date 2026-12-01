@@ -52,9 +52,11 @@ final class FiscalYearEndService
                 || $retained->account_class !== 'equity' || $retained->normal_balance !== 'credit') {
                 throw ValidationException::withMessages(['retained_earnings_account_id' => 'Select an active posting equity account with a credit normal balance.']);
             }
-            $baseCurrency = PlatformCurrency::query()->where('is_default', true)->where('is_active', true)->first();
+            $baseCurrency = $lockedYear->base_currency_code
+                ? PlatformCurrency::query()->where('code', $lockedYear->base_currency_code)->first()
+                : null;
             if (! $baseCurrency) {
-                throw ValidationException::withMessages(['fiscal_year' => 'Configure an active default base currency before closing the fiscal year.']);
+                throw ValidationException::withMessages(['fiscal_year' => 'This fiscal year has no base-currency snapshot. Set up a new fiscal year with a configured base currency; do not infer historical currency.']);
             }
 
             $incomeBalances = DB::table('accounting_journal_lines as line')
@@ -133,7 +135,8 @@ final class FiscalYearEndService
             $next = AccountingFiscalYear::query()->lockForUpdate()->findOrFail($nextYear->id);
             $previous = AccountingFiscalYear::query()->lockForUpdate()->findOrFail($previousYear->id);
             if ($next->status !== 'open' || $previous->status !== 'closed'
-                || $previous->ends_on->copy()->addDay()->toDateString() !== $next->starts_on->toDateString()) {
+                || $previous->ends_on->copy()->addDay()->toDateString() !== $next->starts_on->toDateString()
+                || ! $next->base_currency_code || $next->base_currency_code !== $previous->base_currency_code) {
                 throw ValidationException::withMessages(['fiscal_year' => 'Opening balances require the immediately preceding fiscal year to be closed and dates to be consecutive.']);
             }
             if (AccountingJournal::query()->where('source_type', 'fiscal_year_opening')->where('source_id', $next->id)->exists()) {
@@ -143,9 +146,9 @@ final class FiscalYearEndService
             if (! $period || $period->status !== 'open') {
                 throw ValidationException::withMessages(['fiscal_year' => 'The first period of the new fiscal year must be open.']);
             }
-            $baseCurrency = PlatformCurrency::query()->where('is_default', true)->where('is_active', true)->first();
+            $baseCurrency = PlatformCurrency::query()->where('code', $next->base_currency_code)->first();
             if (! $baseCurrency) {
-                throw ValidationException::withMessages(['fiscal_year' => 'Configure an active default base currency before opening balances.']);
+                throw ValidationException::withMessages(['fiscal_year' => 'The new fiscal year base-currency snapshot is unavailable.']);
             }
 
             $balances = DB::table('accounting_journal_lines as line')

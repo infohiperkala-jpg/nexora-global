@@ -21,6 +21,8 @@ NEXORA GLOBAL is planned as a multilingual, multi-currency marketplace with vend
 
 - docs/ARCHITECTURE.md — system boundaries, modules, security and integration principles.
 - docs/ROADMAP.md — phased delivery plan and acceptance criteria.
+- docs/PROJECT_CHECKPOINT.md — latest verified development checkpoint and resume instructions.
+- docs/CPANEL_INSTALLER_AND_UPDATER.md — security and acceptance specification for the cPanel installer and version updater.
 - docs/SHARED_HOSTING_INSTALLATION.md — cPanel/DirectAdmin deployment guide.
 - docs/ACCOUNT_AND_DATABASE.md — account roles, migrations and first administrator provisioning.
 - docs/CATALOG_MODULE.md — dynamic product catalog and category-defined attributes.

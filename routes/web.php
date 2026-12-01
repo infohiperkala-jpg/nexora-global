@@ -26,6 +26,7 @@ use App\Http\Controllers\Admin\ProductReviewController;
 use App\Http\Controllers\Admin\PlatformSettingController;
 use App\Http\Controllers\Admin\VendorReviewController;
 use App\Http\Controllers\Admin\WorkflowDesignerController;
+use App\Http\Controllers\Admin\VersionUpdateController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\CatalogController;
@@ -137,6 +138,7 @@ Route::prefix('vendor')->name('vendor.')->middleware(['auth', 'role:vendor'])->g
 
 Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:super-admin'])->group(function (): void {
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
+    Route::get('/version-updates', [VersionUpdateController::class, 'index'])->name('version-updates.index');
     Route::get('/finance', [AdminFinanceController::class, 'index'])->name('finance.index');
     Route::get('/credit', [AdminCreditController::class, 'index'])->name('credit.index');
     Route::post('/credit/products', [AdminCreditController::class, 'storeProduct'])->name('credit.products.store');

@@ -146,7 +146,7 @@
         backupButton.disabled = savedFileBackup;
         databaseBackupButton.disabled = !savedFileBackup;
         fileBackupDownloadButton.disabled = !savedFileBackup;
-        databaseBackupDownloadButton.disabled = !savedDatabaseBackup;
+        databaseBackupDownloadButton.disabled = !(savedFileBackup && savedDatabaseBackup);
     }
 
     const url = (template, upload, index) => template.replace('__UPLOAD__', encodeURIComponent(upload)).replace('__PLAN__', encodeURIComponent(upload)).replace('__INDEX__', String(index));

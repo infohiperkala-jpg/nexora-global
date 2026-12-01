@@ -17,6 +17,16 @@
         <p>Shipping: {{ number_format((float)$order->shipping_total, 2) }} · Tax: {{ number_format((float)$order->tax_total, 2) }}</p>
         <h2>Total: {{ $order->currency_code }} {{ number_format((float)$order->grand_total, 2) }}</h2>
     </div>
+    @if($order->fulfillments->isNotEmpty())
+        <h2>Seller shipments</h2>
+        @foreach($order->fulfillments as $fulfillment)
+            <section style="background:#fff;border:1px solid #e1e7ef;border-radius:10px;padding:14px;margin:12px 0">
+                <strong>{{ $fulfillment->store->name }}</strong> · {{ str_replace('_',' ', $fulfillment->status) }}
+                @if($fulfillment->tracking_code)<p>{{ $fulfillment->carrier_name }} · {{ $fulfillment->tracking_code }}</p>@endif
+                @if($fulfillment->delivered_at)<p>Delivery confirmed {{ $fulfillment->delivered_at->format('Y-m-d H:i') }}</p>@endif
+            </section>
+        @endforeach
+    @endif
     <h2>Status history</h2>
     <ul>@foreach($order->statusHistory as $history)<li>{{ $history->created_at->format('Y-m-d H:i') }} — {{ str_replace('_',' ', $history->to_status) }} @if($history->note) — {{ $history->note }} @endif</li>@endforeach</ul>
     @if($order->status === 'pending_payment')

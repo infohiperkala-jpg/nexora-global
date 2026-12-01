@@ -47,3 +47,14 @@ Scope boundary: checkout still reserves against the existing product/variant glo
 - Stores without warehouse setup retain the legacy global-inventory behavior. No warehouse allocation is fabricated for historic orders.
 
 The allocation table records order item, warehouse, quantity and reserved/shipped/released state. Warehouse movement rows separately record on-hand and reserved before/after values.
+
+
+## Warehouse cycle counts
+
+- Vendors can create a draft physical count for one active warehouse, capture counted quantities per product/variant, and review expected/count/variance before completion.
+- A count line snapshots the system quantity when entered. Completion rejects stale lines if the stock changed after counting, preventing an old count from overwriting newer movements.
+- Completion is transactional and locks the count, warehouse, product/variant and warehouse stock rows. It rejects counts below reserved quantities.
+- Positive or negative variance posts to both the warehouse movement ledger and the global product/variant inventory movement ledger. Variant counts also update the parent product aggregate.
+- A completed count is immutable through the application; there is no reopen/edit action.
+
+Scope boundary: counts are manually keyed; barcode scanning, blind counts, count sheets, approvals, recount workflow, scheduled cycle-count plans and variance-threshold approvals are not included yet.

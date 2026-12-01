@@ -2,8 +2,8 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>General ledger — NEXORA GLOBAL</title><link rel="stylesheet" href="{{ asset('css/admin/accounting.css') }}">
 </head>
 <body><header><strong>NEXORA GLOBAL / General ledger</strong> · <a style="color:white" href="{{ route('admin.accounting.index') }}">Accounting</a> · <a style="color:white" href="{{ route('admin.dashboard') }}">Dashboard</a></header><main>
-<h1>General ledger — account activity</h1><p class="muted">Posted journals only. Opening and running balances use exact stored base-currency decimal values; original transaction currency and exchange-rate snapshots remain visible.</p>
-<section class="panel"><form method="get" action="{{ route('admin.accounting.general-ledger') }}"><div class="grid">
+<h1>{{ isset($party_label) ? 'Subsidiary ledger — party activity' : 'General ledger — account activity' }}</h1>@isset($party_label)<p class="muted">Party: {{ $party_label }} · {{ strtoupper($party_type) }} #{{ $party_id }}</p>@endisset<p class="muted">Posted journals only. Opening and running balances use exact stored base-currency decimal values; original transaction currency and exchange-rate snapshots remain visible.</p>
+<section class="panel"><form method="get" action="{{ isset($party_label) ? route('admin.accounting.subsidiary-ledger') : route('admin.accounting.general-ledger') }}">@isset($party_label)<input type="hidden" name="party_type" value="{{ $party_type }}"><input type="hidden" name="party_id" value="{{ $party_id }}">@endisset<div class="grid">
 <label>Posting account<select name="account_id" required>@foreach($accounts as $item)<option value="{{ $item->id }}" @selected($item->id === $account->id)>{{ $item->code }} — {{ $item->name }}</option>@endforeach</select></label>
 <label>From date<input type="date" name="from" value="{{ $from }}"></label><label>To date<input type="date" name="to" value="{{ $to }}"></label>
 </div><button type="submit">Show ledger</button></form></section>

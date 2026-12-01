@@ -2,17 +2,17 @@
 
 declare(strict_types=1);
 
-namespace App\\Http\\Controllers\\Admin;
+namespace App\Http\Controllers\Admin;
 
-use App\\Http\\Controllers\\Controller;
-use App\\Models\\AccountingBankAccount;
-use App\\Models\\SupplierInvoice;
-use App\\Models\\SupplierInvoicePayment;
-use App\\Services\\Accounting\\JournalPostingService;
-use App\\Services\\Accounting\\SupplierInvoicePaymentService;
-use Illuminate\\Http\\RedirectResponse;
-use Illuminate\\Http\\Request;
-use Illuminate\\View\\View;
+use App\Http\Controllers\Controller;
+use App\Models\AccountingBankAccount;
+use App\Models\SupplierInvoice;
+use App\Models\SupplierInvoicePayment;
+use App\Services\Accounting\JournalPostingService;
+use App\Services\Accounting\SupplierInvoicePaymentService;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\View\View;
 
 class SupplierInvoicePaymentController extends Controller
 {

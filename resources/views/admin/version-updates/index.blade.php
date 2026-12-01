@@ -58,6 +58,34 @@
         </div>
     </section>
 
+
+    <section class="panel upload-panel"
+        data-chunk-bytes="{{ $releaseUploadChunkBytes }}"
+        data-max-bytes="{{ $releaseUploadMaxBytes }}"
+        data-start-url="{{ route('admin.version-updates.uploads.start') }}"
+        data-status-url="{{ route('admin.version-updates.uploads.status', ['upload' => '__UPLOAD__']) }}"
+        data-chunk-url="{{ route('admin.version-updates.uploads.chunks.store', ['upload' => '__UPLOAD__', 'index' => '__INDEX__']) }}"
+        data-complete-url="{{ route('admin.version-updates.uploads.complete', ['upload' => '__UPLOAD__']) }}"
+        data-abort-url="{{ route('admin.version-updates.uploads.abort', ['upload' => '__UPLOAD__']) }}">
+        <h2>Private resumable package upload</h2>
+        <p class="muted">Each chunk is sent separately and stored outside the public web root. Select the same file and provide the same SHA-256 after reconnecting to resume an interrupted session.</p>
+        <div class="upload-warning">
+            Configured chunk size: {{ number_format($releaseUploadChunkBytes / 1024, 0) }} KiB · Maximum declared package size: {{ number_format($releaseUploadMaxBytes / (1024 ** 3), 2) }} GiB.
+            These are application limits, not confirmation of the host's HTTP limits or disk quota.
+        </div>
+        <p><strong>Release trust key:</strong> <span class="{{ $releaseTrustKeyConfigured ? 'ok' : 'bad' }}">{{ $releaseTrustKeyConfigured ? 'Configured' : 'Not configured — verification will fail closed' }}</span></p>
+        <label for="release-file">Release ZIP</label>
+        <input id="release-file" type="file" accept=".zip,application/zip">
+        <label for="release-sha256">Expected SHA-256 of the complete ZIP</label>
+        <input id="release-sha256" type="text" inputmode="text" autocomplete="off" placeholder="64 lowercase hexadecimal characters">
+        <div class="upload-actions">
+            <button type="button" id="release-upload-start" {{ $releaseTrustKeyConfigured && $extensions['zip'] ? '' : 'disabled' }}>Upload / resume</button>
+            <button type="button" id="release-upload-abort" disabled>Abort session</button>
+        </div>
+        <progress id="release-upload-progress" max="100" value="0"></progress>
+        <p id="release-upload-status" class="muted" role="status" aria-live="polite">No package selected.</p>
+    </section>
+
     <section class="panel">
         <h2>Updater availability</h2>
         <p><span class="state">Diagnostics only</span></p>

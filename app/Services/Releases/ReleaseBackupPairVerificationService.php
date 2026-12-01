@@ -43,6 +43,9 @@ class ReleaseBackupPairVerificationService
 
         $manifest = $database->manifest;
         if (! is_array($manifest)
+            || ($manifest['schema_version'] ?? null) !== 1
+            || ($manifest['product'] ?? null) !== 'NEXORA GLOBAL MYSQL BACKUP'
+            || ! $this->validDatabaseTableInventory($manifest)
             || ($manifest['backup_id'] ?? null) !== $database->backup_uuid
             || ($manifest['plan_id'] ?? null) !== $plan->plan_uuid
             || ($manifest['release_id'] ?? null) !== $plan->release_id
@@ -55,7 +58,9 @@ class ReleaseBackupPairVerificationService
             || (int) ($manifest['table_count'] ?? -1) !== (int) $database->table_count
             || (int) ($manifest['row_count'] ?? -1) !== (int) $database->row_count
             || ! hash_equals($database->content_sha256, $contentHash)
-            || $database->content_bytes !== $contentBytes) {
+            || $database->content_bytes !== $contentBytes
+            || ! is_array($file->manifest['files'] ?? null)
+            || count($file->manifest['files']) !== (int) $file->file_count) {
             throw new RuntimeException('The database backup manifest or decompressed SQL digest does not match its verified record and file backup.');
         }
 
@@ -159,7 +164,11 @@ class ReleaseBackupPairVerificationService
 
     private function verifyZip(string $path, mixed $manifest, string $backupUuid, string $planUuid, string $releaseId, string $releaseVersion): void
     {
-        if (! extension_loaded('zip') || ! is_array($manifest) || ($manifest['backup_id'] ?? null) !== $backupUuid
+        if (! extension_loaded('zip') || ! is_array($manifest)
+            || ($manifest['schema_version'] ?? null) !== 1
+            || ($manifest['product'] ?? null) !== 'NEXORA GLOBAL FILE BACKUP'
+            || ! array_is_list($manifest['files'] ?? null)
+            || ($manifest['backup_id'] ?? null) !== $backupUuid
             || ($manifest['plan_id'] ?? null) !== $planUuid
             || ($manifest['release_id'] ?? null) !== $releaseId
             || ($manifest['release_version'] ?? null) !== $releaseVersion
@@ -245,6 +254,33 @@ class ReleaseBackupPairVerificationService
         } finally {
             $zip->close();
         }
+    }
+
+    private function validDatabaseTableInventory(array $manifest): bool
+    {
+        $tables = $manifest['tables'] ?? null;
+        if (! is_array($tables) || ! array_is_list($tables)) {
+            return false;
+        }
+
+        $names = [];
+        $rows = 0;
+        foreach ($tables as $table) {
+            if (! is_array($table) || ! is_string($table['name'] ?? null) || $table['name'] === ''
+                || strtolower((string) ($table['engine'] ?? '')) !== 'innodb'
+                || ! is_int($table['rows'] ?? null) || $table['rows'] < 0) {
+                return false;
+            }
+            $key = strtolower($table['name']);
+            if (isset($names[$key])) {
+                return false;
+            }
+            $names[$key] = true;
+            $rows += $table['rows'];
+        }
+
+        return count($tables) === (int) ($manifest['table_count'] ?? -1)
+            && $rows === (int) ($manifest['row_count'] ?? -1);
     }
 
     private function verifyGzip(string $path): array

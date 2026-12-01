@@ -143,8 +143,9 @@ Build and verify one bounded phase at a time. Do not treat this repository as pr
 - Runtime instances and append-only transition logs are stored in MySQL; repeated workflow starts are idempotent.
 - The optional `order_lifecycle` adapter mirrors checkout, verified payment, buyer cancellation and final delivery only through explicitly configured matching statuses/transitions.
 - The `vendor_fulfillment_lifecycle` adapter tracks each store's fulfillment independently through opening, seller shipment and administrator-confirmed delivery. The underlying order/payment/fulfillment services remain authoritative; workflow transitions cannot mark an order paid, confirm delivery or release vendor funds.
-- Return/vendor workflow adapters and customer-facing workflow history remain future work.
-- See `docs/DYNAMIC_WORKFLOW_ENGINE.md` and `docs/FULFILLMENT_WORKFLOW_ADAPTER.md`.
+- The `order_return_lifecycle` adapter mirrors buyer submission, administrator review, returned-item receipt and refund-pending states after commit. It never issues a refund or posts reversal journals.
+- Vendor workflow adapters and customer-facing workflow history remain future work.
+- See `docs/DYNAMIC_WORKFLOW_ENGINE.md`, `docs/FULFILLMENT_WORKFLOW_ADAPTER.md` and `docs/RETURN_WORKFLOW_ADAPTER.md`.
 
 
 ## Returns and refund workflow
@@ -152,4 +153,5 @@ Build and verify one bounded phase at a time. Do not treat this repository as pr
 - Buyers can request returns for delivered order lines within the database-configured return window.
 - Administrators review requests, confirm returned-item receipt and move eligible cases to refund pending.
 - No refund is marked completed and no refund journal is posted until a future verified provider refund integration exists.
-- See `docs/RETURNS_AND_REFUNDS.md`.
+- The optional `order_return_lifecycle` workflow mirrors configured request/review/receipt/refund-pending states only. A refund is not complete until a future provider-verified refund and balanced reversal journal exist.
+- See `docs/RETURNS_AND_REFUNDS.md` and `docs/RETURN_WORKFLOW_ADAPTER.md`.

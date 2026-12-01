@@ -10,13 +10,14 @@ use Illuminate\Support\Facades\DB;
 
 final class GeneralLedgerReportService
 {
-    public function forAccount(int $accountId, ?string $from, ?string $to): array
+    public function forAccount(int $accountId, ?string $from, ?string $to, ?string $partyType = null, ?int $partyId = null): array
     {
         $account = AccountingAccount::query()->findOrFail($accountId);
         $base = DB::table('accounting_journal_lines as line')
             ->join('accounting_journals as journal', 'journal.id', '=', 'line.journal_id')
             ->where('journal.status', 'posted')
-            ->where('line.account_id', $accountId);
+            ->where('line.account_id', $accountId)
+            ->when($partyType !== null && $partyId !== null, fn ($query) => $query->where('line.party_type', $partyType)->where('line.party_id', $partyId));
 
         $openingRows = $from
             ? (clone $base)->whereDate('journal.accounting_date', '<', $from)->select('line.base_debit', 'line.base_credit')->get()

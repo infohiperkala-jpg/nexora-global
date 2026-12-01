@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services\Payments;
 
+use App\Contracts\Payments\PaymentGateway;
 use App\Contracts\Payments\RefundGateway;
 use App\Models\PaymentMethod;
 use Illuminate\Contracts\Container\Container;
@@ -25,7 +26,7 @@ class RefundGatewayRegistry
         }
 
         $gateway = $this->container->make($class);
-        if (! $gateway instanceof RefundGateway) {
+        if (! $gateway instanceof PaymentGateway || ! $gateway instanceof RefundGateway) {
             throw new RuntimeException('The configured driver does not implement the refund contract.');
         }
 

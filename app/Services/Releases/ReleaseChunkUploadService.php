@@ -253,6 +253,10 @@ class ReleaseChunkUploadService
 
         foreach ($uuids as $uuid) {
             $directory = "release-staging/{$uuid}";
+            $absoluteDirectory = Storage::disk('local')->path($directory);
+            if (! is_link($absoluteDirectory)) {
+                Storage::disk('local')->makeDirectory($directory);
+            }
             $lockPath = Storage::disk('local')->path("{$directory}/assembly.lock");
             $lock = @fopen($lockPath, 'c+b');
             if ($lock === false) {

@@ -62,6 +62,11 @@ class Product extends Model
         return $this->hasMany(ProductTranslation::class);
     }
 
+    public function variants(): HasMany
+    {
+        return $this->hasMany(ProductVariant::class);
+    }
+
     public function inventoryMovements(): HasMany
     {
         return $this->hasMany(InventoryMovement::class)->latest();

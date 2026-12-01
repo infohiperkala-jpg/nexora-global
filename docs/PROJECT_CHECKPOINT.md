@@ -1,6 +1,6 @@
 # NEXORA GLOBAL — Project checkpoint
 
-Current development checkpoint: **Phase 050 — interrupted release assembly recovery** (CI verified).
+Current development checkpoint: **Phase 051 — isolated private release extraction** (CI verified).
 
 Repository: https://github.com/infohiperkala-jpg/nexora-global  
 Branch: `main`  
@@ -120,3 +120,18 @@ Phase 049 verification: application workflow run `46705631216` succeeded with 13
 - [x] Build and test the PHP 8.4 cPanel package (135 tests / 629 assertions): run `46710134265`; artifact `15523165516`, 7,514,629 bytes, SHA-256 `1cd06673f1352864ff8e3f1f6d66ca4c75519f27a0f9f397086dbedcdd873d8c`, expires 2026-12-15.
 
 No extraction, installation, activation, backup or rollback is implemented. The cPanel scheduler cron must be configured by the account owner for both scheduled commands.
+
+
+## Phase 051 — isolated private release extraction (CI verified)
+
+- [x] Add extraction metadata columns through Laravel migration 050 and mirror them in the phpMyAdmin `INSTALL_ALL.sql` schema.
+- [x] Add a Super Admin extraction endpoint and page control for already verified release uploads.
+- [x] Recheck the archive SHA-256, signed manifest and full ZIP inventory before extraction; require the manifest to match the previously verified record.
+- [x] Stream inventory files one at a time into a separate private temporary tree; verify exact size and SHA-256 during extraction.
+- [x] Reject symbolic links, unexpected paths/files and unsafe extraction targets; use private file/directory permissions and atomically rename the completed tree.
+- [x] Make extraction idempotent and revalidate the existing staged tree against the signed inventory before reporting it as valid.
+- [x] Test successful private extraction, existing-tree tampering, changed archive rejection, unverified upload rejection and rendered Super Admin controls.
+- [x] Verify PHP 8.3 CI, SQLite migrations, route registration, Blade compilation, PHPUnit (138 tests / 652 assertions), MySQL 8 migrations and phpMyAdmin SQL import: run `46712040187`.
+- [x] Build and test the PHP 8.4 cPanel package (138 tests / 652 assertions): run `46712040055`; artifact `15522382324`, 7,519,043 bytes, SHA-256 `760d4b6cf62dd3ef72f13232a27d5d8719a1c8e836cd8943de4021045fcc7b19`, expires 2026-12-15.
+
+The extracted release remains under `storage/app/private/release-staging/{upload_uuid}/extracted`. It is not copied into the live application or `public_html`; no uploaded code is executed. Live file replacement, backups, maintenance mode, migration execution, release activation, release history and rollback remain disabled. The extraction web request remains subject to host execution-time and disk-quota limits.

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Admin;
 
-use App\Models\ReleaseUpload;
 use App\Models\User;
 use App\Services\Releases\ReleaseArchiveInspector;
 use App\Services\Releases\ReleaseChunkUploadService;
@@ -13,6 +12,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use InvalidArgumentException;
 use Tests\TestCase;
+use ZipArchive;
 
 class ReleaseChunkUploadTest extends TestCase
 {

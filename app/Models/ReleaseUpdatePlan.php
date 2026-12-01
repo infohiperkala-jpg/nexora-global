@@ -41,4 +41,9 @@ class ReleaseUpdatePlan extends Model
     {
         return $this->hasOne(ReleaseBackup::class, 'release_update_plan_id');
     }
+
+    public function databaseBackup(): HasOne
+    {
+        return $this->hasOne(ReleaseDatabaseBackup::class, 'release_update_plan_id');
+    }
 }

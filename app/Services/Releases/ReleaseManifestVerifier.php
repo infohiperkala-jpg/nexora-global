@@ -132,12 +132,13 @@ class ReleaseManifestVerifier
         }
 
         $deletions = $manifest['deletions'] ?? [];
-        if (! is_array($deletions) || ! array_is_list($deletions)) {
+        $maxEntries = (int) config('release.archive.max_entries', 10001);
+        if (! is_array($deletions) || ! array_is_list($deletions) || count($files) + count($deletions) + 1 > $maxEntries) {
             throw new InvalidArgumentException('Release deletions must be a list of relative file paths.');
         }
         $allPaths = $filePaths;
         foreach ($deletions as $path) {
-            if (! is_string($path) || $this->isUnsafePath($path)) {
+            if (! is_string($path) || strtolower($path) === 'manifest.json' || $this->isUnsafePath($path)) {
                 throw new InvalidArgumentException('Release deletion contains an unsafe or protected path.');
             }
             $normalized = strtolower($path);

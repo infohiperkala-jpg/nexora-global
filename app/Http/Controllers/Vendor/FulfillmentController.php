@@ -19,7 +19,7 @@ class FulfillmentController extends Controller
         abort_unless($vendor && $vendor->verification_status === 'approved', 403);
         $fulfillments = VendorFulfillment::query()
             ->whereHas('store', fn ($query) => $query->where('vendor_profile_id', $vendor->id))
-            ->with(['order.items' => fn ($query) => $query->whereHas('product'), 'store'])
+            ->with(['order.items', 'store'])
             ->latest()
             ->paginate(20);
 

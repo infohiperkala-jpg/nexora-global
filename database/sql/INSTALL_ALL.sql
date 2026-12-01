@@ -1773,6 +1773,29 @@ CREATE TABLE release_upload_chunks (
  CONSTRAINT release_upload_chunks_upload_fk FOREIGN KEY(release_upload_id) REFERENCES release_uploads(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE release_update_plans (
+ id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+ plan_uuid CHAR(36) NOT NULL,
+ release_upload_id BIGINT UNSIGNED NOT NULL,
+ created_by BIGINT UNSIGNED NOT NULL,
+ status VARCHAR(20) NOT NULL DEFAULT 'prepared',
+ release_id VARCHAR(80) NOT NULL,
+ release_version VARCHAR(64) NOT NULL,
+ manifest_sha256 CHAR(64) NOT NULL,
+ preview_sha256 CHAR(64) NOT NULL,
+ summary JSON NOT NULL,
+ expires_at TIMESTAMP NOT NULL,
+ validated_at TIMESTAMP NULL,
+ stale_at TIMESTAMP NULL,
+ created_at TIMESTAMP NULL,
+ updated_at TIMESTAMP NULL,
+ PRIMARY KEY(id),
+ UNIQUE KEY release_update_plans_uuid_unique(plan_uuid),
+ KEY release_update_plans_status_expiry_idx(status,expires_at),
+ CONSTRAINT release_update_plans_upload_fk FOREIGN KEY(release_upload_id) REFERENCES release_uploads(id) ON DELETE RESTRICT,
+ CONSTRAINT release_update_plans_created_by_fk FOREIGN KEY(created_by) REFERENCES users(id) ON DELETE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 INSERT INTO migrations (migration, batch) VALUES
 ('2026_11_30_000001_create_users_table', 1),
 ('2026_11_30_000002_create_roles_table', 1),
@@ -1818,6 +1841,7 @@ INSERT INTO migrations (migration, batch) VALUES
 ('2026_12_01_000044_create_supplier_statement_reconciliation_tables', 1),
 ('2026_12_01_000045_create_supplier_statement_imports_table', 1),
 ('2026_12_01_000049_create_release_chunk_upload_tables', 1),
+('2026_12_01_000054_create_release_update_plans_table', 1),
 ('2026_12_01_000050_add_private_extraction_metadata_to_release_uploads', 1);
 
 SET FOREIGN_KEY_CHECKS = 1;

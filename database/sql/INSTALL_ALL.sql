@@ -714,11 +714,12 @@ CREATE TABLE refund_webhook_events (
 
 CREATE TABLE accounting_fiscal_years (
  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT, code VARCHAR(30) NOT NULL, name VARCHAR(120) NOT NULL,
- starts_on DATE NOT NULL, ends_on DATE NOT NULL, status VARCHAR(20) NOT NULL DEFAULT 'open',
+ base_currency_code CHAR(3) NULL, starts_on DATE NOT NULL, ends_on DATE NOT NULL, status VARCHAR(20) NOT NULL DEFAULT 'open',
  closed_at TIMESTAMP NULL, closed_by BIGINT UNSIGNED NULL, created_at TIMESTAMP NULL, updated_at TIMESTAMP NULL,
  PRIMARY KEY (id), UNIQUE KEY accounting_fiscal_year_code_unique (code),
  KEY accounting_fiscal_year_status_dates_idx (status, starts_on, ends_on),
- CONSTRAINT accounting_fiscal_year_closed_by_fk FOREIGN KEY (closed_by) REFERENCES users(id) ON DELETE SET NULL
+ CONSTRAINT accounting_fiscal_year_closed_by_fk FOREIGN KEY (closed_by) REFERENCES users(id) ON DELETE SET NULL,
+ CONSTRAINT accounting_fiscal_year_base_currency_fk FOREIGN KEY (base_currency_code) REFERENCES platform_currencies(code) ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE accounting_periods (
@@ -1192,6 +1193,7 @@ INSERT INTO migrations (migration, batch) VALUES
 ('2026_12_01_000025_create_digital_archive_and_accounting_parties', 1),
 ('2026_12_01_000026_create_support_ticket_tables', 1),
 ('2026_12_01_000027_create_credit_and_installment_tables', 1),
-('2026_12_01_000028_create_bank_reconciliation_tables', 1);
+('2026_12_01_000028_create_bank_reconciliation_tables', 1),
+('2026_12_01_000029_add_fiscal_year_base_currency_snapshot', 1);
 
 SET FOREIGN_KEY_CHECKS = 1;

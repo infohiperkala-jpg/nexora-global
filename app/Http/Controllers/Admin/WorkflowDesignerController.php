@@ -107,6 +107,54 @@ class WorkflowDesignerController extends Controller
         return back()->with('status', 'Allowed transition created.');
     }
 
+    public function updateStatus(Request $request, WorkflowDefinition $workflow, WorkflowStatus $status): RedirectResponse
+    {
+        abort_unless((int) $status->workflow_definition_id === (int) $workflow->id, 404);
+        $data = $request->validate([
+            'label' => ['required', 'string', 'max:120'],
+            'color' => ['required', 'in:gray,blue,green,orange,red,purple,teal'],
+            'sort_order' => ['required', 'integer', 'min:0', 'max:100000'],
+            'is_terminal' => ['nullable', 'boolean'],
+            'is_active' => ['nullable', 'boolean'],
+        ]);
+
+        DB::transaction(function () use ($request, $workflow, $status, $data): void {
+            $locked = WorkflowDefinition::query()->whereKey($workflow->id)->lockForUpdate()->firstOrFail();
+            $lockedStatus = WorkflowStatus::query()->whereKey($status->id)->lockForUpdate()->firstOrFail();
+            if (! ($data['is_active'] ?? false) && $locked->instances()->where('current_status_id', $lockedStatus->id)->exists()) {
+                throw ValidationException::withMessages(['is_active' => 'A status currently used by active workflow instances cannot be disabled.']);
+            }
+            $lockedStatus->update([
+                'label' => $data['label'],
+                'color' => $data['color'],
+                'sort_order' => $data['sort_order'],
+                'is_terminal' => $data['is_terminal'] ?? false,
+                'is_active' => $data['is_active'] ?? false,
+            ]);
+            AuditLog::create([
+                'actor_user_id' => $request->user()->id, 'action' => 'workflow.status.updated',
+                'subject_type' => WorkflowStatus::class, 'subject_id' => $lockedStatus->id,
+                'metadata' => ['workflow_id' => $locked->id],
+                'ip_address' => $request->ip(), 'created_at' => now(),
+            ]);
+        });
+
+        return back()->with('status', 'Workflow status updated.');
+    }
+
+    public function toggleTransition(Request $request, WorkflowDefinition $workflow, WorkflowTransition $transition): RedirectResponse
+    {
+        abort_unless((int) $transition->workflow_definition_id === (int) $workflow->id, 404);
+        $transition->update(['is_active' => ! $transition->is_active]);
+        AuditLog::create([
+            'actor_user_id' => $request->user()->id, 'action' => 'workflow.transition.toggled',
+            'subject_type' => WorkflowTransition::class, 'subject_id' => $transition->id,
+            'metadata' => ['workflow_id' => $workflow->id, 'is_active' => $transition->is_active],
+            'ip_address' => $request->ip(), 'created_at' => now(),
+        ]);
+        return back()->with('status', 'Transition availability updated.');
+    }
+
     public function toggleWorkflow(Request $request, WorkflowDefinition $workflow): RedirectResponse
     {
         $workflow->update(['is_active' => ! $workflow->is_active]);

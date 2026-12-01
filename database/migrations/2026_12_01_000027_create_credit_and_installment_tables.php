@@ -59,7 +59,7 @@ return new class extends Migration
             $table->decimal('total_due', 24, 9);
             $table->unsignedSmallInteger('term_months');
             $table->date('first_due_date');
-            $table->string('status', 24)->default('approved_pending_disbursement');
+            $table->string('status', 32)->default('approved_pending_disbursement');
             $table->foreignId('approved_by')->nullable()->constrained('users')->nullOnDelete();
             $table->timestamp('approved_at')->nullable();
             $table->foreignId('disbursed_by')->nullable()->constrained('users')->nullOnDelete();

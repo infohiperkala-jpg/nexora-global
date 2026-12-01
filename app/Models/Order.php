@@ -16,4 +16,5 @@ class Order extends Model
     public function items(): HasMany { return $this->hasMany(OrderItem::class); }
     public function statusHistory(): HasMany { return $this->hasMany(OrderStatusHistory::class); }
     public function paymentAttempts(): HasMany { return $this->hasMany(PaymentAttempt::class); }
+    public function fulfillments(): HasMany { return $this->hasMany(VendorFulfillment::class); }
 }

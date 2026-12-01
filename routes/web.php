@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Http\Controllers\Admin\CmsController;
 use App\Http\Controllers\Admin\MediaLibraryController;
+use App\Http\Controllers\Admin\OrderReturnController as AdminOrderReturnController;
 use App\Http\Controllers\CmsPageController;
 use App\Http\Controllers\Admin\CategoryAttributeController;
 use App\Http\Controllers\Admin\CategoryController;
@@ -19,6 +20,7 @@ use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\PaymentWebhookController;
+use App\Http\Controllers\OrderReturnController;
 use App\Http\Controllers\StorefrontController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\Admin\LocaleCurrencyController;
@@ -53,6 +55,7 @@ Route::middleware('auth')->group(function (): void {
     Route::get('/account/orders', [CartController::class, 'orders'])->name('orders.index');
     Route::get('/account/orders/{order}', [CartController::class, 'showOrder'])->whereNumber('order')->name('orders.show');
     Route::post('/account/orders/{order}/cancel', [CartController::class, 'cancel'])->whereNumber('order')->middleware('throttle:5,1')->name('orders.cancel');
+    Route::post('/account/orders/{order}/returns', [OrderReturnController::class, 'store'])->whereNumber('order')->middleware('throttle:5,1')->name('orders.returns.store');
     Route::get('/account/orders/{order}/payment', [PaymentController::class, 'show'])->whereNumber('order')->name('payments.show');
     Route::post('/account/orders/{order}/payment-attempts', [PaymentController::class, 'create'])->whereNumber('order')->middleware('throttle:5,1')->name('payments.create');
     Route::get('/me', function () {
@@ -83,6 +86,10 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:super-admin'])
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
     Route::get('/finance', [AdminFinanceController::class, 'index'])->name('finance.index');
     Route::get('/fulfillments', [AdminFulfillmentController::class, 'index'])->name('fulfillments.index');
+    Route::get('/returns', [AdminOrderReturnController::class, 'index'])->name('returns.index');
+    Route::post('/returns/{returnRequest}/review', [AdminOrderReturnController::class, 'review'])->name('returns.review');
+    Route::post('/returns/{returnRequest}/received', [AdminOrderReturnController::class, 'received'])->name('returns.received');
+    Route::post('/returns/{returnRequest}/refund-pending', [AdminOrderReturnController::class, 'queueRefund'])->name('returns.refund-pending');
     Route::post('/fulfillments/{fulfillment}/delivered', [AdminFulfillmentController::class, 'confirmDelivered'])->middleware('throttle:10,1')->name('fulfillments.delivered');
     Route::post('/finance/commissions', [AdminFinanceController::class, 'saveCommission'])->name('finance.commissions.store');
     Route::post('/finance/withdrawals/{withdrawal}/review', [AdminFinanceController::class, 'reviewWithdrawal'])->name('finance.withdrawals.review');

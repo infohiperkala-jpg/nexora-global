@@ -37,6 +37,13 @@ class CartCheckoutTest extends TestCase
 
         $response->assertRedirect(route('orders.show', $order));
         $this->assertSame(3, $product->fresh()->stock_quantity);
+        $this->assertDatabaseHas('inventory_movements', [
+            'product_id' => $product->id,
+            'movement_type' => 'order_reserved',
+            'quantity_change' => -2,
+            'quantity_before' => 5,
+            'quantity_after' => 3,
+        ]);
         $this->assertDatabaseHas('order_items', [
             'order_id' => $order->id,
             'product_name' => $product->name,
@@ -47,6 +54,13 @@ class CartCheckoutTest extends TestCase
 
         $this->post(route('orders.cancel', $order))->assertRedirect(route('orders.show', $order));
         $this->assertSame(5, $product->fresh()->stock_quantity);
+        $this->assertDatabaseHas('inventory_movements', [
+            'product_id' => $product->id,
+            'movement_type' => 'reservation_released',
+            'quantity_change' => 2,
+            'quantity_before' => 3,
+            'quantity_after' => 5,
+        ]);
         $this->assertSame('cancelled', $order->fresh()->status);
     }
 

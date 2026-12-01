@@ -12,6 +12,7 @@ use App\Models\BankStatementLine;
 use App\Models\AccountingJournalLine;
 use App\Services\Accounting\BankReconciliationService;
 use App\Services\Accounting\BankStatementImportService;
+use App\Services\Accounting\BankReconciliationAnalysisService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -20,8 +21,13 @@ use Illuminate\View\View;
 
 class BankReconciliationController extends Controller
 {
-    public function index(): View
+    public function index(BankReconciliationAnalysisService $analysisService): View
     {
+        $reconciliations = BankReconciliation::query()->with('bankAccount.accountingAccount', 'lines.matchedJournalLine.journal', 'imports.importedBy')->latest('statement_date')->limit(50)->get();
+        foreach ($reconciliations as $reconciliation) {
+            $reconciliation->setAttribute('analysis', $analysisService->analyze($reconciliation));
+        }
+
         return view('admin.accounting.bank-reconciliation', [
             'accounts' => AccountingAccount::query()->where('allows_posting', true)->where('is_active', true)->orderBy('code')->get(),
             'bankAccounts' => AccountingBankAccount::query()->with('accountingAccount')->where('is_active', true)->orderBy('bank_name')->get(),

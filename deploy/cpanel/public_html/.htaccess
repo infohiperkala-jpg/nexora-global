@@ -1,0 +1,19 @@
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Block dotfiles and application-only files from public access.
+    RewriteRule (^|/)\. - [F,L]
+    RewriteRule ^(?:artisan|composer\.(?:json|lock)|phpunit\.xml|\.env(?:\..*)?)$ - [F,L,NC]
+
+    # Serve copied public assets directly; route all other requests to Laravel.
+    RewriteCond %{REQUEST_FILENAME} -f [OR]
+    RewriteCond %{REQUEST_FILENAME} -d
+    RewriteRule ^ - [L]
+    RewriteRule ^ index.php [L]
+</IfModule>
+
+<FilesMatch "^(?:install\.php)$">
+    Require all granted
+</FilesMatch>

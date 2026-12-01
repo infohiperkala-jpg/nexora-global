@@ -1,0 +1,106 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Models\ReleaseUpload;
+use App\Services\Releases\ReleaseArchiveInspector;
+use App\Services\Releases\ReleaseChunkUploadService;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use InvalidArgumentException;
+
+class ReleaseUploadController extends Controller
+{
+    public function start(Request $request, ReleaseChunkUploadService $service): JsonResponse
+    {
+        $data = $request->validate([
+            'original_name' => ['required', 'string', 'max:255'],
+            'total_bytes' => ['required', 'integer', 'min:1'],
+            'chunk_bytes' => ['required', 'integer', 'min:1'],
+            'chunk_count' => ['required', 'integer', 'min:1'],
+            'sha256' => ['required', 'string', 'regex:/^[a-fA-F0-9]{64}$/'],
+        ]);
+
+        try {
+            $upload = $service->start($data, $request->user());
+        } catch (InvalidArgumentException $exception) {
+            return response()->json(['message' => $exception->getMessage()], 422);
+        }
+
+        return response()->json([
+            'upload_id' => $upload->upload_uuid,
+            'status' => $upload->status,
+            'chunk_count' => $upload->chunk_count,
+            'chunk_bytes' => $upload->chunk_bytes,
+            'expires_at' => $upload->expires_at->toIso8601String(),
+        ], 201);
+    }
+
+    public function status(string $upload, Request $request): JsonResponse
+    {
+        $record = ReleaseUpload::query()->where('upload_uuid', $upload)->firstOrFail();
+        return response()->json([
+            'upload_id' => $record->upload_uuid,
+            'status' => $record->status,
+            'received_chunks' => $record->received_chunks,
+            'chunk_count' => $record->chunk_count,
+            'received_bytes' => $record->received_bytes,
+            'total_bytes' => $record->total_bytes,
+            'expires_at' => $record->expires_at->toIso8601String(),
+            'version' => $record->verified_manifest['version'] ?? null,
+        ]);
+    }
+
+    public function chunk(string $upload, int $index, Request $request, ReleaseChunkUploadService $service): JsonResponse
+    {
+        $data = $request->validate([
+            'chunk' => ['required', 'file', 'max:'.(int) ceil(((int) config('release.upload.max_chunk_bytes', 8388608)) / 1024)],
+            'sha256' => ['required', 'string', 'regex:/^[a-fA-F0-9]{64}$/'],
+        ]);
+
+        try {
+            $record = $service->receive($upload, $index, $data['chunk'], $data['sha256']);
+        } catch (InvalidArgumentException $exception) {
+            return response()->json(['message' => $exception->getMessage()], 422);
+        }
+
+        return response()->json([
+            'upload_id' => $record->upload_uuid,
+            'status' => $record->status,
+            'received_chunks' => $record->received_chunks,
+            'chunk_count' => $record->chunk_count,
+            'received_bytes' => $record->received_bytes,
+        ]);
+    }
+
+    public function complete(string $upload, ReleaseChunkUploadService $service, ReleaseArchiveInspector $inspector): JsonResponse
+    {
+        try {
+            $record = $service->complete($upload, $inspector);
+        } catch (InvalidArgumentException $exception) {
+            return response()->json(['message' => $exception->getMessage()], 422);
+        }
+
+        return response()->json([
+            'upload_id' => $record->upload_uuid,
+            'status' => $record->status,
+            'version' => $record->verified_manifest['version'] ?? null,
+            'release_id' => $record->verified_manifest['release_id'] ?? null,
+            'verified_at' => $record->verified_at?->toIso8601String(),
+        ]);
+    }
+
+    public function abort(string $upload, Request $request, ReleaseChunkUploadService $service): JsonResponse
+    {
+        try {
+            $service->abort($upload, $request->user());
+        } catch (InvalidArgumentException $exception) {
+            return response()->json(['message' => $exception->getMessage()], 422);
+        }
+
+        return response()->json(['status' => 'aborted']);
+    }
+}

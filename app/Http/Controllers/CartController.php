@@ -48,6 +48,7 @@ class CartController extends Controller
             'product_id' => ['required', 'integer', 'exists:products,id'],
             'currency' => ['required', 'string', 'size:3', 'regex:/^[A-Za-z]{3}$/'],
             'quantity' => ['required', 'numeric', 'gt:0', 'max:1000000'],
+            'product_variant_id' => ['nullable', 'integer', 'exists:product_variants,id'],
         ]);
         $currency = strtoupper($data['currency']);
 
@@ -55,6 +56,11 @@ class CartController extends Controller
             $product = Product::query()->with('store')->lockForUpdate()->findOrFail($data['product_id']);
             if ($product->status !== 'active' || $product->visibility !== 'public' || ! $product->published_at || $product->published_at->isFuture() || $product->store?->status !== 'active') {
                 throw ValidationException::withMessages(['product_id' => 'This product is not currently available.']);
+            }
+            $variant = ! empty($data['product_variant_id']) ? $product->variants()->whereKey($data['product_variant_id'])->where('is_active', true)->lockForUpdate()->first() : null;
+            $hasVariants = $product->variants()->where('is_active', true)->exists();
+            if (($hasVariants && ! $variant) || (! empty($data['product_variant_id']) && ! $variant)) {
+                throw ValidationException::withMessages(['product_variant_id' => 'Select an active variant for this product.']);
             }
             $price = ProductPrice::query()->where('product_id', $product->id)->where('currency_code', $currency)->lockForUpdate()->first();
             if (! $price) {
@@ -66,20 +72,23 @@ class CartController extends Controller
             if ($quantity < $minimum || abs((($quantity - $minimum) / $step) - round(($quantity - $minimum) / $step)) > 0.000001) {
                 throw ValidationException::withMessages(['quantity' => 'Quantity must meet the minimum order and quantity step.']);
             }
-            if ($product->track_inventory && (floor($quantity) !== $quantity || $quantity > (int) $product->stock_quantity)) {
+            $availableStock = $variant ? (int) $variant->stock_quantity : (int) $product->stock_quantity;
+            if ($product->track_inventory && (floor($quantity) !== $quantity || $quantity > $availableStock)) {
                 throw ValidationException::withMessages(['quantity' => 'Requested quantity exceeds available stock or must be a whole number.']);
             }
 
             $cart = $this->activeCart($request, $currency);
-            $item = CartItem::query()->where('cart_id', $cart->id)->where('product_price_id', $price->id)->lockForUpdate()->first();
+            $itemQuery = CartItem::query()->where('cart_id', $cart->id)->where('product_price_id', $price->id);
+            $variant ? $itemQuery->where('product_variant_id', $variant->id) : $itemQuery->whereNull('product_variant_id');
+            $item = $itemQuery->lockForUpdate()->first();
             $newQuantity = $quantity + (float) ($item?->quantity ?? 0);
-            if ($product->track_inventory && $newQuantity > (int) $product->stock_quantity) {
+            if ($product->track_inventory && $newQuantity > $availableStock) {
                 throw ValidationException::withMessages(['quantity' => 'The cart quantity exceeds available stock.']);
             }
             if ($item) {
                 $item->update(['quantity' => number_format($newQuantity, 3, '.', '')]);
             } else {
-                $cart->items()->create(['product_id' => $product->id, 'product_price_id' => $price->id, 'quantity' => number_format($quantity, 3, '.', '')]);
+                $cart->items()->create(['product_id' => $product->id, 'product_variant_id' => $variant?->id, 'product_price_id' => $price->id, 'quantity' => number_format($quantity, 3, '.', '')]);
             }
         });
 
@@ -93,6 +102,7 @@ class CartController extends Controller
         DB::transaction(function () use ($item, $cart, $data): void {
             $locked = CartItem::query()->whereKey($item->id)->lockForUpdate()->firstOrFail();
             $product = Product::query()->lockForUpdate()->findOrFail($locked->product_id);
+            $variant = $locked->product_variant_id ? $product->variants()->whereKey($locked->product_variant_id)->where('is_active', true)->lockForUpdate()->firstOrFail() : null;
             $price = ProductPrice::query()->lockForUpdate()->findOrFail($locked->product_price_id);
             $quantity = (float) $data['quantity'];
             $minimum = (float) $price->minimum_order_quantity;
@@ -100,7 +110,7 @@ class CartController extends Controller
             if ($quantity < $minimum || abs((($quantity - $minimum) / $step) - round(($quantity - $minimum) / $step)) > 0.000001) {
                 throw ValidationException::withMessages(['quantity' => 'Quantity must meet the minimum order and quantity step.']);
             }
-            if ($product->track_inventory && (floor($quantity) !== $quantity || $quantity > (int) $product->stock_quantity)) {
+            if ($product->track_inventory && (floor($quantity) !== $quantity || $quantity > (int) ($variant?->stock_quantity ?? $product->stock_quantity))) {
                 throw ValidationException::withMessages(['quantity' => 'Requested quantity exceeds available stock.']);
             }
             $locked->update(['quantity' => number_format($quantity, 3, '.', '')]);
@@ -144,6 +154,7 @@ class CartController extends Controller
             $snapshots = [];
             foreach ($items as $item) {
                 $product = Product::query()->with('store')->lockForUpdate()->findOrFail($item->product_id);
+                $variant = $item->product_variant_id ? $product->variants()->whereKey($item->product_variant_id)->where('is_active', true)->lockForUpdate()->first() : null;
                 $price = ProductPrice::query()->lockForUpdate()->findOrFail($item->product_price_id);
                 $quantity = (float) $item->quantity;
                 if ($price->product_id !== $product->id || $price->currency_code !== $lockedCart->currency_code ||
@@ -151,21 +162,27 @@ class CartController extends Controller
                     $product->published_at->isFuture() || $product->store?->status !== 'active') {
                     throw ValidationException::withMessages(['cart' => 'A cart item is no longer available. Review your cart.']);
                 }
+                if ($product->variants()->where('is_active', true)->exists() && ! $variant) {
+                    throw ValidationException::withMessages(['cart' => 'Select a valid active variant for '.$product->name.'.']);
+                }
                 $minimum = (float) $price->minimum_order_quantity;
                 $step = max((float) $price->quantity_step, 0.001);
                 if ($quantity < $minimum || abs((($quantity - $minimum) / $step) - round(($quantity - $minimum) / $step)) > 0.000001) {
                     throw ValidationException::withMessages(['cart' => 'A cart item no longer meets its minimum order quantity.']);
                 }
                 if ($product->track_inventory) {
-                    if (floor($quantity) !== $quantity || $quantity > (int) $product->stock_quantity) {
+                    if (floor($quantity) !== $quantity || $quantity > (int) ($variant?->stock_quantity ?? $product->stock_quantity)) {
                         throw ValidationException::withMessages(['cart' => 'Stock changed for '.$product->name.'. Please review your cart.']);
                     }
                 }
-                $unitPrice = (float) $price->amount;
+                $unitPrice = (float) $price->amount + (float) ($variant?->price_adjustment ?? 0);
                 $lineTotal = round($unitPrice * $quantity, 9);
                 $subtotal += $lineTotal;
                 $snapshots[] = [
                     'product_id' => $product->id,
+                    'product_variant_id' => $variant?->id,
+                    'variant_name' => $variant?->name,
+                    'variant_options' => $variant?->options,
                     'store_id' => $product->store_id,
                     'product_name' => $product->name,
                     'sku' => $product->sku,
@@ -192,8 +209,13 @@ class CartController extends Controller
             $order->items()->createMany($snapshots);
             foreach ($order->items as $orderItem) {
                 if ($orderItem->inventory_reserved && $orderItem->product_id) {
+                    $orderProduct = Product::query()->findOrFail($orderItem->product_id);
+                    if ($orderItem->product_variant_id) {
+                        $inventory->moveVariant($orderProduct, \App\Models\ProductVariant::query()->findOrFail($orderItem->product_variant_id), -((int) $orderItem->quantity), 'order_reserved', 'order_item', (int) $orderItem->id, (int) $request->user()->id, 'Variant stock reserved when order was placed.');
+                        continue;
+                    }
                     $inventory->move(
-                        Product::query()->findOrFail($orderItem->product_id),
+                        $orderProduct,
                         -((int) $orderItem->quantity),
                         'order_reserved',
                         'order_item',
@@ -244,7 +266,12 @@ class CartController extends Controller
                     continue;
                 }
                 $product = Product::query()->lockForUpdate()->find($item->product_id);
-                if ($product && $item->inventory_reserved) {
+                if ($product && $item->inventory_reserved && $item->product_variant_id) {
+                    $variant = \App\Models\ProductVariant::query()->find($item->product_variant_id);
+                    if ($variant) {
+                        $inventory->moveVariant($product, $variant, (int) $item->quantity, 'reservation_released', 'order_item', (int) $item->id, (int) $request->user()->id, 'Variant stock released after buyer cancellation.');
+                    }
+                } elseif ($product && $item->inventory_reserved) {
                     $inventory->move($product, (int) $item->quantity, 'reservation_released', 'order_item', (int) $item->id, (int) $request->user()->id, 'Reserved stock released after buyer cancellation.');
                 }
             }

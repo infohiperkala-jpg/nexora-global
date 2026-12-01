@@ -101,6 +101,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:super-admin'])
     Route::post('/returns/{returnRequest}/received', [AdminOrderReturnController::class, 'received'])->name('returns.received');
     Route::post('/returns/{returnRequest}/refund-pending', [AdminOrderReturnController::class, 'queueRefund'])->name('returns.refund-pending');
     Route::post('/returns/{returnRequest}/refund-attempts', [AdminOrderReturnController::class, 'initiateRefund'])->middleware('throttle:5,1')->name('returns.refund-attempts.store');
+    Route::post('/refund-attempts/{refundAttempt}/account', [AdminOrderReturnController::class, 'accountRefund'])->middleware('throttle:10,1')->name('returns.refund-attempts.account');
     Route::post('/fulfillments/{fulfillment}/delivered', [AdminFulfillmentController::class, 'confirmDelivered'])->middleware('throttle:10,1')->name('fulfillments.delivered');
     Route::post('/finance/commissions', [AdminFinanceController::class, 'saveCommission'])->name('finance.commissions.store');
     Route::post('/finance/withdrawals/{withdrawal}/review', [AdminFinanceController::class, 'reviewWithdrawal'])->name('finance.withdrawals.review');

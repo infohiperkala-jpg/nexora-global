@@ -71,7 +71,7 @@ return new class extends Migration
             $table->foreignId('reversed_by_journal_id')->nullable()->constrained('accounting_journals')->restrictOnDelete();
             $table->timestamps();
             $table->unique(['source_type', 'source_id'], 'accounting_journal_source_unique');
-            $table->index(['fiscal_year_id', 'period_id', 'status', 'accounting_date']);
+            $table->index(['fiscal_year_id', 'period_id', 'status', 'accounting_date'], 'acct_journal_period_status_date_idx');
         });
 
         Schema::create('accounting_journal_lines', function (Blueprint $table): void {

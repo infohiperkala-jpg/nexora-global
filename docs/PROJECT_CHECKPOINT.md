@@ -1,10 +1,10 @@
 # NEXORA GLOBAL — Project checkpoint
 
-Current development checkpoint: **Phase 052 — read-only live-file change preview** (CI verified).
+Current development checkpoint: **Phase 057 — backup-pair verification and isolated restore rehearsal runbook** (documentation complete; application workflow verification pending).
 
 Repository: https://github.com/infohiperkala-jpg/nexora-global  
 Branch: `main`  
-Latest verified application CI run: `46715311530` — success (PHP lint, SQLite migrations, route registration, Blade compilation, PHPUnit, MySQL 8 migrations and phpMyAdmin SQL import); 139 tests / 667 assertions. Latest PHP 8.4 cPanel package run: `46715648238` — success; artifact `15522674362`, 7,525,002 bytes, SHA-256 `37f2e32bb2ddfa79da58148d09ec272b4ea39ede8f65a7970a272de1b7385e01`.
+Latest verified application CI run: `46725264919` — success (PHP lint, SQLite migrations, route registration, Blade compilation, PHPUnit, MySQL 8 migrations and phpMyAdmin SQL import); 154 tests / 770 assertions, one skipped. MySQL 8 logical restore rehearsal: 1 test / 16 assertions. Latest PHP 8.4 cPanel package run: `46725264949` — success; artifact `15530360612`, 7,552,404 bytes, SHA-256 `22142658d62f72300c3dae77e96efe5534989d8f79fc52270830ad45873d0404`, expires 2026-12-15.
 
 ## Implemented through this checkpoint
 
@@ -225,3 +225,14 @@ This is a logical MySQL dump, not a physical database image. It supports only In
 - [x] PHP 8.4 cPanel package: run `46724914681`, artifact `15527349379`, 7,552,077 bytes, SHA-256 `eb8a9569f2f6cf32e4c2de9e542e3bd38abf9150933c27a1979e968f46f95fe6`, expires 2026-12-15.
 
 The logical snapshot includes application database base tables only. It rejects unsupported database objects instead of silently omitting them. It does not include user-uploaded/private media files, hosting account configuration, secrets outside the app database, or external provider state. A successful CI restore rehearsal is not a production restore rehearsal. The operator must download the archives to a separate trusted location; same-host private storage alone is not disaster recovery. No live application files are replaced, no migrations are executed, and activation/rollback remain disabled.
+
+
+## Phase 057 — backup-pair verification and isolated restore rehearsal runbook
+
+- [x] Add `docs/BACKUP_RESTORE_RUNBOOK.md` covering off-host download, independent SHA-256 checks, ZIP/gzip integrity tests, disposable MySQL 8 restore rehearsal, isolated file restore rehearsal, success criteria and hosting limitations.
+- [x] Clarify that the file backup is a delta archive, not a complete application copy, and that both archives exclude user uploads/private media, hosting configuration, external provider state and secrets outside the database.
+- [x] Explicitly prohibit rehearsal against the active production database or application directory.
+- [x] Align `docs/CPANEL_INSTALLER_AND_UPDATER.md` with Phase 056 implementation and current production-restore/activation limitations.
+- [ ] Verify documentation commits through the repository's PHP 8.3 validation and PHP 8.4 cPanel package workflows.
+
+This phase adds operational guidance only. It does not add a production restore button, production database overwrite, live file replacement/deletion, migration execution, activation or rollback.

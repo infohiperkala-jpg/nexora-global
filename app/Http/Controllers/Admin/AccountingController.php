@@ -23,6 +23,7 @@ class AccountingController extends Controller
         return view('admin.accounting.index', [
             'accounts' => AccountingAccount::query()->with('parent')->orderBy('code')->get(),
             'fiscalYears' => AccountingFiscalYear::query()->withCount(['periods', 'journals'])->latest('starts_on')->get(),
+            'periods' => \\App\\Models\\AccountingPeriod::query()->where('status', 'open')->with('fiscalYear')->orderByDesc('starts_on')->get(),
             'journals' => AccountingJournal::query()->with('period', 'lines.account')->latest('accounting_date')->limit(30)->get(),
         ]);
     }

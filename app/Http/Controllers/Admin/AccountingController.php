@@ -235,4 +235,14 @@ class AccountingController extends Controller
         return back()->with('status', 'Fiscal year closed and locked.');
     }
 
+
+    public function financialStatements(Request $request, FinancialStatementReportService $reports): View
+    {
+        $data = $request->validate([
+            'from' => ['required', 'date'],
+            'to' => ['required', 'date', 'after_or_equal:from'],
+        ]);
+
+        return view('admin.accounting.financial-statements', $reports->build($data['from'], $data['to']));
+    }
 }

@@ -54,4 +54,4 @@
 - Added strict supplier statement CSV intake (UTF-8 comma-delimited schema, 10 MiB and 10,000-row limits).
 - Added per-supplier SHA-256 duplicate detection and private original-file storage with authenticated download.
 - Added transactional row import, source metadata, admin UI, tests and phpMyAdmin installer schema.
-- OFX/MT940/CAMT.053, OCR and fuzzy matching remain future work. CI verification pending.
+- OFX/MT940/CAMT.053, OCR and fuzzy matching remain future work. Verified in CI run 46684553376: 106 tests, 470 assertions, PHP lint, SQLite/MySQL migrations and phpMyAdmin SQL import. PHP 8.4 cPanel dependency package built in run 46684553259.

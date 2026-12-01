@@ -9,6 +9,7 @@ use App\Models\User;
 use App\Models\AccountingAccount;
 use App\Models\PaymentAttempt;
 use App\Models\CreditApplication;
+use App\Models\DocumentFolder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
@@ -49,7 +50,7 @@ class CustomerController extends Controller
                 ->orWhere(fn ($q) => $q->where('documentable_type','credit_contract')->whereIn('documentable_id',$creditContracts->pluck('id')))
                 ->orWhere(fn ($q) => $q->where('documentable_type','credit_transaction')->whereIn('documentable_id',$creditTransactionIds));
         })->latest()->get()->groupBy(fn ($doc) => $doc->documentable_type.':'.$doc->documentable_id);
-        $folders = DB::table('document_folders')->where('owner_user_id', $customer->id)->orderBy('name')->get();
+        $folders = DocumentFolder::query()->with('parent')->withCount('documents')->where('owner_user_id', $customer->id)->orderBy('name')->get();
         $documents = DB::table('documents')->where('documentable_type', 'customer')
             ->where('documentable_id', $customer->id)->latest()->get();
         $orderDocuments = DB::table('documents')->where('documentable_type', 'order')->whereIn('documentable_id', $orderIds)->latest()->get()->groupBy('documentable_id');

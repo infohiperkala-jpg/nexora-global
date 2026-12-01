@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Models\SupportTicket;
+use App\Models\Document;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -51,6 +53,34 @@ class SupportTicketController extends Controller
         abort_unless((int) $ticket->user_id === (int) $request->user()->id, 404);
         $ticket->load(['messages' => fn ($query) => $query->where('is_internal', false)->with('sender')->orderBy('created_at')]);
         return view('account.tickets.show', compact('ticket'));
+    }
+
+    public function attachDocument(Request $request, SupportTicket $ticket): RedirectResponse
+    {
+        abort_unless((int) $ticket->user_id === (int) $request->user()->id, 404);
+        $data = $request->validate([
+            'title' => ['required', 'string', 'max:190'],
+            'file' => ['required', 'file', 'mimes:pdf,jpg,jpeg,png,webp,doc,docx,xls,xlsx,csv,txt', 'max:20480'],
+        ]);
+        $file = $request->file('file');
+        $path = $file->store('documents/support/'.date('Y/m'), 'local');
+        abort_unless($path, 500, 'Document storage failed.');
+        try {
+            Document::query()->create([
+                'documentable_type' => 'support_ticket', 'documentable_id' => $ticket->id,
+                'uploaded_by' => $request->user()->id, 'title' => $data['title'],
+                'original_name' => mb_substr($file->getClientOriginalName(), 0, 255),
+                'storage_disk' => 'local', 'storage_path' => $path,
+                'mime_type' => $file->getMimeType() ?: 'application/octet-stream',
+                'extension' => strtolower($file->getClientOriginalExtension()),
+                'size_bytes' => (int) $file->getSize(), 'sha256' => hash_file('sha256', $file->getRealPath()),
+                'category' => 'support', 'visibility' => 'customer_shared',
+            ]);
+        } catch (\\Throwable $exception) {
+            Storage::disk('local')->delete($path);
+            throw $exception;
+        }
+        return back()->with('status', 'File attached to the support ticket.');
     }
 
     public function reply(Request $request, SupportTicket $ticket): RedirectResponse

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Http\Controllers\Admin\AccountingController;
 use App\Http\Controllers\Admin\SalesInvoiceController;
+use App\Http\Controllers\Admin\SupplierInvoiceController;
 use App\Http\Controllers\Admin\BankReconciliationController;
 use App\Http\Controllers\Admin\CustomerController;
 use App\Http\Controllers\Admin\CreditController as AdminCreditController;
@@ -116,6 +117,7 @@ Route::prefix('vendor')->name('vendor.')->middleware(['auth', 'role:vendor'])->g
     Route::post('/purchasing/orders/{order}/approve', [PurchaseReceivingController::class, 'approve'])->whereNumber('order')->name('purchasing.orders.approve');
     Route::post('/purchasing/receipts', [PurchaseReceivingController::class, 'storeReceipt'])->name('purchasing.receipts.store');
     Route::post('/purchasing/receipts/{receipt}/post', [PurchaseReceivingController::class, 'postReceipt'])->whereNumber('receipt')->name('purchasing.receipts.post');
+    Route::post('/purchasing/supplier-invoices', [PurchaseReceivingController::class, 'storeSupplierInvoice'])->name('purchasing.supplier-invoices.store');
     Route::get('/warehouses/cycle-counts', [WarehouseCycleCountController::class, 'index'])->name('warehouses.cycle-counts.index');
     Route::post('/warehouses/cycle-counts', [WarehouseCycleCountController::class, 'store'])->name('warehouses.cycle-counts.store');
     Route::post('/warehouses/cycle-counts/{count}/lines', [WarehouseCycleCountController::class, 'addLine'])->whereNumber('count')->name('warehouses.cycle-counts.lines.store');
@@ -156,6 +158,9 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:super-admin'])
     Route::post('/documents', [DocumentArchiveController::class, 'store'])->name('documents.store');
     Route::get('/documents/{document}/download', [DocumentArchiveController::class, 'download'])->name('documents.download');
     Route::delete('/documents/{document}', [DocumentArchiveController::class, 'destroy'])->name('documents.destroy');
+    Route::get('/supplier-invoices', [SupplierInvoiceController::class, 'index'])->name('supplier-invoices.index');
+    Route::post('/supplier-invoices/{invoice}/match', [SupplierInvoiceController::class, 'match'])->whereNumber('invoice')->name('supplier-invoices.match');
+    Route::post('/supplier-invoices/{invoice}/post', [SupplierInvoiceController::class, 'post'])->whereNumber('invoice')->name('supplier-invoices.post');
     Route::get('/invoices', [SalesInvoiceController::class, 'index'])->name('invoices.index');
     Route::post('/invoices/profiles', [SalesInvoiceController::class, 'saveProfile'])->name('invoices.profiles.store');
     Route::post('/invoices', [SalesInvoiceController::class, 'store'])->name('invoices.store');

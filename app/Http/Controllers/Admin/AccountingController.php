@@ -116,6 +116,39 @@ class AccountingController extends Controller
         return back()->with('status', 'Fiscal year and its monthly periods created.');
     }
 
+
+    public function storeJournal(Request $request, JournalPostingService $posting): RedirectResponse
+    {
+        $data = $request->validate([
+            'period_id' => ['required', 'integer', 'exists:accounting_periods,id'],
+            'journal_number' => ['required', 'string', 'max:50', 'regex:/^[A-Za-z0-9._-]+$/', 'unique:accounting_journals,journal_number'],
+            'document_date' => ['required', 'date'],
+            'accounting_date' => ['required', 'date'],
+            'description' => ['required', 'string', 'max:255'],
+            'lines' => ['required', 'array', 'min:2', 'max:50'],
+            'lines.*.account_id' => ['required', 'integer', 'exists:accounting_accounts,id'],
+            'lines.*.currency_code' => ['required', 'string', 'size:3', 'regex:/^[A-Za-z]{3}$/'],
+            'lines.*.debit' => ['required', 'numeric', 'min:0'],
+            'lines.*.credit' => ['required', 'numeric', 'min:0'],
+            'lines.*.base_debit' => ['required', 'numeric', 'min:0'],
+            'lines.*.base_credit' => ['required', 'numeric', 'min:0'],
+            'lines.*.exchange_rate' => ['required', 'numeric', 'gt:0'],
+            'lines.*.description' => ['nullable', 'string', 'max:255'],
+        ]);
+
+        $period = \\App\\Models\\AccountingPeriod::query()->findOrFail($data['period_id']);
+        $journal = $posting->createDraft([
+            'period_id' => $period->id,
+            'journal_number' => $data['journal_number'],
+            'document_date' => $data['document_date'],
+            'accounting_date' => $data['accounting_date'],
+            'description' => $data['description'],
+            'created_by' => (int) $request->user()->id,
+        ], $data['lines']);
+
+        return back()->with('status', 'Draft journal '.$journal->journal_number.' created. Review and post it when ready.');
+    }
+
     public function postJournal(Request $request, AccountingJournal $journal, JournalPostingService $posting): RedirectResponse
     {
         $posting->post($journal, (int) $request->user()->id);

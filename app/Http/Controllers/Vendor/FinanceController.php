@@ -34,9 +34,6 @@ class FinanceController extends Controller
         $requests = VendorWithdrawalRequest::query()->where('vendor_profile_id', $vendor->id)->latest()->paginate(15);
         $withdrawalDocuments = Document::query()->where('documentable_type', 'vendor_withdrawal')->whereIn('documentable_id', $requests->getCollection()->pluck('id'))->where('visibility', 'customer_shared')->latest()->get()->groupBy('documentable_id');
 
-        $requests = VendorWithdrawalRequest::query()->where('vendor_profile_id', $vendor->id)->latest()->paginate(15);
-        $withdrawalDocuments = Document::query()->where('documentable_type', 'vendor_withdrawal')->whereIn('documentable_id', $requests->getCollection()->pluck('id'))->where('visibility', 'customer_shared')->latest()->get()->groupBy('documentable_id');
-
         return view('vendor.finance.index', [
             'vendor' => $vendor,
             'currencies' => $currencies,
@@ -86,4 +83,4 @@ class FinanceController extends Controller
 
         return back()->with('status', 'Withdrawal request and supporting evidence submitted for review.');
     }
-}}
+}

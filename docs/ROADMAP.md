@@ -335,8 +335,9 @@ Do not implement fake integrations, fake balances, simulated successful payments
 - [x] Verify GZIP through bounded streaming inflate; require the true stream-end marker and exact compressed-byte consumption.
 - [x] Cross-check release identity, database content/archive digests, byte counts, file-backup reference and table/row inventory totals.
 - [x] Revalidate locked plan/backup metadata and canonical immutable-record digest before idempotent reuse.
-- [x] Test truncated GZIP, unexpected ZIP entries, inconsistent table inventory, mismatched backup reference, owner isolation and stale/expired plans.
-- [x] PHP 8.3: 158 tests / 796 assertions (1 skipped); MySQL 8 migrations, phpMyAdmin SQL import and restore rehearsal 1 test / 16 assertions: run `46733293510`.
-- [x] PHP 8.4 cPanel package: run `46733293403`, artifact `15533842351`, 7,567,294 bytes, SHA-256 `21d30ef0359bef230658cca76d6e3a2790acd1f46786ef5ddb464e3c702c621f`, expires 2026-12-15.
-- [~] A later documentation-only commit is undergoing CI. Additional ZIP symlink/path-variant and concurrency fault-injection tests remain desirable.
-- [ ] Actual restore rehearsal of a matched file/database pair in isolated disposable environments; live activation, replacement, migrations and rollback remain disabled.
+- [x] Test truncated/trailing-byte GZIP, unexpected ZIP entries, ZIP symlink, inconsistent table inventory, mismatched backup reference, immutable-record tampering, owner isolation and stale/expired plans.
+- [x] MySQL 8 matched-pair restore rehearsal: verify a real snapshot against its file ZIP, extract to a disposable temporary directory and validate file SHA-256, restore SQL into a fresh disposable MySQL database and validate table count plus a known user row.
+- [x] PHP 8.3: 158 tests / 806 assertions (1 skipped); MySQL 8 migrations, phpMyAdmin SQL import and matched-pair restore rehearsal 1 test / 31 assertions: run `46734514219`.
+- [x] PHP 8.4 cPanel package: run `46734514243`, artifact `15534324587`, 7,567,968 bytes, SHA-256 `75e899a54066991bd8d43a96e5c80a9d0182eabc63c103d7e72558652831c0f1`, expires 2026-12-15.
+- [~] CI covers commit `01d54dcd`. ZIP path-variant/concurrency fault-injection and a host-specific restore rehearsal remain outstanding.
+- [ ] Live activation, replacement, migrations and rollback remain disabled.

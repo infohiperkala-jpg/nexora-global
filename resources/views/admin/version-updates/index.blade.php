@@ -72,6 +72,7 @@
         data-plan-url="{{ route('admin.version-updates.uploads.plans.store', ['upload' => '__UPLOAD__']) }}"
         data-revalidate-plan-url="{{ route('admin.version-updates.plans.revalidate', ['plan' => '__PLAN__']) }}"
         data-backup-plan-url="{{ route('admin.version-updates.plans.backup', ['plan' => '__PLAN__']) }}"
+        data-database-backup-plan-url="{{ route('admin.version-updates.plans.database-backup', ['plan' => '__PLAN__']) }}"
         data-abort-url="{{ route('admin.version-updates.uploads.abort', ['upload' => '__UPLOAD__']) }}">
         <h2>Private resumable package upload</h2>
         <p class="muted">Each chunk is sent separately and stored outside the public web root. Select the same file and provide the same SHA-256 after reconnecting to resume an interrupted session. Verified packages can be expanded into a separate private staging directory; this does not change live application files.</p>
@@ -91,6 +92,7 @@
             <button type="button" id="release-preview" disabled>Preview live-file changes</button>
             <button type="button" id="release-plan" disabled>Create preflight plan</button>
             <button type="button" id="release-backup" disabled>Create verified private file backup</button>
+            <button type="button" id="release-database-backup" disabled>Create verified MySQL database backup</button>
         </div>
         <progress id="release-upload-progress" max="100" value="0"></progress>
         <p id="release-upload-status" class="muted" role="status" aria-live="polite">No package selected.</p>
@@ -101,7 +103,7 @@
     <section class="panel">
         <h2>Updater availability</h2>
         <p><span class="state">Private intake + isolated extraction + read-only change preview</span></p>
-        <p>Resumable chunk upload, signed archive verification, isolated private extraction and a paginated read-only comparison against live application files are available to Super Admins. The preview classifies manifest files as new, replace or unchanged, validates the staged tree, and shows SHA-256 values without writing to live paths. The preflight can create a private, checksum-verified file snapshot for existing files that would be replaced or deleted. This snapshot does not include the database and does not change live files. Replacement, deletion, migrations, activation and rollback remain disabled.</p>
+        <p>Resumable chunk upload, signed archive verification, isolated private extraction and a paginated read-only comparison against live application files are available to Super Admins. The preview classifies manifest files as new, replace or unchanged, validates the staged tree, and shows SHA-256 values without writing to live paths. The preflight can create checksum-verified private file and MySQL database snapshots. Database export requires MySQL with InnoDB tables and stops if views, triggers, routines or events exist. Neither backup changes live files. User uploads and external provider state are not included; restoration, replacement, deletion, migrations, activation and rollback remain disabled.</p>
     </section>
 
     <p><a href="{{ route('admin.dashboard') }}">← Back to administration</a></p>
@@ -120,6 +122,7 @@
     const previewContainer = document.getElementById('release-change-preview');
     const planButton = document.getElementById('release-plan');
     const backupButton = document.getElementById('release-backup');
+    const databaseBackupButton = document.getElementById('release-database-backup');
     const planStatus = document.getElementById('release-plan-status');
     const progress = document.getElementById('release-upload-progress');
     const status = document.getElementById('release-upload-status');
@@ -372,6 +375,26 @@
         } catch (error) {
             planStatus.textContent = error.message + ' No live application files were changed.';
             backupButton.disabled = false;
+        } finally {
+            busy = false;
+        }
+    });
+
+
+    databaseBackupButton.addEventListener('click', async () => {
+        if (!activePlanId || busy) return;
+        busy = true;
+        databaseBackupButton.disabled = true;
+        planStatus.textContent = 'Exporting a consistent MySQL snapshot into private gzip storage and verifying the compressed archive…';
+        try {
+            const result = await request(url(panel.dataset.databaseBackupPlanUrl, activePlanId), { method: 'POST' });
+            planStatus.textContent = 'Database backup ' + result.backup_id + ' · ' + result.status.toUpperCase() +
+                ' · ' + result.table_count + ' tables · ' + result.row_count + ' rows · ' + result.archive_bytes +
+                ' compressed bytes · SHA-256 ' + result.archive_sha256 +
+                '. Database included: yes. Live files changed: no. User-uploaded files and external provider state are not included; restore and activation remain disabled.';
+        } catch (error) {
+            planStatus.textContent = error.message + ' No live application files were changed.';
+            databaseBackupButton.disabled = false;
         } finally {
             busy = false;
         }

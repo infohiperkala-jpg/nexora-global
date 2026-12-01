@@ -660,6 +660,100 @@ CREATE TABLE order_return_requests (
  CONSTRAINT order_return_reviewer_fk FOREIGN KEY (reviewed_by) REFERENCES users(id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+
+CREATE TABLE workflow_definitions (
+ id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+ code VARCHAR(80) NOT NULL,
+ name VARCHAR(160) NOT NULL,
+ entity_type VARCHAR(60) NOT NULL,
+ description TEXT NULL,
+ is_active TINYINT(1) NOT NULL DEFAULT 1,
+ created_by BIGINT UNSIGNED NULL,
+ created_at TIMESTAMP NULL,
+ updated_at TIMESTAMP NULL,
+ PRIMARY KEY (id),
+ UNIQUE KEY workflow_definitions_code_unique (code),
+ KEY workflow_entity_active_idx (entity_type, is_active),
+ CONSTRAINT workflow_definitions_creator_fk FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE workflow_statuses (
+ id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+ workflow_definition_id BIGINT UNSIGNED NOT NULL,
+ code VARCHAR(80) NOT NULL,
+ label VARCHAR(120) NOT NULL,
+ color VARCHAR(24) NOT NULL DEFAULT 'gray',
+ sort_order INT UNSIGNED NOT NULL DEFAULT 0,
+ is_initial TINYINT(1) NOT NULL DEFAULT 0,
+ is_terminal TINYINT(1) NOT NULL DEFAULT 0,
+ is_active TINYINT(1) NOT NULL DEFAULT 1,
+ metadata JSON NULL,
+ created_at TIMESTAMP NULL,
+ updated_at TIMESTAMP NULL,
+ PRIMARY KEY (id),
+ UNIQUE KEY workflow_status_workflow_code_unique (workflow_definition_id, code),
+ KEY workflow_status_order_idx (workflow_definition_id, is_active, sort_order),
+ CONSTRAINT workflow_statuses_workflow_fk FOREIGN KEY (workflow_definition_id) REFERENCES workflow_definitions(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE workflow_transitions (
+ id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+ workflow_definition_id BIGINT UNSIGNED NOT NULL,
+ from_status_id BIGINT UNSIGNED NOT NULL,
+ to_status_id BIGINT UNSIGNED NOT NULL,
+ label VARCHAR(120) NULL,
+ allowed_role VARCHAR(80) NULL,
+ requires_note TINYINT(1) NOT NULL DEFAULT 0,
+ is_active TINYINT(1) NOT NULL DEFAULT 1,
+ created_at TIMESTAMP NULL,
+ updated_at TIMESTAMP NULL,
+ PRIMARY KEY (id),
+ UNIQUE KEY workflow_transition_path_unique (workflow_definition_id, from_status_id, to_status_id),
+ KEY workflow_transitions_active_idx (workflow_definition_id, is_active),
+ CONSTRAINT workflow_transitions_workflow_fk FOREIGN KEY (workflow_definition_id) REFERENCES workflow_definitions(id) ON DELETE CASCADE,
+ CONSTRAINT workflow_transitions_from_fk FOREIGN KEY (from_status_id) REFERENCES workflow_statuses(id) ON DELETE CASCADE,
+ CONSTRAINT workflow_transitions_to_fk FOREIGN KEY (to_status_id) REFERENCES workflow_statuses(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE workflow_instances (
+ id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+ workflow_definition_id BIGINT UNSIGNED NOT NULL,
+ entity_type VARCHAR(60) NOT NULL,
+ entity_id BIGINT UNSIGNED NOT NULL,
+ current_status_id BIGINT UNSIGNED NOT NULL,
+ version INT UNSIGNED NOT NULL DEFAULT 1,
+ started_by BIGINT UNSIGNED NULL,
+ started_at TIMESTAMP NOT NULL,
+ completed_at TIMESTAMP NULL,
+ created_at TIMESTAMP NULL,
+ updated_at TIMESTAMP NULL,
+ PRIMARY KEY (id),
+ UNIQUE KEY workflow_instance_entity_unique (workflow_definition_id, entity_type, entity_id),
+ KEY workflow_instance_entity_idx (entity_type, entity_id),
+ KEY workflow_instance_status_updated_idx (current_status_id, updated_at),
+ CONSTRAINT workflow_instances_workflow_fk FOREIGN KEY (workflow_definition_id) REFERENCES workflow_definitions(id) ON DELETE RESTRICT,
+ CONSTRAINT workflow_instances_status_fk FOREIGN KEY (current_status_id) REFERENCES workflow_statuses(id) ON DELETE RESTRICT,
+ CONSTRAINT workflow_instances_started_by_fk FOREIGN KEY (started_by) REFERENCES users(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE workflow_transition_logs (
+ id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+ workflow_instance_id BIGINT UNSIGNED NOT NULL,
+ from_status_id BIGINT UNSIGNED NULL,
+ to_status_id BIGINT UNSIGNED NOT NULL,
+ actor_user_id BIGINT UNSIGNED NULL,
+ transition_label VARCHAR(120) NULL,
+ note VARCHAR(500) NULL,
+ metadata JSON NULL,
+ created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ PRIMARY KEY (id),
+ KEY workflow_log_instance_created_idx (workflow_instance_id, created_at),
+ CONSTRAINT workflow_logs_instance_fk FOREIGN KEY (workflow_instance_id) REFERENCES workflow_instances(id) ON DELETE RESTRICT,
+ CONSTRAINT workflow_logs_from_status_fk FOREIGN KEY (from_status_id) REFERENCES workflow_statuses(id) ON DELETE RESTRICT,
+ CONSTRAINT workflow_logs_to_status_fk FOREIGN KEY (to_status_id) REFERENCES workflow_statuses(id) ON DELETE RESTRICT,
+ CONSTRAINT workflow_logs_actor_fk FOREIGN KEY (actor_user_id) REFERENCES users(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 INSERT INTO ledger_accounts (code, name, account_type, is_system, is_active, created_at, updated_at) VALUES
 ('PAYMENT_CLEARING', 'Payment processor clearing', 'asset', 1, 1, NOW(), NOW()),
 ('CUSTOMER_ORDER_LIABILITY', 'Customer order funds held', 'liability', 1, 1, NOW(), NOW()),
@@ -699,6 +793,7 @@ INSERT INTO migrations (migration, batch) VALUES
 ('2026_11_30_000016_create_payment_and_ledger_tables', 1),
 ('2026_11_30_000017_create_vendor_finance_tables', 1),
 ('2026_11_30_000018_create_vendor_fulfillments_table', 1),
-('2026_11_30_000019_create_order_return_requests_table', 1);
+('2026_11_30_000019_create_order_return_requests_table', 1),
+('2026_11_30_000020_create_workflow_engine_tables', 1);
 
 SET FOREIGN_KEY_CHECKS = 1;

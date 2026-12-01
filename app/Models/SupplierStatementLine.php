@@ -11,6 +11,11 @@ class SupplierStatementLine extends Model
 {
     protected static function booted(): void
     {
+        static::creating(function (self $line): void {
+            if ($line->statement()->value('status') !== 'draft') {
+                throw new RuntimeException('Only draft supplier statements accept new lines.');
+            }
+        });
         static::updating(function (self $line): void {
             if ($line->getOriginal('matched_supplier_invoice_id') !== null || $line->getOriginal('matched_supplier_invoice_payment_id') !== null || $line->statement()->value('status') === 'completed') {
                 throw new RuntimeException('Matched supplier statement lines are immutable.');

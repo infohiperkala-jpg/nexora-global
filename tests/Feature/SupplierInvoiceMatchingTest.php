@@ -1,0 +1,158 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Feature;
+
+use App\Models\AccountingAccount;
+use App\Models\AccountingFiscalYear;
+use App\Models\AccountingJournal;
+use App\Models\AccountingPeriod;
+use App\Models\InventoryAccountMapping;
+use App\Models\PlatformCurrency;
+use App\Models\Product;
+use App\Models\PurchaseOrder;
+use App\Models\PurchaseOrderLine;
+use App\Models\PurchaseReceipt;
+use App\Models\PurchaseReceiptLine;
+use App\Models\Role;
+use App\Models\Store;
+use App\Models\Supplier;
+use App\Models\SupplierInvoiceReceiptAllocation;
+use App\Models\User;
+use App\Models\VendorProfile;
+use App\Models\Warehouse;
+use App\Services\Accounting\JournalPostingService;
+use App\Services\Accounting\SupplierInvoiceMatchingService;
+use App\Services\Inventory\PurchaseReceivingService;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Validation\ValidationException;
+use Tests\TestCase;
+
+class SupplierInvoiceMatchingTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private function fixture(int $receivedQuantity = 4): array
+    {
+        $user = User::query()->create(['name' => 'Supplier Invoice Vendor', 'email' => 'supplier-invoice-vendor@example.test', 'password' => 'secret-password']);
+        $user->roles()->attach(Role::query()->where('slug', 'vendor')->value('id'));
+        $profile = VendorProfile::query()->create(['user_id' => $user->id, 'business_name' => 'Supplier Invoice Vendor Ltd', 'verification_status' => 'approved']);
+        $store = Store::query()->create(['vendor_profile_id' => $profile->id, 'name' => 'Supplier Invoice Store', 'slug' => 'supplier-invoice-store', 'status' => 'active']);
+        $product = $store->products()->create(['name' => 'Invoice Match Item', 'slug' => 'invoice-match-item', 'sku' => 'SIM-1', 'product_type' => 'physical', 'condition' => 'new', 'stock_quantity' => 0, 'track_inventory' => true, 'status' => 'active', 'visibility' => 'public', 'published_at' => now()]);
+        $warehouse = Warehouse::query()->create(['store_id' => $store->id, 'code' => 'SIM', 'name' => 'Supplier Invoice Warehouse', 'is_default' => true, 'is_active' => true, 'timezone' => 'UTC']);
+        $year = AccountingFiscalYear::query()->create(['code' => 'FY-SI-2026', 'name' => 'Supplier Invoice FY 2026', 'base_currency_code' => 'USD', 'starts_on' => '2026-01-01', 'ends_on' => '2026-12-31', 'status' => 'open']);
+        AccountingPeriod::query()->create(['fiscal_year_id' => $year->id, 'code' => '2026-12', 'name' => 'December 2026', 'starts_on' => '2026-12-01', 'ends_on' => '2026-12-31', 'status' => 'open']);
+        $inventory = AccountingAccount::query()->create(['code' => 'SI-1400', 'name' => 'Supplier Invoice Inventory', 'account_class' => 'asset', 'normal_balance' => 'debit', 'level' => 1, 'allows_posting' => true, 'is_active' => true]);
+        $grni = AccountingAccount::query()->create(['code' => 'SI-2100', 'name' => 'Supplier Invoice GRNI', 'account_class' => 'liability', 'normal_balance' => 'credit', 'level' => 1, 'allows_posting' => true, 'is_active' => true]);
+        $payable = AccountingAccount::query()->create(['code' => 'SI-2200', 'name' => 'Supplier Accounts Payable', 'account_class' => 'liability', 'normal_balance' => 'credit', 'level' => 1, 'allows_posting' => true, 'is_active' => true]);
+        $variance = AccountingAccount::query()->create(['code' => 'SI-5100', 'name' => 'Purchase Price Variance', 'account_class' => 'expense', 'normal_balance' => 'debit', 'level' => 1, 'allows_posting' => true, 'is_active' => true]);
+        InventoryAccountMapping::query()->create([
+            'store_id' => $store->id, 'inventory_account_id' => $inventory->id, 'grni_account_id' => $grni->id,
+            'accounts_payable_account_id' => $payable->id, 'purchase_price_variance_account_id' => $variance->id,
+            'created_by' => $user->id, 'updated_by' => $user->id,
+        ]);
+        $supplier = Supplier::query()->create(['store_id' => $store->id, 'name' => 'Global Components', 'code' => 'GCOMP', 'currency_code' => 'EUR', 'is_active' => true]);
+        $order = PurchaseOrder::query()->create([
+            'store_id' => $store->id, 'supplier_id' => $supplier->id, 'reference' => 'PO-SI-1', 'status' => 'approved',
+            'currency_code' => 'EUR', 'base_currency_code' => 'USD', 'exchange_rate_to_base' => '1.100000000000',
+            'ordered_at' => '2026-12-01', 'created_by' => $user->id, 'approved_by' => $user->id, 'approved_at' => now(),
+        ]);
+        $orderLine = PurchaseOrderLine::query()->create([
+            'purchase_order_id' => $order->id, 'product_id' => $product->id, 'stock_key' => 'product:'.$product->id,
+            'ordered_quantity' => 10, 'received_quantity' => 0, 'unit_cost' => '2.500000',
+        ]);
+        $receipt = PurchaseReceipt::query()->create([
+            'store_id' => $store->id, 'purchase_order_id' => $order->id, 'warehouse_id' => $warehouse->id,
+            'reference' => 'GR-SI-1', 'status' => 'draft', 'received_at' => '2026-12-01', 'created_by' => $user->id,
+        ]);
+        $receiptLine = PurchaseReceiptLine::query()->create(['purchase_receipt_id' => $receipt->id, 'purchase_order_line_id' => $orderLine->id, 'received_quantity' => $receivedQuantity]);
+        app(PurchaseReceivingService::class)->post($receipt, $user->id);
+
+        return compact('user','store','supplier','order','orderLine','receipt','receiptLine','inventory','grni','payable','variance');
+    }
+
+    private function invoice(array $fixture, string $number, int $quantity, string $unitCost = '2.500000000'): \App\Models\SupplierInvoice
+    {
+        return app(SupplierInvoiceMatchingService::class)->createDraft([
+            'purchase_order_id' => $fixture['order']->id,
+            'supplier_invoice_number' => $number,
+            'currency_code' => 'EUR',
+            'invoice_date' => '2026-12-01',
+            'exchange_rate_to_base' => '1.100000000000',
+        ], [[
+            'purchase_order_line_id' => $fixture['orderLine']->id,
+            'invoiced_quantity' => $quantity,
+            'unit_cost' => $unitCost,
+        ]], $fixture['user']->id);
+    }
+
+    public function test_supplier_invoice_matches_posted_receipt_and_clears_grni_into_accounts_payable(): void
+    {
+        $fixture = $this->fixture(4);
+        $invoice = $this->invoice($fixture, 'SUP-INV-001', 4);
+        $service = app(SupplierInvoiceMatchingService::class);
+        $matched = $service->match($invoice, $fixture['user']->id);
+        $this->assertSame('matched', $matched->status);
+        $this->assertSame('11.000000000', (string) $matched->matched_grni_base_total);
+        $this->assertSame('11.000000000', (string) $matched->invoice_base_total);
+        $this->assertSame('0.000000000', (string) $matched->price_variance_base_total);
+
+        $posted = $service->post($matched, $fixture['user']->id, app(JournalPostingService::class));
+        $this->assertSame('posted', $posted->status);
+        $journal = AccountingJournal::query()->where('source_type', 'supplier_invoice')->where('source_id', $invoice->id)->with('lines')->firstOrFail();
+        $this->assertSame('posted', $journal->status);
+        $this->assertCount(2, $journal->lines);
+        $this->assertSame('11.000000000', (string) $journal->lines->where('account_id', $fixture['grni']->id)->first()->debit);
+        $this->assertSame('11.000000000', (string) $journal->lines->where('account_id', $fixture['payable']->id)->first()->credit);
+        $this->assertDatabaseHas('supplier_invoice_receipt_allocations', ['supplier_invoice_line_id' => $invoice->lines()->value('id'), 'purchase_receipt_line_id' => $fixture['receiptLine']->id, 'matched_quantity' => 4, 'grni_base_value' => '11.000000000']);
+        $this->assertSame('posted', $service->post($posted, $fixture['user']->id, app(JournalPostingService::class))->status);
+        $this->assertDatabaseCount('accounting_journals', 2);
+    }
+
+    public function test_invoice_price_difference_posts_to_configured_variance_expense(): void
+    {
+        $fixture = $this->fixture(4);
+        $invoice = $this->invoice($fixture, 'SUP-INV-002', 4, '3.000000000');
+        $service = app(SupplierInvoiceMatchingService::class);
+        $matched = $service->match($invoice, $fixture['user']->id);
+        $this->assertSame('11.000000000', (string) $matched->matched_grni_base_total);
+        $this->assertSame('13.200000000', (string) $matched->invoice_base_total);
+        $this->assertSame('2.200000000', (string) $matched->price_variance_base_total);
+        $posted = $service->post($matched, $fixture['user']->id, app(JournalPostingService::class));
+        $journal = $posted->journal()->with('lines')->firstOrFail();
+        $variance = $journal->lines->firstWhere('account_id', $fixture['variance']->id);
+        $this->assertNotNull($variance);
+        $this->assertSame('2.200000000', (string) $variance->debit);
+        $this->assertSame(3, $journal->lines->count());
+    }
+
+    public function test_invoice_quantity_cannot_exceed_posted_uninvoiced_receipts(): void
+    {
+        $fixture = $this->fixture(3);
+        $invoice = $this->invoice($fixture, 'SUP-INV-003', 4);
+        try {
+            app(SupplierInvoiceMatchingService::class)->match($invoice, $fixture['user']->id);
+            $this->fail('Invoice quantity greater than posted receipt quantity must fail.');
+        } catch (ValidationException) {
+            $this->assertSame('draft', $invoice->fresh()->status);
+            $this->assertSame(0, SupplierInvoiceReceiptAllocation::query()->count());
+        }
+    }
+
+    public function test_a_receipt_quantity_cannot_be_invoiced_twice_across_supplier_invoices(): void
+    {
+        $fixture = $this->fixture(4);
+        $service = app(SupplierInvoiceMatchingService::class);
+        $first = $service->match($this->invoice($fixture, 'SUP-INV-004', 3), $fixture['user']->id);
+        $this->assertSame('matched', $first->status);
+        $second = $this->invoice($fixture, 'SUP-INV-005', 2);
+        try {
+            $service->match($second, $fixture['user']->id);
+            $this->fail('Previously invoiced receipt quantities must not be matched again.');
+        } catch (ValidationException) {
+            $this->assertSame('draft', $second->fresh()->status);
+            $this->assertSame(3, (int) SupplierInvoiceReceiptAllocation::query()->sum('matched_quantity'));
+        }
+    }
+}

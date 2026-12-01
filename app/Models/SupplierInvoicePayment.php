@@ -6,6 +6,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use RuntimeException;
 
 class SupplierInvoicePayment extends Model
@@ -32,5 +33,6 @@ class SupplierInvoicePayment extends Model
 
     public function invoice(): BelongsTo { return $this->belongsTo(SupplierInvoice::class, 'supplier_invoice_id'); }
     public function bankAccount(): BelongsTo { return $this->belongsTo(AccountingBankAccount::class, 'bank_account_id'); }
-    public function journal(): BelongsTo { return $this->belongsTo(AccountingJournal::class, 'accounting_journal_id'); }\n    public function documents(): HasMany { return $this->hasMany(Document::class, 'documentable_id')->where('documentable_type', 'supplier_invoice_payment')->orderBy('id'); }
+    public function journal(): BelongsTo { return $this->belongsTo(AccountingJournal::class, 'accounting_journal_id'); }
+    public function documents(): HasMany { return $this->hasMany(Document::class, 'documentable_id')->where('documentable_type', 'supplier_invoice_payment')->orderBy('id'); }
 }

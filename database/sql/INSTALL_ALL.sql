@@ -633,6 +633,33 @@ CREATE TABLE vendor_fulfillments (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 
+CREATE TABLE order_return_requests (
+ id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+ request_number VARCHAR(50) NOT NULL,
+ order_id BIGINT UNSIGNED NOT NULL,
+ order_item_id BIGINT UNSIGNED NOT NULL,
+ user_id BIGINT UNSIGNED NOT NULL,
+ quantity DECIMAL(14,3) NOT NULL,
+ reason_code VARCHAR(40) NOT NULL,
+ buyer_note VARCHAR(500) NULL,
+ status VARCHAR(24) NOT NULL DEFAULT 'requested',
+ admin_note VARCHAR(500) NULL,
+ reviewed_by BIGINT UNSIGNED NULL,
+ reviewed_at TIMESTAMP NULL,
+ received_at TIMESTAMP NULL,
+ created_at TIMESTAMP NULL,
+ updated_at TIMESTAMP NULL,
+ PRIMARY KEY (id),
+ UNIQUE KEY order_return_request_number_unique (request_number),
+ KEY return_order_status_idx (order_id, status, created_at),
+ KEY return_user_created_idx (user_id, created_at),
+ KEY return_review_queue_idx (status, created_at),
+ CONSTRAINT order_return_order_fk FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE RESTRICT,
+ CONSTRAINT order_return_item_fk FOREIGN KEY (order_item_id) REFERENCES order_items(id) ON DELETE RESTRICT,
+ CONSTRAINT order_return_user_fk FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE RESTRICT,
+ CONSTRAINT order_return_reviewer_fk FOREIGN KEY (reviewed_by) REFERENCES users(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 INSERT INTO ledger_accounts (code, name, account_type, is_system, is_active, created_at, updated_at) VALUES
 ('PAYMENT_CLEARING', 'Payment processor clearing', 'asset', 1, 1, NOW(), NOW()),
 ('CUSTOMER_ORDER_LIABILITY', 'Customer order funds held', 'liability', 1, 1, NOW(), NOW()),
@@ -671,6 +698,7 @@ INSERT INTO migrations (migration, batch) VALUES
 ('2026_11_30_000015_create_cart_and_order_tables', 1),
 ('2026_11_30_000016_create_payment_and_ledger_tables', 1),
 ('2026_11_30_000017_create_vendor_finance_tables', 1),
-('2026_11_30_000018_create_vendor_fulfillments_table', 1);
+('2026_11_30_000018_create_vendor_fulfillments_table', 1),
+('2026_11_30_000019_create_order_return_requests_table', 1);
 
 SET FOREIGN_KEY_CHECKS = 1;

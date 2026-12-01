@@ -1,0 +1,16 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\\Models;
+
+use Illuminate\\Database\\Eloquent\\Model;
+use Illuminate\\Database\\Eloquent\\Relations\\HasMany;
+
+class AccountingFiscalYear extends Model
+{
+    protected $fillable = ['code', 'name', 'starts_on', 'ends_on', 'status', 'closed_at', 'closed_by'];
+    protected function casts(): array { return ['starts_on' => 'date', 'ends_on' => 'date', 'closed_at' => 'datetime']; }
+    public function periods(): HasMany { return $this->hasMany(AccountingPeriod::class, 'fiscal_year_id'); }
+    public function journals(): HasMany { return $this->hasMany(AccountingJournal::class, 'fiscal_year_id'); }
+}

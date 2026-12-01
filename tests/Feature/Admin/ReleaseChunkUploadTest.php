@@ -167,7 +167,7 @@ class ReleaseChunkUploadTest extends TestCase
         self::assertIsArray($details);
         config(['release.public_key' => $details['key']]);
 
-        $source ??= '<?php return "signed";';
+        $source = '<?php return "signed";';
         $unsigned = [
             'schema_version' => 1,
             'product' => 'NEXORA GLOBAL',
@@ -192,7 +192,7 @@ class ReleaseChunkUploadTest extends TestCase
         $zip = new ZipArchive();
         self::assertSame(true, $zip->open($path, ZipArchive::CREATE | ZipArchive::OVERWRITE));
         $zip->addFromString('manifest.json', json_encode($manifest, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR));
-        $zip->addFromString($relative, $source);
+        $zip->addFromString('app/ReleaseExample.php', $source);
         $zip->close();
         $archiveBytes = file_get_contents($path);
         unlink($path);
@@ -362,7 +362,7 @@ class ReleaseChunkUploadTest extends TestCase
         $zip = new ZipArchive();
         self::assertSame(true, $zip->open($path, ZipArchive::CREATE | ZipArchive::OVERWRITE));
         $zip->addFromString('manifest.json', json_encode($manifest, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR));
-        $zip->addFromString('app/ReleaseExample.php', $source);
+        $zip->addFromString($relative, $source);
         $zip->close();
         $bytes = file_get_contents($path);
         unlink($path);

@@ -9,7 +9,7 @@
     <div style="background:#fff;border:1px solid #e1e7ef;border-radius:12px;padding:18px">
         @foreach($order->items as $item)
             <div style="padding:12px 0;border-bottom:1px solid #e8edf2;display:flex;justify-content:space-between;gap:12px">
-                <div><strong>{{ $item->product_name }}</strong><div class="muted">{{ $item->quantity }} × {{ $order->currency_code }} {{ number_format((float)$item->unit_price, 2) }}</div></div>
+                <div><strong>{{ $item->product_name }}</strong>@if($item->variant_name)<div class="muted">{{ $item->variant_name }} · SKU {{ $item->sku }}</div>@endif<div class="muted">{{ $item->quantity }} × {{ $order->currency_code }} {{ number_format((float)$item->unit_price, 2) }}</div></div>
                 <strong>{{ $order->currency_code }} {{ number_format((float)$item->line_total, 2) }}</strong>
             </div>
         @endforeach

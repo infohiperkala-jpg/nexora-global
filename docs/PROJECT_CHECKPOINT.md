@@ -1,6 +1,6 @@
 # NEXORA GLOBAL — Project checkpoint
 
-Current development checkpoint: **Phase 048 — signed release ZIP inspection foundation** (CI verified).
+Current development checkpoint: **Phase 049 — private resumable release upload foundation** (implementation committed; CI verification pending).
 
 Repository: https://github.com/infohiperkala-jpg/nexora-global  
 Branch: `main`  
@@ -51,7 +51,7 @@ Latest verified application CI run: `46697202328` — success (PHP lint, SQLite 
 
 ## Next development item
 
-Next: design private resumable staging and safe extraction as a separate reviewed phase. Extraction and activation remain disabled. Extraction and activation remain disabled. secure package verification, private staged uploads, backup/rollback and effective host-limit reporting; then OFX/MT940/CAMT.053 intake, automated matching suggestions, jurisdiction-specific tax calculation and sales receivables. Phase 044 was verified in CI run `46682778832` with 104 tests and 461 assertions. Phase 045 passed CI run `46684553376` with 106 tests and 470 assertions. Supplier invoice tax is currently blocked when non-zero; no tax treatment or country compliance is assumed. Phase 042 passed CI run `46678374590` with 101 tests and 448 assertions. Phase 043 passed CI run `46680926574` with 102 tests and 454 assertions. A PHP 8.4 cPanel production-dependency ZIP was also built successfully in run `46678689215` (artifact `15504606527`, 7,459,587 bytes, SHA-256 `ad9473e86f5c5d2c7295a7dceec80dcf91f2cfef74700380b1a11250c39efab2`, expires 2026-12-15). This is a source package with `vendor`, not the guided installer or updater; those remain pending.
+Next: add scheduled cleanup for expired upload sessions, then design safe extraction and staged activation as separate reviewed phases. Extraction and activation remain disabled. Extraction and activation remain disabled. secure package verification, private staged uploads, backup/rollback and effective host-limit reporting; then OFX/MT940/CAMT.053 intake, automated matching suggestions, jurisdiction-specific tax calculation and sales receivables. Phase 044 was verified in CI run `46682778832` with 104 tests and 461 assertions. Phase 045 passed CI run `46684553376` with 106 tests and 470 assertions. Supplier invoice tax is currently blocked when non-zero; no tax treatment or country compliance is assumed. Phase 042 passed CI run `46678374590` with 101 tests and 448 assertions. Phase 043 passed CI run `46680926574` with 102 tests and 454 assertions. A PHP 8.4 cPanel production-dependency ZIP was also built successfully in run `46678689215` (artifact `15504606527`, 7,459,587 bytes, SHA-256 `ad9473e86f5c5d2c7295a7dceec80dcf91f2cfef74700380b1a11250c39efab2`, expires 2026-12-15). This is a source package with `vendor`, not the guided installer or updater; those remain pending.
 
 ## Required delivery work — cPanel installer and updater
 
@@ -89,3 +89,17 @@ Phase 046 CI: application run `46694163751` succeeded. PHP 8.4 cPanel package ru
 
 Phase 047 verification: application workflow run `46695699784` succeeded with 116 tests and 525 assertions. cPanel PHP 8.4 package workflow run `46694949129` succeeded and includes the signed-manifest verifier/config/schema. Artifact `NEXORA-GLOBAL-cPanel-PHP84` ID `15513326878`, size 7,489,291 bytes, SHA-256 `f54686bf8b7f2668ec4da6c8dd71e748d01188ea41023d8e459dfa775c7f7892`, expires 2026-12-15. The cPanel package build preceded test-only and documentation/checkpoint commits; no application runtime code changed after that package build. It has not been installed on the live cPanel account.
 \n\nPhase 048 implementation adds `ReleaseArchiveInspector` and bounded `release.archive` settings. It validates `manifest.json` with the out-of-band RSA trust key, checks all archive entries against the signed inventory, hashes files by streaming, and performs no extraction. CI status is pending at this checkpoint update.\n\n\nPhase 048 CI verification: PHP 8.3 application run `46697202328` succeeded with 124 tests / 585 assertions, including MySQL 8 migrations and phpMyAdmin SQL import. PHP 8.4 cPanel package run `46697202302` succeeded with 124 tests / 585 assertions. Artifact `NEXORA-GLOBAL-cPanel-PHP84` ID `15514782218`, 7,494,197 bytes, SHA-256 `f0b1e87bad0df4ab4bc1c4082e71f530b13cf62460c2f49764bd1107503b1fb2`, expires 2026-12-15. It is not installed on the live cPanel account.\n
+
+## Phase 049 — private resumable release upload foundation
+
+- [x] Add release upload and chunk tables to Laravel migrations and INSTALL_ALL.sql.
+- [x] Add Super Admin endpoints for session creation, status, chunk transfer, completion and abort.
+- [x] Store chunks and verified ZIP archives on the private local disk, outside public web paths.
+- [x] Validate chunk bounds, exact positional size, per-chunk SHA-256, total archive size and whole-file SHA-256; make identical retries idempotent and reject conflicting retries.
+- [x] Allow browser resume using server-reported received chunk indexes and local session metadata.
+- [x] Verify completed archives with the Phase 048 signed manifest and ZIP inspector; no extraction or activation.
+- [x] Add a browser upload interface with a 1 MiB default chunk size and configurable application limits.
+- [ ] Add scheduled expiry cleanup and operational recovery for interrupted assembly sessions.
+- [ ] Verify CI, MySQL 8 SQL import and PHP 8.4 cPanel package.
+
+The 2 GiB configured total size is an application ceiling only. It is not a guarantee of effective PHP, POST, proxy, web-server, temporary-space or cPanel quota limits. The release page displays the configured chunk/total ceilings and existing PHP diagnostics. A configured out-of-band RSA public key and PHP ext-zip are required before the browser upload control is enabled. Verified archives remain private and are not installed.

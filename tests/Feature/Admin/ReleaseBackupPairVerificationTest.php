@@ -154,6 +154,28 @@ class ReleaseBackupPairVerificationTest extends TestCase
         $again = $service->verify($this->plan->plan_uuid, $this->owner);
         self::assertSame($record->id, $again->id);
         self::assertSame(1, \App\Models\ReleaseBackupPairVerification::query()->count());
+
+        // A truncated gzip trailer can be silently accepted by gzread(); the
+        // verifier must require the streaming inflater's real end marker.
+        $truncated = substr($gzip, 0, -1);
+        self::assertNotSame($gzip, $truncated);
+        $truncatedHash = hash('sha256', $truncated);
+        Storage::disk('local')->put('release-database-backups/'.$dbUuid.'.sql.gz', $truncated);
+        $databaseBackup->update([
+            'archive_sha256' => $truncatedHash,
+            'archive_bytes' => strlen($truncated),
+            'manifest' => array_merge($dbManifest, [
+                'archive_sha256' => $truncatedHash,
+                'archive_bytes' => strlen($truncated),
+            ]),
+        ]);
+
+        try {
+            $service->verify($this->plan->plan_uuid, $this->owner);
+            self::fail('A truncated GZIP archive must never be accepted.');
+        } catch (RuntimeException $exception) {
+            self::assertStringContainsString('GZIP', $exception->getMessage());
+        }
     }
 
     public function test_verification_fails_closed_when_one_backup_is_missing(): void

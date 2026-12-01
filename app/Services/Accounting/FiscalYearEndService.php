@@ -16,7 +16,7 @@ use RuntimeException;
 
 final class FiscalYearEndService
 {
-    public function close(AccountingFiscalYear $year, int $retainedEarningsAccountId, int $actorId): AccountingJournal
+    public function close(AccountingFiscalYear $year, int $retainedEarningsAccountId, int $actorId): ?AccountingJournal
     {
         return DB::transaction(function () use ($year, $retainedEarningsAccountId, $actorId): AccountingJournal {
             $lockedYear = AccountingFiscalYear::query()->lockForUpdate()->findOrFail($year->id);
@@ -123,7 +123,7 @@ final class FiscalYearEndService
             $lastPeriod->forceFill(['status' => 'closed', 'closed_at' => now(), 'closed_by' => $actorId])->save();
             $lockedYear->forceFill(['status' => 'closed', 'closed_at' => now(), 'closed_by' => $actorId])->save();
 
-            return $journal ?? new AccountingJournal(['journal_number' => 'NO-PNL-ACTIVITY']);
+            return $journal;
         }, 3);
     }
 

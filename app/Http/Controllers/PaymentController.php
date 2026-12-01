@@ -45,6 +45,10 @@ class PaymentController extends Controller
             if ($lockedOrder->status !== 'pending_payment') {
                 throw ValidationException::withMessages(['payment' => 'This order is not awaiting payment.']);
             }
+            $existing = PaymentAttempt::query()->where('order_id', $lockedOrder->id)->where('status', 'created')->latest('id')->first();
+            if ($existing) {
+                return $existing;
+            }
             $existing = PaymentAttempt::query()->where('order_id', $lockedOrder->id)->where('idempotency_key', $data['idempotency_key'])->first();
             if ($existing) {
                 return $existing;
@@ -86,10 +90,10 @@ class PaymentController extends Controller
             return redirect()->away($session['checkout_url']);
         } catch (Throwable $exception) {
             if ($attempt->status === 'created' && ! $attempt->provider_reference) {
-                $attempt->update(['status' => 'failed', 'failure_reason' => mb_substr($exception->getMessage(), 0, 2000)]);
+                $attempt->update(['status' => 'failed', 'failure_reason' => 'Payment session initialization failed.']);
             }
 
-            report($exception);
+            logger()->warning('Payment session initialization failed.', ['payment_attempt_id' => $attempt->id]);
 
             return redirect()->route('payments.show', $order)->withErrors([
                 'payment' => 'The payment session could not be started. No payment was collected.',

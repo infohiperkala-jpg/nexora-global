@@ -264,7 +264,7 @@
         note.className = 'muted';
         note.textContent = 'Snapshot generated ' + data.generated_at + '. No files were changed. This preview does not reserve or lock live files.';
         const summary = document.createElement('p');
-        summary.textContent = 'Files: ' + data.summary.files + ' · New: ' + data.summary.add + ' · Replace: ' + data.summary.replace + ' · Unchanged: ' + data.summary.unchanged + ' · Deletions: ' + data.deletions.length;
+        summary.textContent = 'Files: ' + data.summary.files + ' · New: ' + data.summary.add + ' · Replace: ' + data.summary.replace + ' · Unchanged: ' + data.summary.unchanged + ' · Explicit deletions: ' + data.summary.delete + ' · Already absent: ' + data.summary.delete_missing;
         const table = document.createElement('table');
         const head = document.createElement('thead');
         const headerRow = document.createElement('tr');
@@ -294,7 +294,7 @@
         pager.append(previous, pageLabel, next);
         const warning = document.createElement('p');
         warning.className = 'notice';
-        warning.textContent = 'Important: this is a point-in-time comparison only. No deletion list is inferred, no file is copied or replaced, and no activation or rollback is available.';
+        warning.textContent = 'Important: this is a point-in-time comparison only. Only deletions explicitly listed in the signed manifest are shown; none are performed. No file is copied or replaced, and no activation or rollback is available.';
         previewContainer.append(heading, note, summary, table, pager, warning);
     };
     const loadPreview = async (page = 1) => {

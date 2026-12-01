@@ -32,7 +32,7 @@ class ReleaseBackupService
                     ->lockForUpdate()
                     ->firstOrFail();
 
-                if ($plan->status === 'backed_up') {
+                if (in_array($plan->status, ['backed_up', 'fully_backed_up'], true)) {
                     $existing = $plan->backup;
                     if (! $existing || $existing->status !== 'verified'
                         || $existing->storage_path !== 'release-backups/'.$existing->backup_uuid.'.zip') {

@@ -193,3 +193,21 @@ A `ready` plan is only a fresh preflight snapshot, not an approval to execute. T
 - [ ] Verify PHP 8.3 / MySQL 8 / phpMyAdmin CI and PHP 8.4 cPanel package.
 
 This is a file-only recovery snapshot, not a complete system backup. It does not include MySQL data, user uploads or external provider state. No live file is changed; extraction, restoration, activation, database migration execution and rollback remain disabled. Host disk quotas can be lower than reported free space, so configured byte limits and free-space checks are not a guarantee of available hosting capacity.
+
+
+## Phase 056 — consistent private MySQL database snapshot (CI verified)
+
+- [x] Add a creator-owned database backup record linked one-to-one to the preflight plan.
+- [x] Require MySQL/PDO MySQL, REPEATABLE READ, InnoDB-only tables and gzip support.
+- [x] Fail closed when views, triggers, stored routines or scheduled events are present rather than silently omitting them.
+- [x] Stream table definitions and rows into a private gzip SQL dump without loading entire tables into memory.
+- [x] Preserve binary/blob/bit values as hex literals; quote other values through PDO.
+- [x] Enforce table, row and source-byte ceilings; verify gzip decompression, uncompressed SHA-256 and compressed archive SHA-256.
+- [x] Require the previously verified file backup and transition the plan to fully_backed_up only after database snapshot verification.
+- [x] Add idempotent retry, Super Admin endpoint and updater control.
+- [x] Mirror the database backup table in the phpMyAdmin SQL installer.
+- [x] Add a MySQL-only integration test and run it in CI.
+- [x] Verify PHP 8.3 CI, SQLite suite (150 tests / 757 assertions; one MySQL-only skip), MySQL 8 migrations, phpMyAdmin SQL import and the dedicated MySQL snapshot test (1 test / 14 assertions): run 46722417817.
+- [x] Verify PHP 8.4 cPanel package and test suite (150 tests / 757 assertions; one MySQL-only skip): run 46722327259; artifact 15526899786, 7,547,056 bytes, SHA-256 abca6ac91deb438080a5398f7da41bc6dc9d676b0f5c6961685678a39d800f02, expires 2026-12-15.
+
+This is a logical MySQL dump, not a physical database image. It supports only InnoDB base tables and stops if views, triggers, routines or events exist. It does not include user-uploaded files, private media storage, secrets outside the database, hosting account configuration or external provider state. Restore rehearsal and automatic restoration are not implemented. No live file, database row or release is modified by this backup workflow.

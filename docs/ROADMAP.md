@@ -102,7 +102,9 @@ Do not implement fake integrations, fake balances, simulated successful payments
 - [x] Fiscal years and independently controlled accounting periods.
 - [x] Journal headers and multi-currency journal lines with historical exchange-rate snapshots.
 - [x] Draft journal creation and guarded posting service with period locks and balanced base-currency validation.
-- [ ] Admin chart-of-accounts and journal-entry screens, approvals, immutable reversal workflow and audit trail.
+- [x] Admin chart-of-accounts and fiscal-year screens; manual two-line journal draft entry and guarded posting.
+- [x] Model-level immutability for posted journal headers and lines.
+- [ ] Configurable journal line count, automatic exchange-rate conversion, approval limits, immutable reversal workflow and audit trail.
 - [ ] Trial balance, general ledger, balance sheet, income statement and cash-flow reports.
 - [ ] Cash/bank, receivables, payables, inventory valuation, fixed assets, tax, cost centers, projects and payroll subledgers.
 

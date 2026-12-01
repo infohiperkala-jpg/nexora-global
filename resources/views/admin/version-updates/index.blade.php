@@ -132,7 +132,7 @@
     let lastVerifiedUpload = localStorage.getItem('nexora-release-verified-upload');
     if (lastVerifiedUpload) { extractButton.disabled = false; previewButton.disabled = false; planButton.disabled = false; }
 
-    const url = (template, upload, index) => template.replace('__UPLOAD__', encodeURIComponent(upload)).replace('__INDEX__', String(index));
+    const url = (template, upload, index) => template.replace('__UPLOAD__', encodeURIComponent(upload)).replace('__PLAN__', encodeURIComponent(upload)).replace('__INDEX__', String(index));
     const setStatus = (message) => { status.textContent = message; };
     const digest = async (buffer) => {
         const hash = await crypto.subtle.digest('SHA-256', buffer);

@@ -42,7 +42,7 @@ class CustomerController extends Controller
         $ticketDocuments = DB::table('documents')->where('documentable_type', 'support_ticket')->whereIn('documentable_id', $tickets->pluck('id'))->latest()->get()->groupBy('documentable_id');
         $ticketCount = $customer->tickets()->count();
         $creditApplications = $customer->creditApplications()->with('product','contract')->latest()->limit(30)->get();
-        $creditContracts = $customer->creditContracts()->with('product','installments')->latest()->limit(30)->get();
+        $creditContracts = $customer->creditContracts()->with('product','installments','transactions')->latest()->limit(30)->get();
         $creditTransactionIds = DB::table('credit_transactions')->join('credit_contracts','credit_contracts.id','=','credit_transactions.credit_contract_id')->where('credit_contracts.user_id',$customer->id)->pluck('credit_transactions.id');
         $creditDocuments = DB::table('documents')->where(function ($query) use ($creditApplications, $creditContracts, $creditTransactionIds): void {
             $query->where(fn ($q) => $q->where('documentable_type','credit_application')->whereIn('documentable_id',$creditApplications->pluck('id')))
@@ -63,13 +63,26 @@ class CustomerController extends Controller
         $returns = $customer->returnRequests()->with('order')->latest()->limit(30)->get();
         $returnCount = $customer->returnRequests()->count();
         $documentCount = $documents->count() + $orderDocuments->flatten(1)->count() + $paymentDocuments->flatten(1)->count() + $returnDocuments->flatten(1)->count() + $ticketDocuments->flatten(1)->count() + $creditDocuments->flatten(1)->count() + $withdrawalDocuments->flatten(1)->count() + $vendorDocuments->count();
+        $archiveDocuments = collect()
+            ->concat($documents)
+            ->concat($orderDocuments->flatten(1))
+            ->concat($paymentDocuments->flatten(1))
+            ->concat($returnDocuments->flatten(1))
+            ->concat($ticketDocuments->flatten(1))
+            ->concat($creditDocuments->flatten(1))
+            ->concat($withdrawalDocuments->flatten(1))
+            ->concat($vendorDocuments)
+            ->map(function ($document) {
+                $document->record_label = str_replace('_', ' ', ucfirst($document->documentable_type)).' #'.$document->documentable_id;
+                return $document;
+            })->sortByDesc('created_at')->values();
         $accountingAccounts = AccountingAccount::query()->where('allows_posting', true)->where('is_active', true)->orderBy('code')->get();
         $vendorLedger = $customer->vendorProfile
             ? DB::table('ledger_entries')->where('vendor_profile_id', $customer->vendorProfile->id)->orderByDesc('id')->limit(30)->get()
             : collect();
 
         return view('admin.customers.show', compact(
-            'customer', 'orders', 'documents', 'folders', 'withdrawals', 'returns', 'vendorLedger', 'paymentAttempts', 'returnCount', 'documentCount', 'tickets', 'ticketDocuments', 'ticketCount', 'creditApplications', 'creditContracts', 'creditDocuments', 'orderDocuments', 'paymentDocuments', 'returnDocuments', 'withdrawalDocuments', 'vendorDocuments', 'accountingAccounts'
+            'customer', 'orders', 'documents', 'archiveDocuments', 'folders', 'withdrawals', 'returns', 'vendorLedger', 'paymentAttempts', 'returnCount', 'documentCount', 'tickets', 'ticketDocuments', 'ticketCount', 'creditApplications', 'creditContracts', 'creditDocuments', 'orderDocuments', 'paymentDocuments', 'returnDocuments', 'withdrawalDocuments', 'vendorDocuments', 'accountingAccounts'
         ));
     }
 }

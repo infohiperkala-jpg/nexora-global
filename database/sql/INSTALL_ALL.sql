@@ -1732,6 +1732,44 @@ CREATE TABLE supplier_statement_imports (
  CONSTRAINT supplier_statement_imports_imported_by_fk FOREIGN KEY(imported_by) REFERENCES users(id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE release_uploads (
+ id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+ upload_uuid CHAR(36) NOT NULL,
+ uploaded_by BIGINT UNSIGNED NOT NULL,
+ status VARCHAR(24) NOT NULL DEFAULT 'uploading',
+ original_name VARCHAR(255) NOT NULL,
+ total_bytes BIGINT UNSIGNED NOT NULL,
+ chunk_bytes INT UNSIGNED NOT NULL,
+ chunk_count INT UNSIGNED NOT NULL,
+ received_chunks INT UNSIGNED NOT NULL DEFAULT 0,
+ received_bytes BIGINT UNSIGNED NOT NULL DEFAULT 0,
+ expected_sha256 CHAR(64) NOT NULL,
+ archive_path VARCHAR(500) NULL,
+ verified_manifest JSON NULL,
+ expires_at TIMESTAMP NOT NULL,
+ verified_at TIMESTAMP NULL,
+ created_at TIMESTAMP NULL,
+ updated_at TIMESTAMP NULL,
+ PRIMARY KEY(id),
+ UNIQUE KEY release_uploads_uuid_unique(upload_uuid),
+ KEY release_uploads_status_expiry_idx(status,expires_at),
+ CONSTRAINT release_uploads_uploaded_by_fk FOREIGN KEY(uploaded_by) REFERENCES users(id) ON DELETE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE release_upload_chunks (
+ id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+ release_upload_id BIGINT UNSIGNED NOT NULL,
+ chunk_index INT UNSIGNED NOT NULL,
+ chunk_bytes INT UNSIGNED NOT NULL,
+ sha256 CHAR(64) NOT NULL,
+ storage_path VARCHAR(500) NOT NULL,
+ created_at TIMESTAMP NULL,
+ updated_at TIMESTAMP NULL,
+ PRIMARY KEY(id),
+ UNIQUE KEY release_upload_chunks_index_unique(release_upload_id,chunk_index),
+ CONSTRAINT release_upload_chunks_upload_fk FOREIGN KEY(release_upload_id) REFERENCES release_uploads(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 INSERT INTO migrations (migration, batch) VALUES
 ('2026_11_30_000001_create_users_table', 1),
 ('2026_11_30_000002_create_roles_table', 1),
@@ -1775,6 +1813,7 @@ INSERT INTO migrations (migration, batch) VALUES
 ('2026_12_01_000041_create_supplier_invoice_matching_tables', 1),
 ('2026_12_01_000042_create_supplier_invoice_payments_table', 1),
 ('2026_12_01_000044_create_supplier_statement_reconciliation_tables', 1),
-('2026_12_01_000045_create_supplier_statement_imports_table', 1);
+('2026_12_01_000045_create_supplier_statement_imports_table', 1),
+('2026_12_01_000049_create_release_chunk_upload_tables', 1);
 
 SET FOREIGN_KEY_CHECKS = 1;

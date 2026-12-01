@@ -7,6 +7,7 @@ namespace Tests\Feature;
 use App\Models\PlatformCurrency;
 use App\Models\Product;
 use App\Models\ProductPrice;
+use App\Models\ProductVariant;
 use App\Models\Store;
 use App\Models\User;
 use App\Models\VendorProfile;
@@ -79,6 +80,45 @@ class CartCheckoutTest extends TestCase
 
         $this->post(route('cart.checkout'), ['idempotency_key' => $key])->assertRedirect(route('orders.show', $firstOrderId));
         $this->assertDatabaseCount('orders', 1);
+    }
+
+    public function test_variant_sku_price_adjustment_stock_and_cancellation_are_snapshotted(): void
+    {
+        [$buyer, $product] = $this->createMarketplaceFixture();
+        $variant = ProductVariant::query()->create([
+            'product_id' => $product->id,
+            'sku' => 'TEST-BLACK-L',
+            'name' => 'Black / Large',
+            'options' => ['color' => 'Black', 'size' => 'Large'],
+            'stock_quantity' => 3,
+            'price_adjustment' => '2.500000',
+            'is_active' => true,
+        ]);
+        $product->update(['stock_quantity' => 3]);
+
+        $this->actingAs($buyer)->post(route('cart.items.add'), [
+            'product_id' => $product->id,
+            'product_variant_id' => $variant->id,
+            'currency' => 'USD',
+            'quantity' => 2,
+        ])->assertRedirect();
+
+        $key = (string) Str::uuid();
+        $this->post(route('cart.checkout'), ['idempotency_key' => $key])->assertRedirect();
+        $order = \\App\\Models\\Order::query()->firstOrFail();
+        $line = $order->items()->firstOrFail();
+
+        $this->assertSame('TEST-BLACK-L', $line->sku);
+        $this->assertSame('Black / Large', $line->variant_name);
+        $this->assertSame(['color' => 'Black', 'size' => 'Large'], $line->variant_options);
+        $this->assertSame('15.000000', $line->unit_price);
+        $this->assertSame(1, $variant->fresh()->stock_quantity);
+        $this->assertSame(1, $product->fresh()->stock_quantity);
+        $this->assertDatabaseHas('inventory_movements', ['product_variant_id' => $variant->id, 'movement_type' => 'order_reserved', 'quantity_change' => -2]);
+
+        $this->post(route('orders.cancel', $order))->assertRedirect();
+        $this->assertSame(3, $variant->fresh()->stock_quantity);
+        $this->assertSame(3, $product->fresh()->stock_quantity);
     }
 
     private function createMarketplaceFixture(): array

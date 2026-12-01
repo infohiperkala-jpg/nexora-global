@@ -466,7 +466,7 @@ CREATE TABLE payment_methods (
  driver VARCHAR(100) NOT NULL,
  connection_status VARCHAR(24) NOT NULL DEFAULT 'not_connected',
  is_active TINYINT(1) NOT NULL DEFAULT 0,
- credentials JSON NULL,
+ credentials TEXT NULL,
  settings JSON NULL,
  created_at TIMESTAMP NULL,
  updated_at TIMESTAMP NULL,

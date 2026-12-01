@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\AccountingController;
 use App\Http\Controllers\Admin\SalesInvoiceController;
 use App\Http\Controllers\Admin\SupplierInvoiceController;
 use App\Http\Controllers\Admin\SupplierInvoicePaymentController;
+use App\Http\Controllers\Admin\SupplierStatementController;
 use App\Http\Controllers\Admin\BankReconciliationController;
 use App\Http\Controllers\Admin\CustomerController;
 use App\Http\Controllers\Admin\CreditController as AdminCreditController;

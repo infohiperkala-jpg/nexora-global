@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace App\\Services\\Accounting;
+namespace App\Services\Accounting;
 
-use App\\Models\\AccountingAccount;
-use App\\Models\\AccountingJournal;
-use App\\Models\\AccountingPeriod;
-use App\\Support\\DecimalAmount;
-use Illuminate\\Support\\Facades\\DB;
-use Illuminate\\Validation\\ValidationException;
+use App\Models\AccountingAccount;
+use App\Models\AccountingJournal;
+use App\Models\AccountingPeriod;
+use App\Support\DecimalAmount;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 use InvalidArgumentException;
 use RuntimeException;
 

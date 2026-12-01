@@ -159,11 +159,10 @@ Build and verify one bounded phase at a time. Do not treat this repository as pr
 - See `docs/RETURNS_AND_REFUNDS.md` and `docs/RETURN_WORKFLOW_ADAPTER.md`.
 
 
-## Accounting ERP integration hub
 
-- Super Admin manages separate Sepidar System and Hamkaran System Rahkaran profiles at /admin/erp.
-- Credentials are encrypted at rest; account, currency and vendor external-code mappings are configurable.
-- Balanced ledger journals can be snapshotted into idempotent, SHA-256 hashed export jobs and downloaded as canonical JSON.
-- Sepidar health checks use the documented /General/GenerationVersion endpoint. Rahkaran health checks require the exact tenant-specific path supplied by its implementation partner.
-- Actual journal posting is intentionally held pending the licensed version/module-specific write contract and sandbox certification; neither provider is falsely marked as posting documents.
-- See docs/ERP_INTEGRATIONS.md.
+## Native accounting engine
+
+- NEXORA GLOBAL owns its accounting engine and does not require, install or connect to third-party accounting software.
+- The first native module adds a hierarchical chart of accounts, fiscal years, accounting periods, journal headers and multi-currency journal lines with historical exchange-rate snapshots.
+- Journal posting is controlled by a dedicated service; only balanced base-currency journals in open periods may be posted. Draft and posted states are distinct.
+- See `docs/NATIVE_ACCOUNTING_CORE.md`. The admin screens and full financial reports are being built in subsequent phases.

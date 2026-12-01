@@ -458,6 +458,115 @@ CREATE TABLE order_status_histories (
  CONSTRAINT order_status_histories_actor_fk FOREIGN KEY (actor_user_id) REFERENCES users(id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+
+CREATE TABLE payment_methods (
+ id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+ code VARCHAR(60) NOT NULL,
+ name VARCHAR(120) NOT NULL,
+ driver VARCHAR(100) NOT NULL,
+ connection_status VARCHAR(24) NOT NULL DEFAULT 'not_connected',
+ is_active TINYINT(1) NOT NULL DEFAULT 0,
+ credentials JSON NULL,
+ settings JSON NULL,
+ created_at TIMESTAMP NULL,
+ updated_at TIMESTAMP NULL,
+ PRIMARY KEY (id),
+ UNIQUE KEY payment_methods_code_unique (code),
+ KEY payment_methods_active_connection_index (is_active, connection_status)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE payment_attempts (
+ id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+ order_id BIGINT UNSIGNED NOT NULL,
+ payment_method_id BIGINT UNSIGNED NOT NULL,
+ attempt_number VARCHAR(50) NOT NULL,
+ provider_reference VARCHAR(190) NULL,
+ checkout_url TEXT NULL,
+ status VARCHAR(30) NOT NULL DEFAULT 'created',
+ amount DECIMAL(24,9) NOT NULL,
+ currency_code CHAR(3) NOT NULL,
+ idempotency_key VARCHAR(64) NOT NULL,
+ failure_reason TEXT NULL,
+ expires_at TIMESTAMP NULL,
+ confirmed_at TIMESTAMP NULL,
+ created_at TIMESTAMP NULL,
+ updated_at TIMESTAMP NULL,
+ PRIMARY KEY (id),
+ UNIQUE KEY payment_attempts_attempt_number_unique (attempt_number),
+ UNIQUE KEY payment_attempt_order_idempotency_unique (order_id, idempotency_key),
+ KEY payment_attempts_provider_reference_index (provider_reference),
+ KEY payment_attempts_order_status_index (order_id, status),
+ CONSTRAINT payment_attempts_order_fk FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE RESTRICT,
+ CONSTRAINT payment_attempts_method_fk FOREIGN KEY (payment_method_id) REFERENCES payment_methods(id) ON DELETE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE payment_webhook_events (
+ id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+ payment_method_id BIGINT UNSIGNED NOT NULL,
+ provider_event_id VARCHAR(190) NOT NULL,
+ event_type VARCHAR(100) NOT NULL,
+ processing_status VARCHAR(24) NOT NULL DEFAULT 'received',
+ payment_attempt_id BIGINT UNSIGNED NULL,
+ payload_hash CHAR(64) NOT NULL,
+ failure_reason VARCHAR(500) NULL,
+ processed_at TIMESTAMP NULL,
+ created_at TIMESTAMP NULL,
+ updated_at TIMESTAMP NULL,
+ PRIMARY KEY (id),
+ UNIQUE KEY payment_webhook_method_event_unique (payment_method_id, provider_event_id),
+ KEY payment_webhook_status_created_index (processing_status, created_at),
+ CONSTRAINT payment_webhook_method_fk FOREIGN KEY (payment_method_id) REFERENCES payment_methods(id) ON DELETE RESTRICT,
+ CONSTRAINT payment_webhook_attempt_fk FOREIGN KEY (payment_attempt_id) REFERENCES payment_attempts(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE ledger_accounts (
+ id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+ code VARCHAR(60) NOT NULL,
+ name VARCHAR(160) NOT NULL,
+ account_type VARCHAR(24) NOT NULL,
+ is_system TINYINT(1) NOT NULL DEFAULT 1,
+ is_active TINYINT(1) NOT NULL DEFAULT 1,
+ created_at TIMESTAMP NULL,
+ updated_at TIMESTAMP NULL,
+ PRIMARY KEY (id),
+ UNIQUE KEY ledger_accounts_code_unique (code)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE ledger_transactions (
+ id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+ transaction_number VARCHAR(50) NOT NULL,
+ source_type VARCHAR(100) NOT NULL,
+ source_id BIGINT UNSIGNED NOT NULL,
+ description VARCHAR(255) NOT NULL,
+ posted_at TIMESTAMP NOT NULL,
+ created_at TIMESTAMP NULL,
+ updated_at TIMESTAMP NULL,
+ PRIMARY KEY (id),
+ UNIQUE KEY ledger_transactions_number_unique (transaction_number),
+ UNIQUE KEY ledger_source_unique (source_type, source_id),
+ KEY ledger_transactions_posted_at_index (posted_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE ledger_entries (
+ id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+ ledger_transaction_id BIGINT UNSIGNED NOT NULL,
+ ledger_account_id BIGINT UNSIGNED NOT NULL,
+ currency_code CHAR(3) NOT NULL,
+ debit DECIMAL(24,9) NOT NULL DEFAULT 0,
+ credit DECIMAL(24,9) NOT NULL DEFAULT 0,
+ memo VARCHAR(255) NULL,
+ created_at TIMESTAMP NULL,
+ updated_at TIMESTAMP NULL,
+ PRIMARY KEY (id),
+ KEY ledger_entries_account_currency_index (ledger_account_id, currency_code),
+ CONSTRAINT ledger_entries_transaction_fk FOREIGN KEY (ledger_transaction_id) REFERENCES ledger_transactions(id) ON DELETE CASCADE,
+ CONSTRAINT ledger_entries_account_fk FOREIGN KEY (ledger_account_id) REFERENCES ledger_accounts(id) ON DELETE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+INSERT INTO ledger_accounts (code, name, account_type, is_system, is_active, created_at, updated_at) VALUES
+('PAYMENT_CLEARING', 'Payment processor clearing', 'asset', 1, 1, NOW(), NOW()),
+('CUSTOMER_ORDER_LIABILITY', 'Customer order funds held', 'liability', 1, 1, NOW(), NOW());
+
 INSERT INTO platform_locales (code, native_name, english_name, is_active, is_default, sort_order, created_at, updated_at)
 VALUES ('en', 'English', 'English', 1, 1, 0, NOW(), NOW());
 
@@ -484,6 +593,7 @@ INSERT INTO migrations (migration, batch) VALUES
 ('2026_11_30_000012_create_locales_and_currencies_tables', 1),
 ('2026_11_30_000013_create_cms_content_tables', 1),
 ('2026_11_30_000014_create_media_assets_table', 1),
-('2026_11_30_000015_create_cart_and_order_tables', 1);
+('2026_11_30_000015_create_cart_and_order_tables', 1),
+('2026_11_30_000016_create_payment_and_ledger_tables', 1);
 
 SET FOREIGN_KEY_CHECKS = 1;

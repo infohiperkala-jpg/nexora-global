@@ -178,6 +178,25 @@ class ReleaseBackupPairVerificationTest extends TestCase
             self::assertStringContainsString('GZIP', $exception->getMessage());
         }
 
+        // Valid compressed content followed by unconsumed bytes is not a valid backup archive.
+        $trailing = $gzip.'NEXORA-TRAILING';
+        $trailingHash = hash('sha256', $trailing);
+        Storage::disk('local')->put('release-database-backups/'.$dbUuid.'.sql.gz', $trailing);
+        $databaseBackup->update([
+            'archive_sha256' => $trailingHash,
+            'archive_bytes' => strlen($trailing),
+            'manifest' => array_merge($dbManifest, [
+                'archive_sha256' => $trailingHash,
+                'archive_bytes' => strlen($trailing),
+            ]),
+        ]);
+        try {
+            $service->verify($this->plan->plan_uuid, $this->owner);
+            self::fail('Trailing bytes after a GZIP stream must be rejected.');
+        } catch (RuntimeException $exception) {
+            self::assertStringContainsString('GZIP', $exception->getMessage());
+        }
+
         // Table inventory totals must agree with the database snapshot metadata.
         Storage::disk('local')->put('release-database-backups/'.$dbUuid.'.sql.gz', $gzip);
         $databaseBackup->update([
@@ -228,6 +247,37 @@ class ReleaseBackupPairVerificationTest extends TestCase
             self::fail('An unlisted ZIP entry must never be accepted.');
         } catch (RuntimeException $exception) {
             self::assertStringContainsString('unexpected', strtolower($exception->getMessage()));
+        }
+
+        // A ZIP entry whose Unix mode is a symlink must be rejected even when
+        // its name and bytes otherwise match the manifest inventory.
+        $zip = new ZipArchive();
+        self::assertTrue($zip->open($zipPath, ZipArchive::CREATE | ZipArchive::OVERWRITE) === true);
+        self::assertTrue($zip->addFromString('files/app/example.php', $fileBytes));
+        self::assertTrue($zip->addFromString('backup-manifest.json', $this->canonicalJson($fileManifest)));
+        self::assertTrue($zip->setExternalAttributesName(
+            'files/app/example.php',
+            ZipArchive::OPSYS_UNIX,
+            0120777 << 16,
+        ));
+        self::assertTrue($zip->close());
+        $symlinkZipHash = hash_file('sha256', $zipPath);
+        $symlinkZipBytes = filesize($zipPath);
+        self::assertIsString($symlinkZipHash);
+        self::assertIsInt($symlinkZipBytes);
+        $fileBackup->update([
+            'archive_sha256' => $symlinkZipHash,
+            'archive_bytes' => $symlinkZipBytes,
+        ]);
+        $databaseBackup->update([
+            'manifest' => array_merge($dbManifest, ['file_backup_sha256' => $symlinkZipHash]),
+        ]);
+
+        try {
+            $service->verify($this->plan->plan_uuid, $this->owner);
+            self::fail('A ZIP symlink entry must never be accepted.');
+        } catch (RuntimeException $exception) {
+            self::assertStringContainsString('symlink', strtolower($exception->getMessage()));
         }
     }
 

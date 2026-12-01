@@ -8,6 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Models\AccountingAccount;
 use App\Models\PaymentAttempt;
+use App\Models\CreditApplication;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
@@ -40,6 +41,14 @@ class CustomerController extends Controller
         $tickets = $customer->tickets()->latest()->limit(30)->get();
         $ticketDocuments = DB::table('documents')->where('documentable_type', 'support_ticket')->whereIn('documentable_id', $tickets->pluck('id'))->latest()->get()->groupBy('documentable_id');
         $ticketCount = $customer->tickets()->count();
+        $creditApplications = $customer->creditApplications()->with('product','contract')->latest()->limit(30)->get();
+        $creditContracts = $customer->creditContracts()->with('product','installments')->latest()->limit(30)->get();
+        $creditTransactionIds = DB::table('credit_transactions')->join('credit_contracts','credit_contracts.id','=','credit_transactions.credit_contract_id')->where('credit_contracts.user_id',$customer->id)->pluck('credit_transactions.id');
+        $creditDocuments = DB::table('documents')->where(function ($query) use ($creditApplications, $creditContracts, $creditTransactionIds): void {
+            $query->where(fn ($q) => $q->where('documentable_type','credit_application')->whereIn('documentable_id',$creditApplications->pluck('id')))
+                ->orWhere(fn ($q) => $q->where('documentable_type','credit_contract')->whereIn('documentable_id',$creditContracts->pluck('id')))
+                ->orWhere(fn ($q) => $q->where('documentable_type','credit_transaction')->whereIn('documentable_id',$creditTransactionIds));
+        })->latest()->get()->groupBy(fn ($doc) => $doc->documentable_type.':'.$doc->documentable_id);
         $folders = DB::table('document_folders')->where('owner_user_id', $customer->id)->orderBy('name')->get();
         $documents = DB::table('documents')->where('documentable_type', 'customer')
             ->where('documentable_id', $customer->id)->latest()->get();
@@ -53,14 +62,14 @@ class CustomerController extends Controller
         $vendorDocuments = $customer->vendorProfile ? DB::table('documents')->where('documentable_type', 'vendor_profile')->where('documentable_id', $customer->vendorProfile->id)->latest()->get() : collect();
         $returns = $customer->returnRequests()->with('order')->latest()->limit(30)->get();
         $returnCount = $customer->returnRequests()->count();
-        $documentCount = $documents->count() + $orderDocuments->flatten(1)->count() + $paymentDocuments->flatten(1)->count() + $returnDocuments->flatten(1)->count() + $ticketDocuments->flatten(1)->count() + $withdrawalDocuments->flatten(1)->count() + $vendorDocuments->count();
+        $documentCount = $documents->count() + $orderDocuments->flatten(1)->count() + $paymentDocuments->flatten(1)->count() + $returnDocuments->flatten(1)->count() + $ticketDocuments->flatten(1)->count() + $creditDocuments->flatten(1)->count() + $withdrawalDocuments->flatten(1)->count() + $vendorDocuments->count();
         $accountingAccounts = AccountingAccount::query()->where('allows_posting', true)->where('is_active', true)->orderBy('code')->get();
         $vendorLedger = $customer->vendorProfile
             ? DB::table('ledger_entries')->where('vendor_profile_id', $customer->vendorProfile->id)->orderByDesc('id')->limit(30)->get()
             : collect();
 
         return view('admin.customers.show', compact(
-            'customer', 'orders', 'documents', 'folders', 'withdrawals', 'returns', 'vendorLedger', 'paymentAttempts', 'returnCount', 'documentCount', 'tickets', 'ticketDocuments', 'ticketCount', 'orderDocuments', 'paymentDocuments', 'returnDocuments', 'withdrawalDocuments', 'vendorDocuments', 'accountingAccounts'
+            'customer', 'orders', 'documents', 'folders', 'withdrawals', 'returns', 'vendorLedger', 'paymentAttempts', 'returnCount', 'documentCount', 'tickets', 'ticketDocuments', 'ticketCount', 'creditApplications', 'creditContracts', 'creditDocuments', 'orderDocuments', 'paymentDocuments', 'returnDocuments', 'withdrawalDocuments', 'vendorDocuments', 'accountingAccounts'
         ));
     }
 }

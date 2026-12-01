@@ -47,10 +47,10 @@ Status: [x] implemented and CI-checked; [~] partial foundation; [ ] not implemen
 **Acceptance:** checkout is transactional and duplicate submissions do not create duplicate orders or reservations.
 
 ## Phase 5 — Payments, credit and accounting
-- [ ] Provider adapter contract and sandbox-only integration tests.
-- [ ] Payment intents, verified webhooks, refunds and reconciliation.
+- [~] Provider adapter contract, payment attempts, verified-webhook boundary and unconnected-by-default registry; real provider adapters and sandbox tests remain outstanding.
+- [~] Payment attempts, webhook event idempotency and balanced collection journal foundation; refunds and provider reconciliation remain outstanding.
 - [ ] Installment schedules and credit eligibility boundaries.
-- [ ] Double-entry ledger, vendor balances, fees and settlement reports.
+- [~] Initial double-entry clearing/liability accounts and payment posting; vendor balances, fees and settlement reports remain outstanding.
 - [ ] No provider marked connected without successful verification.
 
 **Acceptance:** idempotency, webhook signature verification, reconciliation and ledger invariants are tested.

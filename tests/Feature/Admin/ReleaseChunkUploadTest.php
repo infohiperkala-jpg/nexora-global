@@ -394,7 +394,7 @@ class ReleaseChunkUploadTest extends TestCase
         self::assertSame('verified', $extracted->status);
         self::assertSame($extracted->extraction_path, app(ReleaseArchiveExtractor::class)->extract($upload->upload_uuid)->extraction_path);
         Storage::disk('local')->put($file, 'tampered private staged file');
-        $this->expectException(\\RuntimeException::class);
+        $this->expectException(\RuntimeException::class);
         app(ReleaseArchiveExtractor::class)->extract($upload->upload_uuid);
     }
 

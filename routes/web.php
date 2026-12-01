@@ -142,7 +142,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:super-admin'])
     Route::get('/version-updates', [VersionUpdateController::class, 'index'])->name('version-updates.index');
     Route::post('/version-updates/uploads', [ReleaseUploadController::class, 'start'])->middleware('throttle:5,1')->name('version-updates.uploads.start');
     Route::get('/version-updates/uploads/{upload}', [ReleaseUploadController::class, 'status'])->name('version-updates.uploads.status');
-    Route::put('/version-updates/uploads/{upload}/chunks/{index}', [ReleaseUploadController::class, 'chunk'])->whereNumber('index')->middleware('throttle:3000,1')->name('version-updates.uploads.chunks.store');
+    Route::post('/version-updates/uploads/{upload}/chunks/{index}', [ReleaseUploadController::class, 'chunk'])->whereNumber('index')->middleware('throttle:3000,1')->name('version-updates.uploads.chunks.store');
     Route::post('/version-updates/uploads/{upload}/complete', [ReleaseUploadController::class, 'complete'])->middleware('throttle:5,1')->name('version-updates.uploads.complete');
     Route::delete('/version-updates/uploads/{upload}', [ReleaseUploadController::class, 'abort'])->middleware('throttle:5,1')->name('version-updates.uploads.abort');
     Route::get('/finance', [AdminFinanceController::class, 'index'])->name('finance.index');

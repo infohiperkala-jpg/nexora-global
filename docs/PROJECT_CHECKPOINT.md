@@ -151,7 +151,7 @@ The extracted release remains under `storage/app/private/release-staging/{upload
 The preview is a point-in-time read-only comparison only. An optional `deletions` array in the signed manifest explicitly identifies paths intended for future removal; omitted paths are never interpreted as deletions. The preview classifies those signed paths as `delete` or `delete_missing` and performs no deletion. It does not lock or reserve live files, create backups, replace files, run migrations, activate releases or provide rollback. No live updater has been deployed or enabled.
 
 
-## Phase 053 — explicit signed deletion inventory (CI pending)
+## Phase 053 — explicit signed deletion inventory (CI verified)
 
 - [x] Extend the strict release manifest with optional `deletions`; omission means no deletion operations.
 - [x] Validate relative paths, protected locations, duplicates, case collisions, `manifest.json`, nested file/deletion conflicts and configured inventory limits.
@@ -159,6 +159,7 @@ The preview is a point-in-time read-only comparison only. An optional `deletions
 - [x] Keep all deletion behavior read-only; no live file is removed.
 - [x] Update JSON Schema, browser summary and cPanel updater documentation.
 - [x] Add verifier and feature tests for signed deletions and non-mutation of live files.
-- [ ] PHP 8.3 / MySQL 8 / phpMyAdmin CI and PHP 8.4 cPanel package verification pending.
+- [x] Verify PHP 8.3 CI, SQLite migrations, route registration, Blade compilation, PHPUnit (142 tests / 719 assertions), MySQL 8 migrations and phpMyAdmin SQL import: run `46717428258`.
+- [x] Build and test PHP 8.4 cPanel package (142 tests / 719 assertions): run `46717428603`; artifact `15525891007`, 7,528,053 bytes, artifact SHA-256 `1f3928a7349abf9f15d4fbe9f410c0d7f01e875b19d721751891ff76056fec46`, expires 2026-12-15.
 
 Live deletion execution remains disabled until a separately reviewed backup, rollback and atomic activation process exists.

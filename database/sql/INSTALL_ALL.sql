@@ -951,6 +951,136 @@ CREATE TABLE support_ticket_messages (
  CONSTRAINT support_ticket_messages_sender_fk FOREIGN KEY (sender_user_id) REFERENCES users(id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE credit_products (
+ id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+ code VARCHAR(40) NOT NULL,
+ name VARCHAR(160) NOT NULL,
+ currency_code CHAR(3) NOT NULL,
+ minimum_principal DECIMAL(24,9) NOT NULL,
+ maximum_principal DECIMAL(24,9) NOT NULL,
+ monthly_interest_bps SMALLINT UNSIGNED NOT NULL DEFAULT 0,
+ maximum_term_months SMALLINT UNSIGNED NOT NULL,
+ loan_receivable_account_id BIGINT UNSIGNED NOT NULL,
+ cash_account_id BIGINT UNSIGNED NOT NULL,
+ interest_income_account_id BIGINT UNSIGNED NOT NULL,
+ is_active TINYINT(1) NOT NULL DEFAULT 1,
+ terms TEXT NULL,
+ created_by BIGINT UNSIGNED NULL,
+ created_at TIMESTAMP NULL,
+ updated_at TIMESTAMP NULL,
+ PRIMARY KEY (id),
+ UNIQUE KEY credit_products_code_unique (code),
+ KEY credit_products_active_currency_idx (is_active,currency_code),
+ CONSTRAINT credit_products_receivable_fk FOREIGN KEY (loan_receivable_account_id) REFERENCES accounting_accounts(id) ON DELETE RESTRICT,
+ CONSTRAINT credit_products_cash_fk FOREIGN KEY (cash_account_id) REFERENCES accounting_accounts(id) ON DELETE RESTRICT,
+ CONSTRAINT credit_products_income_fk FOREIGN KEY (interest_income_account_id) REFERENCES accounting_accounts(id) ON DELETE RESTRICT,
+ CONSTRAINT credit_products_creator_fk FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE credit_applications (
+ id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+ application_number VARCHAR(48) NOT NULL,
+ user_id BIGINT UNSIGNED NOT NULL,
+ credit_product_id BIGINT UNSIGNED NOT NULL,
+ requested_principal DECIMAL(24,9) NOT NULL,
+ requested_term_months SMALLINT UNSIGNED NOT NULL,
+ purpose VARCHAR(500) NOT NULL,
+ status VARCHAR(24) NOT NULL DEFAULT 'submitted',
+ review_note TEXT NULL,
+ reviewed_by BIGINT UNSIGNED NULL,
+ reviewed_at TIMESTAMP NULL,
+ created_at TIMESTAMP NULL,
+ updated_at TIMESTAMP NULL,
+ PRIMARY KEY (id),
+ UNIQUE KEY credit_applications_number_unique (application_number),
+ KEY credit_apps_user_status_idx (user_id,status,created_at),
+ KEY credit_apps_queue_idx (status,created_at),
+ CONSTRAINT credit_apps_user_fk FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE RESTRICT,
+ CONSTRAINT credit_apps_product_fk FOREIGN KEY (credit_product_id) REFERENCES credit_products(id) ON DELETE RESTRICT,
+ CONSTRAINT credit_apps_reviewer_fk FOREIGN KEY (reviewed_by) REFERENCES users(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE credit_contracts (
+ id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+ contract_number VARCHAR(48) NOT NULL,
+ credit_application_id BIGINT UNSIGNED NOT NULL,
+ user_id BIGINT UNSIGNED NOT NULL,
+ credit_product_id BIGINT UNSIGNED NOT NULL,
+ currency_code CHAR(3) NOT NULL,
+ principal_amount DECIMAL(24,9) NOT NULL,
+ monthly_interest_bps_snapshot DECIMAL(12,4) NOT NULL,
+ total_interest DECIMAL(24,9) NOT NULL,
+ total_due DECIMAL(24,9) NOT NULL,
+ term_months SMALLINT UNSIGNED NOT NULL,
+ first_due_date DATE NOT NULL,
+ status VARCHAR(24) NOT NULL DEFAULT 'approved_pending_disbursement',
+ approved_by BIGINT UNSIGNED NULL,
+ approved_at TIMESTAMP NULL,
+ disbursed_by BIGINT UNSIGNED NULL,
+ disbursed_at TIMESTAMP NULL,
+ created_at TIMESTAMP NULL,
+ updated_at TIMESTAMP NULL,
+ PRIMARY KEY (id),
+ UNIQUE KEY credit_contracts_number_unique (contract_number),
+ UNIQUE KEY credit_contracts_application_unique (credit_application_id),
+ KEY credit_contracts_user_status_idx (user_id,status,created_at),
+ CONSTRAINT credit_contracts_application_fk FOREIGN KEY (credit_application_id) REFERENCES credit_applications(id) ON DELETE RESTRICT,
+ CONSTRAINT credit_contracts_user_fk FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE RESTRICT,
+ CONSTRAINT credit_contracts_product_fk FOREIGN KEY (credit_product_id) REFERENCES credit_products(id) ON DELETE RESTRICT,
+ CONSTRAINT credit_contracts_approver_fk FOREIGN KEY (approved_by) REFERENCES users(id) ON DELETE SET NULL,
+ CONSTRAINT credit_contracts_disburser_fk FOREIGN KEY (disbursed_by) REFERENCES users(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE credit_installments (
+ id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+ credit_contract_id BIGINT UNSIGNED NOT NULL,
+ installment_number SMALLINT UNSIGNED NOT NULL,
+ due_date DATE NOT NULL,
+ principal_due DECIMAL(24,9) NOT NULL,
+ interest_due DECIMAL(24,9) NOT NULL,
+ total_due DECIMAL(24,9) NOT NULL,
+ principal_paid DECIMAL(24,9) NOT NULL DEFAULT 0,
+ interest_paid DECIMAL(24,9) NOT NULL DEFAULT 0,
+ status VARCHAR(16) NOT NULL DEFAULT 'scheduled',
+ created_at TIMESTAMP NULL,
+ updated_at TIMESTAMP NULL,
+ PRIMARY KEY (id),
+ UNIQUE KEY credit_installment_number_unique (credit_contract_id,installment_number),
+ KEY credit_installments_due_status_idx (due_date,status),
+ CONSTRAINT credit_installments_contract_fk FOREIGN KEY (credit_contract_id) REFERENCES credit_contracts(id) ON DELETE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE credit_transactions (
+ id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+ transaction_number VARCHAR(48) NOT NULL,
+ credit_contract_id BIGINT UNSIGNED NOT NULL,
+ credit_installment_id BIGINT UNSIGNED NULL,
+ transaction_type VARCHAR(20) NOT NULL,
+ amount DECIMAL(24,9) NOT NULL,
+ principal_component DECIMAL(24,9) NOT NULL DEFAULT 0,
+ interest_component DECIMAL(24,9) NOT NULL DEFAULT 0,
+ exchange_rate DECIMAL(24,12) NOT NULL DEFAULT 1,
+ accounting_journal_id BIGINT UNSIGNED NULL,
+ currency_code CHAR(3) NOT NULL,
+ external_reference VARCHAR(120) NULL,
+ status VARCHAR(20) NOT NULL DEFAULT 'pending_verification',
+ note TEXT NULL,
+ recorded_by BIGINT UNSIGNED NULL,
+ verified_by BIGINT UNSIGNED NULL,
+ verified_at TIMESTAMP NULL,
+ created_at TIMESTAMP NULL,
+ updated_at TIMESTAMP NULL,
+ PRIMARY KEY (id),
+ UNIQUE KEY credit_transactions_number_unique (transaction_number),
+ KEY credit_tx_contract_status_idx (credit_contract_id,status,created_at),
+ KEY credit_tx_type_status_idx (transaction_type,status),
+ CONSTRAINT credit_tx_contract_fk FOREIGN KEY (credit_contract_id) REFERENCES credit_contracts(id) ON DELETE RESTRICT,
+ CONSTRAINT credit_tx_installment_fk FOREIGN KEY (credit_installment_id) REFERENCES credit_installments(id) ON DELETE RESTRICT,
+ CONSTRAINT credit_tx_journal_fk FOREIGN KEY (accounting_journal_id) REFERENCES accounting_journals(id) ON DELETE RESTRICT,
+ CONSTRAINT credit_tx_recorder_fk FOREIGN KEY (recorded_by) REFERENCES users(id) ON DELETE SET NULL,
+ CONSTRAINT credit_tx_verifier_fk FOREIGN KEY (verified_by) REFERENCES users(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 INSERT INTO ledger_accounts (code, name, account_type, is_system, is_active, created_at, updated_at) VALUES
 ('PAYMENT_CLEARING', 'Payment processor clearing', 'asset', 1, 1, NOW(), NOW()),
 ('CUSTOMER_ORDER_LIABILITY', 'Customer order funds held', 'liability', 1, 1, NOW(), NOW()),
@@ -997,6 +1127,7 @@ INSERT INTO migrations (migration, batch) VALUES
 ('2026_11_30_000022_add_settlement_aware_refund_accounting', 1),
 ('2026_12_01_000024_create_native_accounting_core_tables', 1),
 ('2026_12_01_000025_create_digital_archive_and_accounting_parties', 1),
-('2026_12_01_000026_create_support_ticket_tables', 1);
+('2026_12_01_000026_create_support_ticket_tables', 1),
+('2026_12_01_000027_create_credit_and_installment_tables', 1);
 
 SET FOREIGN_KEY_CHECKS = 1;

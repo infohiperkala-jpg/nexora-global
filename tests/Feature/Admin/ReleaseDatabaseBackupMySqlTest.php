@@ -9,11 +9,17 @@ use App\Models\ReleaseDatabaseBackup;
 use App\Models\ReleaseUpdatePlan;
 use App\Models\User;
 use App\Services\Releases\ReleaseChunkUploadService;
+use App\Services\Releases\ReleaseBackupPairVerificationService;
 use App\Services\Releases\ReleaseDatabaseBackupService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
-use PDO;\nuse ZipArchive;
+use PDO;
+use ZipArchive;
+use RecursiveDirectoryIterator;
+use RecursiveIteratorIterator;
+use FilesystemIterator;
+use ZipArchive;
 use Tests\TestCase as BaseTestCase;
 
 class ReleaseDatabaseBackupMySqlTest extends BaseTestCase
@@ -22,7 +28,8 @@ class ReleaseDatabaseBackupMySqlTest extends BaseTestCase
     private ?string $uploadUuid = null;
     private ?string $planUuid = null;
     private ?string $fileBackupPath = null;
-    private ?string $databaseBackupPath = null;\n    private ?string $restoreDirectory = null;
+    private ?string $databaseBackupPath = null;
+    private ?string $restoreDirectory = null;
 
     protected function setUp(): void
     {
@@ -56,9 +63,9 @@ class ReleaseDatabaseBackupMySqlTest extends BaseTestCase
             Storage::disk('local')->delete($this->databaseBackupPath);
         }
         if ($this->restoreDirectory !== null && is_dir($this->restoreDirectory)) {
-            $iterator = new \\RecursiveIteratorIterator(
-                new \\RecursiveDirectoryIterator($this->restoreDirectory, \\FilesystemIterator::SKIP_DOTS),
-                \\RecursiveIteratorIterator::CHILD_FIRST,
+            $iterator = new RecursiveIteratorIterator(
+                new RecursiveDirectoryIterator($this->restoreDirectory, FilesystemIterator::SKIP_DOTS),
+                RecursiveIteratorIterator::CHILD_FIRST,
             );
             foreach ($iterator as $entry) {
                 $entry->isDir() ? rmdir($entry->getPathname()) : unlink($entry->getPathname());

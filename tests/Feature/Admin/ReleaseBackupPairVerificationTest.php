@@ -223,6 +223,33 @@ class ReleaseBackupPairVerificationTest extends TestCase
         app(ReleaseBackupPairVerificationService::class)->verify($this->plan->plan_uuid, $this->owner);
     }
 
+    public function test_verification_is_scoped_to_the_plan_owner(): void
+    {
+        $other = User::query()->create([
+            'name' => 'Different Administrator',
+            'email' => 'different-admin-'.Str::uuid().'@example.test',
+            'password' => 'test-password',
+        ]);
+
+        $this->expectException(\\Illuminate\\Database\\Eloquent\\ModelNotFoundException::class);
+        app(ReleaseBackupPairVerificationService::class)->verify($this->plan->plan_uuid, $other);
+    }
+
+    public function test_expired_or_stale_plans_cannot_be_verified(): void
+    {
+        $this->plan->update(['expires_at' => now()->subMinute()]);
+        try {
+            app(ReleaseBackupPairVerificationService::class)->verify($this->plan->plan_uuid, $this->owner);
+            self::fail('An expired plan must not be verified.');
+        } catch (RuntimeException $exception) {
+            self::assertStringContainsString('current', $exception->getMessage());
+        }
+
+        $this->plan->update(['expires_at' => now()->addHour(), 'stale_at' => now()]);
+        $this->expectException(RuntimeException::class);
+        app(ReleaseBackupPairVerificationService::class)->verify($this->plan->plan_uuid, $this->owner);
+    }
+
     private function canonicalJson(array $value): string
     {
         $sort = function (array $items) use (&$sort): array {

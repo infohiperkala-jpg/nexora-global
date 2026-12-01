@@ -64,11 +64,26 @@ final class FinancialStatementReportService
         $expenses = $this->sum($incomeRows->whereIn('account_class', ['expense', 'cost'])->pluck('period_amount')->all());
         $netIncome = $this->signedDifference($revenue, $expenses);
 
+        $cumulativeIncomeRows = DB::table('accounting_journal_lines as line')
+            ->join('accounting_journals as journal', 'journal.id', '=', 'line.journal_id')
+            ->join('accounting_accounts as account', 'account.id', '=', 'line.account_id')
+            ->where('journal.status', 'posted')
+            ->whereDate('journal.accounting_date', '<=', $to)
+            ->whereIn('account.account_class', ['revenue', 'expense', 'cost'])
+            ->groupBy('account.account_class')
+            ->select('account.account_class')
+            ->selectRaw('COALESCE(SUM(line.base_debit), 0) AS debit_total')
+            ->selectRaw('COALESCE(SUM(line.base_credit), 0) AS credit_total')
+            ->get();
+        $cumulativeRevenue = $this->sum($cumulativeIncomeRows->where('account_class', 'revenue')->map(fn ($row) => $this->positiveDifference((string) $row->credit_total, (string) $row->debit_total))->all());
+        $cumulativeExpenses = $this->sum($cumulativeIncomeRows->whereIn('account_class', ['expense', 'cost'])->map(fn ($row) => $this->positiveDifference((string) $row->debit_total, (string) $row->credit_total))->all());
+        $cumulativeNetIncome = $this->signedDifference($cumulativeRevenue, $cumulativeExpenses);
+
         $balanceSheet = $trialBalance->whereIn('account_class', ['asset', 'liability', 'equity'])->values();
         $assets = $this->sum($balanceSheet->where('account_class', 'asset')->map(fn ($row) => $this->positiveDifference((string) $row->debit_total, (string) $row->credit_total))->all());
         $liabilities = $this->sum($balanceSheet->where('account_class', 'liability')->map(fn ($row) => $this->positiveDifference((string) $row->credit_total, (string) $row->debit_total))->all());
         $equity = $this->sum($balanceSheet->where('account_class', 'equity')->map(fn ($row) => $this->positiveDifference((string) $row->credit_total, (string) $row->debit_total))->all());
-        $equityIncludingCurrentEarnings = $this->signedAdd($equity, $netIncome);
+        $equityIncludingCurrentEarnings = $this->signedAdd($equity, $cumulativeNetIncome);
 
         $trialDebit = $this->sum($trialBalance->pluck('debit_total')->all());
         $trialCredit = $this->sum($trialBalance->pluck('credit_total')->all());
@@ -87,7 +102,7 @@ final class FinancialStatementReportService
             'assets' => $assets,
             'liabilities' => $liabilities,
             'equity' => $equity,
-            'currentEarnings' => $netIncome,
+            'currentEarnings' => $cumulativeNetIncome,\n            'periodNetIncome' => $netIncome,
             'equityIncludingCurrentEarnings' => $equityIncludingCurrentEarnings,
             'balanceSheetDifference' => $this->signedSubtract($assets, $this->signedAdd($liabilities, $equityIncludingCurrentEarnings)),
         ];

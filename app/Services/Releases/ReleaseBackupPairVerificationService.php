@@ -38,7 +38,7 @@ class ReleaseBackupPairVerificationService
 
         $filePath = $this->privateFile($file->storage_path, $file->archive_sha256, (int) $file->archive_bytes);
         $databasePath = $this->privateFile($database->storage_path, $database->archive_sha256, (int) $database->archive_bytes);
-        $this->verifyZip($filePath, $file->manifest, $file->backup_uuid, $plan->plan_uuid);
+        $this->verifyZip($filePath, $file->manifest, $file->backup_uuid, $plan->plan_uuid, $plan->release_id, $plan->release_version);
         [$contentHash, $contentBytes] = $this->verifyGzip($databasePath);
 
         $manifest = $database->manifest;
@@ -157,10 +157,13 @@ class ReleaseBackupPairVerificationService
         return is_file($path) && ! is_link($path) ? hash_file('sha256', $path) : false;
     }
 
-    private function verifyZip(string $path, mixed $manifest, string $backupUuid, string $planUuid): void
+    private function verifyZip(string $path, mixed $manifest, string $backupUuid, string $planUuid, string $releaseId, string $releaseVersion): void
     {
         if (! extension_loaded('zip') || ! is_array($manifest) || ($manifest['backup_id'] ?? null) !== $backupUuid
-            || ($manifest['plan_id'] ?? null) !== $planUuid || ! is_array($manifest['files'] ?? null)) {
+            || ($manifest['plan_id'] ?? null) !== $planUuid
+            || ($manifest['release_id'] ?? null) !== $releaseId
+            || ($manifest['release_version'] ?? null) !== $releaseVersion
+            || ! is_array($manifest['files'] ?? null)) {
             throw new RuntimeException('The file backup manifest is invalid or ZIP support is unavailable.');
         }
         $zip = new ZipArchive();

@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-namespace Tests\\Feature;
+namespace Tests\Feature;
 
-use App\\Models\\AccountingAccount;
-use App\\Models\\AccountingFiscalYear;
-use App\\Models\\AccountingJournal;
-use App\\Models\\AccountingPeriod;\nuse App\\Models\\User;
-use App\\Services\\Accounting\\JournalPostingService;
-use Illuminate\\Foundation\\Testing\\RefreshDatabase;
+use App\Models\AccountingAccount;
+use App\Models\AccountingFiscalYear;
+use App\Models\AccountingPeriod;
+use App\Models\User;
+use App\Services\Accounting\JournalPostingService;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use RuntimeException;
-use Tests\\TestCase;
+use Tests\TestCase;
 
 class JournalPostingServiceTest extends TestCase
 {
@@ -38,7 +38,9 @@ class JournalPostingServiceTest extends TestCase
             'is_system' => false, 'is_active' => true,
         ]);
 
-        $actor = User::query()->create(['name' => 'Accounting Admin', 'email' => 'accounting@example.test', 'password' => 'secret-password']);\n\n        return [$year, $period, $debit, $credit, $actor];
+        $actor = User::query()->create(['name' => 'Accounting Admin', 'email' => 'accounting@example.test', 'password' => 'secret-password']);
+
+        return [$year, $period, $debit, $credit, $actor];
     }
 
     private function header(AccountingPeriod $period): array
@@ -69,7 +71,7 @@ class JournalPostingServiceTest extends TestCase
 
     public function test_unbalanced_base_currency_journal_cannot_be_posted(): void
     {
-        [, $period, $debit, $credit] = $this->fixture();
+        [, $period, $debit, $credit, $actor] = $this->fixture();
         $service = app(JournalPostingService::class);
         $journal = $service->createDraft($this->header($period), [
             ['account_id' => $debit->id, 'currency_code' => 'USD', 'debit' => '100', 'credit' => '0', 'base_debit' => '100', 'base_credit' => '0', 'exchange_rate' => '1'],
@@ -84,7 +86,7 @@ class JournalPostingServiceTest extends TestCase
     {
         [, $period] = $this->fixture();
         $period->update(['status' => 'closed']);
-        $this->expectException(\\Illuminate\\Validation\\ValidationException::class);
+        $this->expectException(\Illuminate\Validation\ValidationException::class);
         app(JournalPostingService::class)->createDraft($this->header($period), []);
     }
 }

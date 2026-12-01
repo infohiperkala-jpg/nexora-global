@@ -1392,6 +1392,58 @@ CREATE TABLE purchase_receipt_lines (
  CONSTRAINT purchase_receipt_lines_order_line_fk FOREIGN KEY(purchase_order_line_id) REFERENCES purchase_order_lines(id) ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+ALTER TABLE purchase_orders
+ ADD base_currency_code CHAR(3) NULL AFTER currency_code,
+ ADD exchange_rate_to_base DECIMAL(24,12) NULL AFTER base_currency_code;
+
+ALTER TABLE warehouse_stocks
+ ADD valuation_currency_code CHAR(3) NULL AFTER reserved_quantity,
+ ADD average_unit_cost DECIMAL(24,9) NOT NULL DEFAULT 0 AFTER valuation_currency_code,
+ ADD inventory_value DECIMAL(24,9) NOT NULL DEFAULT 0 AFTER average_unit_cost;
+
+ALTER TABLE purchase_receipt_lines
+ ADD currency_code CHAR(3) NULL AFTER received_quantity,
+ ADD unit_cost DECIMAL(24,9) NULL AFTER currency_code,
+ ADD exchange_rate_to_base DECIMAL(24,12) NULL AFTER unit_cost,
+ ADD base_unit_cost DECIMAL(24,9) NULL AFTER exchange_rate_to_base,
+ ADD base_line_value DECIMAL(24,9) NULL AFTER base_unit_cost;
+
+CREATE TABLE inventory_valuation_layers (
+ id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+ warehouse_id BIGINT UNSIGNED NOT NULL,
+ warehouse_stock_id BIGINT UNSIGNED NOT NULL,
+ product_id BIGINT UNSIGNED NOT NULL,
+ product_variant_id BIGINT UNSIGNED NULL,
+ purchase_receipt_id BIGINT UNSIGNED NOT NULL,
+ purchase_receipt_line_id BIGINT UNSIGNED NOT NULL,
+ movement_type VARCHAR(30) NOT NULL,
+ quantity BIGINT UNSIGNED NOT NULL,
+ currency_code CHAR(3) NOT NULL,
+ transaction_unit_cost DECIMAL(24,9) NOT NULL,
+ exchange_rate_to_base DECIMAL(24,12) NOT NULL,
+ base_currency_code CHAR(3) NOT NULL,
+ base_unit_cost DECIMAL(24,9) NOT NULL,
+ base_total_cost DECIMAL(24,9) NOT NULL,
+ quantity_before BIGINT UNSIGNED NOT NULL,
+ quantity_after BIGINT UNSIGNED NOT NULL,
+ value_before DECIMAL(24,9) NOT NULL,
+ value_after DECIMAL(24,9) NOT NULL,
+ average_unit_cost_after DECIMAL(24,9) NOT NULL,
+ created_by BIGINT UNSIGNED NULL,
+ created_at TIMESTAMP NULL,
+ updated_at TIMESTAMP NULL,
+ PRIMARY KEY(id),
+ UNIQUE KEY inventory_valuation_receipt_line_unique(purchase_receipt_line_id),
+ KEY inventory_valuation_warehouse_product_idx(warehouse_id,product_id,product_variant_id),
+ CONSTRAINT inventory_valuation_warehouse_fk FOREIGN KEY(warehouse_id) REFERENCES warehouses(id) ON DELETE RESTRICT,
+ CONSTRAINT inventory_valuation_stock_fk FOREIGN KEY(warehouse_stock_id) REFERENCES warehouse_stocks(id) ON DELETE RESTRICT,
+ CONSTRAINT inventory_valuation_product_fk FOREIGN KEY(product_id) REFERENCES products(id) ON DELETE RESTRICT,
+ CONSTRAINT inventory_valuation_variant_fk FOREIGN KEY(product_variant_id) REFERENCES product_variants(id) ON DELETE RESTRICT,
+ CONSTRAINT inventory_valuation_receipt_fk FOREIGN KEY(purchase_receipt_id) REFERENCES purchase_receipts(id) ON DELETE RESTRICT,
+ CONSTRAINT inventory_valuation_receipt_line_fk FOREIGN KEY(purchase_receipt_line_id) REFERENCES purchase_receipt_lines(id) ON DELETE RESTRICT,
+ CONSTRAINT inventory_valuation_actor_fk FOREIGN KEY(created_by) REFERENCES users(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 INSERT INTO migrations (migration, batch) VALUES
 ('2026_11_30_000001_create_users_table', 1),
 ('2026_11_30_000002_create_roles_table', 1),
@@ -1428,6 +1480,7 @@ INSERT INTO migrations (migration, batch) VALUES
 ('2026_12_01_000034_create_multi_warehouse_inventory_tables', 1),
 ('2026_12_01_000035_add_order_warehouse_reservations', 1),
 ('2026_12_01_000036_create_warehouse_cycle_count_tables', 1),
-('2026_12_01_000037_create_procurement_and_receiving_tables', 1);
+('2026_12_01_000037_create_procurement_and_receiving_tables', 1),
+('2026_12_01_000038_add_weighted_average_inventory_valuation', 1);
 
 SET FOREIGN_KEY_CHECKS = 1;

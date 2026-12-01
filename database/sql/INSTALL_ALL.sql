@@ -1711,6 +1711,27 @@ CREATE TABLE supplier_statement_lines (
  CONSTRAINT supplier_statement_lines_matched_by_fk FOREIGN KEY(matched_by) REFERENCES users(id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE supplier_statement_imports (
+ id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+ supplier_id BIGINT UNSIGNED NOT NULL,
+ supplier_statement_id BIGINT UNSIGNED NOT NULL,
+ sha256 CHAR(64) NOT NULL,
+ original_name VARCHAR(255) NOT NULL,
+ mime_type VARCHAR(120) NULL,
+ file_size BIGINT UNSIGNED NOT NULL,
+ storage_path VARCHAR(500) NOT NULL,
+ imported_rows INT UNSIGNED NOT NULL,
+ imported_by BIGINT UNSIGNED NULL,
+ created_at TIMESTAMP NULL,
+ updated_at TIMESTAMP NULL,
+ PRIMARY KEY(id),
+ UNIQUE KEY sup_stmt_import_supplier_hash_unique(supplier_id,sha256),
+ UNIQUE KEY sup_stmt_import_statement_unique(supplier_statement_id),
+ CONSTRAINT sup_stmt_import_supplier_fk FOREIGN KEY(supplier_id) REFERENCES suppliers(id) ON DELETE RESTRICT,
+ CONSTRAINT sup_stmt_import_statement_fk FOREIGN KEY(supplier_statement_id) REFERENCES supplier_statements(id) ON DELETE RESTRICT,
+ CONSTRAINT supplier_statement_imports_imported_by_fk FOREIGN KEY(imported_by) REFERENCES users(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 INSERT INTO migrations (migration, batch) VALUES
 ('2026_11_30_000001_create_users_table', 1),
 ('2026_11_30_000002_create_roles_table', 1),
@@ -1753,6 +1774,7 @@ INSERT INTO migrations (migration, batch) VALUES
 ('2026_12_01_000040_create_sales_invoice_tables', 1),
 ('2026_12_01_000041_create_supplier_invoice_matching_tables', 1),
 ('2026_12_01_000042_create_supplier_invoice_payments_table', 1),
-('2026_12_01_000044_create_supplier_statement_reconciliation_tables', 1);
+('2026_12_01_000044_create_supplier_statement_reconciliation_tables', 1),
+('2026_12_01_000045_create_supplier_statement_imports_table', 1);
 
 SET FOREIGN_KEY_CHECKS = 1;

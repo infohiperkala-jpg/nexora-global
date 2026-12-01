@@ -32,7 +32,7 @@ class RefundService
             try {
                 $normalized = DecimalAmount::normalize($amount);
                 $lineCap = DecimalAmount::multiply((string) $locked->orderItem->unit_price, (string) $locked->quantity);
-                if (DecimalAmount::compare($normalized, '0') <= 0 || DecimalAmount::compare($normalized, $lineCap) > 0) {
+                if (DecimalAmount::compare($normalized, '0') <= 0 || DecimalAmount::compare($normalized, $lineCap) > 0 || DecimalAmount::compare($normalized, (string) $payment->amount) > 0) {
                     throw ValidationException::withMessages(['amount' => 'Refund amount must be positive and cannot exceed the returned quantity value.']);
                 }
                 $reserved = '0.000000000';

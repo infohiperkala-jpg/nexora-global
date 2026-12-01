@@ -4,7 +4,7 @@
 
 - Hosting: cPanel shared hosting, **no SSH access**.
 - PHP selected by the user: **8.4**.
-- Production domain: not selected yet.
+- Production domain selected by the user: `nokiya.ir`.
 - Installation must be browser/File Manager/phpMyAdmin driven; no shell command may be mandatory.
 - The release ZIP must include production Composer dependencies built before distribution. cPanel's Composer workflow normally requires SSH, so the installer must not assume Composer can run on the target account.
 - PHP 8.4 is within the project's declared `php: ^8.3` range and Laravel 13's documented PHP >= 8.3 baseline. Actual compatibility still depends on required PHP extensions and the exact locked dependency set.
@@ -15,26 +15,26 @@ Preferred layout, when the hosting provider allows a custom document root:
 
 ```text
 /home/CPANEL_USER/
-  nexora_app/                 # application source + vendor; NOT web-accessible
-  nexora_private/             # .env, private files, backups, update staging
-  public_html/                # only public web entry point/assets, or empty
+  nexora_app/                 # application source + vendor + private .env/storage; NOT web-accessible
+  public_html/                # bridge files + copied public assets only
 ```
 
-Set the chosen domain's document root to `nexora_app/public` if cPanel permits it. Keep `.env`, `vendor/`, application source, backups, private archive documents and update ZIPs outside the public document root.
-
-Fallback when cPanel cannot change the document root: use a deliberately minimal public bridge in the domain's document root that forwards requests to the private application's `public/index.php`, with explicit path configuration and deny rules for dotfiles, archives, source files and storage. This fallback must be security-tested for the target Apache/cPanel configuration before release; do not simply upload the whole Laravel project into `public_html`.
+For the user's current layout, keep the full project in `/home/nokiya/nexora_app` and use `/home/nokiya/public_html` only for the bridge and static public assets. The repository now includes bridge templates in `deploy/cpanel/public_html/`. The bridge expects `nexora_app` as a sibling of `public_html`.
 
 ## No-SSH installation sequence
 
-1. Confirm the domain or create a temporary subdomain in cPanel. Do not bind the production installation to an unknown document root.
-2. In MultiPHP Manager, select PHP 8.4 for that domain. Verify the required Laravel extensions are enabled: Ctype, cURL, DOM, Fileinfo, Filter, Hash, Mbstring, OpenSSL, PCRE, PDO, Session, Tokenizer and XML. Verify the PDO MySQL driver is available.
-3. In cPanel, create a new MySQL database and a dedicated database user; grant only the required privileges on that database. Keep credentials private.
-4. Upload the official release ZIP using File Manager and extract it into the private application directory. The package must contain `vendor/`, optimized autoload files and a release manifest. No Composer command is run on the hosting account.
-5. Import `database/sql/INSTALL_ALL.sql` into the new, empty database using phpMyAdmin **once only**. Never import both the complete SQL installer and the Laravel migrations into the same database. The release installer must verify the schema/migration registry before continuing.
-6. Open the protected first-run setup page over HTTPS. It verifies PHP version/extensions, database connectivity, schema version, private writable paths, disk space and public/private path separation.
-7. The setup wizard writes the production environment file outside the public document root, generates a cryptographically random application key, validates the configured URL, and creates the first Super Admin with a securely hashed password. Credentials must never be logged or echoed.
-8. The wizard writes a one-time installation lock, disables all setup routes, and displays a post-install security checklist. Delete the uploaded release archive and any temporary setup material.
-9. Verify HTTPS, login, logout, session cookies, storage permissions, private document access controls, mail configuration and database backup/restore before inviting real users.
+1. In cPanel, select PHP 8.4 for `nokiya.ir` and enable the required Laravel extensions, especially PDO MySQL.
+2. Create a brand-new MySQL database and dedicated database user; grant privileges only to that database.
+3. Upload the PHP 8.4 cPanel ZIP and extract its contents into `/home/nokiya/nexora_app`. The ZIP includes production Composer dependencies; no SSH or Composer command is required on the host.
+4. In `nexora_app/deploy/cpanel/public_html/`, copy `index.php`, `install.php` and `.htaccess` into `/home/nokiya/public_html/`.
+5. Copy the static public assets/directories from `nexora_app/public/` into `public_html/`, without overwriting the three bridge files. Keep `.env`, `vendor/`, Laravel source, SQL files and private storage outside `public_html`.
+6. Enable SSL for `nokiya.ir` and open `https://nokiya.ir/install.php`.
+7. Enter the cPanel MySQL host, database name, database user/password, site URL and first Super Admin details. The installer refuses a non-empty database, writes a private `.env`, generates a random APP_KEY, imports `database/sql/INSTALL_ALL.sql` once and creates the Super Admin.
+8. Do **not** import the SQL installer manually through phpMyAdmin before running the wizard; the wizard imports it itself. Never run Laravel migrations a second time on the same freshly imported schema.
+9. After the success screen, delete both `/home/nokiya/public_html/install.php` and `/home/nokiya/nexora_app/public/install.php`. Keep the private installation lock file.
+10. Open `https://nokiya.ir`, sign in, and verify login, logout, HTTPS, static assets and private document access before entering real data.
+
+If the installer reports an error after SQL import starts, do not retry against the partially populated database. Create a new empty database, investigate the reported issue and run the wizard only against the new database.
 
 ## Release packaging requirements
 

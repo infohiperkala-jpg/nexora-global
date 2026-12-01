@@ -114,7 +114,7 @@ Build and verify one bounded phase at a time. Do not treat this repository as pr
 
 - Payment attempts and verified webhook processing are modeled behind a provider contract; no real provider is enabled by default.
 - Successful provider-confirmed payments post a balanced two-entry ledger journal (processor clearing / customer order liability).
-- See `docs/PAYMENTS_AND_LEDGER.md`. Real provider credentials, signature verification, refunds and payouts are intentionally not configured yet.
+- See `docs/PAYMENTS_AND_LEDGER.md` and `docs/REFUND_PROCESSING.md`. No real provider credentials or drivers are configured; verified refunds remain held for settlement-aware accounting review.
 
 
 ## Vendor finance foundation

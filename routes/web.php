@@ -169,6 +169,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:super-admin'])
     Route::get('/accounting/general-ledger', [AccountingController::class, 'generalLedger'])->name('accounting.general-ledger');
     Route::get('/accounting/subsidiary-ledger', [AccountingController::class, 'subsidiaryLedger'])->name('accounting.subsidiary-ledger');
     Route::post('/accounting/accounts', [AccountingController::class, 'storeAccount'])->name('accounting.accounts.store');
+    Route::post('/accounting/inventory-account-mappings', [AccountingController::class, 'storeInventoryAccountMapping'])->name('accounting.inventory-account-mappings.store');
     Route::post('/accounting/fiscal-years', [AccountingController::class, 'storeFiscalYear'])->name('accounting.fiscal-years.store');
     Route::post('/accounting/periods/{period}/close', [AccountingController::class, 'closePeriod'])->whereNumber('period')->name('accounting.periods.close');
     Route::post('/accounting/fiscal-years/{year}/close', [AccountingController::class, 'closeFiscalYear'])->whereNumber('year')->name('accounting.fiscal-years.close');

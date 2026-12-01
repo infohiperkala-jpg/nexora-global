@@ -157,7 +157,7 @@ class ReleaseDatabaseBackupService
                             foreach ($columnRows as $column) {
                                 $name = (string) $column['COLUMN_NAME'];
                                 $extra = strtolower((string) ($column['EXTRA'] ?? ''));
-                                if (str_contains($extra, 'generated') || str_contains($extra, 'invisible')) {
+                                if (preg_match('/(?:virtual|stored)\\s+generated/', $extra) === 1 || str_contains($extra, 'invisible')) {
                                     throw new RuntimeException("Database backup does not support generated or invisible columns [{$tableName}.{$name}].");
                                 }
                                 $columns[] = $name;

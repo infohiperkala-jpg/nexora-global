@@ -33,5 +33,5 @@ class SupplierStatement extends Model
 
     public function supplier(): BelongsTo { return $this->belongsTo(Supplier::class); }
     public function lines(): HasMany { return $this->hasMany(SupplierStatementLine::class)->orderBy('transaction_date')->orderBy('id'); }
-    public function import(): HasMany { return $this->hasMany(SupplierStatementImport::class, 'supplier_statement_id'); }
+    public function import(): HasOne { return $this->hasOne(SupplierStatementImport::class, 'supplier_statement_id'); }
 }

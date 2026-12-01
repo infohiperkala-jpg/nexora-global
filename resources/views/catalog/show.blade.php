@@ -81,6 +81,11 @@
             @if($product->track_inventory)
                 <p><span class="stock">{{ $product->stock_quantity > 0 ? 'In stock' : 'Currently out of stock' }}</span></p>
             @endif
+            @if($product->variants->isNotEmpty())
+                <div class="detail-meta"><strong>Available variants</strong>
+                    <ul>@foreach($product->variants as $variant)<li>{{ $variant->name }} — SKU {{ $variant->sku }} — {{ $variant->stock_quantity }} available</li>@endforeach</ul>
+                </div>
+            @endif
             @auth
                 @if($product->prices->isNotEmpty() && (!$product->track_inventory || $product->stock_quantity > 0))
                     <div style="display:grid;gap:12px;margin-top:18px">
@@ -89,6 +94,18 @@
                                 @csrf
                                 <input type="hidden" name="product_id" value="{{ $product->id }}">
                                 <input type="hidden" name="currency" value="{{ $price->currency_code }}">
+                                @if($product->variants->isNotEmpty())
+                                    <label style="font-size:13px">Variant
+                                        <select name="product_variant_id" required style="display:block;padding:9px;border:1px solid #cbd5e1;border-radius:8px">
+                                            <option value="">Choose variant</option>
+                                            @foreach($product->variants as $variant)
+                                                @if(!$product->track_inventory || $variant->stock_quantity > 0)
+                                                    <option value="{{ $variant->id }}">{{ $variant->name }} · {{ $variant->sku }} · {{ $variant->stock_quantity }} in stock @if((float)$variant->price_adjustment !== 0) · adjustment {{ number_format((float)$variant->price_adjustment,2) }} @endif</option>
+                                                @endif
+                                            @endforeach
+                                        </select>
+                                    </label>
+                                @endif
                                 <label style="font-size:13px">Quantity
                                     <input type="number" name="quantity" min="{{ $price->minimum_order_quantity }}" step="{{ $price->quantity_step }}" value="{{ $price->minimum_order_quantity }}" required style="display:block;width:120px;padding:9px;border:1px solid #cbd5e1;border-radius:8px">
                                 </label>

@@ -78,7 +78,7 @@ class AccountingController extends Controller
             'ends_on' => ['required', 'date', 'after_or_equal:starts_on'],
         ]);
 
-        DB::transaction(function () use ($data, $request): void {
+        DB::transaction(function () use ($data): void {
             $start = CarbonImmutable::parse($data['starts_on'])->startOfDay();
             $end = CarbonImmutable::parse($data['ends_on'])->startOfDay();
             $overlap = AccountingFiscalYear::query()

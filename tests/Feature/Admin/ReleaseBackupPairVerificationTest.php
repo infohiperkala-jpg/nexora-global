@@ -320,14 +320,14 @@ class ReleaseBackupPairVerificationTest extends TestCase
         // Even a structurally valid archive must not smuggle protected paths.
         $protectedManifest = array_merge($fileManifest, [
             'files' => [[
-                'path' => '.env',
+                'path' => '.env.production',
                 'size' => strlen($fileBytes),
                 'sha256' => hash('sha256', $fileBytes),
             ]],
         ]);
         $zip = new ZipArchive();
         self::assertTrue($zip->open($zipPath, ZipArchive::CREATE | ZipArchive::OVERWRITE) === true);
-        self::assertTrue($zip->addFromString('files/.env', $fileBytes));
+        self::assertTrue($zip->addFromString('files/.env.production', $fileBytes));
         self::assertTrue($zip->addFromString('backup-manifest.json', $this->canonicalJson($protectedManifest)));
         self::assertTrue($zip->close());
         $protectedZipHash = hash_file('sha256', $zipPath);
@@ -345,7 +345,7 @@ class ReleaseBackupPairVerificationTest extends TestCase
 
         try {
             $service->verify($this->plan->plan_uuid, $this->owner);
-            self::fail('A protected .env path must never be accepted in a file backup.');
+            self::fail('A protected .env.production path must never be accepted in a file backup.');
         } catch (RuntimeException $exception) {
             self::assertStringContainsString('protected path', strtolower($exception->getMessage()));
         }

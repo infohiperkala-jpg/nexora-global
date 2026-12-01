@@ -607,6 +607,32 @@ CREATE TABLE vendor_withdrawal_requests (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 
+CREATE TABLE vendor_fulfillments (
+ id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+ order_id BIGINT UNSIGNED NOT NULL,
+ store_id BIGINT UNSIGNED NOT NULL,
+ status VARCHAR(24) NOT NULL DEFAULT 'awaiting_shipment',
+ carrier_name VARCHAR(120) NULL,
+ tracking_code VARCHAR(190) NULL,
+ shipment_note VARCHAR(500) NULL,
+ delivery_note VARCHAR(500) NULL,
+ shipped_by BIGINT UNSIGNED NULL,
+ delivered_by BIGINT UNSIGNED NULL,
+ shipped_at TIMESTAMP NULL,
+ delivered_at TIMESTAMP NULL,
+ created_at TIMESTAMP NULL,
+ updated_at TIMESTAMP NULL,
+ PRIMARY KEY (id),
+ UNIQUE KEY vendor_fulfillment_order_store_unique (order_id, store_id),
+ KEY vendor_fulfillment_store_status_idx (store_id, status, created_at),
+ KEY vendor_fulfillment_delivery_idx (status, delivered_at),
+ CONSTRAINT vendor_fulfillment_order_fk FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE RESTRICT,
+ CONSTRAINT vendor_fulfillment_store_fk FOREIGN KEY (store_id) REFERENCES stores(id) ON DELETE RESTRICT,
+ CONSTRAINT vendor_fulfillment_shipped_by_fk FOREIGN KEY (shipped_by) REFERENCES users(id) ON DELETE SET NULL,
+ CONSTRAINT vendor_fulfillment_delivered_by_fk FOREIGN KEY (delivered_by) REFERENCES users(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+
 INSERT INTO ledger_accounts (code, name, account_type, is_system, is_active, created_at, updated_at) VALUES
 ('PAYMENT_CLEARING', 'Payment processor clearing', 'asset', 1, 1, NOW(), NOW()),
 ('CUSTOMER_ORDER_LIABILITY', 'Customer order funds held', 'liability', 1, 1, NOW(), NOW()),
@@ -644,6 +670,7 @@ INSERT INTO migrations (migration, batch) VALUES
 ('2026_11_30_000014_create_media_assets_table', 1),
 ('2026_11_30_000015_create_cart_and_order_tables', 1),
 ('2026_11_30_000016_create_payment_and_ledger_tables', 1),
-('2026_11_30_000017_create_vendor_finance_tables', 1);
+('2026_11_30_000017_create_vendor_finance_tables', 1),
+('2026_11_30_000018_create_vendor_fulfillments_table', 1);
 
 SET FOREIGN_KEY_CHECKS = 1;

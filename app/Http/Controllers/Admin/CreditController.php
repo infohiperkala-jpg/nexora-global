@@ -111,7 +111,7 @@ class CreditController extends Controller
                     'size_bytes' => (int) $file->getSize(), 'sha256' => hash_file('sha256', $file->getRealPath()),
                     'category' => 'credit_disbursement', 'visibility' => 'customer_shared',
                 ]);
-            } catch (\\Throwable $exception) {
+            } catch (\Throwable $exception) {
                 Storage::disk('local')->delete($path);
                 throw $exception;
             }

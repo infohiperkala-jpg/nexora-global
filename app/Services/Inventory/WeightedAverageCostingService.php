@@ -14,6 +14,17 @@ use Illuminate\Validation\ValidationException;
 
 final class WeightedAverageCostingService
 {
+    private function rateAtCostPrecision(string $rate): string
+    {
+        $normalized = DecimalAmount::normalize($rate, 12);
+        [$whole, $fraction] = explode('.', $normalized, 2);
+        $rounded = $whole.'.'.substr($fraction, 0, 9);
+        if ((int) $fraction[9] >= 5) {
+            $rounded = DecimalAmount::add($rounded, '0.000000001', 9);
+        }
+        return $rounded;
+    }
+
     public function apply(
         PurchaseReceipt $receipt,
         PurchaseReceiptLine $receiptLine,
@@ -33,7 +44,7 @@ final class WeightedAverageCostingService
         }
 
         $transactionUnitCost = DecimalAmount::normalize((string) $orderLine->unit_cost, 9);
-        $baseUnitCost = DecimalAmount::multiply($transactionUnitCost, DecimalAmount::normalize($rate, 9), 9);
+        $baseUnitCost = DecimalAmount::multiply($transactionUnitCost, $this->rateAtCostPrecision($rate), 9);
         $baseTotalCost = DecimalAmount::multiply($baseUnitCost, (string) $receiptLine->received_quantity, 9);
         $valueBefore = DecimalAmount::normalize((string) $stock->inventory_value, 9);
         if ($quantityBefore > 0 && $stock->valuation_currency_code === null) {

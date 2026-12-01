@@ -25,6 +25,25 @@ class AccountingController extends Controller
             'fiscalYears' => AccountingFiscalYear::query()->withCount(['periods', 'journals'])->latest('starts_on')->get(),
             'periods' => \\App\\Models\\AccountingPeriod::query()->where('status', 'open')->with('fiscalYear')->orderByDesc('starts_on')->get(),
             'journals' => AccountingJournal::query()->with('period', 'lines.account')->latest('accounting_date')->limit(30)->get(),
+            'trialBalance' => DB::table('accounting_accounts')
+                ->leftJoin('accounting_journal_lines', 'accounting_journal_lines.account_id', '=', 'accounting_accounts.id')
+                ->leftJoin('accounting_journals', function ($join): void {
+                    $join->on('accounting_journals.id', '=', 'accounting_journal_lines.journal_id')
+                        ->where('accounting_journals.status', '=', 'posted');
+                })
+                ->where('accounting_accounts.is_active', true)
+                ->groupBy('accounting_accounts.id', 'accounting_accounts.code', 'accounting_accounts.name', 'accounting_accounts.account_class')
+                ->orderBy('accounting_accounts.code')
+                ->select('accounting_accounts.id', 'accounting_accounts.code', 'accounting_accounts.name', 'accounting_accounts.account_class')
+                ->selectRaw('COALESCE(SUM(accounting_journal_lines.base_debit), 0) AS debit_total')
+                ->selectRaw('COALESCE(SUM(accounting_journal_lines.base_credit), 0) AS credit_total')
+                ->get(),
+            'trialBalanceTotals' => DB::table('accounting_journal_lines')
+                ->join('accounting_journals', 'accounting_journals.id', '=', 'accounting_journal_lines.journal_id')
+                ->where('accounting_journals.status', 'posted')
+                ->selectRaw('COALESCE(SUM(accounting_journal_lines.base_debit), 0) AS debit_total')
+                ->selectRaw('COALESCE(SUM(accounting_journal_lines.base_credit), 0) AS credit_total')
+                ->first(),
         ]);
     }
 

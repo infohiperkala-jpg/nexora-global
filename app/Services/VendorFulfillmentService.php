@@ -9,7 +9,8 @@ use App\Models\LedgerTransaction;
 use App\Models\Order;
 use App\Models\OrderStatusHistory;
 use App\Models\VendorFulfillment;
-use App\Models\VendorProfile;\nuse App\Services\OrderWorkflowAdapter;
+use App\Models\VendorProfile;
+use App\Services\OrderWorkflowAdapter;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -171,6 +172,7 @@ class VendorFulfillmentService
                     'actor_user_id' => $adminId,
                     'note' => 'All seller fulfillments have confirmed delivery.',
                 ]);
+                DB::afterCommit(fn () => app(OrderWorkflowAdapter::class)->sync($order->id, $adminId, 'All seller fulfillments have confirmed delivery.'));
             }
         }, 3);
     }

@@ -82,6 +82,38 @@ class JournalPostingServiceTest extends TestCase
         $service->post($journal, $actor->id);
     }
 
+
+    public function test_posted_journal_and_lines_cannot_be_modified_or_extended(): void
+    {
+        [, $period, $debit, $credit, $actor] = $this->fixture();
+        $service = app(JournalPostingService::class);
+        $journal = $service->createDraft($this->header($period), [
+            ['account_id' => $debit->id, 'currency_code' => 'USD', 'debit' => '100', 'credit' => '0', 'base_debit' => '100', 'base_credit' => '0', 'exchange_rate' => '1'],
+            ['account_id' => $credit->id, 'currency_code' => 'USD', 'debit' => '0', 'credit' => '100', 'base_debit' => '0', 'base_credit' => '100', 'exchange_rate' => '1'],
+        ]);
+        $posted = $service->post($journal, $actor->id);
+
+        try {
+            $posted->update(['description' => 'Tampered']);
+            $this->fail('Posted journal update should be rejected.');
+        } catch (RuntimeException) {
+            $this->assertSame('Opening cash entry', $posted->fresh()->description);
+        }
+
+        try {
+            $posted->lines->first()->update(['description' => 'Tampered']);
+            $this->fail('Posted journal line update should be rejected.');
+        } catch (RuntimeException) {
+            $this->assertNotSame('Tampered', $posted->lines->first()->fresh()->description);
+        }
+
+        $this->expectException(RuntimeException::class);
+        $posted->lines()->create([
+            'account_id' => $debit->id, 'currency_code' => 'USD',
+            'debit' => '1', 'credit' => '0', 'base_debit' => '1', 'base_credit' => '0', 'exchange_rate' => '1',
+        ]);
+    }
+
     public function test_closed_period_rejects_new_draft(): void
     {
         [, $period] = $this->fixture();

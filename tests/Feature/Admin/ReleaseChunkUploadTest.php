@@ -71,6 +71,10 @@ class ReleaseChunkUploadTest extends TestCase
         self::assertStringContainsString('/plans/__PLAN__/backup', $html);
         self::assertStringContainsString('release-database-backup', $html);
         self::assertStringContainsString('/plans/__PLAN__/database-backup', $html);
+        self::assertStringContainsString('/plans/__PLAN__/file-backup/download', $html);
+        self::assertStringContainsString('/plans/__PLAN__/database-backup/download', $html);
+        self::assertStringContainsString('release-file-backup-download', $html);
+        self::assertStringContainsString('release-database-backup-download', $html);
     }
 
     public function test_release_upload_accepts_chunks_out_of_order_and_retries_identically(): void

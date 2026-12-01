@@ -25,6 +25,41 @@ class SupplierInvoicePaymentController extends Controller
         return view('admin.supplier-payments.index', compact('invoices', 'banks'));
     }
 
+    public function uploadRemittance(Request $request, SupplierInvoicePayment $payment): RedirectResponse
+    {
+        abort_unless($payment->status === 'posted', 422, 'Only posted supplier payments can receive remittance evidence.');
+        $data = $request->validate([
+            'file' => ['required','file','mimes:pdf,jpg,jpeg,png,webp','max:20480'],
+            'description' => ['nullable','string','max:2000'],
+        ]);
+        $file = $request->file('file');
+        $path = $file->store('documents/supplier-remittances/'.date('Y/m'), 'local');
+        abort_unless($path, 500, 'Private remittance storage failed.');
+        try {
+            Document::query()->create([
+                'documentable_type' => 'supplier_invoice_payment',
+                'documentable_id' => $payment->id,
+                'uploaded_by' => $request->user()->id,
+                'title' => 'Supplier remittance '.$payment->payment_reference,
+                'original_name' => mb_substr($file->getClientOriginalName(), 0, 255),
+                'storage_disk' => 'local',
+                'storage_path' => $path,
+                'mime_type' => $file->getMimeType() ?: 'application/octet-stream',
+                'extension' => strtolower($file->getClientOriginalExtension()),
+                'size_bytes' => (int) $file->getSize(),
+                'sha256' => hash_file('sha256', $file->getRealPath()),
+                'category' => 'supplier_remittance',
+                'description' => $data['description'] ?? null,
+                'document_date' => $payment->payment_date,
+                'visibility' => 'private',
+            ]);
+        } catch (\\Throwable $exception) {
+            Storage::disk('local')->delete($path);
+            throw $exception;
+        }
+        return back()->with('status', 'مدرک حواله به زونکن خصوصی پرداخت پیوست شد.');
+    }
+
     public function store(Request $request, SupplierInvoicePaymentService $service, JournalPostingService $journals): RedirectResponse
     {
         $data = $request->validate([

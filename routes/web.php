@@ -140,6 +140,8 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:super-admin'])
     Route::post('/accounting/bank-statement-lines/{line}/match', [BankReconciliationController::class, 'matchStatementLine'])->whereNumber('line')->name('accounting.bank-statement-lines.match');
     Route::post('/accounting/bank-reconciliations/{reconciliation}/complete', [BankReconciliationController::class, 'complete'])->whereNumber('reconciliation')->name('accounting.bank-reconciliations.complete');
     Route::get('/accounting/financial-statements', [AccountingController::class, 'financialStatements'])->name('accounting.financial-statements');
+    Route::get('/accounting/cash-flow', [AccountingController::class, 'cashFlow'])->name('accounting.cash-flow');
+    Route::post('/accounting/cash-flow-mappings', [AccountingController::class, 'storeCashFlowMapping'])->name('accounting.cash-flow-mappings.store');
     Route::get('/accounting/general-ledger', [AccountingController::class, 'generalLedger'])->name('accounting.general-ledger');
     Route::get('/accounting/subsidiary-ledger', [AccountingController::class, 'subsidiaryLedger'])->name('accounting.subsidiary-ledger');
     Route::post('/accounting/accounts', [AccountingController::class, 'storeAccount'])->name('accounting.accounts.store');

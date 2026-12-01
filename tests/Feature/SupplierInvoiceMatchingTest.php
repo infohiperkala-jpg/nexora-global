@@ -185,7 +185,7 @@ class SupplierInvoiceMatchingTest extends TestCase
             'exchange_rate_to_base' => '1.100000000000', 'payment_date' => '2026-12-01',
         ], $fixture['user']->id, app(JournalPostingService::class));
         $this->assertSame('5.500000000', (string) $second->base_amount);
-        $this->assertSame('10.000000000', (string) $invoice->payments()->sum('amount'));
+        $this->assertSame('10', (string) $invoice->payments()->sum('amount'));
         $this->assertSame(2, AccountingJournal::query()->where('source_type', 'supplier_invoice_payment')->count());
     }
 

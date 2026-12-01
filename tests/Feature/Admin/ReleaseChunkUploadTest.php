@@ -392,6 +392,10 @@ class ReleaseChunkUploadTest extends TestCase
         Storage::disk('local')->assertExists($file);
         self::assertSame('<?php return "signed";', Storage::disk('local')->get($file));
         self::assertSame('verified', $extracted->status);
+        self::assertSame($extracted->extraction_path, app(ReleaseArchiveExtractor::class)->extract($upload->upload_uuid)->extraction_path);
+        Storage::disk('local')->put($file, 'tampered private staged file');
+        $this->expectException(\\RuntimeException::class);
+        app(ReleaseArchiveExtractor::class)->extract($upload->upload_uuid);
     }
 
     public function test_extraction_rejects_an_archive_changed_after_verification(): void

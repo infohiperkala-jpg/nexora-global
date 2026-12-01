@@ -69,6 +69,8 @@
         data-complete-url="{{ route('admin.version-updates.uploads.complete', ['upload' => '__UPLOAD__']) }}"
         data-extract-url="{{ route('admin.version-updates.uploads.extract', ['upload' => '__UPLOAD__']) }}"
         data-preview-url="{{ route('admin.version-updates.uploads.preview', ['upload' => '__UPLOAD__']) }}"
+        data-plan-url="{{ route('admin.version-updates.uploads.plans.store', ['upload' => '__UPLOAD__']) }}"
+        data-revalidate-plan-url="{{ route('admin.version-updates.plans.revalidate', ['plan' => '__PLAN__']) }}"
         data-abort-url="{{ route('admin.version-updates.uploads.abort', ['upload' => '__UPLOAD__']) }}">
         <h2>Private resumable package upload</h2>
         <p class="muted">Each chunk is sent separately and stored outside the public web root. Select the same file and provide the same SHA-256 after reconnecting to resume an interrupted session. Verified packages can be expanded into a separate private staging directory; this does not change live application files.</p>
@@ -86,10 +88,12 @@
             <button type="button" id="release-upload-abort" disabled>Abort session</button>
             <button type="button" id="release-extract" disabled>Extract to private staging</button>
             <button type="button" id="release-preview" disabled>Preview live-file changes</button>
+            <button type="button" id="release-plan" disabled>Create preflight plan</button>
         </div>
         <progress id="release-upload-progress" max="100" value="0"></progress>
         <p id="release-upload-status" class="muted" role="status" aria-live="polite">No package selected.</p>
         <div id="release-change-preview" class="release-preview" aria-live="polite"></div>
+        <p id="release-plan-status" class="muted" role="status" aria-live="polite">No preflight plan created.</p>
     </section>
 
     <section class="panel">
@@ -112,6 +116,8 @@
     const extractButton = document.getElementById('release-extract');
     const previewButton = document.getElementById('release-preview');
     const previewContainer = document.getElementById('release-change-preview');
+    const planButton = document.getElementById('release-plan');
+    const planStatus = document.getElementById('release-plan-status');
     const progress = document.getElementById('release-upload-progress');
     const status = document.getElementById('release-upload-status');
     const chunkBytes = Number(panel.dataset.chunkBytes);
@@ -120,7 +126,7 @@
     let activeUpload = null;
     let busy = false;
     let lastVerifiedUpload = localStorage.getItem('nexora-release-verified-upload');
-    if (lastVerifiedUpload) { extractButton.disabled = false; previewButton.disabled = false; }
+    if (lastVerifiedUpload) { extractButton.disabled = false; previewButton.disabled = false; planButton.disabled = false; }
 
     const url = (template, upload, index) => template.replace('__UPLOAD__', encodeURIComponent(upload)).replace('__INDEX__', String(index));
     const setStatus = (message) => { status.textContent = message; };
@@ -172,6 +178,7 @@
                         localStorage.setItem('nexora-release-verified-upload', lastVerifiedUpload);
                         extractButton.disabled = false;
                         previewButton.disabled = false;
+                        planButton.disabled = false;
                         setStatus('This package was already verified and is stored privately. Version: ' + (session.version || 'unknown') + '.');
                         return;
                     }
@@ -228,6 +235,7 @@
             localStorage.setItem('nexora-release-verified-upload', lastVerifiedUpload);
             extractButton.disabled = false;
             previewButton.disabled = false;
+            planButton.disabled = false;
             setStatus('Package signature verified and stored privately. Version: ' + (completed.version || 'unknown') + '. You may now extract it to isolated private staging.');
         } catch (error) {
             setStatus(error.message + ' Select the same file and SHA-256 later to resume.');
@@ -314,6 +322,32 @@
         }
     };
     previewButton.addEventListener('click', () => loadPreview(1));
+
+    planButton.addEventListener('click', async () => {
+        if (!lastVerifiedUpload || busy) return;
+        busy = true;
+        planButton.disabled = true;
+        planStatus.textContent = 'Creating a signed, read-only preflight snapshot…';
+        try {
+            const created = await request(url(panel.dataset.planUrl, lastVerifiedUpload), { method: 'POST' });
+            planStatus.textContent = 'Plan ' + created.plan_id + ' prepared. Rechecking the live-file snapshot…';
+            const checked = await request(url(panel.dataset.revalidatePlanUrl, created.plan_id), { method: 'POST' });
+            planStatus.textContent = 'Plan ' + checked.plan_id + ' · ' + checked.status.toUpperCase() +
+                ' · release ' + checked.version + ' · expires ' + checked.expires_at +
+                (checked.validated_at ? ' · checked ' + checked.validated_at : '') +
+                '. This is a read-only preflight; it does not back up, replace, delete, migrate or activate files.';
+            if (checked.status !== 'ready') {
+                planStatus.textContent += ' Create a new plan after reviewing the live changes.';
+            }
+        } catch (error) {
+            planStatus.textContent = error.message + ' No live application files were changed.';
+        } finally {
+            busy = false;
+            planButton.disabled = false;
+        }
+    });
+
+
 
     abortButton.addEventListener('click', async () => {
         if (!activeUpload || busy) return;

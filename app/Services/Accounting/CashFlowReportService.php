@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace App\\Services\\Accounting;
+namespace App\Services\Accounting;
 
-use App\\Support\\DecimalAmount;
-use Illuminate\\Support\\Facades\\DB;
+use App\Support\DecimalAmount;
+use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 
 final class CashFlowReportService

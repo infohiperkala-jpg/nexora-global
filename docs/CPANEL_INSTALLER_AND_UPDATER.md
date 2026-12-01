@@ -175,10 +175,12 @@ This is a logical database dump, not a physical backup or a restore test. It exc
 Verification: PHP 8.3 CI and MySQL 8 migrations/phpMyAdmin SQL import passed; the dedicated MySQL backup integration test passed (1 test / 14 assertions) in run 46722417817. The PHP 8.4 cPanel package suite passed (150 tests / 757 assertions, one MySQL-only skip) in run 46722327259; artifact 15526899786, 7,547,056 bytes, SHA-256 abca6ac91deb438080a5398f7da41bc6dc9d676b0f5c6961685678a39d800f02, expires 2026-12-15.
 
 
-## Phase 056 — MySQL snapshot and off-host download (CI pending)
+## Phase 056 — MySQL snapshot and off-host download (CI verified)
 
 After a verified private file backup, a Super Admin can create a private MySQL 8 logical snapshot. The exporter requires InnoDB tables and REPEATABLE READ, streams table rows through PDO into gzip, records the table/row inventory, and verifies both the compressed archive SHA-256 and decompressed SQL content SHA-256. It fails closed if views, triggers, routines, events, unsupported storage engines, generated/invisible columns or configured limits are encountered. The generated SQL is intended to be restored into a new, empty database after review; it is not an automatic production restore.
 
 The version-updater page provides authenticated downloads for both the file archive and database snapshot. Each download is limited to the creator of the associated preflight plan, rate-limited, and rechecks the private path, exact byte count and SHA-256 before streaming. Download both files to a separate trusted location before considering the backup off-host. Backups retained only on the same cPanel account do not protect against account or hosting-storage loss.
 
 The database archive includes application database base tables only. It excludes user-uploaded/private media files, hosting configuration, secrets outside the database and external provider state. CI performs a restore rehearsal against a fresh temporary MySQL database; operators must still rehearse restoration in their own hosting environment. No live file replacement, production migration, activation or rollback is performed by this phase.
+
+Verification: PHP 8.3 CI completed with 154 tests / 770 assertions (1 skipped), MySQL 8 migrations, phpMyAdmin SQL import and a MySQL restore rehearsal (1 test / 16 assertions), run `46724914624`. The PHP 8.4 cPanel package build passed in run `46724914681`; artifact `15527349379`, 7,552,077 bytes, SHA-256 `eb8a9569f2f6cf32e4c2de9e542e3bd38abf9150933c27a1979e968f46f95fe6`, expires 2026-12-15.

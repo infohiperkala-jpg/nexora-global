@@ -33,7 +33,7 @@ The migration creates `refund_attempts` and `refund_webhook_events`. Both are in
 
 ## Remaining work
 
-- Settlement-aware reversal journals and vendor recovery policy.
+- Vendor recovery receivable and settlement-aware reversal journals are implemented; automated recovery/offset and dispute/write-off policy remain outstanding.
 - Refund reconciliation UI and safe retry/recovery tooling for uncertain provider outcomes.
 - Provider adapters and sandbox certification.
 - Disputes, chargebacks, fees, tax adjustments and regulatory review.

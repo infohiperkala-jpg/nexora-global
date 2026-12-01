@@ -24,3 +24,14 @@ Not yet implemented: product variants, multiple warehouses/locations, transfers,
 - Price adjustment is a fixed numeric amount applied to each configured product currency; it is not FX-converted and sellers should configure products only where that shared adjustment is commercially valid. Per-currency variant overrides remain future work.
 
 Not yet implemented: option-combination generation, variant-specific images/barcodes/weight/dimensions, per-currency variant overrides, bulk import/export, variant-level returns/restocking and warehouse/bin allocation.
+
+
+## Multi-warehouse inventory foundation
+
+- Vendors can create warehouses per active store, including code, name, country, city, address and timezone.
+- Existing product or variant stock can be allocated to warehouse locations; the sum of allocations across warehouses cannot exceed the global product/variant stock projection.
+- Transfer drafts are store-scoped and contain product/variant quantities. Dispatch locks the source warehouse, checks available stock and writes outbound warehouse ledger entries. Receipt locks the destination warehouse and writes inbound entries.
+- Transfer states are draft → in_transit → received. A transfer cannot be dispatched twice or received before dispatch. Global product/variant stock remains unchanged during an internal warehouse transfer because ownership-level inventory does not change.
+- Warehouse quantities and movements are kept in dedicated tables and do not masquerade as global inventory movements.
+
+Scope boundary: checkout still reserves against the existing product/variant global stock projection and does not yet choose a warehouse or decrement warehouse-level balances. This foundation must not be interpreted as warehouse-aware order fulfillment or shipping allocation.

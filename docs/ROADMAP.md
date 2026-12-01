@@ -84,7 +84,7 @@ Do not implement fake integrations, fake balances, simulated successful payments
 - [x] Buyer return requests scoped to their own paid order lines and confirmed-delivered seller fulfillment.
 - [x] Database-configured return window and cumulative quantity limits across active requests.
 - [x] Administrator review, returned-item receipt and refund-pending workflow.
-- [~] Refund attempts, refund webhook deduplication, provider contract boundary and exact amount reservations are implemented; verified successes remain on accounting hold until settlement-aware vendor recovery and balanced reversal journals are completed. Provider adapters and sandbox certification are not connected.
+- [~] Refund attempts, webhook deduplication, exact cumulative line limits and administrator-posted settlement-aware reversal journals are implemented; provider adapters, sandbox certification, automated vendor recovery offsets, disputes and write-offs remain outstanding.
 - [ ] Disputes, chargebacks, evidence retention and vendor recovery/negative-balance policy.
 
 ## Phase 9 — Dynamic workflow engine foundation

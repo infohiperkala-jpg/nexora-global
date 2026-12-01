@@ -28,7 +28,8 @@ Route::get('/', [StorefrontController::class, 'index'])->name('home');
 Route::get('/products', [CatalogController::class, 'index'])->name('catalog.index');
 Route::get('/products/{product}', [CatalogController::class, 'show'])->whereNumber('product')->name('catalog.show');
 Route::post('/locale', [LocaleController::class, 'switch'])->name('locale.switch');
-Route::post('/webhooks/payments/{paymentMethod:code}', [PaymentWebhookController::class, 'handle'])->name('webhooks.payments.handle');\nRoute::get('/pages/{slug}', [CmsPageController::class, 'show'])->where('slug', '[a-z0-9-]+')->name('cms.pages.show');
+Route::post('/webhooks/payments/{paymentMethod:code}', [PaymentWebhookController::class, 'handle'])->name('webhooks.payments.handle');
+Route::get('/pages/{slug}', [CmsPageController::class, 'show'])->where('slug', '[a-z0-9-]+')->name('cms.pages.show');
 
 Route::middleware('guest')->group(function (): void {
     Route::get('/login', fn () => view('auth.login'))->name('login');
@@ -47,7 +48,9 @@ Route::middleware('auth')->group(function (): void {
     Route::post('/cart/checkout', [CartController::class, 'checkout'])->middleware('throttle:5,1')->name('cart.checkout');
     Route::get('/account/orders', [CartController::class, 'orders'])->name('orders.index');
     Route::get('/account/orders/{order}', [CartController::class, 'showOrder'])->whereNumber('order')->name('orders.show');
-    Route::post('/account/orders/{order}/cancel', [CartController::class, 'cancel'])->whereNumber('order')->middleware('throttle:5,1')->name('orders.cancel');\n    Route::get('/account/orders/{order}/payment', [PaymentController::class, 'show'])->whereNumber('order')->name('payments.show');\n    Route::post('/account/orders/{order}/payment-attempts', [PaymentController::class, 'create'])->whereNumber('order')->middleware('throttle:5,1')->name('payments.create');
+    Route::post('/account/orders/{order}/cancel', [CartController::class, 'cancel'])->whereNumber('order')->middleware('throttle:5,1')->name('orders.cancel');
+    Route::get('/account/orders/{order}/payment', [PaymentController::class, 'show'])->whereNumber('order')->name('payments.show');
+    Route::post('/account/orders/{order}/payment-attempts', [PaymentController::class, 'create'])->whereNumber('order')->middleware('throttle:5,1')->name('payments.create');
     Route::get('/me', function () {
         $user = request()->user();
 

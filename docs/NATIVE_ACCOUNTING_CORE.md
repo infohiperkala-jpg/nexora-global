@@ -12,11 +12,11 @@ This module is an in-product accounting engine. It does not install, call, synch
 
 ## Accounting invariants
 
-- Journal posting must be implemented through a service that locks the journal and period, checks the fiscal year and period are open, rejects inactive or non-posting accounts, validates positive one-sided amounts, and balances both transaction currency and base currency.
-- Posted journals are immutable. Corrections must be represented by a separate reversal journal; never edit a posted document in place.
+- `JournalPostingService` creates draft journals and posts them only after locking the journal, period and fiscal year; it checks open dates, active posting accounts, positive one-sided amounts and balanced base-currency totals.
+- Posted journals and their lines are protected from model-level update/delete operations. Corrections must be represented by a separate reversal journal; never edit a posted document in place.
 - A source identity is unique to prevent an operational event from creating duplicate accounting journals.
 - Exchange rates and base-currency amounts are stored as historical snapshots; reports must not recalculate old journals using today's rates.
 
 ## Not yet included
 
-This is the schema/model foundation only. Admin chart-of-accounts UI, journal-entry workflow, approval limits, period-close service, opening balances, trial balance, general ledger, balance sheet, income statement, cash flow, cost centers, projects, subledgers, inventory valuation, tax, payroll, bank reconciliation and year-end closing are subsequent modules. No production deployment or accounting certification is claimed.
+The first administrator screen is available at `/admin/accounting`: it creates hierarchical accounts and fiscal years with monthly periods, and lists recent journals for posting. Journal-entry creation UI, approval limits, period-close service, opening balances, trial balance, general ledger, balance sheet, income statement, cash flow, cost centers, projects, subledgers, inventory valuation, tax, payroll, bank reconciliation and year-end closing are subsequent modules. No production deployment or accounting certification is claimed.

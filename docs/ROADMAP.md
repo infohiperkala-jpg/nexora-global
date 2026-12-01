@@ -40,7 +40,8 @@ Status: [x] implemented and CI-checked; [~] partial foundation; [ ] not implemen
 ## Phase 4 — Cart, checkout and orders
 - [~] Authenticated currency-specific cart and transactional checkout foundation; guest carts and full address/shipping workflow remain outstanding.
 - [~] Immutable order and line-item snapshots with currency and seller references.
-- [~] Pending-payment/cancelled transitions, status history, per-store vendor fulfillment, seller shipment tracking and administrator-confirmed delivery; returns and refunds remain outstanding.
+- [~] Pending-payment/cancelled transitions, status history, per-store vendor fulfillment, seller shipment tracking and administrator-confirmed delivery.
+- [~] Buyer return requests, delivery/quantity eligibility, administrator review and refund-pending state; verified provider refunds, ledger reversals and dispute/chargeback handling remain outstanding.
 - [~] Tracked inventory decrement at order placement and buyer cancellation release; automatic expiry and stock ledger remain outstanding.
 - [ ] Notifications through configured adapters.
 
@@ -48,7 +49,8 @@ Status: [x] implemented and CI-checked; [~] partial foundation; [ ] not implemen
 
 ## Phase 5 — Payments, credit and accounting
 - [~] Provider adapter contract, payment attempts, verified-webhook boundary and unconnected-by-default registry; real provider adapters and sandbox tests remain outstanding.
-- [~] Payment attempts, webhook event idempotency and balanced collection journal foundation; refunds and provider reconciliation remain outstanding.
+- [~] Payment attempts, webhook event idempotency and balanced collection journal foundation; verified refunds and provider reconciliation remain outstanding.
+- [~] Return-request lifecycle with no premature refund status or ledger posting; provider-verified refund execution and balanced reversal accounting remain outstanding.
 - [ ] Installment schedules and credit eligibility boundaries.
 - [~] Initial double-entry clearing/liability accounts and payment posting.
 - [~] Commission rules, vendor-dimension ledger entries, delivery-triggered seller earnings/commission accrual, ledger-derived balances and withdrawal request/approval/manual payout journals; refunds, fees, automated provider payouts and reconciliation remain outstanding.
@@ -76,3 +78,11 @@ Status: [x] implemented and CI-checked; [~] partial foundation; [ ] not implemen
 ## Scope discipline
 
 Do not implement fake integrations, fake balances, simulated successful payments in production, or placeholder credentials. Use explicit sandbox fixtures in automated tests only. Prioritize a small, reliable launch region and expand market-by-market.
+
+
+## Phase 8 — Returns and refund controls
+- [x] Buyer return requests scoped to their own paid order lines and confirmed-delivered seller fulfillment.
+- [x] Database-configured return window and cumulative quantity limits across active requests.
+- [x] Administrator review, returned-item receipt and refund-pending workflow.
+- [~] Provider-verified refund events, partial-refund reconciliation and balanced reversal journals remain outstanding.
+- [ ] Disputes, chargebacks, evidence retention and vendor recovery/negative-balance policy.

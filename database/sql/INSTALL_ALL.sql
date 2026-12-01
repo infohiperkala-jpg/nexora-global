@@ -1664,6 +1664,53 @@ CREATE TABLE supplier_invoice_payments (
  CONSTRAINT supplier_invoice_payments_recorded_by_fk FOREIGN KEY(recorded_by) REFERENCES users(id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE supplier_statements (
+ id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+ supplier_id BIGINT UNSIGNED NOT NULL,
+ statement_reference VARCHAR(100) NOT NULL,
+ currency_code CHAR(3) NOT NULL,
+ period_start DATE NOT NULL,
+ period_end DATE NOT NULL,
+ opening_balance DECIMAL(24,9) NOT NULL,
+ closing_balance DECIMAL(24,9) NOT NULL,
+ status VARCHAR(20) NOT NULL DEFAULT 'draft',
+ created_by BIGINT UNSIGNED NULL,
+ completed_by BIGINT UNSIGNED NULL,
+ completed_at TIMESTAMP NULL,
+ created_at TIMESTAMP NULL,
+ updated_at TIMESTAMP NULL,
+ PRIMARY KEY(id),
+ UNIQUE KEY sup_stmt_supplier_ref_unique(supplier_id,statement_reference),
+ KEY sup_stmt_supplier_period_idx(supplier_id,period_start,period_end),
+ CONSTRAINT sup_stmt_supplier_fk FOREIGN KEY(supplier_id) REFERENCES suppliers(id) ON DELETE RESTRICT,
+ CONSTRAINT supplier_statements_created_by_fk FOREIGN KEY(created_by) REFERENCES users(id) ON DELETE SET NULL,
+ CONSTRAINT supplier_statements_completed_by_fk FOREIGN KEY(completed_by) REFERENCES users(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE supplier_statement_lines (
+ id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+ supplier_statement_id BIGINT UNSIGNED NOT NULL,
+ entry_type VARCHAR(16) NOT NULL,
+ transaction_date DATE NOT NULL,
+ external_reference VARCHAR(100) NOT NULL,
+ description VARCHAR(500) NULL,
+ signed_amount DECIMAL(24,9) NOT NULL,
+ matched_supplier_invoice_id BIGINT UNSIGNED NULL,
+ matched_supplier_invoice_payment_id BIGINT UNSIGNED NULL,
+ matched_by BIGINT UNSIGNED NULL,
+ matched_at TIMESTAMP NULL,
+ created_at TIMESTAMP NULL,
+ updated_at TIMESTAMP NULL,
+ PRIMARY KEY(id),
+ UNIQUE KEY sup_stmt_line_invoice_unique(matched_supplier_invoice_id),
+ UNIQUE KEY sup_stmt_line_payment_unique(matched_supplier_invoice_payment_id),
+ KEY sup_stmt_line_date_idx(supplier_statement_id,transaction_date),
+ CONSTRAINT sup_stmt_line_statement_fk FOREIGN KEY(supplier_statement_id) REFERENCES supplier_statements(id) ON DELETE CASCADE,
+ CONSTRAINT sup_stmt_line_invoice_fk FOREIGN KEY(matched_supplier_invoice_id) REFERENCES supplier_invoices(id) ON DELETE RESTRICT,
+ CONSTRAINT sup_stmt_line_payment_fk FOREIGN KEY(matched_supplier_invoice_payment_id) REFERENCES supplier_invoice_payments(id) ON DELETE RESTRICT,
+ CONSTRAINT supplier_statement_lines_matched_by_fk FOREIGN KEY(matched_by) REFERENCES users(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 INSERT INTO migrations (migration, batch) VALUES
 ('2026_11_30_000001_create_users_table', 1),
 ('2026_11_30_000002_create_roles_table', 1),
@@ -1705,6 +1752,7 @@ INSERT INTO migrations (migration, batch) VALUES
 ('2026_12_01_000039_create_inventory_account_mappings_table', 1),
 ('2026_12_01_000040_create_sales_invoice_tables', 1),
 ('2026_12_01_000041_create_supplier_invoice_matching_tables', 1),
-('2026_12_01_000042_create_supplier_invoice_payments_table', 1);
+('2026_12_01_000042_create_supplier_invoice_payments_table', 1),
+('2026_12_01_000044_create_supplier_statement_reconciliation_tables', 1);
 
 SET FOREIGN_KEY_CHECKS = 1;

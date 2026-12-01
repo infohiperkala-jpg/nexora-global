@@ -9,7 +9,7 @@ Migration: `2026_12_01_000025_create_digital_archive_and_accounting_parties`.
 - Files use Laravel's `local` disk, whose configured root is `storage/app/private`; they are not published under `public/uploads` and are served only through authenticated download routes.
 - Accepted file formats are PDF, JPG/JPEG, PNG, WebP, DOC/DOCX, XLS/XLSX, CSV and TXT, maximum 20 MB per file. SVG and executable files are not accepted.
 - The browser registration page at `/register` accepts up to five optional `documents[]` uploads and the JSON registration endpoint retains the same capability. They are saved as registration records in the new customer's digital file; a failed DB operation removes uploaded files.
-- Admin users can attach files to customer profiles, orders, payment attempts, return requests, support tickets, vendor profiles, vendor withdrawal requests and native accounting journals. The accounting journal attachment panel is intended for bank deposit/withdrawal slips, receipts, invoices and supporting evidence.
+- Admin users can attach files to customer profiles, orders, payment attempts, return requests, support tickets, vendor profiles, vendor withdrawal requests and native accounting journals. Vendor withdrawal requests accept evidence at submission and administrators can attach the final bank payout receipt when marking a request paid; both are stored on that exact withdrawal record. The accounting journal attachment panel is intended for bank deposit/withdrawal slips, receipts, invoices and supporting evidence.
 - Customer-shared files are downloadable by the owning customer only. Private files are staff-only. Admin archive search is available at `/admin/documents`; customer-facing shared documents are listed at `/account/documents`.
 - A SHA-256 checksum is stored for traceability. This is not a digital signature or proof of authenticity.
 
@@ -32,6 +32,8 @@ Migration: `2026_12_01_000025_create_digital_archive_and_accounting_parties`.
 - Sign-in: `public/css/auth/login.css`
 - Registration: `public/css/auth/register.css`
 - Digital archive panels: `public/css/admin/digital-archive.css`
+- Admin finance: `public/css/admin/finance.css`
+- Vendor finance: `public/css/vendor/finance.css`
 
 New modules should add their own stylesheet under `public/css/admin/{module}.css` (or the matching vendor/storefront area) rather than growing a shared global stylesheet. This phase extracts the dashboard and accounting screens and gives customer/archive screens independent styles; remaining legacy views will be migrated module-by-module.
 

@@ -37,7 +37,7 @@ class RegisteredUserController extends Controller
                 foreach ($files as $file) {
                     $path = $file->store('documents/registration/'.date('Y/m'), 'local');
                     if (! $path) {
-                        throw new \\RuntimeException('Registration document could not be stored.');
+                        throw new \RuntimeException('Registration document could not be stored.');
                     }
                     $storedPaths[] = $path;
                     Document::query()->create([
@@ -53,7 +53,7 @@ class RegisteredUserController extends Controller
                 }
                 return $user;
             });
-        } catch (\\Throwable $exception) {
+        } catch (\Throwable $exception) {
             foreach ($storedPaths as $path) {
                 Storage::disk('local')->delete($path);
             }

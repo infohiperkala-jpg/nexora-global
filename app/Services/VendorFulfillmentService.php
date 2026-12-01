@@ -7,6 +7,7 @@ namespace App\Services;
 use App\Models\LedgerAccount;
 use App\Models\LedgerTransaction;
 use App\Models\Order;
+use App\Models\OrderStatusHistory;
 use App\Models\VendorFulfillment;
 use App\Models\VendorProfile;
 use Illuminate\Support\Facades\DB;

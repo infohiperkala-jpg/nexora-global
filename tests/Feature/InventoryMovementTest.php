@@ -51,6 +51,19 @@ class InventoryMovementTest extends TestCase
         $this->assertSame(7, $movement->quantity_after);
     }
 
+    public function test_multiple_manual_adjustments_are_preserved_as_separate_ledger_rows(): void
+    {
+        $product = $this->product(10);
+        $service = app(InventoryMovementService::class);
+        $service->setStock($product, 8, 1, 'First count');
+        $service->setStock($product, 9, 1, 'Second count');
+
+        $this->assertSame(9, $product->fresh()->stock_quantity);
+        $this->assertDatabaseCount('inventory_movements', 2);
+        $this->assertDatabaseHas('inventory_movements', ['movement_type' => 'manual_adjustment', 'quantity_change' => -2, 'note' => 'First count']);
+        $this->assertDatabaseHas('inventory_movements', ['movement_type' => 'manual_adjustment', 'quantity_change' => 1, 'note' => 'Second count']);
+    }
+
     public function test_order_reference_movement_is_idempotent(): void
     {
         $product = $this->product(10);

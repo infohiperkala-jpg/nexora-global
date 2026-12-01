@@ -191,6 +191,35 @@ class CartCheckoutTest extends TestCase
         ]);
     }
 
+
+    public function test_buyer_cancellation_releases_warehouse_reservation_without_changing_physical_on_hand(): void
+    {
+        [$buyer, $product] = $this->createMarketplaceFixture();
+        $warehouse = \App\Models\Warehouse::query()->create([
+            'store_id' => $product->store_id, 'code' => 'MAIN', 'name' => 'Main Warehouse',
+            'is_default' => true, 'is_active' => true, 'timezone' => 'UTC',
+        ]);
+        $stock = \App\Models\WarehouseStock::query()->create([
+            'warehouse_id' => $warehouse->id, 'product_id' => $product->id,
+            'stock_key' => 'product:'.$product->id, 'quantity' => 5, 'reserved_quantity' => 0,
+        ]);
+        $this->actingAs($buyer)->post(route('cart.items.add'), [
+            'product_id' => $product->id, 'currency' => 'USD', 'quantity' => 2,
+        ])->assertRedirect();
+        $orderResponse = $this->post(route('cart.checkout'), ['idempotency_key' => (string) Str::uuid()]);
+        $order = Order::query()->firstOrFail();
+        $this->assertSame(2, (int) $stock->fresh()->reserved_quantity);
+
+        $this->post(route('orders.cancel', $order))->assertRedirect(route('orders.show', $order));
+
+        $this->assertSame(5, (int) $stock->fresh()->quantity);
+        $this->assertSame(0, (int) $stock->fresh()->reserved_quantity);
+        $this->assertDatabaseHas('order_item_warehouse_allocations', [
+            'order_item_id' => $order->items()->value('id'), 'status' => 'released',
+        ]);
+        $this->assertSame(5, (int) $product->fresh()->stock_quantity);
+    }
+
     public function test_checkout_fails_atomically_when_configured_warehouses_cannot_cover_order_quantity(): void
     {
         [$buyer, $product] = $this->createMarketplaceFixture();

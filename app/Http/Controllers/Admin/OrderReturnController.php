@@ -6,7 +6,9 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\OrderReturnRequest;
+use App\Models\RefundAttempt;
 use App\Services\OrderReturnService;
+use App\Services\Payments\RefundAccountingService;
 use App\Services\Payments\RefundGatewayRegistry;
 use App\Services\Payments\RefundService;
 use Illuminate\Http\RedirectResponse;
@@ -42,7 +44,7 @@ class OrderReturnController extends Controller
         return back()->with('status', 'Request moved to refund pending. A verified provider refund and accounting review are still required.');
     }
 
-    public function accountRefund(RefundAttempt $refundAttempt, RefundAccountingService $accounting): RedirectResponse\n    {\n        $ledger = $accounting->account($refundAttempt);\n        return back()->with('status', 'Refund accounting journal '.$ledger->transaction_number.' posted successfully.');\n    }\n\n    public function initiateRefund(Request $request, OrderReturnRequest $returnRequest, RefundService $service, RefundGatewayRegistry $gateways): RedirectResponse
+    public function initiateRefund(Request $request, OrderReturnRequest $returnRequest, RefundService $service, RefundGatewayRegistry $gateways): RedirectResponse
     {
         $data = $request->validate([
             'amount' => ['required', 'string', 'regex:/^\\d+(?:\\.\\d{1,9})?$/', 'max:25'],
@@ -50,5 +52,11 @@ class OrderReturnController extends Controller
         ]);
         $refund = $service->initiate($returnRequest, (int) $request->user()->id, $data['amount'], $data['idempotency_key'], $gateways);
         return back()->with('status', 'Refund attempt '.$refund->attempt_number.' is '.$refund->status.'. A verified provider event and accounting review are still required.');
+    }
+
+    public function accountRefund(RefundAttempt $refundAttempt, RefundAccountingService $accounting): RedirectResponse
+    {
+        $ledger = $accounting->account($refundAttempt);
+        return back()->with('status', 'Refund accounting journal '.$ledger->transaction_number.' posted successfully.');
     }
 }

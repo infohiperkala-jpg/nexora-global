@@ -127,3 +127,12 @@ A Super Admin may now extract a previously verified release using the version-up
 Repeated extraction verifies the existing staged tree against the signed inventory, including file hashes and unexpected files/directories. If the private tree has been modified, the service fails closed rather than treating it as valid. An interrupted temporary tree is removed on retry.
 
 This is not a live updater. The extracted tree remains outside the application and public document root. No uploaded code is executed; no live files are overwritten; no maintenance mode, database backup, migrations, release activation, release history or rollback is provided. Web-request execution-time and hosting disk-quota limits still apply.
+
+
+## Phase 052 — read-only live-file change preview
+
+After a verified package has been extracted into private staging, a Super Admin can request a paginated, read-only comparison with the current Laravel application tree. The preview rechecks the original archive SHA-256 and signed ZIP manifest, verifies the staged inventory and every staged file's size/hash, and rejects unexpected staged files, symlinks, special entries, unsafe target parents or targets outside the resolved application root.
+
+Each manifest file is classified as **add**, **replace** or **unchanged** by comparing the live target's existence, byte size and SHA-256. The preview includes current and release hashes, summary counts, a timestamp and pagination. It does not infer deletions because the signed inventory currently describes files supplied by the release, not a deletion policy.
+
+The preview is deliberately not a deployment plan that can be applied later: it is a point-in-time comparison and does not lock or reserve live files. It writes no files and changes no database rows. It does not create backups, replace files, run migrations, enter maintenance mode, activate a release or provide rollback. Any future live updater must revalidate all targets immediately before mutation and implement backup/restore and staged activation as separate reviewed capabilities.

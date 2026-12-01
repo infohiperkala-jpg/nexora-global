@@ -1444,6 +1444,25 @@ CREATE TABLE inventory_valuation_layers (
  CONSTRAINT inventory_valuation_actor_fk FOREIGN KEY(created_by) REFERENCES users(id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE inventory_account_mappings (
+ id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+ store_id BIGINT UNSIGNED NOT NULL,
+ inventory_account_id BIGINT UNSIGNED NOT NULL,
+ grni_account_id BIGINT UNSIGNED NOT NULL,
+ created_by BIGINT UNSIGNED NULL,
+ updated_by BIGINT UNSIGNED NULL,
+ created_at TIMESTAMP NULL,
+ updated_at TIMESTAMP NULL,
+ PRIMARY KEY(id),
+ UNIQUE KEY inventory_account_mappings_store_unique(store_id),
+ KEY inventory_account_mappings_accounts_idx(inventory_account_id,grni_account_id),
+ CONSTRAINT inventory_account_mappings_store_fk FOREIGN KEY(store_id) REFERENCES stores(id) ON DELETE CASCADE,
+ CONSTRAINT inventory_account_mappings_inventory_fk FOREIGN KEY(inventory_account_id) REFERENCES accounting_accounts(id) ON DELETE RESTRICT,
+ CONSTRAINT inventory_account_mappings_grni_fk FOREIGN KEY(grni_account_id) REFERENCES accounting_accounts(id) ON DELETE RESTRICT,
+ CONSTRAINT inventory_account_mappings_created_by_fk FOREIGN KEY(created_by) REFERENCES users(id) ON DELETE SET NULL,
+ CONSTRAINT inventory_account_mappings_updated_by_fk FOREIGN KEY(updated_by) REFERENCES users(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 INSERT INTO migrations (migration, batch) VALUES
 ('2026_11_30_000001_create_users_table', 1),
 ('2026_11_30_000002_create_roles_table', 1),
@@ -1481,6 +1500,7 @@ INSERT INTO migrations (migration, batch) VALUES
 ('2026_12_01_000035_add_order_warehouse_reservations', 1),
 ('2026_12_01_000036_create_warehouse_cycle_count_tables', 1),
 ('2026_12_01_000037_create_procurement_and_receiving_tables', 1),
-('2026_12_01_000038_add_weighted_average_inventory_valuation', 1);
+('2026_12_01_000038_add_weighted_average_inventory_valuation', 1),
+('2026_12_01_000039_create_inventory_account_mappings_table', 1);
 
 SET FOREIGN_KEY_CHECKS = 1;

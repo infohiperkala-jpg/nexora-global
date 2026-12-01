@@ -1750,6 +1750,7 @@ CREATE TABLE release_uploads (
  verified_manifest JSON NULL,
  expires_at TIMESTAMP NOT NULL,
  verified_at TIMESTAMP NULL,
+ extracted_at TIMESTAMP NULL,
  created_at TIMESTAMP NULL,
  updated_at TIMESTAMP NULL,
  PRIMARY KEY(id),

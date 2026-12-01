@@ -1,0 +1,45 @@
+# Payments and ledger foundation
+
+## Implemented
+
+- Payment methods have explicit `not_connected` / `connected` state and are disabled by default.
+- Gateway implementations must implement `App\Contracts\Payments\PaymentGateway` and be explicitly registered in `config/payments.php`.
+- A payment attempt snapshots order amount and currency, has a customer/order-scoped idempotency key and stores only provider-issued references.
+- Checkout redirects only to a validated HTTPS URL returned by a registered provider driver.
+- Webhooks are accepted only from a registered, active, connected driver that verifies the provider signature and normalizes the event.
+- Webhook event IDs are unique per payment method. Duplicate deliveries are acknowledged without posting the ledger twice.
+- Successful verified payment checks the exact amount and currency, locks the payment and order, changes order status to paid and creates a balanced two-entry ledger transaction.
+- Ledger source uniqueness prevents more than one payment posting for the same payment attempt.
+- Provider credentials use Laravel encrypted-array casting at the model boundary; secrets must never be logged or rendered in admin screens.
+
+## Accounting treatment in this phase
+
+A successful collection posts:
+- Debit: `PAYMENT_CLEARING` (asset)
+- Credit: `CUSTOMER_ORDER_LIABILITY` (liability)
+
+Funds remain a liability pending fulfillment and later vendor settlement. This is not revenue recognition, vendor payout, processor-fee booking, tax accounting or a full chart of accounts. Entries are immutable by application convention; correction and reversal workflows are future work.
+
+## Not connected / not included
+
+- No real provider driver or credentials are included. `config/payments.php` intentionally has an empty driver registry.
+- Payment methods remain unavailable until an administrator provisions a reviewed driver and completes sandbox verification.
+- No fake success, manual paid toggle, credit balance, installment credit decision, refund or payout is implemented.
+- Failed/cancelled provider events mark an attempt but do not change the order to paid.
+- A provider-specific signature scheme, checkout API, refund API and reconciliation import must be implemented and tested against official provider documentation before enabling that provider.
+- The database stores a payload hash, not the raw webhook body. Avoid logging cardholder data or sensitive provider payloads.
+
+## Required production safeguards
+
+- Keep TLS enabled and protect provider secrets with the application encryption key; back up the key securely.
+- Configure provider webhook URLs and signature secrets only in the provider-specific driver.
+- Verify provider event timestamp/replay window and event ownership in each driver.
+- Run daily reconciliation against provider settlement reports.
+- Add refund/reversal journals before allowing refunds.
+- Obtain market-specific tax, payment, consumer-protection and accounting review.
+
+## Routes
+
+- `GET /account/orders/{order}/payment` — owner-only payment page.
+- `POST /account/orders/{order}/payment-attempts` — owner-only attempt creation, throttled.
+- `POST /webhooks/payments/{paymentMethod:code}` — provider-verified webhook endpoint.

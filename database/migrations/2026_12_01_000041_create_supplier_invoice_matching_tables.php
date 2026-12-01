@@ -10,11 +10,17 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::table('inventory_account_mappings', function (Blueprint $table): void {
-            $table->unsignedBigInteger('accounts_payable_account_id')->nullable()->after('grni_account_id');
-            $table->foreign('accounts_payable_account_id', 'inv_map_ap_fk')->references('id')->on('accounting_accounts')->restrictOnDelete();
-            $table->unsignedBigInteger('purchase_price_variance_account_id')->nullable()->after('accounts_payable_account_id');
-            $table->foreign('purchase_price_variance_account_id', 'inv_map_variance_fk')->references('id')->on('accounting_accounts')->restrictOnDelete();
+        Schema::create('supplier_invoice_account_mappings', function (Blueprint $table): void {
+            $table->id();
+            $table->unsignedBigInteger('store_id')->unique();
+            $table->foreign('store_id', 'sup_inv_map_store_fk')->references('id')->on('stores')->cascadeOnDelete();
+            $table->unsignedBigInteger('accounts_payable_account_id');
+            $table->foreign('accounts_payable_account_id', 'sup_inv_map_ap_fk')->references('id')->on('accounting_accounts')->restrictOnDelete();
+            $table->unsignedBigInteger('purchase_price_variance_account_id')->nullable();
+            $table->foreign('purchase_price_variance_account_id', 'sup_inv_map_variance_fk')->references('id')->on('accounting_accounts')->restrictOnDelete();
+            $table->foreignId('created_by')->nullable()->constrained('users')->nullOnDelete();
+            $table->foreignId('updated_by')->nullable()->constrained('users')->nullOnDelete();
+            $table->timestamps();
         });
 
         Schema::create('supplier_invoices', function (Blueprint $table): void {
@@ -77,13 +83,6 @@ return new class extends Migration
         Schema::dropIfExists('supplier_invoice_receipt_allocations');
         Schema::dropIfExists('supplier_invoice_lines');
         Schema::dropIfExists('supplier_invoices');
-        $driver = Schema::getConnection()->getDriverName();
-        Schema::table('inventory_account_mappings', function (Blueprint $table) use ($driver): void {
-            if ($driver !== 'sqlite') {
-                $table->dropForeign('inv_map_variance_fk');
-                $table->dropForeign('inv_map_ap_fk');
-            }
-            $table->dropColumn(['purchase_price_variance_account_id', 'accounts_payable_account_id']);
-        });
+        Schema::dropIfExists('supplier_invoice_account_mappings');
     }
 };

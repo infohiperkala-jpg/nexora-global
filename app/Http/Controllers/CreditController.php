@@ -6,6 +6,7 @@ namespace App\Http\Controllers;
 
 use App\Models\CreditApplication;
 use App\Models\CreditContract;
+use App\Models\CreditInstallment;
 use App\Models\CreditProduct;
 use App\Models\Document;
 use App\Models\CreditTransaction;

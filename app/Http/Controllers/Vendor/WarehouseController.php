@@ -1,0 +1,221 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Controllers\Vendor;
+
+use App\Http\Controllers\Controller;
+use App\Models\Product;
+use App\Models\ProductVariant;
+use App\Models\Warehouse;
+use App\Models\WarehouseStock;
+use App\Models\WarehouseStockMovement;
+use App\Models\WarehouseTransfer;
+use App\Models\WarehouseTransferLine;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
+use Illuminate\View\View;
+use Illuminate\Validation\ValidationException;
+
+class WarehouseController extends Controller
+{
+    public function index(Request $request): View
+    {
+        $store = $this->approvedStore($request);
+        return view('vendor.inventory.warehouses', [
+            'store' => $store,
+            'warehouses' => Warehouse::query()->where('store_id', $store->id)->withCount('stocks')->orderByDesc('is_default')->orderBy('name')->get(),
+            'products' => $store->products()->with('variants')->orderBy('name')->limit(200)->get(),
+            'transfers' => WarehouseTransfer::query()->where('store_id', $store->id)->with('source', 'destination', 'lines.product', 'lines.variant')->latest()->limit(50)->get(),
+        ]);
+    }
+
+    public function store(Request $request): RedirectResponse
+    {
+        $store = $this->approvedStore($request);
+        $data = $request->validate([
+            'code' => ['required', 'string', 'max:40', Rule::unique('warehouses', 'code')->where('store_id', $store->id)],
+            'name' => ['required', 'string', 'max:160'],
+            'country_code' => ['nullable', 'string', 'size:2'],
+            'city' => ['nullable', 'string', 'max:100'],
+            'address' => ['nullable', 'string', 'max:255'],
+            'timezone' => ['required', 'timezone', 'max:64'],
+            'is_default' => ['nullable', 'boolean'],
+        ]);
+        DB::transaction(function () use ($store, $data): void {
+            if (! empty($data['is_default'])) {
+                Warehouse::query()->where('store_id', $store->id)->update(['is_default' => false]);
+            }
+            $hasWarehouse = Warehouse::query()->where('store_id', $store->id)->exists();
+            Warehouse::query()->create([
+                ...$data,
+                'store_id' => $store->id,
+                'code' => strtoupper(trim($data['code'])),
+                'is_default' => ! $hasWarehouse || ! empty($data['is_default']),
+                'is_active' => true,
+            ]);
+        });
+        return back()->with('status', 'Warehouse created.');
+    }
+
+    public function setStock(Request $request): RedirectResponse
+    {
+        $store = $this->approvedStore($request);
+        $data = $request->validate([
+            'warehouse_id' => ['required', 'integer', Rule::exists('warehouses', 'id')->where('store_id', $store->id)],
+            'product_id' => ['required', 'integer', Rule::exists('products', 'id')->where('store_id', $store->id)],
+            'product_variant_id' => ['nullable', 'integer', 'exists:product_variants,id'],
+            'quantity' => ['required', 'integer', 'min:0'],
+            'note' => ['required', 'string', 'max:255'],
+        ]);
+        DB::transaction(function () use ($request, $data): void {
+            $product = Product::query()->whereKey($data['product_id'])->lockForUpdate()->firstOrFail();
+            $variant = null;
+            if (! empty($data['product_variant_id'])) {
+                $variant = ProductVariant::query()->where('product_id', $product->id)->whereKey($data['product_variant_id'])->lockForUpdate()->firstOrFail();
+            } elseif ($product->variants()->exists()) {
+                throw ValidationException::withMessages(['product_variant_id' => 'Select a variant for this product.']);
+            }
+            $globalQuantity = $variant ? (int) $variant->stock_quantity : (int) $product->stock_quantity;
+            $stockKey = $variant ? 'variant:'.$variant->id : 'product:'.$product->id;
+            $warehouse = Warehouse::query()->whereKey($data['warehouse_id'])->lockForUpdate()->firstOrFail();
+            $row = WarehouseStock::query()->where('warehouse_id', $warehouse->id)->where('stock_key', $stockKey)->lockForUpdate()->first();
+            $before = (int) ($row?->quantity ?? 0);
+            $otherAllocated = (int) WarehouseStock::query()->where('stock_key', $stockKey)->where('warehouse_id', '<>', $warehouse->id)->sum('quantity');
+            if ($otherAllocated + (int) $data['quantity'] > $globalQuantity) {
+                throw ValidationException::withMessages(['quantity' => 'Warehouse allocation cannot exceed the product or variant total stock.']);
+            }
+            $row ??= new WarehouseStock(['warehouse_id' => $warehouse->id, 'product_id' => $product->id, 'product_variant_id' => $variant?->id, 'stock_key' => $stockKey]);
+            $row->quantity = (int) $data['quantity'];
+            $row->save();
+            $change = $row->quantity - $before;
+            if ($change !== 0) {
+                WarehouseStockMovement::query()->create([
+                    'warehouse_id' => $warehouse->id, 'product_id' => $product->id,
+                    'product_variant_id' => $variant?->id, 'movement_type' => 'allocation_adjustment',
+                    'quantity_change' => $change, 'quantity_before' => $before, 'quantity_after' => $row->quantity,
+                    'actor_user_id' => $request->user()->id, 'note' => $data['note'],
+                ]);
+            }
+        }, 3);
+        return back()->with('status', 'Warehouse stock allocation saved.');
+    }
+
+    public function createTransfer(Request $request): RedirectResponse
+    {
+        $store = $this->approvedStore($request);
+        $data = $request->validate([
+            'source_warehouse_id' => ['required', 'integer', Rule::exists('warehouses', 'id')->where('store_id', $store->id)],
+            'destination_warehouse_id' => ['required', 'integer', 'different:source_warehouse_id', Rule::exists('warehouses', 'id')->where('store_id', $store->id)],
+            'reference' => ['required', 'string', 'max:50', Rule::unique('warehouse_transfers', 'reference')->where('store_id', $store->id)],
+            'note' => ['nullable', 'string', 'max:2000'],
+            'lines' => ['required', 'array', 'min:1', 'max:100'],
+            'lines.*.product_id' => ['required', 'integer', Rule::exists('products', 'id')->where('store_id', $store->id)],
+            'lines.*.product_variant_id' => ['nullable', 'integer', 'exists:product_variants,id'],
+            'lines.*.quantity' => ['required', 'integer', 'min:1'],
+        ]);
+        DB::transaction(function () use ($request, $store, $data): void {
+            $transfer = WarehouseTransfer::query()->create([
+                'store_id' => $store->id,
+                'source_warehouse_id' => $data['source_warehouse_id'],
+                'destination_warehouse_id' => $data['destination_warehouse_id'],
+                'reference' => strtoupper(trim($data['reference'])),
+                'status' => 'draft', 'note' => $data['note'] ?? null, 'created_by' => $request->user()->id,
+            ]);
+            foreach ($data['lines'] as $line) {
+                $product = Product::query()->where('store_id', $store->id)->findOrFail($line['product_id']);
+                $variant = null;
+                if (! empty($line['product_variant_id'])) {
+                    $variant = ProductVariant::query()->where('product_id', $product->id)->findOrFail($line['product_variant_id']);
+                } elseif ($product->variants()->exists()) {
+                    throw ValidationException::withMessages(['lines' => 'A product variant must be selected for '.$product->name.'.']);
+                }
+                $stockKey = $variant ? 'variant:'.$variant->id : 'product:'.$product->id;
+                $transfer->lines()->create([
+                    'product_id' => $product->id, 'product_variant_id' => $variant?->id,
+                    'stock_key' => $stockKey, 'quantity' => (int) $line['quantity'],
+                ]);
+            }
+        });
+        return back()->with('status', 'Transfer draft created. Dispatch it after checking the quantities.');
+    }
+
+    public function dispatch(Request $request, WarehouseTransfer $transfer): RedirectResponse
+    {
+        $this->assertOwnsTransfer($request, $transfer);
+        DB::transaction(function () use ($request, $transfer): void {
+            $locked = WarehouseTransfer::query()->whereKey($transfer->id)->lockForUpdate()->with('lines')->firstOrFail();
+            if ($locked->status !== 'draft' || $locked->lines->isEmpty()) {
+                throw ValidationException::withMessages(['transfer' => 'Only a non-empty draft transfer can be dispatched.']);
+            }
+            foreach ($locked->lines as $line) {
+                $stock = WarehouseStock::query()->where('warehouse_id', $locked->source_warehouse_id)->where('stock_key', $line->stock_key)->lockForUpdate()->first();
+                $before = (int) ($stock?->quantity ?? 0);
+                if ($before < $line->quantity) {
+                    throw ValidationException::withMessages(['transfer' => 'Insufficient source warehouse stock for '.$line->stock_key.'.']);
+                }
+                $stock->quantity = $before - $line->quantity;
+                $stock->save();
+                WarehouseStockMovement::query()->create([
+                    'warehouse_id' => $locked->source_warehouse_id, 'product_id' => $line->product_id,
+                    'product_variant_id' => $line->product_variant_id, 'transfer_id' => $locked->id,
+                    'movement_type' => 'transfer_out', 'quantity_change' => -$line->quantity,
+                    'quantity_before' => $before, 'quantity_after' => $stock->quantity,
+                    'actor_user_id' => $request->user()->id, 'note' => 'Transfer '.$locked->reference.' dispatched.',
+                ]);
+            }
+            $locked->update(['status' => 'in_transit', 'dispatched_by' => $request->user()->id, 'dispatched_at' => now()]);
+        }, 3);
+        return back()->with('status', 'Transfer dispatched. Stock is now in transit.');
+    }
+
+    public function receive(Request $request, WarehouseTransfer $transfer): RedirectResponse
+    {
+        $this->assertOwnsTransfer($request, $transfer);
+        DB::transaction(function () use ($request, $transfer): void {
+            $locked = WarehouseTransfer::query()->whereKey($transfer->id)->lockForUpdate()->with('lines')->firstOrFail();
+            if ($locked->status !== 'in_transit' || $locked->lines->isEmpty()) {
+                throw ValidationException::withMessages(['transfer' => 'Only an in-transit transfer can be received.']);
+            }
+            foreach ($locked->lines as $line) {
+                $stock = WarehouseStock::query()->where('warehouse_id', $locked->destination_warehouse_id)->where('stock_key', $line->stock_key)->lockForUpdate()->first();
+                if (! $stock) {
+                    $stock = WarehouseStock::query()->create([
+                        'warehouse_id' => $locked->destination_warehouse_id, 'product_id' => $line->product_id,
+                        'product_variant_id' => $line->product_variant_id, 'stock_key' => $line->stock_key, 'quantity' => 0,
+                    ]);
+                    $stock = WarehouseStock::query()->whereKey($stock->id)->lockForUpdate()->firstOrFail();
+                }
+                $before = (int) $stock->quantity;
+                $stock->quantity = $before + $line->quantity;
+                $stock->save();
+                WarehouseStockMovement::query()->create([
+                    'warehouse_id' => $locked->destination_warehouse_id, 'product_id' => $line->product_id,
+                    'product_variant_id' => $line->product_variant_id, 'transfer_id' => $locked->id,
+                    'movement_type' => 'transfer_in', 'quantity_change' => $line->quantity,
+                    'quantity_before' => $before, 'quantity_after' => $stock->quantity,
+                    'actor_user_id' => $request->user()->id, 'note' => 'Transfer '.$locked->reference.' received.',
+                ]);
+            }
+            $locked->update(['status' => 'received', 'received_by' => $request->user()->id, 'received_at' => now()]);
+        }, 3);
+        return back()->with('status', 'Transfer received and destination stock updated.');
+    }
+
+    private function approvedStore(Request $request)
+    {
+        $profile = $request->user()->vendorProfile;
+        abort_unless($profile && $profile->verification_status === 'approved', 403);
+        $store = $profile->stores()->where('status', 'active')->first();
+        abort_unless($store, 403);
+        return $store;
+    }
+
+    private function assertOwnsTransfer(Request $request, WarehouseTransfer $transfer): void
+    {
+        $store = $this->approvedStore($request);
+        abort_unless((int) $transfer->store_id === (int) $store->id, 404);
+    }
+}

@@ -26,4 +26,9 @@ The receipt line stores transaction currency, unit cost, rate, base unit cost an
 
 ## Scope not yet implemented
 
-This is a weighted-average valuation foundation at warehouse/variant stock-row level. It does not yet include opening inventory valuation import, landed-cost allocation, supplier invoices, AP/GRNI journal automation, tax, inventory write-downs, inter-warehouse value transfer, or valuation re-costing. The goods receipt does not post an accounting journal in this milestone; journal posting requires configured inventory/GRNI account mappings and a tested reconciliation flow.
+This is a weighted-average valuation foundation at warehouse/variant stock-row level. It does not yet include opening inventory valuation import, landed-cost allocation, supplier invoices, AP/GRNI journal automation, tax, inventory write-downs, inter-warehouse value transfer, or valuation re-costing. Goods receipts now create and immediately post an immutable, balanced native journal: debit Inventory and credit Goods Received Not Invoiced (GRNI). Each store must have an explicit inventory/GRNI account mapping, and the receipt date must fall inside an open fiscal period whose base currency matches the purchase-order snapshot. The journal stores the supplier party dimension, transaction-currency amount, base-currency valuation and the purchase FX snapshot. The journal source is unique to the receipt, so the same receipt cannot create a second journal.
+
+
+## Goods receipt accounting
+
+Migration `2026_12_01_000039_create_inventory_account_mappings_table` adds one inventory/GRNI account mapping per store. The mapping is currently configured in the database; a dedicated administration screen is a follow-up. If the mapping, open period, base-currency match or valid account is missing, receipt posting fails transactionally and stock/valuation changes roll back. The journal is posted in the same transaction as the goods receipt; no supplier invoice or payment is implied. Supplier invoice matching, AP aging and payment remain separate workflows.

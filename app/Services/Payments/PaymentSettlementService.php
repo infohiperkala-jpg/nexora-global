@@ -28,6 +28,7 @@ class PaymentSettlementService
             $order = $payment->order()->lockForUpdate()->firstOrFail();
 
             if ($payment->status === 'succeeded' && $order->status === 'paid') {
+                $fulfillments->createForPaidOrder($order);
                 $lockedEvent->update(['processing_status' => 'processed', 'processed_at' => now()]);
                 return;
             }

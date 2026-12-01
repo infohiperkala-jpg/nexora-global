@@ -1,0 +1,89 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\\Feature;
+
+use App\\Models\\Order;
+use App\\Models\\OrderItem;
+use App\\Models\\OrderReturnRequest;
+use App\\Models\\PaymentAttempt;
+use App\\Models\\PaymentMethod;
+use App\\Models\\Store;
+use App\\Models\\User;
+use App\\Models\\VendorFulfillment;
+use App\\Models\\VendorProfile;
+use App\\Services\\OrderReturnService;
+use Illuminate\\Foundation\\Testing\\RefreshDatabase;
+use Illuminate\\Support\\Facades\\Hash;
+use Illuminate\\Support\\Str;
+use Illuminate\\Validation\\ValidationException;
+use Tests\\TestCase;
+
+class OrderReturnTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_buyer_can_request_return_only_after_verified_delivery(): void
+    {
+        [$order, $item, $buyer] = $this->createDeliveredOrder();
+        $request = app(OrderReturnService::class)->create($order, $item, $buyer, '1.000', 'damaged', 'Box arrived damaged');
+        $this->assertSame('requested', $request->status);
+        $this->assertSame('1.000', $request->quantity);
+        $this->assertDatabaseCount('order_return_requests', 1);
+    }
+
+    public function test_return_quantity_cannot_exceed_purchased_quantity_across_requests(): void
+    {
+        [$order, $item, $buyer] = $this->createDeliveredOrder();
+        $service = app(OrderReturnService::class);
+        $service->create($order, $item, $buyer, '0.750', 'damaged', null);
+        try {
+            $service->create($order, $item, $buyer, '0.500', 'other', null);
+            $this->fail('Cumulative return quantity must not exceed the purchased quantity.');
+        } catch (ValidationException) {
+            $this->assertDatabaseCount('order_return_requests', 1);
+        }
+    }
+
+    public function test_approval_and_receipt_do_not_post_refund_ledger_entries(): void
+    {
+        [$order, $item, $buyer, $admin] = $this->createDeliveredOrder();
+        $service = app(OrderReturnService::class);
+        $request = $service->create($order, $item, $buyer, '1.000', 'not_as_described', null);
+        $service->review($request, $admin->id, 'approve', 'Approved after review');
+        $service->confirmItemReceived($request->fresh(), $admin->id, 'Returned package inspected');
+        $service->queueRefund($request->fresh(), $admin->id, 'Ready for external refund review');
+        $this->assertSame('refund_pending', $request->fresh()->status);
+        $this->assertDatabaseCount('ledger_transactions', 0);
+    }
+
+    private function createDeliveredOrder(): array
+    {
+        $buyer = User::create(['name' => 'Return Buyer', 'email' => 'return-buyer-'.Str::random(8).'@example.test', 'password' => Hash::make('A-Strong-Test-Password-123')]);
+        $seller = User::create(['name' => 'Return Seller', 'email' => 'return-seller-'.Str::random(8).'@example.test', 'password' => Hash::make('A-Strong-Test-Password-123')]);
+        $admin = User::create(['name' => 'Return Admin', 'email' => 'return-admin-'.Str::random(8).'@example.test', 'password' => Hash::make('A-Strong-Test-Password-123')]);
+        $vendor = VendorProfile::create(['user_id' => $seller->id, 'business_name' => 'Return Vendor', 'verification_status' => 'approved']);
+        $store = Store::create(['vendor_profile_id' => $vendor->id, 'name' => 'Return Store', 'slug' => 'return-'.Str::lower(Str::random(8)), 'status' => 'active']);
+        $order = Order::create([
+            'order_number' => 'NX-'.Str::upper(Str::random(12)), 'user_id' => $buyer->id,
+            'currency_code' => 'USD', 'status' => 'delivered', 'subtotal' => '100.000000000',
+            'shipping_total' => '0.000000', 'tax_total' => '0.000000', 'grand_total' => '100.000000000',
+            'idempotency_key' => (string) Str::uuid(), 'placed_at' => now()->subDay(),
+        ]);
+        $item = OrderItem::create([
+            'order_id' => $order->id, 'store_id' => $store->id, 'product_name' => 'Returnable item',
+            'quantity' => '1.000', 'unit_price' => '100.000000', 'line_total' => '100.000000000',
+            'currency_code' => 'USD', 'inventory_reserved' => false,
+        ]);
+        VendorFulfillment::create(['order_id' => $order->id, 'store_id' => $store->id, 'status' => 'delivered', 'delivered_at' => now()]);
+        $method = PaymentMethod::create(['code' => 'test-return', 'name' => 'Test payment', 'driver' => 'test', 'connection_status' => 'connected', 'is_active' => true]);
+        PaymentAttempt::create([
+            'order_id' => $order->id, 'payment_method_id' => $method->id,
+            'attempt_number' => 'PAY-'.Str::upper(Str::random(12)), 'status' => 'succeeded',
+            'amount' => '100.000000000', 'currency_code' => 'USD',
+            'idempotency_key' => (string) Str::uuid(), 'confirmed_at' => now(),
+        ]);
+        return [$order, $item, $buyer, $admin];
+    }
+}

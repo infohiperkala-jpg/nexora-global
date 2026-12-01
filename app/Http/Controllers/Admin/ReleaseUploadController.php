@@ -42,6 +42,7 @@ class ReleaseUploadController extends Controller
     public function status(string $upload, Request $request): JsonResponse
     {
         $record = ReleaseUpload::query()->where('upload_uuid', $upload)->firstOrFail();
+        abort_unless($record->uploaded_by === $request->user()->id, 403);
         return response()->json([
             'upload_id' => $record->upload_uuid,
             'status' => $record->status,
@@ -56,6 +57,7 @@ class ReleaseUploadController extends Controller
 
     public function chunk(string $upload, int $index, Request $request, ReleaseChunkUploadService $service): JsonResponse
     {
+        $this->assertOwner($upload, $request);
         $data = $request->validate([
             'chunk' => ['required', 'file', 'max:'.(int) ceil(((int) config('release.upload.max_chunk_bytes', 8388608)) / 1024)],
             'sha256' => ['required', 'string', 'regex:/^[a-fA-F0-9]{64}$/'],
@@ -76,8 +78,9 @@ class ReleaseUploadController extends Controller
         ]);
     }
 
-    public function complete(string $upload, ReleaseChunkUploadService $service, ReleaseArchiveInspector $inspector): JsonResponse
+    public function complete(string $upload, Request $request, ReleaseChunkUploadService $service, ReleaseArchiveInspector $inspector): JsonResponse
     {
+        $this->assertOwner($upload, $request);
         try {
             $record = $service->complete($upload, $inspector);
         } catch (InvalidArgumentException $exception) {
@@ -102,5 +105,11 @@ class ReleaseUploadController extends Controller
         }
 
         return response()->json(['status' => 'aborted']);
+    }
+
+    private function assertOwner(string $uuid, Request $request): void
+    {
+        $record = ReleaseUpload::query()->where('upload_uuid', $uuid)->firstOrFail();
+        abort_unless($record->uploaded_by === $request->user()->id, 403);
     }
 }

@@ -209,7 +209,7 @@ class ReleaseBackupService
         $path = $change['path'];
         $action = $change['action'];
         $target = $root.DIRECTORY_SEPARATOR.str_replace('/', DIRECTORY_SEPARATOR, $path);
-        $this->assertSafeLiveParents($root, $path, $action === 'add');
+        $this->assertSafeLiveParents($root, $path, in_array($action, ['add', 'delete_missing'], true));
 
         if (is_link($target)) {
             throw new RuntimeException("A live release target became a symbolic link [{$path}].");

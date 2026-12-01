@@ -153,7 +153,7 @@ Build and verify one bounded phase at a time. Do not treat this repository as pr
 - Buyers can request returns for delivered order lines within the database-configured return window.
 - Administrators review requests, confirm returned-item receipt and move eligible cases to refund pending.
 - Refund attempts and refund webhook events are now modeled separately, with provider-side idempotency, exact decimal amount checks and matching of refund/payment references. No refund provider is registered by default.
-- Verified refund events remain `verified_pending_accounting`: the application does not mark a return refunded or post a reversal journal until settlement-aware vendor recovery and commission reversal rules are implemented.
-- See `docs/REFUND_PROCESSING.md` for the provider boundary and accounting hold.
+- Verified refund events remain `verified_pending_accounting` until an administrator posts a balanced settlement-aware reversal journal. The journal reverses commission, recovers outstanding vendor payable or creates a vendor recovery receivable if the seller was already paid.
+- See `docs/REFUND_PROCESSING.md` and `docs/REFUND_ACCOUNTING.md` for provider and accounting controls.
 - The optional `order_return_lifecycle` workflow mirrors configured request/review/receipt/refund-pending states only. A refund is not complete until a future provider-verified refund and balanced reversal journal exist.
 - See `docs/RETURNS_AND_REFUNDS.md` and `docs/RETURN_WORKFLOW_ADAPTER.md`.

@@ -10,6 +10,7 @@ use App\Models\AccountingFiscalYear;
 use App\Models\AccountingJournal;
 use App\Models\AccountingPeriod;
 use App\Services\Accounting\JournalPostingService;
+use App\Services\Accounting\GeneralLedgerReportService;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -45,6 +46,23 @@ class AccountingController extends Controller
                 ->selectRaw('COALESCE(SUM(accounting_journal_lines.base_debit), 0) AS debit_total')
                 ->selectRaw('COALESCE(SUM(accounting_journal_lines.base_credit), 0) AS credit_total')
                 ->first(),
+        ]);
+    }
+
+    public function generalLedger(Request $request, GeneralLedgerReportService $reports): View
+    {
+        $data = $request->validate([
+            'account_id' => ['required', 'integer', 'exists:accounting_accounts,id'],
+            'from' => ['nullable', 'date'],
+            'to' => ['nullable', 'date', 'after_or_equal:from'],
+        ]);
+
+        return view('admin.accounting.general-ledger', $reports->forAccount(
+            (int) $data['account_id'],
+            $data['from'] ?? null,
+            $data['to'] ?? null,
+        ) + [
+            'accounts' => AccountingAccount::query()->where('allows_posting', true)->orderBy('code')->get(),
         ]);
     }
 

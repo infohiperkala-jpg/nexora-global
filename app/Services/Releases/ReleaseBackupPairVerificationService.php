@@ -232,7 +232,6 @@ class ReleaseBackupPairVerificationService
                 if (! is_string($name) || ! $this->isSafeBackupPath($name)) {
                     throw new RuntimeException('The file backup manifest contains an unsafe or protected path.');
                 }
-                }
                 $key = strtolower($name);
                 if (isset($seen[$key])) {
                     throw new RuntimeException('The file backup manifest contains duplicate paths.');

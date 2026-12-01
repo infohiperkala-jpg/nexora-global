@@ -26,7 +26,7 @@ class FiscalYearEndServiceTest extends TestCase
             'password' => 'secret-password',
         ]);
         $year = AccountingFiscalYear::query()->create([
-            'code' => 'FY-END-2026', 'name' => 'Year ending 2026',
+            'code' => 'FY-END-2026', 'name' => 'Year ending 2026', 'base_currency_code' => 'USD',
             'starts_on' => '2026-01-01', 'ends_on' => '2026-12-31', 'status' => 'open',
         ]);
         $closedPeriod = AccountingPeriod::query()->create([
@@ -76,7 +76,7 @@ class FiscalYearEndServiceTest extends TestCase
         $this->assertSame('fiscal_year_closing', $closingJournal->source_type);
 
         $nextYear = AccountingFiscalYear::query()->create([
-            'code' => 'FY-OPEN-2027', 'name' => 'Year 2027',
+            'code' => 'FY-OPEN-2027', 'name' => 'Year 2027', 'base_currency_code' => 'USD',
             'starts_on' => '2027-01-01', 'ends_on' => '2027-12-31', 'status' => 'open',
         ]);
         AccountingPeriod::query()->create([

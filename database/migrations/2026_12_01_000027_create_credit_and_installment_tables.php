@@ -52,6 +52,9 @@ return new class extends Migration
             $table->foreignId('credit_application_id')->unique()->constrained('credit_applications')->restrictOnDelete();
             $table->foreignId('user_id')->constrained()->restrictOnDelete();
             $table->foreignId('credit_product_id')->constrained('credit_products')->restrictOnDelete();
+            $table->foreignId('loan_receivable_account_id')->constrained('accounting_accounts')->restrictOnDelete();
+            $table->foreignId('cash_account_id')->constrained('accounting_accounts')->restrictOnDelete();
+            $table->foreignId('interest_income_account_id')->constrained('accounting_accounts')->restrictOnDelete();
             $table->char('currency_code', 3);
             $table->decimal('principal_amount', 24, 9);
             $table->decimal('monthly_interest_bps_snapshot', 12, 4);

@@ -156,6 +156,21 @@ class VendorFulfillmentService
                 'delivered_by' => $adminId,
                 'delivered_at' => now(),
             ]);
+
+            $hasOutstandingFulfillment = VendorFulfillment::query()
+                ->where('order_id', $order->id)
+                ->where('status', '<>', 'delivered')
+                ->exists();
+            if (! $hasOutstandingFulfillment && $order->status !== 'delivered') {
+                $order->update(['status' => 'delivered']);
+                OrderStatusHistory::query()->create([
+                    'order_id' => $order->id,
+                    'from_status' => 'paid',
+                    'to_status' => 'delivered',
+                    'actor_user_id' => $adminId,
+                    'note' => 'All seller fulfillments have confirmed delivery.',
+                ]);
+            }
         }, 3);
     }
 

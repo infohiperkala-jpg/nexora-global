@@ -774,6 +774,63 @@ ALTER TABLE accounting_journal_lines
  ADD COLUMN party_id BIGINT UNSIGNED NULL AFTER party_type,
  ADD KEY acct_lines_party_account_idx (party_type, party_id, account_id);
 
+CREATE TABLE accounting_bank_accounts (
+ id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+ accounting_account_id BIGINT UNSIGNED NOT NULL,
+ bank_name VARCHAR(120) NOT NULL,
+ account_name VARCHAR(120) NOT NULL,
+ account_reference VARCHAR(80) NULL,
+ currency_code CHAR(3) NOT NULL,
+ is_active TINYINT(1) NOT NULL DEFAULT 1,
+ created_by BIGINT UNSIGNED NULL,
+ created_at TIMESTAMP NULL,
+ updated_at TIMESTAMP NULL,
+ PRIMARY KEY (id),
+ UNIQUE KEY accounting_bank_accounts_account_unique (accounting_account_id),
+ KEY accounting_bank_accounts_active_bank_idx (is_active, bank_name),
+ CONSTRAINT accounting_bank_accounts_ledger_fk FOREIGN KEY (accounting_account_id) REFERENCES accounting_accounts(id) ON DELETE RESTRICT,
+ CONSTRAINT accounting_bank_accounts_creator_fk FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE bank_reconciliations (
+ id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+ bank_account_id BIGINT UNSIGNED NOT NULL,
+ statement_date DATE NOT NULL,
+ statement_ending_balance DECIMAL(24,9) NOT NULL,
+ currency_code CHAR(3) NOT NULL,
+ status VARCHAR(20) NOT NULL DEFAULT 'draft',
+ created_by BIGINT UNSIGNED NULL,
+ completed_by BIGINT UNSIGNED NULL,
+ completed_at TIMESTAMP NULL,
+ created_at TIMESTAMP NULL,
+ updated_at TIMESTAMP NULL,
+ PRIMARY KEY (id),
+ KEY bank_recon_account_date_status_idx (bank_account_id, statement_date, status),
+ CONSTRAINT bank_recon_account_fk FOREIGN KEY (bank_account_id) REFERENCES accounting_bank_accounts(id) ON DELETE RESTRICT,
+ CONSTRAINT bank_recon_creator_fk FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE SET NULL,
+ CONSTRAINT bank_recon_completer_fk FOREIGN KEY (completed_by) REFERENCES users(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE bank_statement_lines (
+ id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+ bank_reconciliation_id BIGINT UNSIGNED NOT NULL,
+ transaction_date DATE NOT NULL,
+ bank_reference VARCHAR(120) NULL,
+ description VARCHAR(255) NOT NULL,
+ signed_amount DECIMAL(24,9) NOT NULL,
+ matched_journal_line_id BIGINT UNSIGNED NULL,
+ matched_by BIGINT UNSIGNED NULL,
+ matched_at TIMESTAMP NULL,
+ created_at TIMESTAMP NULL,
+ updated_at TIMESTAMP NULL,
+ PRIMARY KEY (id),
+ UNIQUE KEY bank_statement_lines_journal_line_unique (matched_journal_line_id),
+ KEY bank_statement_lines_reconciliation_date_idx (bank_reconciliation_id, transaction_date),
+ CONSTRAINT bank_statement_lines_reconciliation_fk FOREIGN KEY (bank_reconciliation_id) REFERENCES bank_reconciliations(id) ON DELETE RESTRICT,
+ CONSTRAINT bank_statement_lines_journal_line_fk FOREIGN KEY (matched_journal_line_id) REFERENCES accounting_journal_lines(id) ON DELETE RESTRICT,
+ CONSTRAINT bank_statement_lines_matcher_fk FOREIGN KEY (matched_by) REFERENCES users(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE document_folders (
  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
  owner_user_id BIGINT UNSIGNED NULL,
@@ -1134,6 +1191,7 @@ INSERT INTO migrations (migration, batch) VALUES
 ('2026_12_01_000024_create_native_accounting_core_tables', 1),
 ('2026_12_01_000025_create_digital_archive_and_accounting_parties', 1),
 ('2026_12_01_000026_create_support_ticket_tables', 1),
-('2026_12_01_000027_create_credit_and_installment_tables', 1);
+('2026_12_01_000027_create_credit_and_installment_tables', 1),
+('2026_12_01_000028_create_bank_reconciliation_tables', 1);
 
 SET FOREIGN_KEY_CHECKS = 1;

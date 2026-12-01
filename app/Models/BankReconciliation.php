@@ -22,6 +22,11 @@ class BankReconciliation extends Model
         return $this->belongsTo(AccountingBankAccount::class, 'bank_account_id');
     }
 
+    public function imports(): HasMany
+    {
+        return $this->hasMany(BankStatementImport::class, 'bank_reconciliation_id')->latest();
+    }
+
     public function lines(): HasMany
     {
         return $this->hasMany(BankStatementLine::class, 'bank_reconciliation_id')->orderBy('transaction_date')->orderBy('id');

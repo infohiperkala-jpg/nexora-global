@@ -19,6 +19,7 @@ use App\Models\Role;
 use App\Models\Store;
 use App\Models\Supplier;
 use App\Models\SupplierInvoiceReceiptAllocation;
+use App\Models\SupplierInvoiceAccountMapping;
 use App\Models\User;
 use App\Models\VendorProfile;
 use App\Models\Warehouse;
@@ -49,9 +50,9 @@ class SupplierInvoiceMatchingTest extends TestCase
         $variance = AccountingAccount::query()->create(['code' => 'SI-5100', 'name' => 'Purchase Price Variance', 'account_class' => 'expense', 'normal_balance' => 'debit', 'level' => 1, 'allows_posting' => true, 'is_active' => true]);
         InventoryAccountMapping::query()->create([
             'store_id' => $store->id, 'inventory_account_id' => $inventory->id, 'grni_account_id' => $grni->id,
-            'accounts_payable_account_id' => $payable->id, 'purchase_price_variance_account_id' => $variance->id,
             'created_by' => $user->id, 'updated_by' => $user->id,
         ]);
+        SupplierInvoiceAccountMapping::query()->create(['store_id' => $store->id, 'accounts_payable_account_id' => $payable->id, 'purchase_price_variance_account_id' => $variance->id, 'created_by' => $user->id, 'updated_by' => $user->id]);
         $supplier = Supplier::query()->create(['store_id' => $store->id, 'name' => 'Global Components', 'code' => 'GCOMP', 'currency_code' => 'EUR', 'is_active' => true]);
         $order = PurchaseOrder::query()->create([
             'store_id' => $store->id, 'supplier_id' => $supplier->id, 'reference' => 'PO-SI-1', 'status' => 'approved',

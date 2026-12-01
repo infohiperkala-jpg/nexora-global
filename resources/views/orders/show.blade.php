@@ -27,6 +27,27 @@
             </section>
         @endforeach
     @endif
+    <h2>Return requests</h2>
+    @foreach($order->returnRequests as $returnRequest)
+        <p>{{ $returnRequest->request_number }} · {{ $returnRequest->orderItem->product_name }} · {{ $returnRequest->quantity }} · {{ str_replace('_',' ', $returnRequest->status) }}</p>
+    @endforeach
+    @foreach($order->items as $item)
+        @if($item->store_id && $order->fulfillments->where('store_id', $item->store_id)->where('status', 'delivered')->isNotEmpty())
+            <section style="background:#fff;border:1px solid #e1e7ef;border-radius:10px;padding:14px;margin:12px 0">
+                <strong>Request return: {{ $item->product_name }}</strong>
+                <form method="post" action="{{ route('orders.returns.store', $order) }}" style="display:grid;gap:8px;max-width:520px;margin-top:10px">
+                    @csrf
+                    <input type="hidden" name="order_item_id" value="{{ $item->id }}">
+                    <label>Quantity (purchased: {{ $item->quantity }})</label>
+                    <input name="quantity" type="number" min="0.001" max="{{ $item->quantity }}" step="0.001" required>
+                    <label>Reason</label>
+                    <select name="reason_code" required><option value="damaged">Damaged</option><option value="not_as_described">Not as described</option><option value="wrong_item">Wrong item</option><option value="missing_parts">Missing parts</option><option value="other">Other</option></select>
+                    <textarea name="buyer_note" maxlength="500" placeholder="Optional details"></textarea>
+                    <button type="submit" style="padding:10px 16px;border:0;border-radius:8px;background:#2459a6;color:#fff">Submit return request</button>
+                </form>
+            </section>
+        @endif
+    @endforeach
     <h2>Status history</h2>
     <ul>@foreach($order->statusHistory as $history)<li>{{ $history->created_at->format('Y-m-d H:i') }} — {{ str_replace('_',' ', $history->to_status) }} @if($history->note) — {{ $history->note }} @endif</li>@endforeach</ul>
     @if($order->status === 'pending_payment')

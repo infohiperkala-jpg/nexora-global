@@ -2,19 +2,19 @@
 
 declare(strict_types=1);
 
-namespace Tests\\Feature\\Admin;
+namespace Tests\Feature\Admin;
 
-use App\\Models\\ReleaseBackup;
-use App\\Models\\ReleaseDatabaseBackup;
-use App\\Models\\ReleaseUpdatePlan;
-use App\\Models\\User;
-use App\\Services\\Releases\\ReleaseBackupPairVerificationService;
-use App\\Services\\Releases\\ReleaseChunkUploadService;
-use Illuminate\\Foundation\\Testing\\RefreshDatabase;
-use Illuminate\\Support\\Facades\\Storage;
-use Illuminate\\Support\\Str;
+use App\Models\ReleaseBackup;
+use App\Models\ReleaseDatabaseBackup;
+use App\Models\ReleaseUpdatePlan;
+use App\Models\User;
+use App\Services\Releases\ReleaseBackupPairVerificationService;
+use App\Services\Releases\ReleaseChunkUploadService;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use RuntimeException;
-use Tests\\TestCase;
+use Tests\TestCase;
 use ZipArchive;
 
 class ReleaseBackupPairVerificationTest extends TestCase
@@ -149,11 +149,11 @@ class ReleaseBackupPairVerificationTest extends TestCase
         self::assertSame($databaseBackup->id, $record->database_backup_id);
         self::assertSame($fileHash, $record->file_archive_sha256);
         self::assertSame($dbHash, $record->database_archive_sha256);
-        self::assertSame(1, \\App\\Models\\ReleaseBackupPairVerification::query()->count());
+        self::assertSame(1, \App\Models\ReleaseBackupPairVerification::query()->count());
 
         $again = $service->verify($this->plan->plan_uuid, $this->owner);
         self::assertSame($record->id, $again->id);
-        self::assertSame(1, \\App\\Models\\ReleaseBackupPairVerification::query()->count());
+        self::assertSame(1, \App\Models\ReleaseBackupPairVerification::query()->count());
     }
 
     public function test_verification_fails_closed_when_one_backup_is_missing(): void

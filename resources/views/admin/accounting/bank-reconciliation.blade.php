@@ -1,6 +1,6 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Bank reconciliation · NEXORA GLOBAL</title><link rel="stylesheet" href="{{ asset('css/admin/accounting.css') }}"></head>
-<body><header><strong>NEXORA GLOBAL / Bank reconciliation</strong> · <a style="color:white" href="{{ route('admin.accounting.index') }}">Accounting</a></header><main>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Bank reconciliation · NEXORA GLOBAL</title><link rel="stylesheet" href="{{ asset('css/admin/accounting.css') }}"><link rel="stylesheet" href="{{ asset('css/admin/bank-reconciliation.css') }}"></head>
+<body class="bank-reconciliation"><header><strong>NEXORA GLOBAL / Bank reconciliation</strong> · <a style="color:white" href="{{ route('admin.accounting.index') }}">Accounting</a></header><main>
 <h1>Bank accounts & statement matching</h1>
 @if(session('status'))<p class="status">{{ session('status') }}</p>@endif
 @if($errors->any())<section class="panel"><strong>Please correct:</strong><ul>@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></section>@endif

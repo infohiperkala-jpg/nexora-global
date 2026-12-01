@@ -13,6 +13,10 @@ $envPath = $basePath.'/.env';
 $sqlPath = $basePath.'/database/sql/INSTALL_ALL.sql';
 $errors = [];
 $success = is_file($lockPath);
+$isHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || (int) ($_SERVER['SERVER_PORT'] ?? 0) === 443;
+if (!$isHttps && !$success) {
+    $errors[] = 'برای جلوگیری از ارسال رمز دیتابیس و مدیر، ابتدا SSL دامنه را فعال کنید و فقط با HTTPS وارد نصب شوید.';
+}
 
 if (session_status() !== PHP_SESSION_ACTIVE) {
     ini_set('session.use_strict_mode', '1');

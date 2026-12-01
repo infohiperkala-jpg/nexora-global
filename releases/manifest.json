@@ -1,0 +1,12 @@
+{
+  "product": "NEXORA GLOBAL",
+  "version": "0.1.0-dev",
+  "channel": "development",
+  "status": "development-checkpoint",
+  "minimum_php": "8.3",
+  "framework": "Laravel 13",
+  "release_date": null,
+  "package": null,
+  "sha256": null,
+  "notes": "Development checkpoint only. Not a production release package; cPanel installer and in-app updater are not implemented yet."
+}

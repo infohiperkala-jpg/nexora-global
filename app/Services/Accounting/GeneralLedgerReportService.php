@@ -6,7 +6,6 @@ namespace App\Services\Accounting;
 
 use App\Models\AccountingAccount;
 use App\Support\DecimalAmount;
-use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 final class GeneralLedgerReportService
@@ -19,10 +18,9 @@ final class GeneralLedgerReportService
             ->where('journal.status', 'posted')
             ->where('line.account_id', $accountId);
 
-        $openingRows = (clone $base)
-            ->when($from, fn ($query) => $query->whereDate('journal.accounting_date', '<', $from))
-            ->select('line.base_debit', 'line.base_credit')
-            ->get();
+        $openingRows = $from
+            ? (clone $base)->whereDate('journal.accounting_date', '<', $from)->select('line.base_debit', 'line.base_credit')->get()
+            : collect();
 
         $openingDebit = '0.000000000';
         $openingCredit = '0.000000000';

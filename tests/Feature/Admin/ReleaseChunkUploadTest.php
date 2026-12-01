@@ -199,6 +199,27 @@ class ReleaseChunkUploadTest extends TestCase
         return $value;
     }
 
+    public function test_expired_upload_sessions_are_pruned_and_private_chunks_deleted(): void
+    {
+        $user = User::factory()->create();
+        $service = app(ReleaseChunkUploadService::class);
+        $upload = $service->start([
+            'original_name' => 'release.zip',
+            'total_bytes' => 3,
+            'chunk_bytes' => 3,
+            'chunk_count' => 1,
+            'sha256' => hash('sha256', 'abc'),
+        ], $user);
+        $chunk = UploadedFile::fake()->createWithContent('part.bin', 'abc');
+        $service->receive($upload->upload_uuid, 0, $chunk, hash('sha256', 'abc'));
+
+        $this->travel(61)->minutes();
+        self::assertSame(1, $service->pruneExpired());
+        self::assertSame('expired', $upload->fresh()->status);
+        self::assertDatabaseCount('release_upload_chunks', 0);
+        Storage::disk('local')->assertMissing("release-staging/{$upload->upload_uuid}/chunks/0.part");
+    }
+
     public function test_upload_rejects_declared_chunk_count_mismatch(): void
     {
         $user = User::factory()->create();

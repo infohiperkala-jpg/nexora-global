@@ -2,18 +2,18 @@
 
 declare(strict_types=1);
 
-namespace App\\Services\\Accounting;
+namespace App\Services\Accounting;
 
-use App\\Models\\AccountingAccount;
-use App\\Models\\AccountingBankAccount;
-use App\\Models\\AccountingJournal;
-use App\\Models\\AccountingPeriod;
-use App\\Models\\Store;
-use App\\Models\\SupplierInvoice;
-use App\\Models\\SupplierInvoicePayment;
-use App\\Support\\DecimalAmount;
-use Illuminate\\Support\\Facades\\DB;
-use Illuminate\\Validation\\ValidationException;
+use App\Models\AccountingAccount;
+use App\Models\AccountingBankAccount;
+use App\Models\AccountingJournal;
+use App\Models\AccountingPeriod;
+use App\Models\Store;
+use App\Models\SupplierInvoice;
+use App\Models\SupplierInvoicePayment;
+use App\Support\DecimalAmount;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 final class SupplierInvoicePaymentService
 {
@@ -83,7 +83,7 @@ final class SupplierInvoicePaymentService
                 throw ValidationException::withMessages(['amount' => 'مبلغ پایه پرداخت معتبر نیست.']);
             }
 
-            $mapping = \\App\\Models\\SupplierInvoiceAccountMapping::query()->where('store_id', $invoice->store_id)->first();
+            $mapping = \App\Models\SupplierInvoiceAccountMapping::query()->where('store_id', $invoice->store_id)->first();
             $ap = $mapping ? AccountingAccount::query()->find($mapping->accounts_payable_account_id) : null;
             if (! $ap || ! $ap->is_active || ! $ap->allows_posting || $ap->account_class !== 'liability' || $ap->id === $bankLedger->id) {
                 throw ValidationException::withMessages(['accounting' => 'نگاشت حساب پرداختنی معتبر و فعال نیست.']);
@@ -140,6 +140,6 @@ final class SupplierInvoicePaymentService
 
     private function baseCurrencyForInvoice(SupplierInvoice $invoice): string
     {
-        return strtoupper((string) \\App\\Models\\PurchaseOrder::query()->whereKey($invoice->purchase_order_id)->value('base_currency_code'));
+        return strtoupper((string) \App\Models\PurchaseOrder::query()->whereKey($invoice->purchase_order_id)->value('base_currency_code'));
     }
 }

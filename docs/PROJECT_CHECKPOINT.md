@@ -240,8 +240,9 @@ This phase adds operational guidance only. It does not add a production restore 
 ## Phase 058 — immutable backup-pair verification (implementation in progress)
 
 - Added `release_backup_pair_verifications` migration and Eloquent model.
-- Added a Super Admin-only, throttled endpoint to re-read the file ZIP and database GZIP, compare archive byte lengths and SHA-256 values, verify file entry hashes and database SQL content digest, and check that the database backup manifest references the exact file-backup archive digest.
+- Added a Super Admin-only, throttled endpoint and admin-page control to re-read the file ZIP and database GZIP, compare archive byte lengths and SHA-256 values, verify file entry hashes, reject ZIP special entries, verify the database SQL content digest, and check that the database backup manifest references the exact file-backup archive digest.
 - Successful verification records bind one plan, one file backup and one database backup, with actor, timestamp, release identity, all archive/content digests and a canonical verification-payload SHA-256. A unique plan constraint prevents a second success record for the same plan.
 - Mirrored the new table and migration row in `database/sql/INSTALL_ALL.sql`.
-- This phase is not CI-verified yet. The admin page control, dedicated adversarial tests, and CI runs remain outstanding.
+- Added feature tests for a successful pair, idempotent verification and missing-backup rejection. Adversarial tamper/path/ownership race coverage remains to be expanded.
+- This phase is not CI-verified yet; PHP lint, PHPUnit, MySQL 8 migration/import and PHP 8.4 cPanel packaging must pass before it can be marked complete.
 - No extraction, import, restore, activation, file replacement or live database mutation is performed by this endpoint.

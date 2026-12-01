@@ -75,6 +75,9 @@ class ReleaseArchiveInspector
 
         $inventory = [];
         foreach ($manifest['files'] as $file) {
+            if (strtolower($file['path']) === 'manifest.json') {
+                throw new InvalidArgumentException('manifest.json is reserved for the signed archive manifest.');
+            }
             $inventory[$file['path']] = $file;
         }
         $seen = [];

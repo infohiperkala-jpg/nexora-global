@@ -37,10 +37,15 @@ final class BankReconciliationService
             if ($bookLine->journal->accounting_date->toDateString() !== $line->transaction_date->toDateString()) {
                 throw ValidationException::withMessages(['journal_line' => 'Transaction dates do not match exactly.']);
             }
-            $matched = AccountingJournalLine::query()
-                ->whereKey($bookLine->id)
-                ->whereRaw('(debit - credit) = ?', [$line->signed_amount])
-                ->exists();
+            $statementAmount = (string) $line->signed_amount;
+            $statementIsNegative = str_starts_with($statementAmount, '-');
+            $statementAbsolute = $statementIsNegative ? substr($statementAmount, 1) : $statementAmount;
+            $debit = (string) $bookLine->debit;
+            $credit = (string) $bookLine->credit;
+            $bookIsNegative = DecimalAmount::compare($credit, '0') > 0;
+            $bookAbsolute = $bookIsNegative ? $credit : $debit;
+            $matched = $statementIsNegative === $bookIsNegative
+                && DecimalAmount::compare($statementAbsolute, $bookAbsolute) === 0;
             if (! $matched) {
                 throw ValidationException::withMessages(['journal_line' => 'Signed statement amount must equal the journal line transaction-currency net amount.']);
             }

@@ -68,6 +68,7 @@
         data-chunk-url="{{ route('admin.version-updates.uploads.chunks.store', ['upload' => '__UPLOAD__', 'index' => '__INDEX__']) }}"
         data-complete-url="{{ route('admin.version-updates.uploads.complete', ['upload' => '__UPLOAD__']) }}"
         data-extract-url="{{ route('admin.version-updates.uploads.extract', ['upload' => '__UPLOAD__']) }}"
+        data-preview-url="{{ route('admin.version-updates.uploads.preview', ['upload' => '__UPLOAD__']) }}"
         data-abort-url="{{ route('admin.version-updates.uploads.abort', ['upload' => '__UPLOAD__']) }}">
         <h2>Private resumable package upload</h2>
         <p class="muted">Each chunk is sent separately and stored outside the public web root. Select the same file and provide the same SHA-256 after reconnecting to resume an interrupted session. Verified packages can be expanded into a separate private staging directory; this does not change live application files.</p>
@@ -84,9 +85,11 @@
             <button type="button" id="release-upload-start" {{ $releaseTrustKeyConfigured && $extensions['zip'] ? '' : 'disabled' }}>Upload / resume</button>
             <button type="button" id="release-upload-abort" disabled>Abort session</button>
             <button type="button" id="release-extract" disabled>Extract to private staging</button>
+            <button type="button" id="release-preview" disabled>Preview live-file changes</button>
         </div>
         <progress id="release-upload-progress" max="100" value="0"></progress>
         <p id="release-upload-status" class="muted" role="status" aria-live="polite">No package selected.</p>
+        <div id="release-change-preview" class="release-preview" aria-live="polite"></div>
     </section>
 
     <section class="panel">
@@ -107,6 +110,8 @@
     const startButton = document.getElementById('release-upload-start');
     const abortButton = document.getElementById('release-upload-abort');
     const extractButton = document.getElementById('release-extract');
+    const previewButton = document.getElementById('release-preview');
+    const previewContainer = document.getElementById('release-change-preview');
     const progress = document.getElementById('release-upload-progress');
     const status = document.getElementById('release-upload-status');
     const chunkBytes = Number(panel.dataset.chunkBytes);
@@ -115,7 +120,7 @@
     let activeUpload = null;
     let busy = false;
     let lastVerifiedUpload = localStorage.getItem('nexora-release-verified-upload');
-    if (lastVerifiedUpload) extractButton.disabled = false;
+    if (lastVerifiedUpload) { extractButton.disabled = false; previewButton.disabled = false; }
 
     const url = (template, upload, index) => template.replace('__UPLOAD__', encodeURIComponent(upload)).replace('__INDEX__', String(index));
     const setStatus = (message) => { status.textContent = message; };
@@ -166,6 +171,7 @@
                         lastVerifiedUpload = candidate.upload_id;
                         localStorage.setItem('nexora-release-verified-upload', lastVerifiedUpload);
                         extractButton.disabled = false;
+                        previewButton.disabled = false;
                         setStatus('This package was already verified and is stored privately. Version: ' + (session.version || 'unknown') + '.');
                         return;
                     }
@@ -221,6 +227,7 @@
             lastVerifiedUpload = completed.upload_id;
             localStorage.setItem('nexora-release-verified-upload', lastVerifiedUpload);
             extractButton.disabled = false;
+            previewButton.disabled = false;
             setStatus('Package signature verified and stored privately. Version: ' + (completed.version || 'unknown') + '. You may now extract it to isolated private staging.');
         } catch (error) {
             setStatus(error.message + ' Select the same file and SHA-256 later to resume.');
@@ -238,6 +245,7 @@
         try {
             const result = await request(url(panel.dataset.extractUrl, lastVerifiedUpload), { method: 'POST' });
             setStatus('Verified release expanded into private staging: ' + result.extraction_path + '. The live application has not been changed or activated.');
+            previewButton.disabled = false;
         } catch (error) {
             setStatus(error.message);
         } finally {
@@ -245,6 +253,67 @@
             extractButton.disabled = false;
         }
     });
+
+
+    let previewPage = 1;
+    const renderPreview = (data) => {
+        previewContainer.replaceChildren();
+        const heading = document.createElement('h3');
+        heading.textContent = 'Read-only change preview · ' + data.version + ' (' + data.release_id + ')';
+        const note = document.createElement('p');
+        note.className = 'muted';
+        note.textContent = 'Snapshot generated ' + data.generated_at + '. No files were changed. This preview does not reserve or lock live files.';
+        const summary = document.createElement('p');
+        summary.textContent = 'Files: ' + data.summary.files + ' · New: ' + data.summary.add + ' · Replace: ' + data.summary.replace + ' · Unchanged: ' + data.summary.unchanged + ' · Deletions: ' + data.deletions.length;
+        const table = document.createElement('table');
+        const head = document.createElement('thead');
+        const headerRow = document.createElement('tr');
+        ['Action', 'Path', 'Current SHA-256', 'Release SHA-256'].forEach(label => {
+            const cell = document.createElement('th'); cell.textContent = label; headerRow.appendChild(cell);
+        });
+        head.appendChild(headerRow); table.appendChild(head);
+        const body = document.createElement('tbody');
+        data.changes.forEach(change => {
+            const row = document.createElement('tr');
+            [change.action, change.path, change.current_sha256 || '—', change.release_sha256].forEach(value => {
+                const cell = document.createElement('td'); cell.textContent = String(value); row.appendChild(cell);
+            });
+            body.appendChild(row);
+        });
+        table.appendChild(body);
+        const pager = document.createElement('div');
+        pager.className = 'upload-actions';
+        const previous = document.createElement('button');
+        previous.type = 'button'; previous.textContent = 'Previous'; previous.disabled = data.pagination.page <= 1;
+        previous.addEventListener('click', () => loadPreview(data.pagination.page - 1));
+        const pageLabel = document.createElement('span');
+        pageLabel.textContent = 'Page ' + data.pagination.page + ' of ' + data.pagination.last_page + ' (' + data.pagination.total + ' files)';
+        const next = document.createElement('button');
+        next.type = 'button'; next.textContent = 'Next'; next.disabled = data.pagination.page >= data.pagination.last_page;
+        next.addEventListener('click', () => loadPreview(data.pagination.page + 1));
+        pager.append(previous, pageLabel, next);
+        const warning = document.createElement('p');
+        warning.className = 'notice';
+        warning.textContent = 'Important: this is a point-in-time comparison only. No deletion list is inferred, no file is copied or replaced, and no activation or rollback is available.';
+        previewContainer.append(heading, note, summary, table, pager, warning);
+    };
+    const loadPreview = async (page = 1) => {
+        if (!lastVerifiedUpload || busy) return;
+        busy = true; previewButton.disabled = true;
+        try {
+            const target = url(panel.dataset.previewUrl, lastVerifiedUpload) + '?page=' + page;
+            const data = await request(target, { method: 'POST' });
+            previewPage = data.pagination.page;
+            renderPreview(data);
+            setStatus('Read-only preview ready. No live application files were changed.');
+        } catch (error) {
+            setStatus(error.message);
+            previewContainer.replaceChildren();
+        } finally {
+            busy = false; previewButton.disabled = false;
+        }
+    };
+    previewButton.addEventListener('click', () => loadPreview(1));
 
     abortButton.addEventListener('click', async () => {
         if (!activeUpload || busy) return;

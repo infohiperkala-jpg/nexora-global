@@ -282,4 +282,72 @@ class SupplierInvoiceMatchingTest extends TestCase
     }
 
 
+
+    public function test_supplier_statement_reconciles_invoice_and_payment_and_proves_closing_balance(): void
+    {
+        $fixture = $this->fixture(4);
+        $invoice = $this->invoice($fixture, 'SUP-STMT-INV-001', 4);
+        $matching = app(SupplierInvoiceMatchingService::class);
+        $matching->post($matching->match($invoice, $fixture['user']->id), $fixture['user']->id, app(JournalPostingService::class));
+        $payment = app(SupplierInvoicePaymentService::class)->recordAndPost([
+            'supplier_invoice_id' => $invoice->id, 'bank_account_id' => $fixture['bank']->id,
+            'payment_reference' => 'SUP-STMT-PAY-001', 'payment_method' => 'bank_transfer',
+            'currency_code' => 'EUR', 'amount' => '5.000000000',
+            'exchange_rate_to_base' => '1.100000000000', 'payment_date' => '2026-12-01',
+        ], $fixture['user']->id, app(JournalPostingService::class));
+
+        $service = app(SupplierStatementReconciliationService::class);
+        $statement = $service->createDraft([
+            'supplier_id' => $fixture['supplier']->id, 'statement_reference' => 'STATEMENT-001',
+            'currency_code' => 'EUR', 'period_start' => '2026-12-01', 'period_end' => '2026-12-31',
+            'opening_balance' => '0', 'closing_balance' => '5',
+        ], $fixture['user']->id);
+        $invoiceLine = $service->addLine($statement, [
+            'entry_type' => 'invoice', 'transaction_date' => '2026-12-01',
+            'external_reference' => 'SUP-STMT-INV-001', 'signed_amount' => '10',
+        ]);
+        $paymentLine = $service->addLine($statement, [
+            'entry_type' => 'payment', 'transaction_date' => '2026-12-01',
+            'external_reference' => 'SUP-STMT-PAY-001', 'signed_amount' => '-5',
+        ]);
+        $this->assertSame($invoice->id, $service->matchLine($invoiceLine, $fixture['user']->id)->matched_supplier_invoice_id);
+        $this->assertSame($payment->id, $service->matchLine($paymentLine, $fixture['user']->id)->matched_supplier_invoice_payment_id);
+        $completed = $service->complete($statement, $fixture['user']->id);
+        $this->assertSame('completed', $completed->status);
+        $this->assertSame(2, $completed->lines->count());
+        $this->assertSame(2, SupplierStatement::query()->where('status', 'completed')->count());
+        try {
+            $invoiceLine->update(['description' => 'mutated']);
+            $this->fail('Matched supplier statement lines must be immutable.');
+        } catch (\\RuntimeException) {
+            $this->assertSame('SUP-STMT-INV-001', $invoiceLine->fresh()->external_reference);
+        }
+    }
+
+    public function test_supplier_statement_requires_exact_supplier_currency_and_closing_balance_proof(): void
+    {
+        $fixture = $this->fixture(4);
+        $invoice = $this->invoice($fixture, 'SUP-STMT-INV-002', 4);
+        $matching = app(SupplierInvoiceMatchingService::class);
+        $matching->post($matching->match($invoice, $fixture['user']->id), $fixture['user']->id, app(JournalPostingService::class));
+        $service = app(SupplierStatementReconciliationService::class);
+        $statement = $service->createDraft([
+            'supplier_id' => $fixture['supplier']->id, 'statement_reference' => 'STATEMENT-002',
+            'currency_code' => 'EUR', 'period_start' => '2026-12-01', 'period_end' => '2026-12-31',
+            'opening_balance' => '0', 'closing_balance' => '9',
+        ], $fixture['user']->id);
+        $line = $service->addLine($statement, [
+            'entry_type' => 'invoice', 'transaction_date' => '2026-12-01',
+            'external_reference' => 'SUP-STMT-INV-002', 'signed_amount' => '10',
+        ]);
+        $service->matchLine($line, $fixture['user']->id);
+        try {
+            $service->complete($statement, $fixture['user']->id);
+            $this->fail('A closing balance that does not reconcile must be rejected.');
+        } catch (ValidationException) {
+            $this->assertSame('draft', $statement->fresh()->status);
+        }
+    }
+
+
 }

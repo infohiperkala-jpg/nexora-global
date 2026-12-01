@@ -1843,6 +1843,37 @@ CREATE TABLE release_database_backups (
  CONSTRAINT release_database_backups_created_by_fk FOREIGN KEY(created_by) REFERENCES users(id) ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE release_backup_pair_verifications (
+ id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+ verification_uuid CHAR(36) NOT NULL,
+ release_update_plan_id BIGINT UNSIGNED NOT NULL,
+ file_backup_id BIGINT UNSIGNED NOT NULL,
+ database_backup_id BIGINT UNSIGNED NOT NULL,
+ verified_by BIGINT UNSIGNED NOT NULL,
+ release_id VARCHAR(80) NOT NULL,
+ release_version VARCHAR(64) NOT NULL,
+ file_archive_sha256 CHAR(64) NOT NULL,
+ file_archive_bytes BIGINT UNSIGNED NOT NULL,
+ database_archive_sha256 CHAR(64) NOT NULL,
+ database_archive_bytes BIGINT UNSIGNED NOT NULL,
+ database_content_sha256 CHAR(64) NOT NULL,
+ database_content_bytes BIGINT UNSIGNED NOT NULL,
+ verification_sha256 CHAR(64) NOT NULL,
+ verifier_version VARCHAR(24) NOT NULL,
+ verified_at TIMESTAMP NOT NULL,
+ created_at TIMESTAMP NULL,
+ updated_at TIMESTAMP NULL,
+ PRIMARY KEY(id),
+ UNIQUE KEY release_pair_verifications_uuid_unique(verification_uuid),
+ UNIQUE KEY release_pair_verifications_plan_unique(release_update_plan_id),
+ KEY release_pair_verifications_file_backup_idx(file_backup_id),
+ KEY release_pair_verifications_db_backup_idx(database_backup_id),
+ CONSTRAINT release_pair_verifications_plan_fk FOREIGN KEY(release_update_plan_id) REFERENCES release_update_plans(id) ON DELETE RESTRICT,
+ CONSTRAINT release_pair_verifications_file_fk FOREIGN KEY(file_backup_id) REFERENCES release_backups(id) ON DELETE RESTRICT,
+ CONSTRAINT release_pair_verifications_db_fk FOREIGN KEY(database_backup_id) REFERENCES release_database_backups(id) ON DELETE RESTRICT,
+ CONSTRAINT release_pair_verifications_user_fk FOREIGN KEY(verified_by) REFERENCES users(id) ON DELETE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 INSERT INTO migrations (migration, batch) VALUES
 ('2026_11_30_000001_create_users_table', 1),
 ('2026_11_30_000002_create_roles_table', 1),
@@ -1891,6 +1922,7 @@ INSERT INTO migrations (migration, batch) VALUES
 ('2026_12_01_000054_create_release_update_plans_table', 1),
 ('2026_12_01_000055_create_release_backups_table', 1),
 ('2026_12_01_000056_create_release_database_backups_table', 1),
+('2026_12_01_000058_create_release_backup_pair_verifications_table', 1),
 ('2026_12_01_000050_add_private_extraction_metadata_to_release_uploads', 1);
 
 SET FOREIGN_KEY_CHECKS = 1;

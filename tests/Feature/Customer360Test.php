@@ -68,7 +68,7 @@ class Customer360Test extends TestCase
         ]);
 
         $this->actingAs($admin)->get(route('admin.customers.show', $customer))
-            ->assertOk()->assertSee('Identity registration file')->assertSee('customer #'.$customer->id);
+            ->assertOk()->assertSee('Identity registration file')->assertSee('Customer #'.$customer->id);
     }
 
     public function test_non_admin_cannot_open_customer_360_profile(): void

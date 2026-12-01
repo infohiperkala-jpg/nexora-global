@@ -42,7 +42,7 @@ final class BankReconciliationService
                 ->whereRaw('(debit - credit) = ?', [$line->signed_amount])
                 ->exists();
             if (! $matched) {
-                throw ValidationException::withMessages(['journal_line' => 'Signed statement amount must equal the journal line base-currency net amount.']);
+                throw ValidationException::withMessages(['journal_line' => 'Signed statement amount must equal the journal line transaction-currency net amount.']);
             }
             $line->forceFill([
                 'matched_journal_line_id' => $bookLine->id,

@@ -9,6 +9,9 @@ use App\Models\OrderReturnRequest;
 use App\Models\PaymentAttempt;
 use App\Models\User;
 use App\Models\SupportTicket;
+use App\Models\CreditApplication;
+use App\Models\CreditContract;
+use App\Models\CreditTransaction;
 use App\Models\VendorProfile;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
@@ -24,6 +27,9 @@ final class DocumentEntityResolver
             'order' => $this->owned(Order::query()->findOrFail($id), 'user_id'),
             'return_request' => $this->owned(OrderReturnRequest::query()->findOrFail($id), 'user_id'),
             'support_ticket' => $this->owned(SupportTicket::query()->findOrFail($id), 'user_id'),
+            'credit_application' => $this->owned(CreditApplication::query()->findOrFail($id), 'user_id'),
+            'credit_contract' => $this->owned(CreditContract::query()->findOrFail($id), 'user_id'),
+            'credit_transaction' => $this->creditTransaction($id),
             'payment_attempt' => $this->payment($id),
             'vendor_profile' => $this->vendor($id),
             'vendor_withdrawal' => $this->withdrawal($id),
@@ -43,6 +49,12 @@ final class DocumentEntityResolver
     private function owned(Model $model, string $key): array
     {
         return ['model' => $model, 'owner_user_id' => (int) $model->{$key}];
+    }
+
+    private function creditTransaction(int $id): array
+    {
+        $transaction = CreditTransaction::query()->with('contract')->findOrFail($id);
+        return ['model' => $transaction, 'owner_user_id' => (int) $transaction->contract->user_id];
     }
 
     private function payment(int $id): array

@@ -68,7 +68,8 @@ final class JournalPostingService
 
                 if (DecimalAmount::compare($rate, '0', 12) <= 0
                     || (DecimalAmount::compare($debit, '0') > 0) === (DecimalAmount::compare($credit, '0') > 0)
-                    || (DecimalAmount::compare($baseDebit, '0') > 0) === (DecimalAmount::compare($baseCredit, '0') > 0)) {
+                    || (DecimalAmount::compare($baseDebit, '0') > 0) === (DecimalAmount::compare($baseCredit, '0') > 0)
+                    || (DecimalAmount::compare($debit, '0') > 0) !== (DecimalAmount::compare($baseDebit, '0') > 0)) {
                     throw ValidationException::withMessages(['lines' => 'Each line must contain one positive debit or credit and a positive exchange rate.']);
                 }
 

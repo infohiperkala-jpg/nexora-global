@@ -26,7 +26,7 @@ class WarehouseController extends Controller
         $store = $this->approvedStore($request);
         return view('vendor.inventory.warehouses', [
             'store' => $store,
-            'warehouses' => Warehouse::query()->where('store_id', $store->id)->withCount('stocks')->orderByDesc('is_default')->orderBy('name')->get(),
+            'warehouses' => Warehouse::query()->where('store_id', $store->id)->with('stocks.product', 'stocks.variant')->withCount('stocks')->orderByDesc('is_default')->orderBy('name')->get(),
             'products' => $store->products()->with('variants')->orderBy('name')->limit(200)->get(),
             'transfers' => WarehouseTransfer::query()->where('store_id', $store->id)->with('source', 'destination', 'lines.product', 'lines.variant')->latest()->limit(50)->get(),
         ]);

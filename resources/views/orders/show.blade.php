@@ -20,7 +20,8 @@
     <h2>Status history</h2>
     <ul>@foreach($order->statusHistory as $history)<li>{{ $history->created_at->format('Y-m-d H:i') }} — {{ str_replace('_',' ', $history->to_status) }} @if($history->note) — {{ $history->note }} @endif</li>@endforeach</ul>
     @if($order->status === 'pending_payment')
-        <p>Payment is not available yet. No payment has been collected.</p>
+        <p>Payment is pending. No payment is considered successful until a connected provider confirms it.</p>
+        <p><a href="{{ route('payments.show', $order) }}">View payment options</a></p>
         <form method="post" action="{{ route('orders.cancel', $order) }}">@csrf
             <button type="submit" style="padding:10px 16px;border:0;border-radius:8px;background:#a83232;color:#fff">Cancel unpaid order</button>
         </form>

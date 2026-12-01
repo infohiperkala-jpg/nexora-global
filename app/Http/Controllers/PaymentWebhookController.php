@@ -18,7 +18,7 @@ use Throwable;
 
 class PaymentWebhookController extends Controller
 {
-    public function handle(Request $request, PaymentMethod $paymentMethod, PaymentGatewayRegistry $gateways, PaymentSettlementService $settlement)
+    public function handle(Request $request, PaymentMethod $paymentMethod, PaymentGatewayRegistry $gateways, PaymentSettlementService $settlement, \\App\\Services\\VendorFulfillmentService $fulfillments)
     {
         try {
             $gateway = $gateways->resolve($paymentMethod);
@@ -65,7 +65,7 @@ class PaymentWebhookController extends Controller
             }
 
             if ($verified['status'] === 'succeeded') {
-                $settlement->settleVerifiedSuccess($attempt, $event);
+                $settlement->settleVerifiedSuccess($attempt, $event, $fulfillments);
             } else {
                 DB::transaction(function () use ($attempt, $event, $verified): void {
                     $locked = PaymentAttempt::query()->whereKey($attempt->id)->lockForUpdate()->firstOrFail();

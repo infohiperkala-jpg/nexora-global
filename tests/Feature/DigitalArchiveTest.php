@@ -26,7 +26,7 @@ class DigitalArchiveTest extends TestCase
             'email' => 'archive-'.Str::random(8).'@example.test',
             'password' => 'StrongPassword123',
             'password_confirmation' => 'StrongPassword123',
-            'documents' => [UploadedFile::fake()->image('identity.jpg')],
+            'documents' => [UploadedFile::fake()->create('identity.jpg', 10, 'image/jpeg')],
         ]);
 
         $response->assertCreated();

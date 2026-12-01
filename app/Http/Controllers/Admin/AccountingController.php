@@ -10,6 +10,7 @@ use App\Models\AccountingFiscalYear;
 use App\Models\AccountingJournal;
 use App\Models\AccountingPeriod;
 use App\Models\InventoryAccountMapping;
+use App\Models\SupplierInvoiceAccountMapping;
 use App\Models\Store;
 use App\Models\User;
 use App\Models\VendorProfile;
@@ -34,7 +35,8 @@ class AccountingController extends Controller
     {
         return view('admin.accounting.index', [
             'accounts' => AccountingAccount::query()->with('parent')->orderBy('code')->get(),
-            'inventoryMappings' => InventoryAccountMapping::query()->with(['store.vendorProfile', 'inventoryAccount', 'grniAccount', 'accountsPayableAccount', 'purchasePriceVarianceAccount'])->get(),
+            'inventoryMappings' => InventoryAccountMapping::query()->with(['store.vendorProfile', 'inventoryAccount', 'grniAccount'])->get(),
+            'supplierInvoiceMappings' => SupplierInvoiceAccountMapping::query()->with(['store', 'accountsPayableAccount', 'purchasePriceVarianceAccount'])->get(),
             'stores' => Store::query()->with('vendorProfile')->orderBy('name')->get(),
             'fiscalYears' => AccountingFiscalYear::query()->withCount(['periods', 'journals'])->latest('starts_on')->get(),
             'periods' => AccountingPeriod::query()->where('status', 'open')->with('fiscalYear')->orderByDesc('starts_on')->get(),
@@ -294,6 +296,37 @@ class AccountingController extends Controller
         return back()->with('status', 'Cash-flow account mapping saved.');
     }
 
+
+    public function storeSupplierInvoiceAccountMapping(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'store_id' => ['required', 'integer', 'exists:stores,id'],
+            'accounts_payable_account_id' => ['required', 'integer', 'exists:accounting_accounts,id'],
+            'purchase_price_variance_account_id' => ['nullable', 'integer', 'exists:accounting_accounts,id'],
+        ]);
+        $payable = AccountingAccount::query()->where('allows_posting', true)->where('is_active', true)->findOrFail((int) $data['accounts_payable_account_id']);
+        $variance = isset($data['purchase_price_variance_account_id'])
+            ? AccountingAccount::query()->where('allows_posting', true)->where('is_active', true)->findOrFail((int) $data['purchase_price_variance_account_id'])
+            : null;
+        if ($payable->account_class !== 'liability'
+            || ($variance && ($variance->account_class !== 'expense' || $variance->id === $payable->id))) {
+            throw ValidationException::withMessages(['accounts_payable_account_id' => 'Accounts payable must be a liability account and price variance must be a distinct expense account.']);
+        }
+
+        $existing = SupplierInvoiceAccountMapping::query()->where('store_id', (int) $data['store_id'])->first();
+        SupplierInvoiceAccountMapping::query()->updateOrCreate(
+            ['store_id' => (int) $data['store_id']],
+            [
+                'accounts_payable_account_id' => $payable->id,
+                'purchase_price_variance_account_id' => $variance?->id,
+                'created_by' => $existing?->created_by ?? (int) $request->user()->id,
+                'updated_by' => (int) $request->user()->id,
+            ]
+        );
+
+        return back()->with('status', 'Supplier invoice accounts mapped for the store.');
+    }
+
     public function financialStatements(Request $request, FinancialStatementReportService $reports): View
     {
         $data = $request->validate([
@@ -310,8 +343,6 @@ class AccountingController extends Controller
             'store_id' => ['required', 'integer', 'exists:stores,id'],
             'inventory_account_id' => ['required', 'integer', 'different:grni_account_id', 'exists:accounting_accounts,id'],
             'grni_account_id' => ['required', 'integer', 'exists:accounting_accounts,id'],
-            'accounts_payable_account_id' => ['nullable', 'integer', 'exists:accounting_accounts,id'],
-            'purchase_price_variance_account_id' => ['nullable', 'integer', 'exists:accounting_accounts,id'],
         ]);
 
         $inventory = AccountingAccount::query()->where('allows_posting', true)->where('is_active', true)->findOrFail((int) $data['inventory_account_id']);
@@ -323,21 +354,12 @@ class AccountingController extends Controller
             ]);
         }
 
-        $payable = isset($data['accounts_payable_account_id']) ? AccountingAccount::query()->where('allows_posting', true)->where('is_active', true)->findOrFail((int) $data['accounts_payable_account_id']) : null;
-        $variance = isset($data['purchase_price_variance_account_id']) ? AccountingAccount::query()->where('allows_posting', true)->where('is_active', true)->findOrFail((int) $data['purchase_price_variance_account_id']) : null;
-        if (($payable && ($payable->account_class !== 'liability' || in_array($payable->id, [$inventory->id, $grni->id], true)))
-            || ($variance && ($variance->account_class !== 'expense' || in_array($variance->id, [$inventory->id, $grni->id, $payable?->id], true)))) {
-            throw ValidationException::withMessages(['accounts_payable_account_id' => 'Accounts payable must be a distinct liability account and price variance must be a distinct expense account.']);
-        }
-
         $existing = InventoryAccountMapping::query()->where('store_id', (int) $data['store_id'])->first();
         InventoryAccountMapping::query()->updateOrCreate(
             ['store_id' => (int) $data['store_id']],
             [
                 'inventory_account_id' => $inventory->id,
                 'grni_account_id' => $grni->id,
-                'accounts_payable_account_id' => $payable?->id,
-                'purchase_price_variance_account_id' => $variance?->id,
                 'created_by' => $existing?->created_by ?? (int) $request->user()->id,
                 'updated_by' => (int) $request->user()->id,
             ]

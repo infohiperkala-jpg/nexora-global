@@ -13,6 +13,7 @@ use App\Models\Product;
 use App\Models\ProductPrice;
 use App\Services\OrderWorkflowAdapter;
 use App\Services\Inventory\InventoryMovementService;
+use App\Services\Inventory\WarehouseOrderAllocationService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -130,7 +131,7 @@ class CartController extends Controller
         return redirect()->route('cart.index', ['currency' => $cart->currency_code])->with('status', 'Item removed.');
     }
 
-    public function checkout(Request $request, InventoryMovementService $inventory): RedirectResponse
+    public function checkout(Request $request, InventoryMovementService $inventory, WarehouseOrderAllocationService $warehouseAllocation): RedirectResponse
     {
         $data = $request->validate(['idempotency_key' => ['required', 'string', 'size:36', 'uuid']]);
         $existing = Order::query()->where('user_id', $request->user()->id)->where('idempotency_key', $data['idempotency_key'])->first();
@@ -138,7 +139,7 @@ class CartController extends Controller
             return redirect()->route('orders.show', $existing);
         }
 
-        $order = DB::transaction(function () use ($request, $data, $inventory): Order {
+        $order = DB::transaction(function () use ($request, $data, $inventory, $warehouseAllocation): Order {
             $existingOrder = Order::query()->where('user_id', $request->user()->id)->where('idempotency_key', $data['idempotency_key'])->first();
             if ($existingOrder) {
                 return $existingOrder;
@@ -230,6 +231,7 @@ class CartController extends Controller
                         'Stock reserved when order was placed.'
                     );
                 }
+                $warehouseAllocation->reserve($orderItem, (int) $request->user()->id);
             }
             $order->statusHistory()->create([
                 'from_status' => null,
@@ -259,16 +261,17 @@ class CartController extends Controller
         return view('orders.show', compact('order'));
     }
 
-    public function cancel(Request $request, Order $order, InventoryMovementService $inventory): RedirectResponse
+    public function cancel(Request $request, Order $order, InventoryMovementService $inventory, WarehouseOrderAllocationService $warehouseAllocation): RedirectResponse
     {
         abort_unless($order->user_id === $request->user()->id, 404);
-        DB::transaction(function () use ($request, $order, $inventory): void {
+        DB::transaction(function () use ($request, $order, $inventory, $warehouseAllocation): void {
             $locked = Order::query()->whereKey($order->id)->lockForUpdate()->firstOrFail();
             if ($locked->status !== 'pending_payment') {
                 throw ValidationException::withMessages(['order' => 'Only unpaid pending orders can be cancelled by the buyer.']);
             }
             foreach ($locked->items as $item) {
-                if (! $item->product_id) {
+                $warehouseAllocation->releaseForOrderItem($item, (int) $request->user()->id);
+                if (! $item->product_id {
                     continue;
                 }
                 $product = Product::query()->lockForUpdate()->find($item->product_id);

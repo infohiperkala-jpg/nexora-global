@@ -30,6 +30,7 @@ return new class extends Migration
             $table->foreignId('payment_method_id')->constrained('payment_methods')->restrictOnDelete();
             $table->string('attempt_number', 50)->unique();
             $table->string('provider_reference', 190)->nullable()->index();
+            $table->text('checkout_url')->nullable();
             $table->string('status', 30)->default('created');
             $table->decimal('amount', 24, 9);
             $table->char('currency_code', 3);

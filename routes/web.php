@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Http\Controllers\Admin\AccountingController;
 use App\Http\Controllers\Admin\CustomerController;
+use App\Http\Controllers\Admin\OrderController as AdminOrderController;
 use App\Http\Controllers\Admin\DocumentArchiveController;
 use App\Http\Controllers\Admin\CmsController;
 use App\Http\Controllers\Admin\MediaLibraryController;
@@ -95,6 +96,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:super-admin'])
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
     Route::get('/finance', [AdminFinanceController::class, 'index'])->name('finance.index');
     Route::get('/customers', [CustomerController::class, 'index'])->name('customers.index');
+    Route::get('/orders/{order}', [AdminOrderController::class, 'show'])->whereNumber('order')->name('orders.show');
     Route::get('/customers/{customer}', [CustomerController::class, 'show'])->whereNumber('customer')->name('customers.show');
     Route::post('/customers/{customer}/folders', [DocumentArchiveController::class, 'createCustomerFolder'])->name('customers.folders.store');
     Route::post('/documents', [DocumentArchiveController::class, 'store'])->name('documents.store');

@@ -63,6 +63,36 @@ final class InventoryMovementService
         }, 3);
     }
 
+    public function moveVariant(Product $product, \App\Models\ProductVariant $variant, int $change, string $type, string $referenceType, int $referenceId, int $actorId, ?string $note = null): InventoryMovement
+    {
+        return DB::transaction(function () use ($product, $variant, $change, $type, $referenceType, $referenceId, $actorId, $note): InventoryMovement {
+            $lockedProduct = Product::query()->lockForUpdate()->findOrFail($product->id);
+            $lockedVariant = \App\Models\ProductVariant::query()->where('product_id', $lockedProduct->id)->lockForUpdate()->findOrFail($variant->id);
+            $existing = InventoryMovement::query()->where('product_id', $lockedProduct->id)
+                ->where('product_variant_id', $lockedVariant->id)->where('movement_type', $type)
+                ->where('reference_type', $referenceType)->where('reference_id', $referenceId)->first();
+            if ($existing) {
+                return $existing;
+            }
+            $before = (int) $lockedVariant->stock_quantity;
+            $after = $before + $change;
+            $aggregateAfter = (int) $lockedProduct->stock_quantity + $change;
+            if ($after < 0 || $aggregateAfter < 0) {
+                throw ValidationException::withMessages(['inventory' => 'The variant movement would make stock negative.']);
+            }
+            $lockedVariant->forceFill(['stock_quantity' => $after])->save();
+            $lockedProduct->forceFill(['stock_quantity' => $aggregateAfter])->save();
+
+            return InventoryMovement::query()->create([
+                'product_id' => $lockedProduct->id, 'product_variant_id' => $lockedVariant->id,
+                'movement_type' => $type, 'quantity_change' => $change,
+                'quantity_before' => $before, 'quantity_after' => $after,
+                'reference_type' => $referenceType, 'reference_id' => $referenceId,
+                'actor_user_id' => $actorId, 'note' => $note,
+            ]);
+        }, 3);
+    }
+
     public function move(Product $product, int $change, string $type, string $referenceType, int $referenceId, int $actorId, ?string $note = null): InventoryMovement
     {
         return DB::transaction(function () use ($product, $change, $type, $referenceType, $referenceId, $actorId, $note): InventoryMovement {

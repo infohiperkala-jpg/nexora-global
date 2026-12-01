@@ -125,3 +125,14 @@ Do not implement fake integrations, fake balances, simulated successful payments
 - [ ] Loan/credit/installment and support-ticket modules, CRM case timeline, customer self-service upload after registration, OCR/antivirus, versioning, legal hold and granular staff permissions.
 
 **Acceptance:** private files are never served from public uploads; registration and customer download boundaries have feature tests; journal party dimensions are validated and reported from posted entries only.
+
+
+## Phase 12 — Customer support center
+- [x] Customer ticket creation, category/priority, ticket reference and conversation timeline.
+- [x] Owner-scoped customer ticket access and customer replies/reopen behavior.
+- [x] Admin ticket queue with search, status/priority filters, public replies, internal notes and status control.
+- [x] Private archive attachments on support tickets, including customer-uploaded evidence and admin-only files.
+- [x] Customer 360 ticket timeline and ticket evidence panels.
+- [~] SLA/escalations, notifications, support-team assignments, saved replies and customer satisfaction remain outstanding.
+
+**Acceptance:** customer ownership is enforced, internal notes are hidden from customers, and ticket attachments use private storage and the archive download permission checks.

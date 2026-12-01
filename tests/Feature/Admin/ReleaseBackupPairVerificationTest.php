@@ -362,6 +362,39 @@ class ReleaseBackupPairVerificationTest extends TestCase
         } catch (RuntimeException $exception) {
             self::assertStringContainsString('protected path', strtolower($exception->getMessage()));
         }
+
+        // Per-directory server configuration is unsafe even below public/.
+        $nestedProtectedManifest = array_merge($fileManifest, [
+            'files' => [[
+                'path' => 'public/assets/.htaccess',
+                'size' => strlen($fileBytes),
+                'sha256' => hash('sha256', $fileBytes),
+            ]],
+        ]);
+        $zip = new ZipArchive();
+        self::assertTrue($zip->open($zipPath, ZipArchive::CREATE | ZipArchive::OVERWRITE) === true);
+        self::assertTrue($zip->addFromString('files/public/assets/.htaccess', $fileBytes));
+        self::assertTrue($zip->addFromString('backup-manifest.json', $this->canonicalJson($nestedProtectedManifest)));
+        self::assertTrue($zip->close());
+        $nestedProtectedHash = hash_file('sha256', $zipPath);
+        $nestedProtectedBytes = filesize($zipPath);
+        self::assertIsString($nestedProtectedHash);
+        self::assertIsInt($nestedProtectedBytes);
+        $fileBackup->update([
+            'archive_sha256' => $nestedProtectedHash,
+            'archive_bytes' => $nestedProtectedBytes,
+            'manifest' => $nestedProtectedManifest,
+        ]);
+        $databaseBackup->update([
+            'manifest' => array_merge($dbManifest, ['file_backup_sha256' => $nestedProtectedHash]),
+        ]);
+
+        try {
+            $service->verify($this->plan->plan_uuid, $this->owner);
+            self::fail('A nested Apache configuration file must never be accepted in a file backup.');
+        } catch (RuntimeException $exception) {
+            self::assertStringContainsString('unsafe or protected path', strtolower($exception->getMessage()));
+        }
     }
 
     public function test_verification_fails_closed_when_one_backup_is_missing(): void

@@ -13,7 +13,7 @@
     <span><a href="{{ route('admin.dashboard') }}">Administration</a> · {{ auth()->user()->name }}</span>
 </header>
 <main>
-    <p class="eyebrow">SUPER ADMIN · READ-ONLY DIAGNOSTICS</p>
+    <p class="eyebrow">SUPER ADMIN · HOST DIAGNOSTICS + PRIVATE RELEASE INTAKE</p>
     <h1>Version updates</h1>
     <p class="muted">Host limits and secure release-package intake. Code activation remains disabled.</p>
 

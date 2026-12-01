@@ -14,6 +14,7 @@ use App\Models\BankReconciliation;
 use App\Models\BankStatementLine;
 use App\Models\User;
 use App\Services\Accounting\BankReconciliationService;
+use App\Services\Accounting\BankReconciliationAnalysisService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Validation\ValidationException;
 use Tests\TestCase;
@@ -120,4 +121,45 @@ class BankReconciliationTest extends TestCase
         $this->expectException(ValidationException::class);
         app(BankReconciliationService::class)->match($statementLine, $journalLine, $user->id);
     }
+
+    public function test_unique_exact_match_is_suggested_without_automatically_matching(): void
+    {
+        [, $reconciliation, $statementLine, $journalLine] = $this->fixture();
+        $analysis = app(BankReconciliationAnalysisService::class)->analyze($reconciliation->fresh(['bankAccount', 'lines']));
+        $this->assertSame('unique', $analysis['suggestions'][$statementLine->id]['status']);
+        $this->assertSame($journalLine->id, $analysis['suggestions'][$statementLine->id]['journal_line_id']);
+        $this->assertNull($statementLine->fresh()->matched_journal_line_id);
+        $this->assertTrue($analysis['balance_matches']);
+        $this->assertSame('0.000000000', $analysis['difference']);
+    }
+
+    public function test_completion_is_blocked_when_statement_and_ledger_ending_balances_differ(): void
+    {
+        [$user, $reconciliation, $statementLine, $journalLine] = $this->fixture();
+        $reconciliation->update(['statement_ending_balance' => '126.000000000']);
+        $service = app(BankReconciliationService::class);
+        $service->match($statementLine, $journalLine, $user->id);
+        try {
+            $service->complete($reconciliation, $user->id);
+            $this->fail('A balance difference must block completion.');
+        } catch (ValidationException $exception) {
+            $this->assertStringContainsString('does not equal the posted ledger balance', $exception->getMessage());
+            $this->assertSame('draft', $reconciliation->fresh()->status);
+        }
+    }
+
+    public function test_analysis_reports_ambiguous_exact_candidates_without_choosing_one(): void
+    {
+        [, $reconciliation, $statementLine, $journalLine] = $this->fixture();
+        AccountingJournalLine::query()->create([
+            'journal_id' => $journalLine->journal_id, 'account_id' => $journalLine->account_id,
+            'currency_code' => 'USD', 'debit' => '125', 'credit' => '0',
+            'base_debit' => '125', 'base_credit' => '0', 'exchange_rate' => '1',
+        ]);
+        $analysis = app(BankReconciliationAnalysisService::class)->analyze($reconciliation->fresh(['bankAccount', 'lines']));
+        $this->assertSame('ambiguous', $analysis['suggestions'][$statementLine->id]['status']);
+        $this->assertNull($analysis['suggestions'][$statementLine->id]['journal_line_id']);
+        $this->assertSame(2, $analysis['suggestions'][$statementLine->id]['candidate_count']);
+    }
+
 }

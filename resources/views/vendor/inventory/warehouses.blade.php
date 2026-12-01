@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Warehouses — NEXORA GLOBAL</title><link rel="stylesheet" href="{{ asset('css/vendor/warehouses.css') }}"></head>
 <body><header><strong>NEXORA GLOBAL / Seller Center</strong></header><main>
-<h1>Multi-warehouse inventory</h1><p class="muted">Allocate existing product stock across your warehouses, then transfer quantities with dispatch and receipt records. Total product/variant stock remains the marketplace availability projection.</p>
+<h1>Multi-warehouse inventory</h1><p><a href="{{ route('vendor.warehouses.cycle-counts.index') }}">Open warehouse cycle counts →</a></p><p class="muted">Allocate existing product stock across your warehouses, then transfer quantities with dispatch and receipt records. Total product/variant stock remains the marketplace availability projection.</p>
 @if(session('status'))<p class="notice">{{ session('status') }}</p>@endif
 @if($errors->any())<div class="error"><ul>@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>@endif
 <section class="panel"><h2>Create warehouse</h2><form method="post" action="{{ route('vendor.warehouses.store') }}">@csrf<div class="grid">

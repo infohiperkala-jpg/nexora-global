@@ -184,6 +184,9 @@ class ReleaseChunkUploadTest extends TestCase
                 'size' => strlen($source),
             ]],
         ];
+        if ($deletions !== []) {
+            $unsigned['deletions'] = $deletions;
+        }
         $canonical = json_encode($this->sortRecursively($unsigned), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
         self::assertTrue(openssl_sign($canonical, $signature, openssl_pkey_get_private($privateKey), OPENSSL_ALGO_SHA256));
         if ($deletions !== []) {

@@ -212,7 +212,7 @@ class CartController extends Controller
     public function showOrder(Request $request, Order $order): View
     {
         abort_unless($order->user_id === $request->user()->id, 404);
-        $order->load(['items', 'statusHistory.actor']);
+        $order->load(['items', 'statusHistory.actor', 'fulfillments.store']);
         return view('orders.show', compact('order'));
     }
 

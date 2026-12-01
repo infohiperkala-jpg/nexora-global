@@ -70,5 +70,5 @@
     </section>
     <form method="post" action="{{ route('logout') }}">@csrf<button type="submit">Sign out</button></form>
 </main>
-</body>
+<a href="{{ route("admin.returns.index") }}">Returns review</a></body>
 </html>

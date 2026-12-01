@@ -261,4 +261,106 @@ class ReleaseChunkUploadTest extends TestCase
             'sha256' => hash('sha256', 'abcdef'),
         ], $user);
     }
+
+    public function test_interrupted_assembly_recovers_a_complete_signed_archive(): void
+    {
+        if (! extension_loaded('zip')) {
+            self::markTestSkipped('PHP ext-zip is required.');
+        }
+
+        $bytes = $this->makeSignedArchiveBytes();
+        $user = User::query()->create(['name' => 'Release Tester', 'email' => 'release-recovery@example.test', 'password' => 'test-password']);
+        $upload = app(ReleaseChunkUploadService::class)->start([
+            'original_name' => 'release.zip', 'total_bytes' => strlen($bytes),
+            'chunk_bytes' => strlen($bytes), 'chunk_count' => 1, 'sha256' => hash('sha256', $bytes),
+        ], $user);
+        $archivePath = "release-staging/{$upload->upload_uuid}/package.zip";
+        Storage::disk('local')->put($archivePath, $bytes);
+        $upload->update(['status' => 'assembling', 'updated_at' => now()->subMinutes(20)]);
+
+        $result = app(ReleaseChunkUploadService::class)->recoverInterruptedAssemblies(app(ReleaseArchiveInspector::class));
+
+        self::assertSame(['recovered' => 1, 'rejected' => 0, 'skipped' => 0], $result);
+        self::assertSame('verified', $upload->fresh()->status);
+        self::assertSame('1.2.3', $upload->fresh()->verified_manifest['version']);
+        Storage::disk('local')->assertExists($archivePath);
+    }
+
+    public function test_interrupted_assembly_rejects_truncated_archive(): void
+    {
+        $user = User::query()->create(['name' => 'Release Tester', 'email' => 'release-reject@example.test', 'password' => 'test-password']);
+        $bytes = 'truncated archive';
+        $upload = app(ReleaseChunkUploadService::class)->start([
+            'original_name' => 'release.zip', 'total_bytes' => strlen($bytes),
+            'chunk_bytes' => strlen($bytes), 'chunk_count' => 1, 'sha256' => hash('sha256', $bytes),
+        ], $user);
+        $archivePath = "release-staging/{$upload->upload_uuid}/package.zip";
+        Storage::disk('local')->put($archivePath, $bytes);
+        $upload->update(['status' => 'assembling', 'updated_at' => now()->subMinutes(20)]);
+
+        $result = app(ReleaseChunkUploadService::class)->recoverInterruptedAssemblies(app(ReleaseArchiveInspector::class));
+
+        self::assertSame(['recovered' => 0, 'rejected' => 1, 'skipped' => 0], $result);
+        self::assertSame('rejected', $upload->fresh()->status);
+        Storage::disk('local')->assertMissing($archivePath);
+    }
+
+    public function test_recovery_skips_an_assembly_with_an_active_file_lock(): void
+    {
+        $user = User::query()->create(['name' => 'Release Tester', 'email' => 'release-lock@example.test', 'password' => 'test-password']);
+        $upload = app(ReleaseChunkUploadService::class)->start([
+            'original_name' => 'release.zip', 'total_bytes' => 3, 'chunk_bytes' => 3,
+            'chunk_count' => 1, 'sha256' => hash('sha256', 'abc'),
+        ], $user);
+        $directory = "release-staging/{$upload->upload_uuid}";
+        Storage::disk('local')->makeDirectory($directory);
+        $handle = fopen(Storage::disk('local')->path("{$directory}/assembly.lock"), 'c+b');
+        self::assertIsResource($handle);
+        self::assertTrue(flock($handle, LOCK_EX));
+        $upload->update(['status' => 'assembling', 'updated_at' => now()->subMinutes(20)]);
+
+        try {
+            $result = app(ReleaseChunkUploadService::class)->recoverInterruptedAssemblies(app(ReleaseArchiveInspector::class));
+        } finally {
+            flock($handle, LOCK_UN);
+            fclose($handle);
+        }
+
+        self::assertSame(['recovered' => 0, 'rejected' => 0, 'skipped' => 1], $result);
+        self::assertSame('assembling', $upload->fresh()->status);
+    }
+
+    private function makeSignedArchiveBytes(): string
+    {
+        $key = openssl_pkey_new(['private_key_type' => OPENSSL_KEYTYPE_RSA, 'private_key_bits' => 2048]);
+        self::assertNotFalse($key);
+        openssl_pkey_export($key, $privateKey);
+        $details = openssl_pkey_get_details($key);
+        self::assertIsArray($details);
+        config(['release.public_key' => $details['key']]);
+        $source = '<?php return "signed";';
+        $unsigned = [
+            'schema_version' => 1, 'product' => 'NEXORA GLOBAL', 'release_id' => 'nexora-recovery-test',
+            'version' => '1.2.3', 'released_at' => '2026-12-01T12:00:00Z', 'minimum_php' => '8.3',
+            'required_extensions' => ['json', 'openssl', 'zip'],
+            'files' => [['path' => 'app/ReleaseExample.php', 'sha256' => hash('sha256', $source), 'size' => strlen($source)]],
+        ];
+        $canonical = json_encode($this->sortRecursively($unsigned), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
+        self::assertTrue(openssl_sign($canonical, $signature, openssl_pkey_get_private($privateKey), OPENSSL_ALGO_SHA256));
+        $manifest = $unsigned;
+        $manifest['signature'] = ['algorithm' => 'RSA-SHA256', 'value' => base64_encode($signature)];
+        $path = tempnam(sys_get_temp_dir(), 'nexora-recovery-');
+        self::assertNotFalse($path);
+        $zip = new ZipArchive();
+        self::assertSame(true, $zip->open($path, ZipArchive::CREATE | ZipArchive::OVERWRITE));
+        $zip->addFromString('manifest.json', json_encode($manifest, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR));
+        $zip->addFromString('app/ReleaseExample.php', $source);
+        $zip->close();
+        $bytes = file_get_contents($path);
+        unlink($path);
+        self::assertIsString($bytes);
+        return $bytes;
+    }
+
+
 }

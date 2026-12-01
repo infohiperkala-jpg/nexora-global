@@ -29,7 +29,15 @@ The application checks the private storage path, expected byte count and archive
 
 Do not share these archives publicly. The database snapshot can contain customer, order, account and other confidential business data.
 
-## 3. Verify downloaded archives before any restore
+## 3. Verify the on-host backup pair
+
+After both the file and database backups have been created for the same preflight plan, use the Super Admin **Verify backup pair** control before downloading them. The verifier checks that both records belong to the same plan and administrator, validates the private ZIP inventory and every archived file digest, validates the complete GZIP stream and decompressed SQL digest, and cross-checks the database manifest against the exact file-backup archive hash and recorded table/row inventory.
+
+A successful pair verification creates one immutable record for that plan. It is an integrity attestation only: it does not decompress into a restore target, execute SQL, import a database, replace application files, or prove that the hosting provider can complete a restore within its limits. Download both archives and independently repeat the checks in the next section before a restore rehearsal.
+
+If verification fails, stop and retain the error details. Do not edit either archive or its manifest to make the check pass; create a fresh preflight and backup pair after investigating the cause.
+
+## 4. Verify downloaded archives before any restore
 
 On a trusted workstation with standard ZIP, gzip and SHA-256 utilities:
 
@@ -41,7 +49,7 @@ On a trusted workstation with standard ZIP, gzip and SHA-256 utilities:
 
 If any checksum or archive test fails, stop. Do not attempt a partial restore. Re-download from the authenticated updater or create a fresh backup pair.
 
-## 4. Database restore rehearsal — disposable database only
+## 5. Database restore rehearsal — disposable database only
 
 The dump is intended for a **new, empty MySQL 8 database**. Create a disposable database and a dedicated temporary database user with only the permissions needed for the rehearsal. Confirm the database name carefully before import.
 
@@ -59,7 +67,7 @@ If using phpMyAdmin, first confirm the provider's maximum upload/import size and
 
 The dump contains SQL schema and row data for supported InnoDB base tables. The backup service deliberately fails closed when it detects views, triggers, routines, events, generated/invisible columns, unsupported engines or configured size/table/row limits. Do not assume these objects were captured.
 
-## 5. File restore rehearsal — isolated copy only
+## 6. File restore rehearsal — isolated copy only
 
 The file backup is a **delta backup**, not a full application archive. It contains only the original bytes for paths that the associated signed plan intended to replace or delete.
 
@@ -71,7 +79,7 @@ The file backup is a **delta backup**, not a full application archive. It contai
 
 Do not restore the ZIP directly over the live site. The backup contains no original copy for newly added paths, unchanged paths, already-absent deletion paths, user uploads or private media. Reconstructing a complete previous site also requires the matching application package, all relevant runtime data and hosting-specific configuration.
 
-## 6. What constitutes a successful rehearsal
+## 7. What constitutes a successful rehearsal
 
 Record a rehearsal as successful only when all of the following are true:
 

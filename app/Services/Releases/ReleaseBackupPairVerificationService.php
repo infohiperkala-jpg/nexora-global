@@ -1,0 +1,262 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\\Services\\Releases;
+
+use App\\Models\\ReleaseBackupPairVerification;
+use App\\Models\\ReleaseUpdatePlan;
+use App\\Models\\User;
+use Illuminate\\Support\\Facades\\DB;
+use Illuminate\\Support\\Facades\\Storage;
+use Illuminate\\Support\\Str;
+use RuntimeException;
+use ZipArchive;
+
+class ReleaseBackupPairVerificationService
+{
+    public function verify(string $planUuid, User $user): ReleaseBackupPairVerification
+    {
+        $plan = ReleaseUpdatePlan::query()
+            ->where('plan_uuid', $planUuid)
+            ->where('created_by', $user->id)
+            ->firstOrFail();
+
+        if ($plan->status !== 'fully_backed_up' || $plan->expires_at->isPast() || $plan->stale_at !== null) {
+            throw new RuntimeException('Only a current, fully backed-up release plan can be verified.');
+        }
+
+        $file = $plan->backup;
+        $database = $plan->databaseBackup;
+        if (! $file || ! $database || $file->status !== 'verified' || $database->status !== 'verified'
+            || $file->created_by !== $user->id || $database->created_by !== $user->id
+            || $file->release_update_plan_id !== $plan->id || $database->release_update_plan_id !== $plan->id
+            || $file->storage_path !== 'release-backups/'.$file->backup_uuid.'.zip'
+            || $database->storage_path !== 'release-database-backups/'.$database->backup_uuid.'.sql.gz') {
+            throw new RuntimeException('A matching pair of verified private backups owned by this administrator is required.');
+        }
+
+        $filePath = $this->privateFile($file->storage_path, $file->archive_sha256, (int) $file->archive_bytes);
+        $databasePath = $this->privateFile($database->storage_path, $database->archive_sha256, (int) $database->archive_bytes);
+        $this->verifyZip($filePath, $file->manifest, $file->backup_uuid, $plan->plan_uuid);
+        [$contentHash, $contentBytes] = $this->verifyGzip($databasePath);
+
+        $manifest = $database->manifest;
+        if (! is_array($manifest)
+            || ($manifest['backup_id'] ?? null) !== $database->backup_uuid
+            || ($manifest['plan_id'] ?? null) !== $plan->plan_uuid
+            || ($manifest['release_id'] ?? null) !== $plan->release_id
+            || ($manifest['release_version'] ?? null) !== $plan->release_version
+            || ($manifest['file_backup_sha256'] ?? null) !== $file->archive_sha256
+            || ($manifest['archive_sha256'] ?? null) !== $database->archive_sha256
+            || ($manifest['content_sha256'] ?? null) !== $database->content_sha256
+            || (int) ($manifest['archive_bytes'] ?? -1) !== (int) $database->archive_bytes
+            || (int) ($manifest['content_bytes'] ?? -1) !== (int) $database->content_bytes
+            || (int) ($manifest['table_count'] ?? -1) !== (int) $database->table_count
+            || (int) ($manifest['row_count'] ?? -1) !== (int) $database->row_count
+            || ! hash_equals($database->content_sha256, $contentHash)
+            || $database->content_bytes !== $contentBytes) {
+            throw new RuntimeException('The database backup manifest or decompressed SQL digest does not match its verified record and file backup.');
+        }
+
+        // Re-read both archives immediately before the final metadata lock.
+        $filePath = $this->privateFile($file->storage_path, $file->archive_sha256, (int) $file->archive_bytes);
+        $databasePath = $this->privateFile($database->storage_path, $database->archive_sha256, (int) $database->archive_bytes);
+
+        return DB::transaction(function () use ($planUuid, $user, $file, $database, $plan, $filePath, $databasePath): ReleaseBackupPairVerification {
+            $locked = ReleaseUpdatePlan::query()->whereKey($plan->id)->lockForUpdate()->firstOrFail();
+            $lockedFile = $locked->backup()->lockForUpdate()->first();
+            $lockedDatabase = $locked->databaseBackup()->lockForUpdate()->first();
+            if ($locked->status !== 'fully_backed_up' || $locked->stale_at !== null
+                || ! $lockedFile || ! $lockedDatabase
+                || $lockedFile->id !== $file->id || $lockedDatabase->id !== $database->id
+                || $lockedFile->archive_sha256 !== $file->archive_sha256
+                || $lockedDatabase->archive_sha256 !== $database->archive_sha256
+                || $locked->plan_uuid !== $planUuid || $locked->created_by !== $user->id
+                || $this->currentHash($filePath) !== $file->archive_sha256
+                || $this->currentHash($databasePath) !== $database->archive_sha256) {
+                throw new RuntimeException('Backup metadata or files changed during pair verification. Start again with a fresh plan if needed.');
+            }
+
+            $existing = ReleaseBackupPairVerification::query()->where('release_update_plan_id', $locked->id)->first();
+            if ($existing) {
+                if ($existing->file_backup_id !== $file->id || $existing->database_backup_id !== $database->id
+                    || ! hash_equals($existing->file_archive_sha256, $file->archive_sha256)
+                    || ! hash_equals($existing->database_archive_sha256, $database->archive_sha256)) {
+                    throw new RuntimeException('An immutable verification record exists for a different backup pair.');
+                }
+                return $existing;
+            }
+
+            $payload = [
+                'schema_version' => 1,
+                'plan_id' => $plan->plan_uuid,
+                'release_id' => $plan->release_id,
+                'release_version' => $plan->release_version,
+                'file_backup_id' => $file->backup_uuid,
+                'file_archive_sha256' => $file->archive_sha256,
+                'file_archive_bytes' => (int) $file->archive_bytes,
+                'database_backup_id' => $database->backup_uuid,
+                'database_archive_sha256' => $database->archive_sha256,
+                'database_archive_bytes' => (int) $database->archive_bytes,
+                'database_content_sha256' => $database->content_sha256,
+                'database_content_bytes' => (int) $database->content_bytes,
+            ];
+            $canonical = $this->canonicalJson($payload);
+
+            return ReleaseBackupPairVerification::query()->create([
+                'verification_uuid' => (string) Str::uuid(),
+                'release_update_plan_id' => $locked->id,
+                'file_backup_id' => $file->id,
+                'database_backup_id' => $database->id,
+                'verified_by' => $user->id,
+                'release_id' => $plan->release_id,
+                'release_version' => $plan->release_version,
+                'file_archive_sha256' => $file->archive_sha256,
+                'file_archive_bytes' => $file->archive_bytes,
+                'database_archive_sha256' => $database->archive_sha256,
+                'database_archive_bytes' => $database->archive_bytes,
+                'database_content_sha256' => $database->content_sha256,
+                'database_content_bytes' => $database->content_bytes,
+                'verification_sha256' => hash('sha256', $canonical),
+                'verifier_version' => '1.0',
+                'verified_at' => now(),
+            ]);
+        }, 3);
+    }
+
+    private function privateFile(string $relative, string $hash, int $bytes): string
+    {
+        $disk = Storage::disk('local');
+        $root = realpath($disk->path(''));
+        $candidate = $disk->path($relative);
+        $real = realpath($candidate);
+        $parent = realpath(dirname($candidate));
+        if ($root === false || $real === false || $parent === false || is_link($candidate) || is_link(dirname($candidate))
+            || ! is_file($real) || ! is_readable($real)
+            || ! str_starts_with($real, rtrim($root, DIRECTORY_SEPARATOR).DIRECTORY_SEPARATOR)
+            || ! str_starts_with($parent.DIRECTORY_SEPARATOR, rtrim($root, DIRECTORY_SEPARATOR).DIRECTORY_SEPARATOR)) {
+            throw new RuntimeException('A private backup file is missing or unsafe.');
+        }
+        $size = filesize($real);
+        $actual = hash_file('sha256', $real);
+        if (! is_int($size) || $size !== $bytes || ! is_string($actual) || ! hash_equals($hash, $actual)) {
+            throw new RuntimeException('A private backup failed its archive SHA-256 or byte-length check.');
+        }
+        return $real;
+    }
+
+    private function currentHash(string $path): string|false
+    {
+        return is_file($path) && ! is_link($path) ? hash_file('sha256', $path) : false;
+    }
+
+    private function verifyZip(string $path, mixed $manifest, string $backupUuid, string $planUuid): void
+    {
+        if (! extension_loaded('zip') || ! is_array($manifest) || ($manifest['backup_id'] ?? null) !== $backupUuid
+            || ($manifest['plan_id'] ?? null) !== $planUuid || ! is_array($manifest['files'] ?? null)) {
+            throw new RuntimeException('The file backup manifest is invalid or ZIP support is unavailable.');
+        }
+        $zip = new ZipArchive();
+        if ($zip->open($path) !== true) {
+            throw new RuntimeException('The file backup ZIP cannot be opened.');
+        }
+        try {
+            if ($zip->numFiles !== count($manifest['files']) + 1) {
+                throw new RuntimeException('The file backup ZIP has missing or unexpected entries.');
+            }
+            $stored = $zip->getFromName('backup-manifest.json');
+            if (! is_string($stored) || ! hash_equals(hash('sha256', $this->canonicalJson($manifest)), hash('sha256', $stored))) {
+                throw new RuntimeException('The embedded file backup manifest does not match the database record.');
+            }
+            $seen = [];
+            foreach ($manifest['files'] as $entry) {
+                $name = $entry['path'] ?? null;
+                if (! is_string($name) || $name === '' || str_contains($name, '\\\\') || str_contains($name, chr(0))
+                    || str_starts_with($name, '/') || preg_match('~(^|/)\\.\\.?(/|$)~', $name)) {
+                    throw new RuntimeException('The file backup manifest contains an unsafe path.');
+                }
+                $key = strtolower($name);
+                if (isset($seen[$key])) {
+                    throw new RuntimeException('The file backup manifest contains duplicate paths.');
+                }
+                $seen[$key] = true;
+                $entryName = 'files/'.$name;
+                $stat = $zip->statName($entryName);
+                if (! is_array($stat) || (int) ($stat['size'] ?? -1) !== (int) ($entry['size'] ?? -2)) {
+                    throw new RuntimeException('A file backup entry is missing or has an invalid size.');
+                }
+                $stream = $zip->getStream($entryName);
+                if (! is_resource($stream)) {
+                    throw new RuntimeException('A file backup entry cannot be read.');
+                }
+                $ctx = hash_init('sha256');
+                $bytes = 0;
+                try {
+                    while (! feof($stream)) {
+                        $chunk = fread($stream, 1048576);
+                        if ($chunk === false) {
+                            throw new RuntimeException('A file backup entry could not be streamed.');
+                        }
+                        if ($chunk !== '') {
+                            $bytes += strlen($chunk);
+                            hash_update($ctx, $chunk);
+                        }
+                    }
+                } finally {
+                    fclose($stream);
+                }
+                if ($bytes !== (int) $entry['size'] || ! is_string($entry['sha256'] ?? null)
+                    || ! hash_equals($entry['sha256'], hash_final($ctx))) {
+                    throw new RuntimeException('A file backup entry failed its size or SHA-256 check.');
+                }
+            }
+        } finally {
+            $zip->close();
+        }
+    }
+
+    private function verifyGzip(string $path): array
+    {
+        if (! function_exists('gzopen')) {
+            throw new RuntimeException('PHP zlib is required to verify the database backup.');
+        }
+        $stream = gzopen($path, 'rb');
+        if ($stream === false) {
+            throw new RuntimeException('The database GZIP archive cannot be opened.');
+        }
+        $ctx = hash_init('sha256');
+        $bytes = 0;
+        try {
+            while (! gzeof($stream)) {
+                $chunk = gzread($stream, 1048576);
+                if ($chunk === false) {
+                    throw new RuntimeException('The database GZIP archive is malformed or truncated.');
+                }
+                if ($chunk !== '') {
+                    $bytes += strlen($chunk);
+                    hash_update($ctx, $chunk);
+                }
+            }
+        } finally {
+            gzclose($stream);
+        }
+        return [hash_final($ctx), $bytes];
+    }
+
+    private function canonicalJson(array $value): string
+    {
+        $sort = function (array $items) use (&$sort): array {
+            if (! array_is_list($items)) {
+                ksort($items, SORT_STRING);
+            }
+            foreach ($items as $key => $item) {
+                if (is_array($item)) {
+                    $items[$key] = $sort($item);
+                }
+            }
+            return $items;
+        };
+        return json_encode($sort($value), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
+    }
+}

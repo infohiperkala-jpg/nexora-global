@@ -8,6 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Models\AccountingAccount;
 use App\Models\AccountingFiscalYear;
 use App\Models\AccountingJournal;
+use App\Models\AccountingPeriod;
 use App\Services\Accounting\JournalPostingService;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\RedirectResponse;
@@ -23,7 +24,7 @@ class AccountingController extends Controller
         return view('admin.accounting.index', [
             'accounts' => AccountingAccount::query()->with('parent')->orderBy('code')->get(),
             'fiscalYears' => AccountingFiscalYear::query()->withCount(['periods', 'journals'])->latest('starts_on')->get(),
-            'periods' => \\App\\Models\\AccountingPeriod::query()->where('status', 'open')->with('fiscalYear')->orderByDesc('starts_on')->get(),
+            'periods' => AccountingPeriod::query()->where('status', 'open')->with('fiscalYear')->orderByDesc('starts_on')->get(),
             'journals' => AccountingJournal::query()->with('period', 'lines.account')->latest('accounting_date')->limit(30)->get(),
             'trialBalance' => DB::table('accounting_accounts')
                 ->leftJoin('accounting_journal_lines', 'accounting_journal_lines.account_id', '=', 'accounting_accounts.id')
@@ -156,7 +157,7 @@ class AccountingController extends Controller
             'lines.*.description' => ['nullable', 'string', 'max:255'],
         ]);
 
-        $period = \\App\\Models\\AccountingPeriod::query()->findOrFail($data['period_id']);
+        $period = AccountingPeriod::query()->findOrFail($data['period_id']);
         $journal = $posting->createDraft([
             'period_id' => $period->id,
             'journal_number' => $data['journal_number'],

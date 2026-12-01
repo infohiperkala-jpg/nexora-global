@@ -8,6 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Product;
 use App\Models\ProductVariant;
 use App\Models\InventoryMovement;
+use App\Services\Inventory\InventoryMovementService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -66,7 +67,7 @@ class ProductVariantController extends Controller
         return back()->with('status', 'Product variant created.');
     }
 
-    public function update(Request $request, Product $product, ProductVariant $variant): RedirectResponse
+    public function update(Request $request, Product $product, ProductVariant $variant, InventoryMovementService $inventory): RedirectResponse
     {
         $this->assertOwnsProduct($request, $product);
         abort_unless($variant->product_id === $product->id, 404);
@@ -76,8 +77,16 @@ class ProductVariantController extends Controller
             'options' => ['required', 'array', 'min:1', 'max:20'],
             'options.*' => ['required', 'string', 'max:100'],
             'price_adjustment' => ['nullable', 'numeric', 'between:-999999999,999999999'],
+            'stock_quantity' => ['required', 'integer', 'min:0'],
+            'stock_note' => ['nullable', 'string', 'max:255'],
             'is_active' => ['required', 'boolean'],
         ]);
+        DB::transaction(function () use ($request, $product, $variant, $data, $inventory): void {
+        $stockTarget = (int) $data['stock_quantity'];
+        if ($stockTarget !== (int) $variant->stock_quantity && trim((string) ($data['stock_note'] ?? '')) === '') {
+            throw \Illuminate\Validation\ValidationException::withMessages(['stock_note' => 'A reason is required when changing variant stock.']);
+        }
+        $inventory->setVariantStock($product, $variant, $stockTarget, (int) $request->user()->id, (string) ($data['stock_note'] ?? ''));
         $variant->update([
             'sku' => strtoupper(trim($data['sku'])),
             'name' => trim($data['name']),
@@ -85,12 +94,14 @@ class ProductVariantController extends Controller
             'price_adjustment' => $data['price_adjustment'] ?? 0,
             'is_active' => (bool) $data['is_active'],
         ]);
+        });
 
         return back()->with('status', 'Product variant updated.');
     }
 
     private function assertOwnsProduct(Request $request, Product $product): void
     {
-        abort_unless($product->store_id === $request->user()->vendorProfile?->store?->id, 404);
+        $storeIds = $request->user()->vendorProfile?->stores()->where('status', 'active')->pluck('id') ?? collect();
+        abort_unless($storeIds->contains((int) $product->store_id), 404);
     }
 }

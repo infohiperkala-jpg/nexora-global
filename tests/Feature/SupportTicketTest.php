@@ -8,6 +8,8 @@ use App\Models\Role;
 use App\Models\SupportTicket;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class SupportTicketTest extends TestCase
@@ -25,7 +27,12 @@ class SupportTicketTest extends TestCase
         $ticket = SupportTicket::query()->firstOrFail();
         $response->assertRedirect(route('account.tickets.show', $ticket));
         $this->assertDatabaseHas('support_ticket_messages', ['ticket_id' => $ticket->id, 'is_internal' => false]);
-        $this->actingAs($customer)->get(route('account.tickets.show', $ticket))->assertOk()->assertSee('Please update me about this order.');
+        Storage::fake('local');
+        $this->actingAs($customer)->post(route('account.tickets.documents.store', $ticket), [
+            'title' => 'Order evidence', 'file' => UploadedFile::fake()->create('evidence.txt', 10, 'text/plain'),
+        ])->assertRedirect();
+        $this->assertDatabaseHas('documents', ['documentable_type' => 'support_ticket', 'documentable_id' => $ticket->id, 'visibility' => 'customer_shared']);
+        $this->actingAs($customer)->get(route('account.tickets.show', $ticket))->assertOk()->assertSee('Please update me about this order.')->assertSee('Order evidence');
     }
 
     public function test_customer_cannot_view_another_customers_ticket(): void

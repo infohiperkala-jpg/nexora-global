@@ -11,8 +11,10 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('inventory_account_mappings', function (Blueprint $table): void {
-            $table->foreignId('accounts_payable_account_id')->nullable()->after('grni_account_id')->constrained('accounting_accounts')->restrictOnDelete();
-            $table->foreignId('purchase_price_variance_account_id')->nullable()->after('accounts_payable_account_id')->constrained('accounting_accounts')->restrictOnDelete();
+            $table->unsignedBigInteger('accounts_payable_account_id')->nullable()->after('grni_account_id');
+            $table->foreign('accounts_payable_account_id', 'inv_map_ap_fk')->references('id')->on('accounting_accounts')->restrictOnDelete();
+            $table->unsignedBigInteger('purchase_price_variance_account_id')->nullable()->after('accounts_payable_account_id');
+            $table->foreign('purchase_price_variance_account_id', 'inv_map_variance_fk')->references('id')->on('accounting_accounts')->restrictOnDelete();
         });
 
         Schema::create('supplier_invoices', function (Blueprint $table): void {
@@ -58,8 +60,10 @@ return new class extends Migration
 
         Schema::create('supplier_invoice_receipt_allocations', function (Blueprint $table): void {
             $table->id();
-            $table->foreignId('supplier_invoice_line_id')->constrained()->cascadeOnDelete();
-            $table->foreignId('purchase_receipt_line_id')->constrained()->restrictOnDelete();
+            $table->unsignedBigInteger('supplier_invoice_line_id');
+            $table->foreign('supplier_invoice_line_id', 'sup_inv_alloc_line_fk')->references('id')->on('supplier_invoice_lines')->cascadeOnDelete();
+            $table->unsignedBigInteger('purchase_receipt_line_id');
+            $table->foreign('purchase_receipt_line_id', 'sup_inv_alloc_receipt_fk')->references('id')->on('purchase_receipt_lines')->restrictOnDelete();
             $table->unsignedBigInteger('matched_quantity');
             $table->decimal('grni_base_value', 24, 9);
             $table->timestamps();
@@ -74,8 +78,9 @@ return new class extends Migration
         Schema::dropIfExists('supplier_invoice_lines');
         Schema::dropIfExists('supplier_invoices');
         Schema::table('inventory_account_mappings', function (Blueprint $table): void {
-            $table->dropConstrainedForeignId('purchase_price_variance_account_id');
-            $table->dropConstrainedForeignId('accounts_payable_account_id');
+            $table->dropForeign('inv_map_variance_fk');
+            $table->dropForeign('inv_map_ap_fk');
+            $table->dropColumn(['purchase_price_variance_account_id', 'accounts_payable_account_id']);
         });
     }
 };

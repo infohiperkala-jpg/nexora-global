@@ -1,6 +1,6 @@
 # NEXORA GLOBAL — Project checkpoint
 
-Last verified implementation checkpoint: **Phase 045 — supplier statement CSV intake**.
+Current development checkpoint: **Phase 046 — read-only Super Admin version diagnostics** (CI verification pending).
 
 Repository: https://github.com/infohiperkala-jpg/nexora-global  
 Branch: `main`  
@@ -23,9 +23,17 @@ Latest verified application CI run: `46684553376` — success (106 tests, 470 as
 - Phase 044 adds manual supplier statements, exact invoice/payment line matching, duplicate-match prevention, opening-to-closing balance proof and immutable completed statements. The phpMyAdmin installer includes both statement tables.
 - Phase 045 adds strict CSV import (10 MiB / 10,000 rows), SHA-256 duplicate-file detection per supplier, private source storage and authenticated source download. The phpMyAdmin installer includes the import audit table.\n- cPanel first-run installation is implemented in `public/install.php`: HTTPS gate, PHP/extension checks, empty-MySQL validation, private `.env`, random APP_KEY, one-time `INSTALL_ALL.sql` import, first Super Admin and private installation lock. Public bridge templates are in `deploy/cpanel/public_html/`.
 
+## Phase 046 — version updater diagnostics
+
+- [x] Add Super Admin-only read-only diagnostics at `/admin/version-updates`.
+- [x] Report installed version, PHP version/SAPI, upload and POST limits, execution/memory limits, visible filesystem free/total space, storage writability and required extension presence.
+- [x] Explicitly disclose unobservable web-server/proxy limits and cPanel quota; do not imply that 2,000 MB browser uploads are supported.
+- [x] Keep diagnostics CSS isolated in `public/css/admin/version-updates.css`.
+- [ ] Verify the new route, controller, Blade view and package inclusion in CI; add feature coverage.
+
 ## Next development item
 
-Next: Super Admin version updater, secure package verification, private staged uploads, backup/rollback and effective host-limit reporting; then OFX/MT940/CAMT.053 intake, automated matching suggestions, jurisdiction-specific tax calculation and sales receivables. Phase 044 was verified in CI run `46682778832` with 104 tests and 461 assertions. Phase 045 passed CI run `46684553376` with 106 tests and 470 assertions. Supplier invoice tax is currently blocked when non-zero; no tax treatment or country compliance is assumed. Phase 042 passed CI run `46678374590` with 101 tests and 448 assertions. Phase 043 passed CI run `46680926574` with 102 tests and 454 assertions. A PHP 8.4 cPanel production-dependency ZIP was also built successfully in run `46678689215` (artifact `15504606527`, 7,459,587 bytes, SHA-256 `ad9473e86f5c5d2c7295a7dceec80dcf91f2cfef74700380b1a11250c39efab2`, expires 2026-12-15). This is a source package with `vendor`, not the guided installer or updater; those remain pending.
+Next: secure release manifest/signature format and private staging design, followed by resumable uploads, ZIP safety validation, backups and staged activation/rollback. secure package verification, private staged uploads, backup/rollback and effective host-limit reporting; then OFX/MT940/CAMT.053 intake, automated matching suggestions, jurisdiction-specific tax calculation and sales receivables. Phase 044 was verified in CI run `46682778832` with 104 tests and 461 assertions. Phase 045 passed CI run `46684553376` with 106 tests and 470 assertions. Supplier invoice tax is currently blocked when non-zero; no tax treatment or country compliance is assumed. Phase 042 passed CI run `46678374590` with 101 tests and 448 assertions. Phase 043 passed CI run `46680926574` with 102 tests and 454 assertions. A PHP 8.4 cPanel production-dependency ZIP was also built successfully in run `46678689215` (artifact `15504606527`, 7,459,587 bytes, SHA-256 `ad9473e86f5c5d2c7295a7dceec80dcf91f2cfef74700380b1a11250c39efab2`, expires 2026-12-15). This is a source package with `vendor`, not the guided installer or updater; those remain pending.
 
 ## Required delivery work — cPanel installer and updater
 

@@ -83,7 +83,8 @@ class CreditServiceTest extends TestCase
         $verifiedDisbursement = $credit->verifyTransaction($disbursement, $f['admin']->id, '1', app(JournalPostingService::class));
         $this->assertSame('verified', $verifiedDisbursement->status);
         $this->assertSame('active', $contract->fresh()->status);
-        $this->assertSame('posted', $verifiedDisbursement->accountingJournal->status ?? $verifiedDisbursement->accounting_journal_id ? 'posted' : 'missing');
+        $disbursementJournal = \\App\\Models\\AccountingJournal::query()->findOrFail($verifiedDisbursement->accounting_journal_id);
+        $this->assertSame('posted', $disbursementJournal->status);
 
         $installment = $contract->installments()->firstOrFail();
         $payment = $credit->recordInstallmentPayment($contract->fresh(), $installment, $f['customer']->id, (string) $installment->total_due, 'BANK-IN-001');

@@ -1006,6 +1006,9 @@ CREATE TABLE credit_contracts (
  credit_application_id BIGINT UNSIGNED NOT NULL,
  user_id BIGINT UNSIGNED NOT NULL,
  credit_product_id BIGINT UNSIGNED NOT NULL,
+ loan_receivable_account_id BIGINT UNSIGNED NOT NULL,
+ cash_account_id BIGINT UNSIGNED NOT NULL,
+ interest_income_account_id BIGINT UNSIGNED NOT NULL,
  currency_code CHAR(3) NOT NULL,
  principal_amount DECIMAL(24,9) NOT NULL,
  monthly_interest_bps_snapshot DECIMAL(12,4) NOT NULL,
@@ -1027,6 +1030,9 @@ CREATE TABLE credit_contracts (
  CONSTRAINT credit_contracts_application_fk FOREIGN KEY (credit_application_id) REFERENCES credit_applications(id) ON DELETE RESTRICT,
  CONSTRAINT credit_contracts_user_fk FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE RESTRICT,
  CONSTRAINT credit_contracts_product_fk FOREIGN KEY (credit_product_id) REFERENCES credit_products(id) ON DELETE RESTRICT,
+ CONSTRAINT credit_contracts_receivable_fk FOREIGN KEY (loan_receivable_account_id) REFERENCES accounting_accounts(id) ON DELETE RESTRICT,
+ CONSTRAINT credit_contracts_cash_fk FOREIGN KEY (cash_account_id) REFERENCES accounting_accounts(id) ON DELETE RESTRICT,
+ CONSTRAINT credit_contracts_income_fk FOREIGN KEY (interest_income_account_id) REFERENCES accounting_accounts(id) ON DELETE RESTRICT,
  CONSTRAINT credit_contracts_approver_fk FOREIGN KEY (approved_by) REFERENCES users(id) ON DELETE SET NULL,
  CONSTRAINT credit_contracts_disburser_fk FOREIGN KEY (disbursed_by) REFERENCES users(id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

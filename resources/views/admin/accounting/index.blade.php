@@ -31,7 +31,7 @@
 <label>Base debit<input type="number" step="0.000000001" min="0" name="lines[{{ $i }}][base_debit]" value="0" required></label>
 <label>Base credit<input type="number" step="0.000000001" min="0" name="lines[{{ $i }}][base_credit]" value="0" required></label>
 <label>Exchange rate<input type="number" step="0.000000000001" min="0.000000000001" name="lines[{{ $i }}][exchange_rate]" value="1" required></label>
-<label>Line memo<input name="lines[{{ $i }}][description]" maxlength="255"></label></div>@endfor</div>
+<label>Line memo<input name="lines[{{ $i }}][description]" maxlength="255"></label><label>Subledger party type<select name="lines[{{ $i }}][party_type]"><option value="">None</option><option value="customer">Customer</option><option value="vendor">Vendor</option></select></label><label>Party ID<input type="number" min="1" name="lines[{{ $i }}][party_id]" placeholder="User ID / vendor profile ID"></label></div>@endfor</div>
 <button type="submit">Save draft journal</button></form></section><section class="panel"><h2>Trial balance · posted journals · base currency</h2><p class="muted">Only posted journal lines are included. Drafts are excluded. Values are aggregated using the historical base-currency snapshots stored on each line.</p>
 <table><thead><tr><th>Account code</th><th>Account</th><th>Class</th><th>Debit total</th><th>Credit total</th></tr></thead><tbody>
 @forelse($trialBalance as $row)<tr><td>{{ $row->code }}</td><td>{{ $row->name }}</td><td>{{ $row->account_class }}</td><td>{{ $row->debit_total }}</td><td>{{ $row->credit_total }}</td></tr>@empty<tr><td colspan="5">No posted accounting activity.</td></tr>@endforelse

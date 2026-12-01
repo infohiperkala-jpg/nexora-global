@@ -28,7 +28,10 @@ final class SupplierInvoicePaymentService
             if ($existingPayment) {
                 $sameRequest = DecimalAmount::compare((string) $existingPayment->amount, (string) $data['amount'], 9) === 0
                     && (int) $existingPayment->bank_account_id === (int) $data['bank_account_id']
-                    && $existingPayment->payment_date->toDateString() === $data['payment_date'];
+                    && $existingPayment->payment_date->toDateString() === $data['payment_date']
+                    && $existingPayment->payment_method === $data['payment_method']
+                    && strtoupper((string) $existingPayment->currency_code) === strtoupper((string) $data['currency_code'])
+                    && DecimalAmount::compare((string) $existingPayment->exchange_rate_to_base, (string) $data['exchange_rate_to_base'], 12) === 0;
                 if ($sameRequest && $existingPayment->status === 'posted') {
                     return $existingPayment->fresh(['invoice','bankAccount','journal']);
                 }

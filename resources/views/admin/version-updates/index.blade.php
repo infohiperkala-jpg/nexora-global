@@ -94,5 +94,137 @@
 
     <p><a href="{{ route('admin.dashboard') }}">← Back to administration</a></p>
 </main>
+
+<script>
+(() => {
+    const panel = document.querySelector('.upload-panel');
+    if (!panel) return;
+    const fileInput = document.getElementById('release-file');
+    const hashInput = document.getElementById('release-sha256');
+    const startButton = document.getElementById('release-upload-start');
+    const abortButton = document.getElementById('release-upload-abort');
+    const progress = document.getElementById('release-upload-progress');
+    const status = document.getElementById('release-upload-status');
+    const chunkBytes = Number(panel.dataset.chunkBytes);
+    const maxBytes = Number(panel.dataset.maxBytes);
+    const csrf = document.querySelector('meta[name="csrf-token"]')?.content || '';
+    let activeUpload = null;
+    let busy = false;
+
+    const url = (template, upload, index) => template.replace('__UPLOAD__', encodeURIComponent(upload)).replace('__INDEX__', String(index));
+    const setStatus = (message) => { status.textContent = message; };
+    const digest = async (buffer) => {
+        const hash = await crypto.subtle.digest('SHA-256', buffer);
+        return Array.from(new Uint8Array(hash), byte => byte.toString(16).padStart(2, '0')).join('');
+    };
+    const request = async (target, options = {}) => {
+        const response = await fetch(target, { credentials: 'same-origin', ...options, headers: { 'X-CSRF-TOKEN': csrf, 'Accept': 'application/json', ...(options.headers || {}) } });
+        const body = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(body.message || ('Request failed (' + response.status + ')'));
+        return body;
+    };
+    const keyFor = (file, sha) => 'nexora-release-upload:' + [file.name, file.size, file.lastModified, sha].join(':');
+
+    startButton.addEventListener('click', async () => {
+        if (busy) return;
+        const file = fileInput.files?.[0];
+        const expectedHash = hashInput.value.trim().toLowerCase();
+        if (!file || !/^[a-f0-9]{64}$/.test(expectedHash)) {
+            setStatus('Choose a ZIP file and enter its 64-character SHA-256 digest.');
+            return;
+        }
+        if (!file.name.toLowerCase().endsWith('.zip') || file.size < 1 || file.size > maxBytes) {
+            setStatus('The selected file is not a ZIP or exceeds the configured application size limit.');
+            return;
+        }
+        if (!window.crypto?.subtle) {
+            setStatus('Secure browser cryptography is unavailable. Use HTTPS and a supported browser.');
+            return;
+        }
+        busy = true;
+        startButton.disabled = true;
+        abortButton.disabled = true;
+        progress.value = 0;
+        try {
+            const storageKey = keyFor(file, expectedHash);
+            let session = null;
+            const saved = localStorage.getItem(storageKey);
+            if (saved) {
+                try {
+                    const candidate = JSON.parse(saved);
+                    session = await request(url(panel.dataset.statusUrl, candidate.upload_id));
+                    activeUpload = candidate.upload_id;
+                } catch (_) {
+                    localStorage.removeItem(storageKey);
+                    session = null;
+                }
+            }
+            if (!session) {
+                const chunkCount = Math.ceil(file.size / chunkBytes);
+                session = await request(panel.dataset.startUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ original_name: file.name, total_bytes: file.size, chunk_bytes: chunkBytes, chunk_count: chunkCount, sha256: expectedHash })
+                });
+                activeUpload = session.upload_id;
+                localStorage.setItem(storageKey, JSON.stringify({ upload_id: activeUpload }));
+                session = await request(url(panel.dataset.statusUrl, activeUpload));
+            }
+            abortButton.disabled = false;
+            const received = new Set(session.received_indices || []);
+            for (let index = 0; index < session.chunk_count; index++) {
+                if (received.has(index)) {
+                    progress.value = Math.round(((index + 1) / session.chunk_count) * 100);
+                    continue;
+                }
+                const part = file.slice(index * chunkBytes, Math.min(file.size, (index + 1) * chunkBytes));
+                const buffer = await part.arrayBuffer();
+                const chunkHash = await digest(buffer);
+                const form = new FormData();
+                form.append('chunk', new Blob([buffer]), 'chunk-' + index + '.part');
+                form.append('sha256', chunkHash);
+                await request(url(panel.dataset.chunkUrl, activeUpload, index), { method: 'PUT', body: form });
+                progress.value = Math.round(((index + 1) / session.chunk_count) * 100);
+                setStatus('Uploaded chunk ' + (index + 1) + ' of ' + session.chunk_count + '.');
+            }
+            setStatus('All chunks received. Verifying archive signature and file inventory…');
+            const completed = await request(url(panel.dataset.completeUrl, activeUpload), { method: 'POST' });
+            localStorage.removeItem(storageKey);
+            activeUpload = null;
+            abortButton.disabled = true;
+            setStatus('Package verified and stored privately. Version: ' + (completed.version || 'unknown') + '. No files have been extracted or activated.');
+        } catch (error) {
+            setStatus(error.message + ' Select the same file and SHA-256 later to resume.');
+        } finally {
+            busy = false;
+            startButton.disabled = false;
+        }
+    });
+
+    abortButton.addEventListener('click', async () => {
+        if (!activeUpload || busy) return;
+        busy = true;
+        abortButton.disabled = true;
+        try {
+            await request(url(panel.dataset.abortUrl, activeUpload), { method: 'DELETE' });
+            for (let i = 0; i < localStorage.length; i++) {
+                const key = localStorage.key(i);
+                if (key?.startsWith('nexora-release-upload:')) {
+                    const value = JSON.parse(localStorage.getItem(key) || '{}');
+                    if (value.upload_id === activeUpload) localStorage.removeItem(key);
+                }
+            }
+            activeUpload = null;
+            setStatus('Upload session aborted and private chunks deleted.');
+            progress.value = 0;
+        } catch (error) {
+            setStatus(error.message);
+        } finally {
+            busy = false;
+        }
+    });
+})();
+</script>
+
 </body>
 </html>

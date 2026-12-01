@@ -191,7 +191,7 @@ class ReleaseChunkUploadService
             throw $exception;
         }
 
-        return DB::transaction(function () use ($upload, $archivePath, $manifest): ReleaseUpload {
+        $verified = DB::transaction(function () use ($upload, $archivePath, $manifest): ReleaseUpload {
             $record = ReleaseUpload::query()->whereKey($upload->id)->lockForUpdate()->firstOrFail();
             if ($record->status !== 'assembling') {
                 throw new RuntimeException('Release upload state changed during verification.');
@@ -204,6 +204,9 @@ class ReleaseChunkUploadService
             ]);
             return $record->refresh();
         });
+        Storage::disk('local')->deleteDirectory("release-staging/{$upload->upload_uuid}/chunks");
+
+        return $verified;
     }
 
     public function abort(string $uuid, User $user): void
@@ -239,6 +242,7 @@ class ReleaseChunkUploadService
     {
         ReleaseUpload::query()->whereKey($upload->id)->where('status', 'assembling')->update(['status' => 'rejected']);
         Storage::disk('local')->delete($archivePath);
+        Storage::disk('local')->deleteDirectory("release-staging/{$upload->upload_uuid}/chunks");
     }
 
     private function safeDisplayName(string $name): string

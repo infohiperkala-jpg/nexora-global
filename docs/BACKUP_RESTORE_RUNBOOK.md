@@ -1,6 +1,6 @@
 # NEXORA GLOBAL — Backup verification and restore rehearsal runbook
 
-Status: operational guidance for the Phase 056 private backup artifacts. This document does not enable a production restore or live release activation.
+Status: operational guidance for the Phase 058 verified backup-pair workflow and private backup artifacts. This document does not enable a production restore or live release activation.
 
 ## 1. Scope and safety boundary
 

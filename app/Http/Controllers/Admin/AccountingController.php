@@ -9,6 +9,8 @@ use App\Models\AccountingAccount;
 use App\Models\AccountingFiscalYear;
 use App\Models\AccountingJournal;
 use App\Models\AccountingPeriod;
+use App\Models\InventoryAccountMapping;
+use App\Models\Store;
 use App\Models\User;
 use App\Models\VendorProfile;
 use App\Models\PlatformCurrency;
@@ -23,6 +25,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class AccountingController extends Controller
@@ -312,7 +315,7 @@ class AccountingController extends Controller
         $inventory = AccountingAccount::query()->where('allows_posting', true)->where('is_active', true)->findOrFail((int) $data['inventory_account_id']);
         $grni = AccountingAccount::query()->where('allows_posting', true)->where('is_active', true)->findOrFail((int) $data['grni_account_id']);
         if ($inventory->account_class !== 'asset' || $grni->account_class !== 'liability') {
-            throw \\Illuminate\\Validation\\ValidationException::withMessages([
+            throw ValidationException::withMessages([
                 'inventory_account_id' => 'Inventory must be an active posting asset account.',
                 'grni_account_id' => 'GRNI must be an active posting liability account.',
             ]);

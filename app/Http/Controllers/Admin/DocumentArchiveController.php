@@ -32,7 +32,7 @@ class DocumentArchiveController extends Controller
     public function store(Request $request, DocumentEntityResolver $resolver): RedirectResponse
     {
         $data = $request->validate([
-            'documentable_type' => ['required', 'string', 'in:customer,order,return_request,support_ticket,payment_attempt,vendor_profile,vendor_withdrawal,accounting_journal'],
+            'documentable_type' => ['required', 'string', 'in:customer,order,return_request,support_ticket,credit_application,credit_contract,credit_transaction,payment_attempt,vendor_profile,vendor_withdrawal,accounting_journal'],
             'documentable_id' => ['required', 'integer', 'min:1'],
             'folder_id' => ['nullable', 'integer', 'exists:document_folders,id'],
             'title' => ['required', 'string', 'max:190'],

@@ -141,7 +141,8 @@ Build and verify one bounded phase at a time. Do not treat this repository as pr
 
 - Super Admin configures workflow definitions at `/admin/workflows`, including entity type, custom status codes/labels/colors/order, initial and terminal states, allowed transitions, optional role gates and required notes.
 - Runtime instances and append-only transition logs are stored in MySQL; repeated workflow starts are idempotent.
-- This is a reusable workflow foundation. Existing payment, order, fulfillment and return domain state machines are not automatically replaced; module adapters must preserve their financial and authorization invariants.
+- The optional `order_lifecycle` adapter mirrors checkout, verified payment, buyer cancellation and final delivery only through explicitly configured matching statuses/transitions. Order/payment/fulfillment services remain authoritative; the workflow engine cannot directly mark an order paid or delivered.
+- Payment, fulfillment, return and vendor workflow adapters, plus customer-facing workflow history, remain future work.
 - See `docs/DYNAMIC_WORKFLOW_ENGINE.md`.
 
 

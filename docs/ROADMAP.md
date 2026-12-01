@@ -279,3 +279,14 @@ Do not implement fake integrations, fake balances, simulated successful payments
 - [x] Verify PHP 8.3 / MySQL 8 / phpMyAdmin CI: run `46717428258`, 142 tests / 719 assertions.
 - [x] Build PHP 8.4 cPanel package: run `46717428603`, artifact `15525891007`, 7,528,053 bytes, artifact SHA-256 `1f3928a7349abf9f15d4fbe9f410c0d7f01e875b19`, expires 2026-12-15.
 - [ ] Live deletion execution remains disabled until reviewed backup, rollback and atomic activation are implemented.
+
+
+## Phase 054 — immutable release preflight plans (CI pending)
+- [x] Store a creator-owned, expiring preflight record with canonical manifest and complete file-operation snapshot hashes.
+- [x] Persist the operation snapshot and summary for future review; do not mutate it during revalidation.
+- [x] Re-inspect the signed archive and recompute live file changes before transitioning `prepared` to `ready`; changes become `stale`, expired plans become `expired`.
+- [x] Lock the plan row during revalidation and restrict lookup to its creator.
+- [x] Wire Super Admin plan creation and revalidation into the updater UI.
+- [x] Mirror schema in `INSTALL_ALL.sql` and add lifecycle tests.
+- [ ] Verify PHP 8.3 / MySQL 8 / phpMyAdmin CI and PHP 8.4 cPanel artifact.
+- [ ] Keep activation, backups, rollback and live mutations disabled until separately implemented and reviewed.

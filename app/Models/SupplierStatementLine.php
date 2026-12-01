@@ -9,6 +9,20 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class SupplierStatementLine extends Model
 {
+    protected static function booted(): void
+    {
+        static::updating(function (self $line): void {
+            if ($line->getOriginal('matched_supplier_invoice_id') !== null || $line->getOriginal('matched_supplier_invoice_payment_id') !== null || $line->statement()->value('status') === 'completed') {
+                throw new RuntimeException('Matched supplier statement lines are immutable.');
+            }
+        });
+        static::deleting(function (self $line): void {
+            if ($line->matched_supplier_invoice_id !== null || $line->matched_supplier_invoice_payment_id !== null || $line->statement()->value('status') === 'completed') {
+                throw new RuntimeException('Matched supplier statement lines cannot be deleted.');
+            }
+        });
+    }
+
     protected $fillable = ['supplier_statement_id','entry_type','transaction_date','external_reference','description','signed_amount','matched_supplier_invoice_id','matched_supplier_invoice_payment_id','matched_by','matched_at'];
     protected function casts(): array
     {

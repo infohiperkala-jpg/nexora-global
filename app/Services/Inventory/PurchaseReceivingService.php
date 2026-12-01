@@ -13,6 +13,7 @@ use App\Models\PurchaseReceipt;
 use App\Models\Warehouse;
 use App\Models\WarehouseStock;
 use App\Models\WarehouseStockMovement;
+use App\Services\Accounting\GoodsReceiptAccountingService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 

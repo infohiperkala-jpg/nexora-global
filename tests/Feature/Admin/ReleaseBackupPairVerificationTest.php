@@ -180,6 +180,19 @@ class ReleaseBackupPairVerificationTest extends TestCase
             'database_content_bytes' => strlen($sql),
         ]))]);
 
+        // The verifier must stop bounded decompression before exceeding
+        // the configured uncompressed database snapshot ceiling.
+        $originalLimit = config('release.database_backup.max_total_bytes', 2147483648);
+        config(['release.database_backup.max_total_bytes' => max(1, strlen($sql) - 1)]);
+        try {
+            $service->verify($this->plan->plan_uuid, $this->owner);
+            self::fail('A GZIP stream exceeding the configured expanded-size limit must be rejected.');
+        } catch (RuntimeException $exception) {
+            self::assertStringContainsString('verification limit', strtolower($exception->getMessage()));
+        } finally {
+            config(['release.database_backup.max_total_bytes' => $originalLimit]);
+        }
+
         // A truncated gzip trailer can be silently accepted by gzread(); the
         // verifier must require the streaming inflater's real end marker.
         $truncated = substr($gzip, 0, -1);

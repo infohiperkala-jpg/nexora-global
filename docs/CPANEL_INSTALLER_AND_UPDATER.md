@@ -1,10 +1,28 @@
 # cPanel installer and version updater — implementation specification
 
+## Current implementation status
+
+### Implemented
+- `public/install.php`: HTTPS-gated first-run wizard for a new empty MySQL database, required-extension/PHP checks, random APP_KEY, private `.env`, phpMyAdmin SQL import, first Super Admin creation and private installation lock.
+- `deploy/cpanel/public_html/install.php`: public_html installer bridge to the sibling private `nexora_app` directory.
+- `deploy/cpanel/public_html/index.php`: Laravel request bridge.
+- `deploy/cpanel/public_html/.htaccess`: no-index, dotfile blocking and Laravel rewrite rules.
+- `deploy/cpanel/README.md`: no-SSH cPanel copy/install instructions.
+- The PHP 8.4 package workflow includes production Composer dependencies and the bridge templates.
+
+### Not implemented
+- Admin version updater and release history UI.
+- ZIP signature/manifest verification and protected-path extraction engine.
+- Resumable/chunked uploads up to 2,000 MB, server-limit diagnostics and private staging.
+- Automated database backup, staged activation, rollback and update audit.
+- Fully automated static-asset synchronization to `public_html`; current guide requires copying public asset directories from the private app's `public/` directory.
+- Installer currently imports `database/sql/INSTALL_ALL.sql`; it does not run Laravel migrations a second time.
+
 ## Product requirement
 
 NEXORA GLOBAL must be distributable as a ZIP and installable on conventional cPanel shared hosting. The administrator area must contain a dedicated **به‌روزرسانی نسخه** page for uploading and applying later version ZIP packages. The requested maximum package size is 2,000 MB.
 
-This document is a security and implementation contract, not a claim that the installer/updater is already implemented.
+The first-run installer and public_html bridge have now been implemented. The version updater, resumable 2 GB uploads, signed release manifests and staged rollback workflow remain specification-only.
 
 ## Release format
 

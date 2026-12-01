@@ -31,6 +31,16 @@ Latest verified application CI run: `46694163751` — success (PHP lint, SQLite 
 - [x] Keep diagnostics CSS isolated in `public/css/admin/version-updates.css`.
 - [x] Verify PHP lint, route registration, Blade compilation, migrations, PHPUnit, MySQL/phpMyAdmin import and PHP 8.4 cPanel package assembly in CI. Dedicated authorization/diagnostic feature tests remain outstanding.
 
+## Phase 047 — signed release manifest foundation
+
+- [x] Define schema-version-1 release manifest JSON Schema.
+- [x] Implement canonical JSON signing contract using detached RSA-SHA256.
+- [x] Require an out-of-band trusted RSA public key; fail closed when absent or invalid.
+- [x] Validate semantic version, release ID, PHP compatibility, required extensions, file inventory, SHA-256 format and duplicate paths.
+- [x] Reject absolute paths, traversal, backslashes, protected data/config/runtime paths and unknown manifest fields.
+- [x] Add unit coverage for valid signatures, modified payloads, missing trust key, duplicate paths and protected paths.
+- [ ] Verify CI, then implement ZIP-to-inventory verification and safe archive inspection; extraction remains disabled.
+
 ## Next development item
 
 Next: secure release manifest/signature format and private staging design, followed by resumable uploads, ZIP safety validation, backups and staged activation/rollback. secure package verification, private staged uploads, backup/rollback and effective host-limit reporting; then OFX/MT940/CAMT.053 intake, automated matching suggestions, jurisdiction-specific tax calculation and sales receivables. Phase 044 was verified in CI run `46682778832` with 104 tests and 461 assertions. Phase 045 passed CI run `46684553376` with 106 tests and 470 assertions. Supplier invoice tax is currently blocked when non-zero; no tax treatment or country compliance is assumed. Phase 042 passed CI run `46678374590` with 101 tests and 448 assertions. Phase 043 passed CI run `46680926574` with 102 tests and 454 assertions. A PHP 8.4 cPanel production-dependency ZIP was also built successfully in run `46678689215` (artifact `15504606527`, 7,459,587 bytes, SHA-256 `ad9473e86f5c5d2c7295a7dceec80dcf91f2cfef74700380b1a11250c39efab2`, expires 2026-12-15). This is a source package with `vendor`, not the guided installer or updater; those remain pending.

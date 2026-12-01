@@ -173,6 +173,17 @@ Do not implement fake integrations, fake balances, simulated successful payments
 **Acceptance:** invoice lifecycle tests must pass on SQLite and MySQL, and the phpMyAdmin installer must include the same invoice tables and migration record. No country tax compliance is claimed by this generic foundation.
 
 
+## Phase 17 — Supplier payments and AP aging
+- [x] Record manual supplier payments against posted supplier invoices with partial and final settlement.
+- [x] Enforce invoice-currency and original FX-rate snapshots; FX remeasurement and realized gain/loss are explicitly blocked until configured.
+- [x] Prevent overpayments and use invoice-scoped payment references for idempotent retries.
+- [x] Post balanced native journals: debit accounts payable and credit a configured active bank/cash asset account.
+- [x] Keep posted payment records immutable and expose invoice due, overdue, paid and outstanding views.
+- [x] Add payment schema to the phpMyAdmin installer and isolated admin CSS.
+- [ ] Remittance document/evidence capture, supplier statements and automated aging buckets remain outstanding.
+
+**Acceptance:** tests cover partial and final settlement, exact base-currency posting, duplicate request idempotency, overpayment rejection, closed-period rejection and immutable posted payments. No bank transfer is executed by this module; the administrator records a payment that has already occurred externally.
+
 ## Phase 16 — Supplier invoices and GRNI matching
 - [x] Vendor supplier-invoice draft submission tied to an approved purchase order.
 - [x] Admin three-way quantity matching against posted, not-yet-invoiced goods receipt lines.

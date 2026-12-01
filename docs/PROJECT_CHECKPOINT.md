@@ -4,7 +4,7 @@ Current development checkpoint: **Phase 058 — immutable backup-pair verificati
 
 Repository: https://github.com/infohiperkala-jpg/nexora-global  
 Branch: `main`  
-Latest verified application CI run: `46730217216` — success (PHP lint, SQLite migrations, route registration, Blade compilation, PHPUnit, MySQL 8 migrations and phpMyAdmin SQL import); 156 tests / 783 assertions, one skipped. MySQL 8 logical restore rehearsal: 1 test / 16 assertions. Latest PHP 8.4 cPanel package run: `46730217367` — success; artifact `15532593660`, 7,566,524 bytes, SHA-256 `d24d6b34a71071b8bad6d050b1de2bf43c94d83d47ec0100978417880cf05e80`, expires 2026-12-15.
+Last completed full application CI run: `46730217216` — success (PHP lint, SQLite migrations, route registration, Blade compilation, PHPUnit, MySQL 8 migrations and phpMyAdmin SQL import); 156 tests / 783 assertions, one skipped. MySQL 8 logical restore rehearsal: 1 test / 16 assertions. Latest PHP 8.4 cPanel package run: `46730217367` — success; artifact `15532593660`, 7,566,524 bytes, SHA-256 `d24d6b34a71071b8bad6d050b1de2bf43c94d83d47ec0100978417880cf05e80`, expires 2026-12-15.
 
 ## Implemented through this checkpoint
 
@@ -237,14 +237,16 @@ The logical snapshot includes application database base tables only. It rejects 
 
 This phase adds operational guidance only. It does not add a production restore button, production database overwrite, live file replacement/deletion, migration execution, activation or rollback.
 
-## Phase 058 — immutable backup-pair verification (implementation in progress)
+## Phase 058 — immutable backup-pair verification (hardening in progress)
 
-- Added `release_backup_pair_verifications` migration and Eloquent model.
-- Added a Super Admin-only, throttled endpoint and admin-page control to re-read the file ZIP and database GZIP, compare archive byte lengths and SHA-256 values, verify file entry hashes, reject ZIP special entries, verify the database SQL content digest, and check that the database backup manifest references the exact file-backup archive digest.
-- Successful verification records bind one plan, one file backup and one database backup, with actor, timestamp, release identity, all archive/content digests and a canonical verification-payload SHA-256. A unique plan constraint prevents a second success record for the same plan.
-- Mirrored the new table and migration row in `database/sql/INSTALL_ALL.sql`.
-- Added feature tests for a successful pair, idempotent verification and missing-backup rejection. Adversarial tamper/path/ownership race coverage remains to be expanded.
-- [x] Initial workflow CI: PHP 8.3 lint, SQLite suite (156 tests / 783 assertions; one skipped), MySQL 8 migrations, phpMyAdmin SQL import and dedicated MySQL restore rehearsal (1 test / 16 assertions): run `46730217216`.
-- [x] PHP 8.4 cPanel package and SQLite suite: run `46730217367`; artifact `15532593660`, 7,566,524 bytes, SHA-256 `d24d6b34a71071b8bad6d050b1de2bf43c94d83d47ec0100978417880cf05e80`, expires 2026-12-15.
-- [~] Additional inventory-metadata consistency checks were added after that CI run and require a fresh CI pass. Adversarial archive tamper/path/ownership/race coverage also remains to be expanded.
+- Added `release_backup_pair_verifications` migration and Eloquent model, plus a Super Admin-only throttled endpoint and admin-page control.
+- Verification binds one plan, one file backup and one MySQL backup to the actor, timestamp, release identity, archive/content digests and canonical verification-payload SHA-256. A unique plan constraint prevents multiple success records for one plan.
+- Rechecks private paths, regular-file status, exact archive byte lengths and SHA-256 values; validates the embedded ZIP manifest, exact archive inventory, every file-entry size/hash, safe paths and ZIP special entries.
+- Cross-checks database manifest identity, archive/content digests, byte counts, file-backup digest and InnoDB table/row inventory totals.
+- Replaced `gzread()` verification with bounded streaming `inflate_add()` using `ZLIB_ENCODING_GZIP`. Acceptance requires `ZLIB_STREAM_END` and exact consumption of every compressed byte, rejecting truncated trailers and trailing data that `gzread()` may silently accept.
+- Strengthened final locked checks for plan identity, backup IDs/paths/statuses, byte counts, file/table/row counts, digests and manifests. Existing verification records are checked against the canonical snapshot hash before idempotent reuse.
+- Added feature tests for successful/idempotent verification, missing backup, truncated GZIP, unexpected ZIP entry, inconsistent table inventory, wrong backup cross-reference, owner isolation, and expired/stale plans.
+- [x] Initial workflow CI before the latest hardening: PHP 8.3 lint, SQLite suite (156 tests / 783 assertions; one skipped), MySQL 8 migrations, phpMyAdmin SQL import and dedicated MySQL restore rehearsal (1 test / 16 assertions): run `46730217216`.
+- [x] Initial PHP 8.4 cPanel package: run `46730217367`; artifact `15532593660`, 7,566,524 bytes, SHA-256 `d24d6b34a71071b8bad6d050b1de2bf43c94d83d47ec0100978417880cf05e80`, expires 2026-12-15.
+- [~] Latest GZIP, ZIP, metadata-lock and adversarial test changes are committed but require a fresh complete PHP 8.3 / MySQL 8 / PHP 8.4 cPanel CI pass.
 - No extraction, import, restore, activation, file replacement or live database mutation is performed by this endpoint.

@@ -119,6 +119,86 @@ class ReleaseChunkUploadTest extends TestCase
         Storage::disk('local')->assertMissing("release-staging/{$upload->upload_uuid}/chunks/0.part");
     }
 
+
+    public function test_chunked_upload_assembles_and_verifies_a_signed_zip_without_extracting(): void
+    {
+        if (! extension_loaded('zip')) {
+            self::markTestSkipped('PHP ext-zip is required.');
+        }
+
+        $key = openssl_pkey_new(['private_key_type' => OPENSSL_KEYTYPE_RSA, 'private_key_bits' => 2048]);
+        self::assertNotFalse($key);
+        openssl_pkey_export($key, $privateKey);
+        $details = openssl_pkey_get_details($key);
+        self::assertIsArray($details);
+        config(['release.public_key' => $details['key']]);
+
+        $source = '<?php return "signed";';
+        $unsigned = [
+            'schema_version' => 1,
+            'product' => 'NEXORA GLOBAL',
+            'release_id' => 'nexora-upload-test',
+            'version' => '1.2.3',
+            'released_at' => '2026-12-01T12:00:00Z',
+            'minimum_php' => '8.3',
+            'required_extensions' => ['json', 'openssl', 'zip'],
+            'files' => [[
+                'path' => 'app/ReleaseExample.php',
+                'sha256' => hash('sha256', $source),
+                'size' => strlen($source),
+            ]],
+        ];
+        $canonical = json_encode($this->sortRecursively($unsigned), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
+        self::assertTrue(openssl_sign($canonical, $signature, openssl_pkey_get_private($privateKey), OPENSSL_ALGO_SHA256));
+        $manifest = $unsigned;
+        $manifest['signature'] = ['algorithm' => 'RSA-SHA256', 'value' => base64_encode($signature)];
+
+        $path = tempnam(sys_get_temp_dir(), 'nexora-signed-upload-');
+        self::assertNotFalse($path);
+        $zip = new ZipArchive();
+        self::assertSame(true, $zip->open($path, ZipArchive::CREATE | ZipArchive::OVERWRITE));
+        $zip->addFromString('manifest.json', json_encode($manifest, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR));
+        $zip->addFromString('app/ReleaseExample.php', $source);
+        $zip->close();
+        $archiveBytes = file_get_contents($path);
+        unlink($path);
+        self::assertIsString($archiveBytes);
+
+        $user = User::factory()->create();
+        $service = app(ReleaseChunkUploadService::class);
+        $upload = $service->start([
+            'original_name' => 'signed-release.zip',
+            'total_bytes' => strlen($archiveBytes),
+            'chunk_bytes' => max(1, strlen($archiveBytes)),
+            'chunk_count' => 1,
+            'sha256' => hash('sha256', $archiveBytes),
+        ], $user);
+        $chunk = UploadedFile::fake()->createWithContent('chunk.part', $archiveBytes);
+        $service->receive($upload->upload_uuid, 0, $chunk, hash('sha256', $archiveBytes));
+
+        $verified = $service->complete($upload->upload_uuid, app(ReleaseArchiveInspector::class));
+
+        self::assertSame('verified', $verified->status);
+        self::assertSame('1.2.3', $verified->verified_manifest['version']);
+        Storage::disk('local')->assertExists($verified->archive_path);
+        Storage::disk('local')->assertMissing("release-staging/{$upload->upload_uuid}/chunks/0.part");
+    }
+
+    private function sortRecursively(mixed $value): mixed
+    {
+        if (! is_array($value)) {
+            return $value;
+        }
+        if (array_is_list($value)) {
+            return array_map(fn (mixed $item): mixed => $this->sortRecursively($item), $value);
+        }
+        ksort($value, SORT_STRING);
+        foreach ($value as $key => $item) {
+            $value[$key] = $this->sortRecursively($item);
+        }
+        return $value;
+    }
+
     public function test_upload_rejects_declared_chunk_count_mismatch(): void
     {
         $user = User::factory()->create();

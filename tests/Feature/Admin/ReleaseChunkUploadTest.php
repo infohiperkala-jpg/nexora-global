@@ -30,6 +30,34 @@ class ReleaseChunkUploadTest extends TestCase
         ]);
     }
 
+    public function test_version_update_page_renders_resumable_upload_urls(): void
+    {
+        $user = User::query()->create(['name' => 'Release Tester', 'email' => 'release-tester@example.test', 'password' => 'test-password']);
+        Auth::login($user);
+
+        $html = view('admin.version-updates.index', [
+            'version' => '1.0.0',
+            'phpVersion' => PHP_VERSION,
+            'sapi' => PHP_SAPI,
+            'uploadLimit' => ['raw' => '2M', 'bytes' => 2097152],
+            'postLimit' => ['raw' => '8M', 'bytes' => 8388608],
+            'memoryLimit' => '128M',
+            'maxExecutionTime' => '30',
+            'maxInputTime' => '60',
+            'freeDisk' => '1 GB',
+            'totalDisk' => '2 GB',
+            'storageWritable' => true,
+            'extensions' => ['fileinfo' => true, 'json' => true, 'openssl' => true, 'pdo' => true, 'zip' => true],
+            'releaseUploadChunkBytes' => 1048576,
+            'releaseUploadMaxBytes' => 2147483648,
+            'releaseTrustKeyConfigured' => true,
+        ])->render();
+
+        self::assertStringContainsString('Private resumable package upload', $html);
+        self::assertStringContainsString('/admin/version-updates/uploads/__UPLOAD__/chunks/__INDEX__', $html);
+        self::assertStringContainsString('release-upload-start', $html);
+    }
+
     public function test_release_upload_accepts_chunks_out_of_order_and_retries_identically(): void
     {
         $user = User::query()->create(['name' => 'Release Tester', 'email' => 'release-tester@example.test', 'password' => 'test-password']);

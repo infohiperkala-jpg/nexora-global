@@ -4,7 +4,7 @@ Current development checkpoint: **Phase 052 — read-only live-file change previ
 
 Repository: https://github.com/infohiperkala-jpg/nexora-global  
 Branch: `main`  
-Latest verified application CI run: `46715311530` — success (PHP lint, SQLite migrations, route registration, Blade compilation, PHPUnit, MySQL 8 migrations and phpMyAdmin SQL import); 139 tests / 667 assertions. Latest PHP 8.4 cPanel package run: `46715311326` — success.
+Latest verified application CI run: `46715311530` — success (PHP lint, SQLite migrations, route registration, Blade compilation, PHPUnit, MySQL 8 migrations and phpMyAdmin SQL import); 139 tests / 667 assertions. Latest PHP 8.4 cPanel package run: `46715648238` — success; artifact `15522674362`, 7,525,002 bytes, SHA-256 `37f2e32bb2ddfa79da58148d09ec272b4ea39ede8f65a7970a272de1b7385e01`.
 
 ## Implemented through this checkpoint
 
@@ -146,6 +146,6 @@ The extracted release remains under `storage/app/private/release-staging/{upload
 - [x] Add paginated, owner-checked, throttled Super Admin endpoint and text-only browser rendering.
 - [x] Verify no live file is changed by preview; test replace classification and unexpected staged-file rejection.
 - [x] PHP 8.3 / MySQL 8 / phpMyAdmin CI: run `46715311530`, 139 tests / 667 assertions.
-- [x] PHP 8.4 cPanel package: run `46715311326`, artifact `15522304648`, 7,524,933 bytes, SHA-256 `d6a825df7785c96985323cdb649d1fe52d411825524980a5a5ac91374bfb3f78`, expires 2026-12-15.
+- [x] PHP 8.4 cPanel package: run `46715648238`, artifact `15522674362`, 7,525,002 bytes, SHA-256 `37f2e32bb2ddfa79da58148d09ec272b4ea39ede8f65a7970a272de1b7385e01`, expires 2026-12-15.
 
 The preview is a point-in-time read-only comparison only. It does not infer deletions, lock or reserve live files, create backups, replace files, run migrations, activate releases or provide rollback. No live updater has been deployed or enabled.

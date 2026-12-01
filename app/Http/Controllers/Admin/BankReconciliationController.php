@@ -84,7 +84,7 @@ class BankReconciliationController extends Controller
     public function importStatement(Request $request, BankReconciliation $reconciliation, BankStatementImportService $service): RedirectResponse
     {
         $data = $request->validate([
-            'statement_file' => ['required', 'file', 'max:5120', 'mimes:csv,txt,ofx'],
+            'statement_file' => ['required', 'file', 'max:5120', 'extensions:csv,txt,ofx'],
         ]);
         $result = $service->import($reconciliation, $data['statement_file'], (int) $request->user()->id);
 

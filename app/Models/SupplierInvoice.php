@@ -34,4 +34,5 @@ class SupplierInvoice extends Model
     public function purchaseOrder(): BelongsTo { return $this->belongsTo(PurchaseOrder::class); }
     public function lines(): HasMany { return $this->hasMany(SupplierInvoiceLine::class); }
     public function journal(): BelongsTo { return $this->belongsTo(AccountingJournal::class, 'accounting_journal_id'); }
+    public function payments(): HasMany { return $this->hasMany(SupplierInvoicePayment::class, 'supplier_invoice_id')->orderBy('payment_date')->orderBy('id'); }
 }

@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Http\Controllers\Admin\CmsController;
+use App\Http\Controllers\Admin\ErpIntegrationController;
 use App\Http\Controllers\Admin\MediaLibraryController;
 use App\Http\Controllers\Admin\OrderReturnController as AdminOrderReturnController;
 use App\Http\Controllers\CmsPageController;
@@ -88,6 +89,15 @@ Route::prefix('vendor')->name('vendor.')->middleware(['auth', 'role:vendor'])->g
 Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:super-admin'])->group(function (): void {
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
     Route::get('/finance', [AdminFinanceController::class, 'index'])->name('finance.index');
+    Route::get('/erp', [ErpIntegrationController::class, 'index'])->name('erp.index');
+    Route::post('/erp/connections', [ErpIntegrationController::class, 'store'])->name('erp.connections.store');
+    Route::put('/erp/connections/{connection}', [ErpIntegrationController::class, 'update'])->name('erp.connections.update');
+    Route::post('/erp/connections/{connection}/verify', [ErpIntegrationController::class, 'verify'])->middleware('throttle:10,1')->name('erp.connections.verify');
+    Route::post('/erp/connections/{connection}/mappings', [ErpIntegrationController::class, 'saveMapping'])->name('erp.mappings.store');
+    Route::delete('/erp/mappings/{mapping}', [ErpIntegrationController::class, 'deleteMapping'])->name('erp.mappings.delete');
+    Route::post('/erp/connections/{connection}/journals/{transaction}', [ErpIntegrationController::class, 'queueJournal'])->name('erp.journals.queue');
+    Route::post('/erp/jobs/{job}/dispatch', [ErpIntegrationController::class, 'dispatchJob'])->middleware('throttle:5,1')->name('erp.jobs.dispatch');
+    Route::get('/erp/jobs/{job}/download', [ErpIntegrationController::class, 'download'])->name('erp.jobs.download');
     Route::get('/fulfillments', [AdminFulfillmentController::class, 'index'])->name('fulfillments.index');
     Route::get('/workflows', [WorkflowDesignerController::class, 'index'])->name('workflows.index');
     Route::post('/workflows', [WorkflowDesignerController::class, 'storeWorkflow'])->name('workflows.store');

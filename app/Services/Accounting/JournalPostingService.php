@@ -7,6 +7,7 @@ namespace App\Services\Accounting;
 use App\Models\AccountingAccount;
 use App\Models\AccountingJournal;
 use App\Models\AccountingPeriod;
+use App\Models\PlatformCurrency;
 use App\Models\User;
 use App\Models\VendorProfile;
 use App\Support\DecimalAmount;
@@ -41,6 +42,13 @@ final class JournalPostingService
                 || $header['accounting_date'] < $year->starts_on->toDateString()
                 || $header['accounting_date'] > $year->ends_on->toDateString()) {
                 throw ValidationException::withMessages(['accounting_date' => 'The fiscal year is not open for this date.']);
+            }
+
+            if ($year->base_currency_code !== null) {
+                $defaultCurrency = PlatformCurrency::query()->where('is_default', true)->first();
+                if (! $defaultCurrency || $defaultCurrency->code !== $year->base_currency_code) {
+                    throw ValidationException::withMessages(['accounting_date' => 'The platform base currency differs from this fiscal year snapshot. Restore the fiscal-year base currency before posting.']);
+                }
             }
 
             $journal = AccountingJournal::query()->create([

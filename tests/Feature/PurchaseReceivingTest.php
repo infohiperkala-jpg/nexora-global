@@ -61,7 +61,7 @@ class PurchaseReceivingTest extends TestCase
             'lines'=>[['purchase_order_line_id'=>$line->id,'received_quantity'=>4]],
         ])->assertRedirect();
         $receipt=\App\Models\PurchaseReceipt::query()->where('reference','GR-100')->firstOrFail();
-        $this->post(route('vendor.purchasing.receipts.post',$receipt))->assertRedirect();
+        $this->post(route('vendor.purchasing.receipts.post',$receipt))->assertRedirect()->assertSessionHasNoErrors();
         $this->assertSame(8,(int)$product->fresh()->stock_quantity);
         $this->assertSame(4,(int)$warehouse->stocks()->value('quantity'));
         $this->assertSame('2.750000000', (string) $warehouse->stocks()->value('average_unit_cost'));

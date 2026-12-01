@@ -825,13 +825,33 @@ CREATE TABLE bank_reconciliations (
  CONSTRAINT bank_recon_completer_fk FOREIGN KEY (completed_by) REFERENCES users(id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE bank_statement_imports (
+ id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+ bank_reconciliation_id BIGINT UNSIGNED NOT NULL,
+ original_filename VARCHAR(255) NOT NULL,
+ file_format VARCHAR(8) NOT NULL,
+ file_sha256 CHAR(64) NOT NULL,
+ rows_seen INT UNSIGNED NOT NULL DEFAULT 0,
+ rows_imported INT UNSIGNED NOT NULL DEFAULT 0,
+ rows_duplicated INT UNSIGNED NOT NULL DEFAULT 0,
+ imported_by BIGINT UNSIGNED NULL,
+ created_at TIMESTAMP NULL,
+ updated_at TIMESTAMP NULL,
+ PRIMARY KEY (id),
+ KEY bank_statement_import_recon_created_idx (bank_reconciliation_id, created_at),
+ CONSTRAINT bank_statement_import_reconciliation_fk FOREIGN KEY (bank_reconciliation_id) REFERENCES bank_reconciliations(id) ON DELETE RESTRICT,
+ CONSTRAINT bank_statement_import_user_fk FOREIGN KEY (imported_by) REFERENCES users(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE bank_statement_lines (
  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
  bank_reconciliation_id BIGINT UNSIGNED NOT NULL,
+ import_batch_id BIGINT UNSIGNED NULL,
  transaction_date DATE NOT NULL,
  bank_reference VARCHAR(120) NULL,
  description VARCHAR(255) NOT NULL,
  signed_amount DECIMAL(24,9) NOT NULL,
+ source_fingerprint CHAR(64) NULL,
  matched_journal_line_id BIGINT UNSIGNED NULL,
  matched_by BIGINT UNSIGNED NULL,
  matched_at TIMESTAMP NULL,
@@ -839,8 +859,10 @@ CREATE TABLE bank_statement_lines (
  updated_at TIMESTAMP NULL,
  PRIMARY KEY (id),
  UNIQUE KEY bank_statement_lines_journal_line_unique (matched_journal_line_id),
+ UNIQUE KEY bank_statement_line_source_unique (bank_reconciliation_id, source_fingerprint),
  KEY bank_statement_lines_reconciliation_date_idx (bank_reconciliation_id, transaction_date),
  CONSTRAINT bank_statement_lines_reconciliation_fk FOREIGN KEY (bank_reconciliation_id) REFERENCES bank_reconciliations(id) ON DELETE RESTRICT,
+ CONSTRAINT bank_statement_lines_import_fk FOREIGN KEY (import_batch_id) REFERENCES bank_statement_imports(id) ON DELETE RESTRICT,
  CONSTRAINT bank_statement_lines_journal_line_fk FOREIGN KEY (matched_journal_line_id) REFERENCES accounting_journal_lines(id) ON DELETE RESTRICT,
  CONSTRAINT bank_statement_lines_matcher_fk FOREIGN KEY (matched_by) REFERENCES users(id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -1208,6 +1230,7 @@ INSERT INTO migrations (migration, batch) VALUES
 ('2026_12_01_000027_create_credit_and_installment_tables', 1),
 ('2026_12_01_000028_create_bank_reconciliation_tables', 1),
 ('2026_12_01_000029_add_fiscal_year_base_currency_snapshot', 1),
-('2026_12_01_000030_create_accounting_cash_flow_mappings_table', 1);
+('2026_12_01_000030_create_accounting_cash_flow_mappings_table', 1),
+('2026_12_01_000031_create_bank_statement_imports_table', 1);
 
 SET FOREIGN_KEY_CHECKS = 1;

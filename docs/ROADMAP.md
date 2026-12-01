@@ -106,7 +106,7 @@ Do not implement fake integrations, fake balances, simulated successful payments
 - [x] Model-level immutability for posted journal headers and lines.
 - [ ] Configurable journal line count, automatic exchange-rate conversion, approval limits, immutable reversal workflow and audit trail.
 - [x] Initial posted-only trial balance by account, using stored base-currency debit/credit snapshots.
-- [ ] General ledger, balance sheet, income statement, cash-flow reports and period filters.
+- [~] Account-level general ledger with opening balance, date filters, posted-only movements and exact running balance; balance sheet, income statement, cash-flow reports, scalable pagination and subsidiary party dimensions remain outstanding.
 - [ ] Cash/bank, receivables, payables, inventory valuation, fixed assets, tax, cost centers, projects and payroll subledgers.
 
 **Acceptance:** posted journals are immutable, source-idempotent, balanced in base currency, and cannot be posted into a closed period. The native engine remains independent of all external accounting products.

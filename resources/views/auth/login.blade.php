@@ -17,6 +17,9 @@
 <main>
     <h1>NEXORA GLOBAL</h1>
     <p class="muted">Sign in to your account</p>
+    @if (session('status'))
+        <p class="muted">{{ session('status') }}</p>
+    @endif
     @if ($errors->any())
         <div class="error" role="alert">{{ $errors->first() }}</div>
     @endif
@@ -29,6 +32,7 @@
         <label><input type="checkbox" name="remember" value="1" style="width:auto"> Remember me</label>
         <button type="submit">Sign in</button>
     </form>
+    <p class="muted">New to NEXORA GLOBAL? <a href="{{ route('register') }}">Create an account</a></p>
 </main>
 </body>
 </html>

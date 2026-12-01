@@ -26,8 +26,8 @@ return new class extends Migration
 
         Schema::table('cart_items', function (Blueprint $table): void {
             $table->foreignId('product_variant_id')->nullable()->after('product_id')->constrained('product_variants')->nullOnDelete();
-            $table->dropUnique('cart_items_cart_id_product_price_id_unique');
             $table->unique(['cart_id', 'product_price_id', 'product_variant_id'], 'cart_variant_price_unique');
+            $table->dropUnique('cart_items_cart_id_product_price_id_unique');
         });
 
         Schema::table('order_items', function (Blueprint $table): void {

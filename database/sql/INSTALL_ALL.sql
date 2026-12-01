@@ -1241,7 +1241,7 @@ CREATE TABLE product_variants (
 
 ALTER TABLE cart_items
  ADD product_variant_id BIGINT UNSIGNED NULL AFTER product_id,
- DROP INDEX cart_items_cart_id_product_price_id_unique,
+ DROP INDEX cart_items_cart_price_unique,
  ADD UNIQUE KEY cart_variant_price_unique (cart_id,product_price_id,product_variant_id),
  ADD CONSTRAINT cart_items_variant_fk FOREIGN KEY (product_variant_id) REFERENCES product_variants(id) ON DELETE SET NULL;
 

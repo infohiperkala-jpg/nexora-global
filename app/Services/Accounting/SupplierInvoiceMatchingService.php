@@ -132,8 +132,19 @@ final class SupplierInvoiceMatchingService
                     if ($receiptLine->base_line_value === null || (int) $receiptLine->received_quantity < 1) {
                         throw new RuntimeException('Posted receipt is missing its inventory valuation snapshot.');
                     }
-                    $unitBaseValue = DecimalAmount::divideByInteger((string) $receiptLine->base_line_value, (int) $receiptLine->received_quantity, 9);
-                    $grniValue = DecimalAmount::multiply($unitBaseValue, (string) $allocated, 9);
+                    $previousAllocations = SupplierInvoiceReceiptAllocation::query()->where('purchase_receipt_line_id', $receiptLine->id)->get();
+                    $previousValue = '0.000000000';
+                    foreach ($previousAllocations as $previousAllocation) {
+                        $previousValue = DecimalAmount::add($previousValue, (string) $previousAllocation->grni_base_value, 9);
+                    }
+                    $remainingValue = DecimalAmount::subtract((string) $receiptLine->base_line_value, $previousValue, 9);
+                    $grniValue = $allocated === $available
+                        ? $remainingValue
+                        : DecimalAmount::multiply(
+                            DecimalAmount::divideByInteger($remainingValue, $available, 9),
+                            (string) $allocated,
+                            9
+                        );
                     SupplierInvoiceReceiptAllocation::query()->create([
                         'supplier_invoice_line_id' => $invoiceLine->id,
                         'purchase_receipt_line_id' => $receiptLine->id,

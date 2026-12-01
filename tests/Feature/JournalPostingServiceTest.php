@@ -118,7 +118,7 @@ class JournalPostingServiceTest extends TestCase
     {
         [, $period, $debit, $credit] = $this->fixture();
         $period->update(['status' => 'closed']);
-        $this->expectException(\\Illuminate\\Validation\\ValidationException::class);
+        $this->expectException(\Illuminate\Validation\ValidationException::class);
         app(JournalPostingService::class)->createDraft($this->header($period), [
             ['account_id' => $debit->id, 'currency_code' => 'USD', 'debit' => '10', 'credit' => '0', 'base_debit' => '10', 'base_credit' => '0', 'exchange_rate' => '1'],
             ['account_id' => $credit->id, 'currency_code' => 'USD', 'debit' => '0', 'credit' => '10', 'base_debit' => '0', 'base_credit' => '10', 'exchange_rate' => '1'],

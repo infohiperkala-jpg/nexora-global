@@ -285,30 +285,58 @@ class ReleaseBackupPairVerificationService
 
     private function verifyGzip(string $path): array
     {
-        if (! function_exists('gzopen')) {
-            throw new RuntimeException('PHP zlib is required to verify the database backup.');
+        if (! function_exists('inflate_init') || ! function_exists('inflate_add')
+            || ! function_exists('inflate_get_status') || ! function_exists('inflate_get_read_len')) {
+            throw new RuntimeException('PHP zlib streaming inflate support is required to verify the database backup.');
         }
-        $stream = gzopen($path, 'rb');
-        if ($stream === false) {
+
+        $input = fopen($path, 'rb');
+        if ($input === false) {
             throw new RuntimeException('The database GZIP archive cannot be opened.');
         }
+
+        $context = inflate_init(ZLIB_ENCODING_GZIP);
+        if ($context === false) {
+            fclose($input);
+            throw new RuntimeException('The database GZIP verifier could not be initialized.');
+        }
+
         $ctx = hash_init('sha256');
-        $bytes = 0;
+        $contentBytes = 0;
+        $archiveBytes = 0;
         try {
-            while (! gzeof($stream)) {
-                $chunk = gzread($stream, 1048576);
+            while (! feof($input)) {
+                $chunk = fread($input, 4096);
                 if ($chunk === false) {
+                    throw new RuntimeException('The database GZIP archive could not be read.');
+                }
+                if ($chunk === '') {
+                    if (! feof($input)) {
+                        throw new RuntimeException('The database GZIP archive ended unexpectedly.');
+                    }
+                    break;
+                }
+
+                $archiveBytes += strlen($chunk);
+                $decoded = inflate_add($context, $chunk, ZLIB_SYNC_FLUSH);
+                if ($decoded === false) {
                     throw new RuntimeException('The database GZIP archive is malformed or truncated.');
                 }
-                if ($chunk !== '') {
-                    $bytes += strlen($chunk);
-                    hash_update($ctx, $chunk);
-                }
+                $contentBytes += strlen($decoded);
+                hash_update($ctx, $decoded);
+            }
+
+            // gzread() can silently accept a missing/truncated gzip trailer. The
+            // streaming inflater must report the end marker and consume every byte.
+            if (inflate_get_status($context) !== ZLIB_STREAM_END
+                || inflate_get_read_len($context) !== $archiveBytes) {
+                throw new RuntimeException('The database GZIP archive is truncated, malformed, or has trailing data.');
             }
         } finally {
-            gzclose($stream);
+            fclose($input);
         }
-        return [hash_final($ctx), $bytes];
+
+        return [hash_final($ctx), $contentBytes];
     }
 
     private function canonicalJson(array $value): string

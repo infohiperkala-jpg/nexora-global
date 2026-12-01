@@ -21,6 +21,7 @@ use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\PaymentWebhookController;
+use App\Http\Controllers\RefundWebhookController;
 use App\Http\Controllers\OrderReturnController;
 use App\Http\Controllers\StorefrontController;
 use App\Http\Controllers\LocaleController;
@@ -36,6 +37,7 @@ Route::get('/products', [CatalogController::class, 'index'])->name('catalog.inde
 Route::get('/products/{product}', [CatalogController::class, 'show'])->whereNumber('product')->name('catalog.show');
 Route::post('/locale', [LocaleController::class, 'switch'])->name('locale.switch');
 Route::post('/webhooks/payments/{paymentMethod:code}', [PaymentWebhookController::class, 'handle'])->name('webhooks.payments.handle');
+Route::post('/webhooks/refunds/{paymentMethod:code}', [RefundWebhookController::class, 'handle'])->name('webhooks.refunds.handle');
 Route::get('/pages/{slug}', [CmsPageController::class, 'show'])->where('slug', '[a-z0-9-]+')->name('cms.pages.show');
 
 Route::middleware('guest')->group(function (): void {
@@ -98,6 +100,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:super-admin'])
     Route::post('/returns/{returnRequest}/review', [AdminOrderReturnController::class, 'review'])->name('returns.review');
     Route::post('/returns/{returnRequest}/received', [AdminOrderReturnController::class, 'received'])->name('returns.received');
     Route::post('/returns/{returnRequest}/refund-pending', [AdminOrderReturnController::class, 'queueRefund'])->name('returns.refund-pending');
+    Route::post('/returns/{returnRequest}/refund-attempts', [AdminOrderReturnController::class, 'initiateRefund'])->middleware('throttle:5,1')->name('returns.refund-attempts.store');
     Route::post('/fulfillments/{fulfillment}/delivered', [AdminFulfillmentController::class, 'confirmDelivered'])->middleware('throttle:10,1')->name('fulfillments.delivered');
     Route::post('/finance/commissions', [AdminFinanceController::class, 'saveCommission'])->name('finance.commissions.store');
     Route::post('/finance/withdrawals/{withdrawal}/review', [AdminFinanceController::class, 'reviewWithdrawal'])->name('finance.withdrawals.review');

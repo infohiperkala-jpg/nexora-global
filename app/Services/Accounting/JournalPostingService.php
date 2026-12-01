@@ -7,6 +7,8 @@ namespace App\Services\Accounting;
 use App\Models\AccountingAccount;
 use App\Models\AccountingJournal;
 use App\Models\AccountingPeriod;
+use App\Models\User;
+use App\Models\VendorProfile;
 use App\Support\DecimalAmount;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -73,6 +75,22 @@ final class JournalPostingService
                     throw ValidationException::withMessages(['lines' => 'Each line must contain one positive debit or credit and a positive exchange rate.']);
                 }
 
+                $partyType = $line['party_type'] ?? null;
+                $partyId = isset($line['party_id']) && $line['party_id'] !== '' ? (int) $line['party_id'] : null;
+                if (($partyType === null) !== ($partyId === null)) {
+                    throw ValidationException::withMessages(['lines' => 'Choose both a party type and party ID, or leave both empty.']);
+                }
+                if ($partyType !== null) {
+                    $exists = match ($partyType) {
+                        'customer' => User::query()->whereKey($partyId)->exists(),
+                        'vendor' => VendorProfile::query()->whereKey($partyId)->exists(),
+                        default => false,
+                    };
+                    if (! $exists) {
+                        throw ValidationException::withMessages(['lines' => 'The selected accounting party does not exist.']);
+                    }
+                }
+
                 $journal->lines()->create([
                     'account_id' => $account->id,
                     'currency_code' => strtoupper($line['currency_code']),
@@ -82,6 +100,8 @@ final class JournalPostingService
                     'base_credit' => $baseCredit,
                     'exchange_rate' => $rate,
                     'description' => $line['description'] ?? null,
+                    'party_type' => $partyType,
+                    'party_id' => $partyId,
                 ]);
             }
 

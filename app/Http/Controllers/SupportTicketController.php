@@ -52,7 +52,8 @@ class SupportTicketController extends Controller
     {
         abort_unless((int) $ticket->user_id === (int) $request->user()->id, 404);
         $ticket->load(['messages' => fn ($query) => $query->where('is_internal', false)->with('sender')->orderBy('created_at')]);
-        return view('account.tickets.show', compact('ticket'));
+        $documents = DB::table('documents')->where('documentable_type', 'support_ticket')->where('documentable_id', $ticket->id)->where('visibility', 'customer_shared')->latest()->get();
+        return view('account.tickets.show', compact('ticket', 'documents'));
     }
 
     public function attachDocument(Request $request, SupportTicket $ticket): RedirectResponse

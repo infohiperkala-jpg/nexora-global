@@ -79,6 +79,28 @@ class ReleaseArchiveInspectorTest extends TestCase
         app(ReleaseArchiveInspector::class)->inspect($archive);
     }
 
+    public function test_case_colliding_extra_entry_is_rejected(): void
+    {
+        $archive = $this->archive(
+            ['app/Example.php' => 'safe', 'app/example.php' => 'extra'],
+            ['app/Example.php' => 'safe']
+        );
+        $this->expectException(InvalidArgumentException::class);
+        app(ReleaseArchiveInspector::class)->inspect($archive);
+    }
+
+    public function test_unix_symlink_entry_is_rejected(): void
+    {
+        $archive = $this->archive(['app/link' => 'target'], ['app/link' => 'target']);
+        $zip = new ZipArchive();
+        self::assertSame(true, $zip->open($archive));
+        self::assertTrue($zip->setExternalAttributesName('app/link', ZipArchive::OPSYS_UNIX, 0120777 << 16));
+        $zip->close();
+
+        $this->expectException(InvalidArgumentException::class);
+        app(ReleaseArchiveInspector::class)->inspect($archive);
+    }
+
     public function test_high_compression_ratio_is_rejected(): void
     {
         $archive = $this->archive(['app/Example.php' => str_repeat('A', 100000)]);

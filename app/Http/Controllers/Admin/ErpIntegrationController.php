@@ -13,7 +13,7 @@ use App\Services\Erp\ErpIntegrationService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Http\Response;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
@@ -133,7 +133,7 @@ class ErpIntegrationController extends Controller
         return back()->with('status', 'ERP job #'.$job->id.' status: '.$job->status.'. '.$job->last_error_message);
     }
 
-    public function download(ErpSyncJob $job): Response
+    public function download(ErpSyncJob $job): StreamedResponse
     {
         $document = [
             'job_id' => $job->id,

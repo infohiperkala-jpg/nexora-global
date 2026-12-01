@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Http\Controllers\Admin\AccountingController;
 use App\Http\Controllers\Admin\CmsController;
 use App\Http\Controllers\Admin\MediaLibraryController;
 use App\Http\Controllers\Admin\OrderReturnController as AdminOrderReturnController;
@@ -88,6 +89,10 @@ Route::prefix('vendor')->name('vendor.')->middleware(['auth', 'role:vendor'])->g
 Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:super-admin'])->group(function (): void {
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
     Route::get('/finance', [AdminFinanceController::class, 'index'])->name('finance.index');
+    Route::get('/accounting', [AccountingController::class, 'index'])->name('accounting.index');
+    Route::post('/accounting/accounts', [AccountingController::class, 'storeAccount'])->name('accounting.accounts.store');
+    Route::post('/accounting/fiscal-years', [AccountingController::class, 'storeFiscalYear'])->name('accounting.fiscal-years.store');
+    Route::post('/accounting/journals/{journal}/post', [AccountingController::class, 'postJournal'])->name('accounting.journals.post');
     Route::get('/fulfillments', [AdminFulfillmentController::class, 'index'])->name('fulfillments.index');
     Route::get('/workflows', [WorkflowDesignerController::class, 'index'])->name('workflows.index');
     Route::post('/workflows', [WorkflowDesignerController::class, 'storeWorkflow'])->name('workflows.store');

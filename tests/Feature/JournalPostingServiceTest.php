@@ -114,6 +114,19 @@ class JournalPostingServiceTest extends TestCase
         ]);
     }
 
+
+    public function test_journal_lines_can_be_tagged_to_a_customer_for_subsidiary_reporting(): void
+    {
+        [, $period, $debit, $credit, $customer] = $this->fixture();
+        $journal = app(JournalPostingService::class)->createDraft($this->header($period), [
+            ['account_id' => $debit->id, 'currency_code' => 'USD', 'debit' => '25', 'credit' => '0', 'base_debit' => '25', 'base_credit' => '0', 'exchange_rate' => '1', 'party_type' => 'customer', 'party_id' => $customer->id],
+            ['account_id' => $credit->id, 'currency_code' => 'USD', 'debit' => '0', 'credit' => '25', 'base_debit' => '0', 'base_credit' => '25', 'exchange_rate' => '1'],
+        ]);
+
+        $this->assertSame('customer', $journal->lines->first()->party_type);
+        $this->assertSame($customer->id, $journal->lines->first()->party_id);
+    }
+
     public function test_closed_period_rejects_new_draft(): void
     {
         [, $period, $debit, $credit] = $this->fixture();

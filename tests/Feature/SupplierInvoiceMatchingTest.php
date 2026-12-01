@@ -216,4 +216,37 @@ class SupplierInvoiceMatchingTest extends TestCase
         }
     }
 
+
+    public function test_supplier_payment_rejects_closed_period_and_posted_payment_is_immutable(): void
+    {
+        $fixture = $this->fixture(4);
+        $invoice = $this->invoice($fixture, 'SUP-INV-PAY-003', 4);
+        $matching = app(SupplierInvoiceMatchingService::class);
+        $matching->post($matching->match($invoice, $fixture['user']->id), $fixture['user']->id, app(JournalPostingService::class));
+        AccountingPeriod::query()->where('code', '2026-12')->update(['status' => 'closed']);
+        $data = [
+            'supplier_invoice_id' => $invoice->id, 'bank_account_id' => $fixture['bank']->id,
+            'payment_reference' => 'BANK-REF-CLOSED', 'payment_method' => 'bank_transfer',
+            'currency_code' => 'EUR', 'amount' => '10.000000000',
+            'exchange_rate_to_base' => '1.100000000000', 'payment_date' => '2026-12-01',
+        ];
+        try {
+            app(SupplierInvoicePaymentService::class)->recordAndPost($data, $fixture['user']->id, app(JournalPostingService::class));
+            $this->fail('A closed accounting period must reject supplier payment posting.');
+        } catch (ValidationException) {
+            $this->assertSame(0, SupplierInvoicePayment::query()->count());
+        }
+
+        AccountingPeriod::query()->where('code', '2026-12')->update(['status' => 'open']);
+        $data['payment_reference'] = 'BANK-REF-IMMUTABLE';
+        $payment = app(SupplierInvoicePaymentService::class)->recordAndPost($data, $fixture['user']->id, app(JournalPostingService::class));
+        try {
+            $payment->update(['payment_reference' => 'MUTATED']);
+            $this->fail('Posted supplier payment snapshots must be immutable.');
+        } catch (\\RuntimeException) {
+            $this->assertSame('BANK-REF-IMMUTABLE', $payment->fresh()->payment_reference);
+        }
+    }
+
+
 }

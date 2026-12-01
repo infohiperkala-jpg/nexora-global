@@ -156,11 +156,11 @@ Do not implement fake integrations, fake balances, simulated successful payments
 - [x] Add public_html installer/index bridges, dotfile protection, static-asset deployment guide and no-SSH cPanel instructions for nokiya.ir.
 - [ ] Add Super Admin **به‌روزرسانی نسخه** module with installed version, release history, package validation and staged update flow.
 - [ ] Add resumable private chunk upload with a requested 2,000 MB maximum, SHA-256 verification, cleanup and clear display of effective PHP/web-server/host limits.
-- [ ] Protect `.env`, private storage, user uploads, archive evidence and host configuration from package replacement; reject traversal, symlinks, ZIP bombs and incompatible packages.
+- [~] Signed manifest verification and read-only ZIP inventory inspection reject protected inventory paths, traversal, symlinks/special files, extra/missing entries, unsupported/encrypted compression, oversized expansion and high compression ratios; extraction and replacement remain disabled.
 - [ ] Add backup preflight, maintenance/update lock, audit history, migration execution, health checks and safe failure recovery.
 - [x] Produce cPanel-ready PHP 8.4 ZIP and document both private-app/public-document-root and `public_html` bridge layouts.
 
-**Current status:** first-run installer and bridge are present and included in the PHP 8.4 package. The Super Admin updater, signed package verification, 2,000 MB resumable upload, backup/rollback and full package-integrity test suite remain outstanding. A 2,000 MB UI limit must never be represented as guaranteed unless the actual hosting stack supports it; browser upload and host-level limits must be measured and displayed honestly. No live hosting installation is considered verified until tested on a real cPanel account with backup/restore.
+**Current status:** first-run installer and bridge are present and included in the PHP 8.4 package. The signed manifest verifier and read-only ZIP inspector are implemented; CI verification is pending. The interactive Super Admin updater, 2,000 MB resumable upload, private extraction/staging, backup/rollback and update audit remain outstanding. A 2,000 MB UI limit must never be represented as guaranteed unless the actual hosting stack supports it; browser upload and host-level limits must be measured and displayed honestly. No live hosting installation is considered verified until tested on a real cPanel account with backup/restore.
 
 
 ## Phase 15 — Sales invoices and proformas

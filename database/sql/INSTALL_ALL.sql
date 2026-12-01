@@ -906,7 +906,6 @@ INSERT INTO migrations (migration, batch) VALUES
 ('2026_11_30_000020_create_workflow_engine_tables', 1),
 ('2026_11_30_000021_create_refund_processing_tables', 1),
 ('2026_11_30_000022_add_settlement_aware_refund_accounting', 1),
-('2026_11_30_000023_create_erp_integration_hub_tables', 1),
 ('2026_12_01_000024_create_native_accounting_core_tables', 1);
 
 SET FOREIGN_KEY_CHECKS = 1;

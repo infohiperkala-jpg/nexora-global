@@ -25,7 +25,7 @@ Status: [x] implemented and CI-checked; [~] partial foundation; [ ] not implemen
 - [~] Store profiles; vendor teams and delegated staff permissions remain outstanding.
 - [x] Dynamic product categories, per-category attribute definitions, multi-currency prices, image uploads and translation data structures.
 - [x] Product moderation and publication lifecycle.
-- [~] Append-only inventory movement ledger and product variants. Multi-warehouse locations, per-warehouse stock allocation, two-step dispatch/receipt transfers and a separate warehouse movement ledger are implemented. Checkout/fulfillment warehouse allocation, multi-line transfer editing after draft creation, cycle counts, purchase receiving, stock valuation and automated reservation expiry remain outstanding.
+- [~] Append-only inventory movement ledger and product variants. Multi-warehouse locations, per-warehouse stock allocation, two-step dispatch/receipt transfers and a separate warehouse movement ledger are implemented. Checkout now reserves order quantities across available warehouse locations, buyer cancellation releases those reservations, and seller shipment consumes the reserved warehouse stock with an auditable movement. Multi-line transfer editing after draft creation, cycle counts, purchase receiving, stock valuation and automated reservation expiry remain outstanding.
 
 **Acceptance:** the initial seller product workflow and administrator moderation are implemented. Translated product editing, option-combination generation, multi-warehouse inventory, stock valuation and production security testing remain outstanding.
 

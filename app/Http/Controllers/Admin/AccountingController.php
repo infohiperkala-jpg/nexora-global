@@ -9,6 +9,8 @@ use App\Models\AccountingAccount;
 use App\Models\AccountingFiscalYear;
 use App\Models\AccountingJournal;
 use App\Models\AccountingPeriod;
+use App\Models\User;
+use App\Models\VendorProfile;
 use App\Services\Accounting\JournalPostingService;
 use App\Services\Accounting\GeneralLedgerReportService;
 use Carbon\CarbonImmutable;
@@ -77,8 +79,8 @@ class AccountingController extends Controller
             'to' => ['nullable', 'date', 'after_or_equal:from'],
         ]);
         $party = $data['party_type'] === 'customer'
-            ? \\App\\Models\\User::query()->findOrFail($data['party_id'])
-            : \\App\\Models\\VendorProfile::query()->findOrFail($data['party_id']);
+            ? User::query()->findOrFail($data['party_id'])
+            : VendorProfile::query()->findOrFail($data['party_id']);
         $report = $reports->forAccount((int) $data['account_id'], $data['from'] ?? null, $data['to'] ?? null, $data['party_type'], (int) $data['party_id']);
         $report['party_label'] = $data['party_type'] === 'customer' ? $party->name.' · '.$party->email : $party->business_name;
         $report['party_type'] = $data['party_type'];

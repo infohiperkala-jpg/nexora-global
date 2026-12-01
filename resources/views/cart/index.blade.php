@@ -16,7 +16,8 @@
             <article style="background:#fff;border:1px solid #e1e7ef;border-radius:12px;padding:18px;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap">
                 <div>
                     <strong>{{ $item->product->name }}</strong>
-                    <p class="muted">{{ $item->product->store?->name }} · {{ $item->price->currency_code }} {{ number_format((float)$item->price->amount, 2) }} each</p>
+                    <p class="muted">{{ $item->product->store?->name }} · {{ $item->price->currency_code }} {{ number_format((float)$item->price->amount + (float)($item->variant?->price_adjustment ?? 0), 2) }} each</p>
+                    @if($item->variant)<p>Variant: {{ $item->variant->name }} · SKU {{ $item->variant->sku }}</p>@endif
                     <small>Minimum {{ $item->price->minimum_order_quantity }} · Step {{ $item->price->quantity_step }}</small>
                 </div>
                 <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">

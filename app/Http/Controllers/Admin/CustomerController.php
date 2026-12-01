@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Models\AccountingAccount;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
@@ -46,12 +47,13 @@ class CustomerController extends Controller
         $withdrawalDocuments = $customer->vendorProfile ? DB::table('documents')->where('documentable_type', 'vendor_withdrawal')->whereIn('documentable_id', $withdrawals->pluck('id'))->latest()->get()->groupBy('documentable_id') : collect();
         $vendorDocuments = $customer->vendorProfile ? DB::table('documents')->where('documentable_type', 'vendor_profile')->where('documentable_id', $customer->vendorProfile->id)->latest()->get() : collect();
         $returns = $customer->returnRequests()->with('order')->latest()->limit(30)->get();
+        $accountingAccounts = AccountingAccount::query()->where('allows_posting', true)->where('is_active', true)->orderBy('code')->get();
         $vendorLedger = $customer->vendorProfile
             ? DB::table('ledger_entries')->where('vendor_profile_id', $customer->vendorProfile->id)->orderByDesc('id')->limit(30)->get()
             : collect();
 
         return view('admin.customers.show', compact(
-            'customer', 'orders', 'documents', 'folders', 'withdrawals', 'returns', 'vendorLedger', 'orderDocuments', 'paymentDocuments', 'returnDocuments', 'withdrawalDocuments', 'vendorDocuments'
+            'customer', 'orders', 'documents', 'folders', 'withdrawals', 'returns', 'vendorLedger', 'orderDocuments', 'paymentDocuments', 'returnDocuments', 'withdrawalDocuments', 'vendorDocuments', 'accountingAccounts'
         ));
     }
 }

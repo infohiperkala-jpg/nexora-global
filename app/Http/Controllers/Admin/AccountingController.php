@@ -67,6 +67,26 @@ class AccountingController extends Controller
         ]);
     }
 
+    public function subsidiaryLedger(Request $request, GeneralLedgerReportService $reports): View
+    {
+        $data = $request->validate([
+            'party_type' => ['required', Rule::in(['customer', 'vendor'])],
+            'party_id' => ['required', 'integer', 'min:1'],
+            'account_id' => ['required', 'integer', 'exists:accounting_accounts,id'],
+            'from' => ['nullable', 'date'],
+            'to' => ['nullable', 'date', 'after_or_equal:from'],
+        ]);
+        $party = $data['party_type'] === 'customer'
+            ? \\App\\Models\\User::query()->findOrFail($data['party_id'])
+            : \\App\\Models\\VendorProfile::query()->findOrFail($data['party_id']);
+        $report = $reports->forAccount((int) $data['account_id'], $data['from'] ?? null, $data['to'] ?? null, $data['party_type'], (int) $data['party_id']);
+        $report['party_label'] = $data['party_type'] === 'customer' ? $party->name.' · '.$party->email : $party->business_name;
+        $report['party_type'] = $data['party_type'];
+        $report['party_id'] = (int) $data['party_id'];
+        $report['accounts'] = AccountingAccount::query()->where('allows_posting', true)->orderBy('code')->get();
+        return view('admin.accounting.general-ledger', $report);
+    }
+
     public function storeAccount(Request $request): RedirectResponse
     {
         $data = $request->validate([

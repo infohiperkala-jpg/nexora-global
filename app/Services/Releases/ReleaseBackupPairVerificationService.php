@@ -176,7 +176,8 @@ class ReleaseBackupPairVerificationService
                 throw new RuntimeException('The embedded file backup manifest does not match the database record.');
             }
             $seen = [];
-            $archiveNames = [];\n            $expectedNames = ['backup-manifest.json' => true];
+            $archiveNames = [];
+            $expectedNames = ['backup-manifest.json' => true];
             for ($index = 0; $index < $zip->numFiles; $index++) {
                 $entryName = $zip->getNameIndex($index);
                 if (! is_string($entryName) || isset($archiveNames[strtolower($entryName)])) {

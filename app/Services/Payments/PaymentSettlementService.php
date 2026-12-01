@@ -35,7 +35,7 @@ class PaymentSettlementService
                 throw ValidationException::withMessages(['payment' => 'This payment cannot settle the current order state.']);
             }
 
-            $amountMatches = bccomp((string) $payment->amount, (string) $order->grand_total, 9) === 0;
+            $amountMatches = $this->sameDecimal((string) $payment->amount, (string) $order->grand_total);
             if (! $amountMatches || $payment->currency_code !== $order->currency_code) {
                 throw new RuntimeException('Verified provider amount or currency does not match the order.');
             }
@@ -50,7 +50,7 @@ class PaymentSettlementService
                 'description' => 'Verified payment for order '.$order->order_number,
                 'posted_at' => now(),
             ]);
-            $amount = number_format((float) $payment->amount, 9, '.', '');
+            $amount = $this->normalizeDecimal((string) $payment->amount);
             $ledger->entries()->createMany([
                 ['ledger_account_id' => $clearing->id, 'currency_code' => $payment->currency_code, 'debit' => $amount, 'credit' => '0.000000000', 'memo' => 'Funds received by payment provider'],
                 ['ledger_account_id' => $liability->id, 'currency_code' => $payment->currency_code, 'debit' => '0.000000000', 'credit' => $amount, 'memo' => 'Funds held pending fulfillment'],
@@ -67,5 +67,19 @@ class PaymentSettlementService
             ]);
             $lockedEvent->update(['processing_status' => 'processed', 'payment_attempt_id' => $payment->id, 'processed_at' => now()]);
         }, 3);
+    }
+
+    private function sameDecimal(string $left, string $right): bool
+    {
+        return $this->normalizeDecimal($left) === $this->normalizeDecimal($right);
+    }
+
+    private function normalizeDecimal(string $value): string
+    {
+        if (! preg_match('/^\\d+(?:\\.\\d{1,9})?$/', $value)) {
+            throw new RuntimeException('Invalid decimal amount.');
+        }
+        [$whole, $fraction] = array_pad(explode('.', $value, 2), 2, '');
+        return (ltrim($whole, '0') ?: '0').'.'.str_pad($fraction, 9, '0');
     }
 }

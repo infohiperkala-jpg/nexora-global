@@ -138,7 +138,7 @@ class ReleaseArchiveInspector
             }
 
             if ($path === 'manifest.json') {
-                if (isset($seenFiles[$path]) || $size !== strlen($manifestRaw)) {
+                if (isset($seenFiles[$path]) || $size !== strlen($manifestRaw) || $size > $maxManifestBytes || ($size > 0 && ($compressed === 0 || $size / $compressed > $maxRatio))) {
                     throw new InvalidArgumentException('The root manifest entry is duplicated or inconsistent.');
                 }
                 $seenFiles[$path] = true;

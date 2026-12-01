@@ -155,12 +155,12 @@ Do not implement fake integrations, fake balances, simulated successful payments
 - [x] Build a guided first-install flow for PHP/extensions, empty-database validation, SQL schema installation, APP_KEY, first Super Admin and private installation lock.
 - [x] Add public_html installer/index bridges, dotfile protection, static-asset deployment guide and no-SSH cPanel instructions for nokiya.ir.
 - [ ] Add Super Admin **به‌روزرسانی نسخه** module with installed version, release history, package validation and staged update flow.
-- [~] Add Super Admin resumable private chunk upload with a 2,000 MB application ceiling, configurable 1 MiB default chunks, per-chunk and whole-file SHA-256 verification, resume status and final signed-archive inspection. A bounded hourly Artisan cleanup command removes expired uploading sessions and private chunks (cPanel scheduler cron must be configured); actual host limits are displayed but not guaranteed.
-- [~] Signed manifest verification and read-only ZIP inventory inspection reject protected inventory paths, traversal, symlinks/special files, extra/missing entries, unsupported/encrypted compression, oversized expansion and high compression ratios; PHP 8.3/8.4 CI verified with 132 tests / 612 assertions; extraction and replacement remain disabled.
+- [~] Add Super Admin resumable private chunk upload with a 2,000 MB application ceiling, configurable 1 MiB default chunks, per-chunk and whole-file SHA-256 verification, resume status and final signed-archive inspection. A bounded hourly Artisan cleanup command removes expired uploading sessions and private chunks; Phase 050 adds stale assembly recovery every ten minutes using a shared per-upload lock (cPanel scheduler cron must be configured for both); actual host limits are displayed but not guaranteed.
+- [~] Signed manifest verification and read-only ZIP inventory inspection reject protected inventory paths, traversal, symlinks/special files, extra/missing entries, unsupported/encrypted compression, oversized expansion and high compression ratios; PHP 8.3/8.4 CI verified with 138 tests / 652 assertions; Phase 051 adds isolated private extraction only, while live replacement and activation remain disabled.
 - [ ] Add backup preflight, maintenance/update lock, audit history, migration execution, health checks and safe failure recovery.
 - [x] Produce cPanel-ready PHP 8.4 ZIP and document both private-app/public-document-root and `public_html` bridge layouts.
 
-**Current status:** first-run installer and bridge are present and included in the PHP 8.4 package. The signed manifest verifier and read-only ZIP inspector are implemented and CI-verified on PHP 8.3/8.4 (132 tests / 612 assertions). The Super Admin resumable chunk upload and signed archive verification are implemented as private staging foundations. Private extraction, backup/rollback, release activation and update audit remain outstanding. The 2,000 MB value is only an application ceiling, not a host capability guarantee. A 2,000 MB UI limit must never be represented as guaranteed unless the actual hosting stack supports it; browser upload and host-level limits must be measured and displayed honestly. No live hosting installation is considered verified until tested on a real cPanel account with backup/restore.
+**Current status:** first-run installer and bridge are present and included in the PHP 8.4 package. The signed manifest verifier and read-only ZIP inspector are implemented and CI-verified on PHP 8.3/8.4 (132 tests / 612 assertions). The Super Admin resumable chunk upload, interrupted-assembly recovery and signed archive verification are implemented as private staging foundations. Verified packages can be expanded into an isolated private staging tree with per-file hash checks. Copying files into the live application, backup/rollback, release activation and update audit remain outstanding. The 2,000 MB value is only an application ceiling, not a host capability guarantee. A 2,000 MB UI limit must never be represented as guaranteed unless the actual hosting stack supports it; browser upload and host-level limits must be measured and displayed honestly. No live hosting installation is considered verified until tested on a real cPanel account with backup/restore.
 
 
 ## Phase 15 — Sales invoices and proformas
@@ -238,4 +238,17 @@ Do not implement fake integrations, fake balances, simulated successful payments
 - [x] Cover signed-archive recovery, truncated-archive rejection and active-lock exclusion with feature tests.
 - [x] Verify PHP 8.3 / MySQL 8 / phpMyAdmin CI: run `46710134191`, 135 tests / 629 assertions.
 - [x] Build PHP 8.4 cPanel package: run `46710134265`, artifact `15523165516`, 7,514,629 bytes, SHA-256 `1cd06673f1352864ff8e3f1f6d66ca4c75519f27a0f9f397086dbedcdd873d8c`.
-- [ ] Archive extraction, live activation, backup and rollback remain disabled.
+- [x] Archive extraction is implemented in Phase 051 as isolated private staging only; live activation, backup and rollback remain disabled.
+
+
+## Phase 051 — isolated private release extraction (CI verified)
+- [x] Add extraction-path and extracted-at metadata through Laravel migration 050 and the phpMyAdmin SQL installer.
+- [x] Add a throttled Super Admin endpoint and UI control for verified package extraction.
+- [x] Recheck whole-archive SHA-256, trusted signed manifest and exact inventory before extraction; bind the manifest to the previously verified record.
+- [x] Stream files into a separate private temporary tree, validating signed size and SHA-256 during extraction.
+- [x] Reject symlinked paths, unsafe targets and unexpected files; use private permissions and atomically rename the completed tree.
+- [x] Make extraction idempotent and verify the existing private tree against the signed inventory before reuse.
+- [x] Test successful extraction, tampered staged files, changed archive rejection, unverified-session rejection and the rendered UI.
+- [x] Verify PHP 8.3 / MySQL 8 / phpMyAdmin CI: run `46712040187`, 138 tests / 652 assertions.
+- [x] Build PHP 8.4 cPanel package: run `46712040055`, artifact `15522382324`, 7,519,043 bytes, SHA-256 `760d4b6cf62dd3ef72f13232a27d5d8719a1c8e836cd8943de4021045fcc7b19`.
+- [ ] Live file replacement, database backup, migrations, activation, release history and rollback remain outstanding.

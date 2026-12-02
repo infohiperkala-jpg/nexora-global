@@ -83,13 +83,13 @@
             اندازه تنظیم‌شده هر بخش: {{ number_format($releaseUploadChunkBytes / 1024, 0) }} کیبی‌بایت · حداکثر اندازه تعریف‌شده بسته: {{ number_format($releaseUploadMaxBytes / (1024 ** 3), 2) }} گیبی‌بایت.
             این موارد محدودیت‌های برنامه هستند و تأییدکننده محدودیت HTTP یا سهمیه دیسک میزبان نیستند.
         </div>
-        <p><strong>کلید اعتماد انتشار:</strong> <span class="{{ $releaseTrustKeyتنظیم‌شده ? 'ok' : 'bad' }}">{{ $releaseTrustKeyتنظیم‌شده ? 'تنظیم‌شده' : 'خیرt configured — verification will fail closed' }}</span></p>
+        <p><strong>کلید اعتماد انتشار:</strong> <span class="{{ $releaseTrustKeyConfigured ? 'ok' : 'bad' }}">{{ $releaseTrustKeyConfigured ? 'تنظیم‌شده' : 'تنظیم نشده — در نبود کلید، تأیید بسته متوقف می‌شود' }}</span></p>
         <label for="release-file">فایل ZIP انتشار</label>
         <input id="release-file" type="file" accept=".zip,application/zip">
         <label for="release-sha256">مقدار SHA-256 مورد انتظار فایل ZIP کامل</label>
         <input id="release-sha256" type="text" inputmode="text" autocomplete="off" placeholder="۶۴ نویسه هگزادسیمال کوچک">
         <div class="upload-actions">
-            <button type="button" id="release-upload-start" {{ $releaseTrustKeyتنظیم‌شده && $extensions['zip'] ? '' : 'disabled' }}>بارگذاری / ادامه</button>
+            <button type="button" id="release-upload-start" {{ $releaseTrustKeyConfigured && $extensions['zip'] ? '' : 'disabled' }}>بارگذاری / ادامه</button>
             <button type="button" id="release-upload-abort" disabled>لغو نشست</button>
             <button type="button" id="release-extract" disabled>استخراج در فضای موقت خصوصی</button>
             <button type="button" id="release-preview" disabled>پیش‌نمایش تغییرات فایل‌های زنده</button>

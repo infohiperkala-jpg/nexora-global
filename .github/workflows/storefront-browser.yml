@@ -1,0 +1,81 @@
+name: Storefront browser smoke test
+
+on:
+  push:
+    branches: [design/nexora-dual-theme]
+  workflow_dispatch:
+
+jobs:
+  storefront:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: pdo_sqlite, mbstring, xml, curl, zip
+          coverage: none
+      - name: Install PHP dependencies
+        run: composer install --no-interaction --prefer-dist --no-progress
+      - name: Prepare Laravel
+        run: |
+          cp .env.example .env
+          touch database/database.sqlite
+          php artisan key:generate --force
+          DB_CONNECTION=sqlite DB_DATABASE=database/database.sqlite php artisan migrate --force
+      - name: Install Chromium and Playwright
+        run: |
+          npm init -y
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Start Laravel
+        run: |
+          DB_CONNECTION=sqlite DB_DATABASE=database/database.sqlite php artisan serve --host=127.0.0.1 --port=8000 > /tmp/nexora-laravel.log 2>&1 &
+          for i in $(seq 1 40); do
+            if curl --fail http://127.0.0.1:8000/ >/dev/null; then exit 0; fi
+            sleep 2
+          done
+          cat /tmp/nexora-laravel.log
+          exit 1
+      - name: Capture desktop and mobile storefront
+        run: |
+          node --input-type=module <<'JS'
+          import { chromium } from 'playwright';
+          const browser = await chromium.launch({ headless: true });
+          const errors = [];
+          const page = await browser.newPage({ viewport: { width: 1440, height: 1100 }, deviceScaleFactor: 1 });
+          page.on('pageerror', error => errors.push(error.message));
+          page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
+          const response = await page.goto('http://127.0.0.1:8000/', { waitUntil: 'networkidle' });
+          if (!response || !response.ok()) throw new Error('Homepage returned a non-success HTTP status');
+          await page.screenshot({ path: 'storefront-desktop.png', fullPage: true });
+          const desktop = await page.evaluate(() => ({
+            title: document.title,
+            width: document.documentElement.scrollWidth,
+            viewport: window.innerWidth,
+            sections: [...document.querySelectorAll('main section')].length,
+            hero: !!document.querySelector('.nx-hero'),
+            feature: !!document.querySelector('.nx-feature-layout')
+          }));
+          if (desktop.width > desktop.viewport + 2) throw new Error('Desktop horizontal overflow: ' + JSON.stringify(desktop));
+          if (!desktop.hero || !desktop.feature) throw new Error('Expected homepage sections missing: ' + JSON.stringify(desktop));
+          await page.setViewportSize({ width: 390, height: 844 });
+          await page.reload({ waitUntil: 'networkidle' });
+          await page.screenshot({ path: 'storefront-mobile.png', fullPage: true });
+          const mobile = await page.evaluate(() => ({ width: document.documentElement.scrollWidth, viewport: window.innerWidth }));
+          if (mobile.width > mobile.viewport + 2) throw new Error('Mobile horizontal overflow: ' + JSON.stringify(mobile));
+          if (errors.length) throw new Error('Browser errors: ' + errors.join(' | '));
+          console.log(JSON.stringify({ desktop, mobile, browserErrors: errors }, null, 2));
+          await browser.close();
+          JS
+      - name: Upload browser screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nexora-storefront-browser-preview
+          path: |
+            storefront-desktop.png
+            storefront-mobile.png
+          if-no-files-found: ignore

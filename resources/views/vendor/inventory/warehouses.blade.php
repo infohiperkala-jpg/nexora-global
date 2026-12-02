@@ -23,4 +23,15 @@
 @elseif($transfer->status === 'in_transit')<form method="post" action="{{ route('vendor.warehouses.transfers.receive',$transfer) }}">@csrf<button>دریافت</button></form>
 @else — @endif</td></tr>@empty<tr><td colspan="5">هیچ انتقالی ثبت نشده است.</td></tr>@endforelse
 </tbody></table></div></section>
+<section class="panel"><h2>درخواست اصلاح مغایرت موجودی</h2><p class="muted">برای اصلاح شمارش یا ثبت مغایرت، مقدار پیشنهادی و علت را ارسال کنید. موجودی تا زمان تأیید مدیر تغییر نمی‌کند.</p><form method="post" enctype="multipart/form-data" action="{{ route('vendor.warehouses.stock-adjustments.store') }}">@csrf<div class="grid">
+<label>انبار<select name="warehouse_id" required>@foreach($warehouses as $w)<option value="{{ $w->id }}">{{ $w->name }}</option>@endforeach</select></label>
+<label>محصول<select name="product_id" required>@foreach($products as $p)<option value="{{ $p->id }}">{{ $p->name }} ({{ $p->sku }})</option>@endforeach</select></label>
+<label>شناسه گونه، در صورت وجود<input type="number" min="1" name="product_variant_id"></label>
+<label>موجودی شمارش‌شده / پیشنهادی<input type="number" min="0" name="requested_quantity" required></label>
+<label>علت اختلاف<textarea name="reason" minlength="10" maxlength="3000" required placeholder="شرح شمارش فیزیکی، علت اختلاف و مرجع بررسی"></textarea></label>
+<label>مدرک (تصویر یا PDF، حداکثر ۱۰ مگابایت)<input type="file" name="evidence" accept=".jpg,.jpeg,.png,.pdf"></label>
+</div><button @if($warehouses->isEmpty() || $products->isEmpty()) disabled @endif>ارسال برای تأیید مدیر</button></form></section>
+<section class="panel"><h2>سوابق درخواست‌های اصلاح موجودی</h2><div class="table-wrap"><table><thead><tr><th>زمان</th><th>انبار و کالا</th><th>موجودی مبنا</th><th>مقدار پیشنهادی</th><th>وضعیت</th><th>یادداشت بررسی</th></tr></thead><tbody>
+@forelse($adjustmentRequests as $adjustment)<tr><td>{{ $adjustment->created_at }}</td><td>{{ $adjustment->warehouse->name }} · {{ $adjustment->product->name }} @if($adjustment->variant) / {{ $adjustment->variant->name }} @endif</td><td>{{ $adjustment->expected_quantity }}</td><td>{{ $adjustment->requested_quantity }}</td><td>{{ ['pending'=>'در انتظار بررسی','applied'=>'تأیید و اعمال‌شده','rejected'=>'ردشده'][$adjustment->status] ?? $adjustment->status }}</td><td>{{ $adjustment->review_note ?: '—' }}</td></tr>@empty<tr><td colspan="6">هنوز درخواستی ثبت نشده است.</td></tr>@endforelse
+</tbody></table></div></section>
 </main><script src="{{ asset('js/nexora-theme.js') }}" defer></script></body></html>

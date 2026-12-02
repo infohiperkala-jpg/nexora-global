@@ -81,7 +81,7 @@ final class PurchaseReceivingService
                 }
 
                 $line->update(['received_quantity' => $newReceived]);
-                WarehouseStockMovement::query()->create([
+                $movement = WarehouseStockMovement::query()->create([
                     'warehouse_id' => $warehouse->id, 'product_id' => $product->id,
                     'product_variant_id' => $variant?->id, 'movement_type' => 'purchase_receipt',
                     'quantity_change' => (int) $receiptLine->received_quantity,

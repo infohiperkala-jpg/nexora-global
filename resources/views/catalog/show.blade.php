@@ -47,6 +47,9 @@
 .variant-option-copy strong{font-size:13px}
 .variant-option-copy small{font-size:11px;color:var(--nx-muted)}
 .variant-stock{margin-inline-start:auto;white-space:nowrap;font-size:11px;color:var(--nx-muted)}
+
+.variant-final-price{display:block;width:100%;color:var(--nx-ink);font-size:13px;font-weight:700;padding-inline-start:4px}
+.product-purchase-form button:disabled{opacity:.48;cursor:not-allowed}
 </style>
 @endpush
 
@@ -105,15 +108,21 @@
             @endif
 
             <p class="detail-meta">فروشنده: {{ $product->store->name ?? 'فروشنده بازار' }} · {{ $product->store?->vendorProfile?->country_code ?? 'بین‌المللی' }}</p>
+            @php
+                $activeVariants = $product->variants->where('is_active', true);
+                $availableVariants = $activeVariants->filter(fn ($variant) => ! $product->track_inventory || $variant->stock_quantity > 0);
+                $hasVariants = $product->variants->isNotEmpty();
+                $canPurchase = $hasVariants ? $availableVariants->isNotEmpty() : (! $product->track_inventory || $product->stock_quantity > 0);
+            @endphp
             @if($product->track_inventory)
-                <p><span class="stock">{{ $product->stock_quantity > 0 ? 'موجود' : 'ناموجود' }}</span></p>
+                <p><span class="stock">{{ $canPurchase ? 'موجود' : 'ناموجود' }}</span></p>
             @endif
-            @if($product->variants->where('is_active', true)->isNotEmpty())
-                <div class="variant-picker" data-variant-picker>
-                    <strong class="variant-picker-title">انتخاب مدل و رنگ</strong>
+            @if($hasVariants)
+                <div class="variant-picker" data-variant-picker data-required="{{ $canPurchase ? 'true' : 'false' }}">
+                    <strong class="variant-picker-title">انتخاب رنگ و مدل</strong>
+                    @if($availableVariants->isNotEmpty())
                     <div class="variant-options">
-                        @foreach($product->variants->where('is_active', true) as $variant)
-                            @if(!$product->track_inventory || $variant->stock_quantity > 0)
+                        @foreach($availableVariants as $variant)
                                 @php
                                     $variantOptions = is_array($variant->options) ? $variant->options : [];
                                     $variantColor = $variantOptions['color'] ?? null;
@@ -139,10 +148,13 @@
                             @endif
                         @endforeach
                     </div>
+                    @else
+                        <p class="detail-meta">در حال حاضر هیچ‌یک از مدل‌ها موجود نیست.</p>
+                    @endif
                 </div>
             @endif
             @auth
-                @if($product->prices->isNotEmpty() && (!$product->track_inventory || $product->stock_quantity > 0) && ($product->variants->isEmpty() || $product->variants->contains(fn($variant) => $variant->is_active)))
+                @if($product->prices->isNotEmpty() && $canPurchase)
                     <div class="product-purchase-list">
                         @foreach($product->prices as $price)
                             <form class="product-purchase-form" method="post" action="{{ route('cart.items.add') }}">
@@ -150,12 +162,13 @@
                                 <input type="hidden" name="product_id" value="{{ $product->id }}">
                                 <input type="hidden" name="currency" value="{{ $price->currency_code }}">
                                 @if($product->variants->isNotEmpty())
-                                    <input type="hidden" name="product_variant_id" value="">
+                                    <input type="hidden" name="product_variant_id" value="" data-selected-variant>
                                 @endif
                                 <label class="product-field">تعداد
                                     <input type="number" name="quantity" min="{{ $price->minimum_order_quantity }}" step="{{ $price->quantity_step }}" value="{{ $price->minimum_order_quantity }}" required>
                                 </label>
-                                <button class="button" type="submit">افزودن به سبد خرید · {{ $price->currency_code }}</button>
+                                <button class="button" type="submit" @disabled($hasVariants)>افزودن به سبد خرید · {{ $price->currency_code }}</button>
+                                <span class="variant-final-price" data-variant-final-price data-base-price="{{ number_format((float) $price->amount, 6, '.', '') }}" data-currency="{{ $price->currency_code }}" aria-live="polite">{{ $price->currency_code }} {{ number_format((float) $price->amount, 2) }}</span>
                             </form>
                         @endforeach
                     </div>
@@ -198,19 +211,40 @@ document.addEventListener("click", function (event) {
     gallery.querySelectorAll("[data-gallery-thumb]").forEach((item) => item.setAttribute("aria-pressed", String(item === thumb)));
 });
 
-document.addEventListener("change", function(event){
-    const radio=event.target.closest("[data-variant-radio]");
-    if(!radio)return;
-    document.querySelectorAll('.product-purchase-form input[type="hidden"][name="product_variant_id"]').forEach((hidden)=>hidden.value=radio.value);
+document.addEventListener("change", function (event) {
+    const radio = event.target.closest("[data-variant-radio]");
+    if (!radio) return;
+    const picker = radio.closest("[data-variant-picker]");
+    if (!picker) return;
+    const variantId = radio.value;
+    const variantAdjustment = Number(radio.dataset.variantPrice || 0);
+    document.querySelectorAll(".product-purchase-form").forEach((form) => {
+        const hidden = form.querySelector("[data-selected-variant]");
+        const price = form.querySelector("[data-variant-final-price]");
+        const button = form.querySelector('button[type="submit"]');
+        if (hidden) hidden.value = variantId;
+        if (price) {
+            const amount = Number(price.dataset.basePrice || 0) + variantAdjustment;
+            const formatted = new Intl.NumberFormat(document.documentElement.lang || "fa-IR", {minimumFractionDigits: 2, maximumFractionDigits: 2}).format(amount);
+            price.textContent = price.dataset.currency + " " + formatted;
+        }
+        if (button) button.disabled = false;
+    });
 });
-document.addEventListener("submit", function(event){
-    const form=event.target;
-    if(!form.matches(".product-purchase-form"))return;
-    const picker=document.querySelector("[data-variant-picker]");
-    if(picker){
-        const selected=picker.querySelector("[data-variant-radio]:checked");
-        const hidden=form.querySelector('input[type="hidden"][name="product_variant_id"]');
-        if(selected && hidden) hidden.value=selected.value;
+
+document.addEventListener("submit", function (event) {
+    const form = event.target;
+    if (!form.matches(".product-purchase-form")) return;
+    const picker = document.querySelector("[data-variant-picker]");
+    if (!picker) return;
+    const selected = picker.querySelector("[data-variant-radio]:checked");
+    const hidden = form.querySelector("[data-selected-variant]");
+    if (!selected || !hidden || !hidden.value) {
+        event.preventDefault();
+        const firstOption = picker.querySelector("[data-variant-radio]");
+        if (firstOption) firstOption.focus();
+        picker.scrollIntoView({behavior: "smooth", block: "center"});
+        picker.setAttribute("aria-label", "برای افزودن به سبد خرید، ابتدا رنگ و مدل را انتخاب کنید");
     }
 });
 </script>

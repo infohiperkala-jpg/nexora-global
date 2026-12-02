@@ -11,7 +11,7 @@
 <td>{{ $invoice->supplier?->name }}<small>PO: {{ $invoice->purchaseOrder?->reference }} · {{ $invoice->currency_code }} · FX {{ $invoice->exchange_rate_to_base }}</small></td>
 <td>@foreach($invoice->lines as $line)<small>{{ $line->purchaseOrderLine?->product?->name }} · {{ $line->invoiced_quantity }} × {{ $line->unit_cost }}</small>@endforeach</td>
 <td>{{ $invoice->currency_code }} {{ $invoice->grand_total }}<small>Tax: {{ $invoice->tax_total }} ({{ $invoice->tax_status }})</small></td>
-<td>{{ $invoice->matched_grni_base_total ?? '—' }}<small>Invoice base: {{ $invoice->invoice_base_total ?? '—' }} · Variance: {{ $invoice->price_variance_base_total ?? '—' }}</small></td>
+<td>{{ $invoice->matched_grni_base_total ?? '—' }}<small>فاکتور base: {{ $invoice->invoice_base_total ?? '—' }} · Variance: {{ $invoice->price_variance_base_total ?? '—' }}</small></td>
 <td>{{ $invoice->status }}</td><td>
 @if($invoice->status === 'draft')<form method="post" action="{{ route('admin.supplier-invoices.match',$invoice) }}">@csrf<button>تطبیق با رسیدها</button></form>
 @elseif($invoice->status === 'matched')<form method="post" action="{{ route('admin.supplier-invoices.post',$invoice) }}">@csrf<button>ثبت در حساب پرداختنی</button></form>

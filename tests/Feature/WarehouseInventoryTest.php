@@ -95,6 +95,30 @@ class WarehouseInventoryTest extends TestCase
         $this->assertSame(12, (int) $product->fresh()->stock_quantity);
     }
 
+
+    public function test_warehouse_reallocation_counts_unreserved_stock_not_reserved_physical_units(): void
+    {
+        [$user, $store, $product, $first, $second] = $this->vendorFixture(3);
+        $product->update(['stock_quantity' => 3]);
+        $firstStock = \App\Models\WarehouseStock::query()->create([
+            'warehouse_id' => $first->id, 'product_id' => $product->id,
+            'stock_key' => 'product:'.$product->id, 'quantity' => 5, 'reserved_quantity' => 2,
+        ]);
+        \App\Models\WarehouseStock::query()->create([
+            'warehouse_id' => $second->id, 'product_id' => $product->id,
+            'stock_key' => 'product:'.$product->id, 'quantity' => 4, 'reserved_quantity' => 3,
+        ]);
+
+        $this->actingAs($user)->post(route('vendor.warehouses.stock'), [
+            'warehouse_id' => $first->id, 'product_id' => $product->id,
+            'quantity' => 4, 'note' => 'Reconcile available stock',
+        ])->assertRedirect();
+
+        $this->assertSame(4, (int) $firstStock->fresh()->quantity);
+        $this->assertSame(2, (int) $firstStock->fresh()->reserved_quantity);
+        $this->assertSame(3, (int) $product->fresh()->stock_quantity);
+    }
+
     public function test_vendor_can_allocate_stock_and_transfer_it_between_warehouses(): void
     {
         [$user, $store, $product, $source, $destination] = $this->vendorFixture();

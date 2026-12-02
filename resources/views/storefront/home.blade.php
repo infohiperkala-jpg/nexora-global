@@ -148,8 +148,8 @@
 .nx-feature-products{grid-column:2;min-width:0}
 .nx-products{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
 .nx-product-image{height:clamp(150px,14vw,205px)}
-.nx-promo-headphones{background:linear-gradient(135deg,#102c62,#7b39d4)}
-.nx-promo-vendors{background:linear-gradient(135deg,#087d9e,#102e67)}
+.nx-promo-stack>.nx-promo.nx-promo-headphones{background-color:#102c62;background-image:linear-gradient(115deg,rgba(8,24,58,.92),rgba(22,70,160,.28)),url('/images/nexora-promo-tech.svg');background-size:cover;background-position:center}
+.nx-promo-stack>.nx-promo.nx-promo-vendors{background-color:#087d9e;background-image:linear-gradient(115deg,rgba(8,24,58,.92),rgba(22,70,160,.25)),url('/images/nexora-promo-building.svg');background-size:cover;background-position:center}
 .nx-newsletter-card{grid-column:3;grid-row:1;min-width:0;border-radius:16px;padding:22px;background:linear-gradient(155deg,#071a3b,#102f70);color:#fff;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:12px;text-align:start}
 .nx-newsletter-icon{width:48px;height:48px;display:grid;place-items:center;border-radius:14px;background:#155eef;color:#fff;font-size:26px}
 .nx-newsletter-card h3{margin:0;font-size:19px;font-weight:900}

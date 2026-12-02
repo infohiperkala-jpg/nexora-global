@@ -85,7 +85,8 @@ final class InventoryCostOfGoodsSoldService
             $valuationDifference = DecimalAmount::compare($valueBefore, $expectedValueBefore) >= 0
                 ? DecimalAmount::subtract($valueBefore, $expectedValueBefore, 9)
                 : DecimalAmount::subtract($expectedValueBefore, $valueBefore, 9);
-            if (DecimalAmount::compare($valuationDifference, '0.000000010', 9) > 0) {
+            $roundingTolerance = DecimalAmount::multiply('0.000000001', (string) max(1, $quantityBefore), 9);
+            if (DecimalAmount::compare($valuationDifference, $roundingTolerance, 9) > 0) {
                 throw ValidationException::withMessages(['valuation' => 'Warehouse inventory value and weighted-average unit cost are inconsistent. Reconcile this stock row before shipping.']);
             }
 

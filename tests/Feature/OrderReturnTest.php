@@ -116,7 +116,7 @@ class OrderReturnTest extends TestCase
     public function test_direct_scrap_return_records_inventory_audit_without_creating_saleable_stock(): void
     {
         [$order, $item, $buyer, $admin] = $this->createDeliveredOrder();
-        $product = \\App\\Models\\Product::create([
+        $product = \App\Models\Product::create([
             'store_id' => $item->store_id, 'name' => 'Scrapped return', 'slug' => 'scrapped-'.Str::lower(Str::random(8)),
             'product_type' => 'physical', 'condition' => 'new', 'stock_quantity' => 0, 'track_inventory' => true,
             'status' => 'active', 'visibility' => 'public', 'published_at' => now(),

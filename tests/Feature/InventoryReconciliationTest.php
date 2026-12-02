@@ -74,7 +74,7 @@ class InventoryReconciliationTest extends TestCase
             'product_id' => $product->id,
             'product_variant_id' => $variant->id,
             'stock_key' => 'variant:'.$variant->id,
-            'quantity' => 3,
+            'quantity' => 4,
             'reserved_quantity' => 1,
             'quarantined_quantity' => 0,
         ]);
@@ -100,7 +100,7 @@ class InventoryReconciliationTest extends TestCase
         $this->assertTrue($codes->contains('movement_ledger_mismatch'));
         $this->assertSame(4, $product->fresh()->stock_quantity);
         $this->assertSame(2, $variant->fresh()->stock_quantity);
-        $this->assertSame(3, (int) $stock->fresh()->quantity);
+        $this->assertSame(4, (int) $stock->fresh()->quantity);
         $this->assertSame(1, (int) $stock->fresh()->reserved_quantity);
     }
 }

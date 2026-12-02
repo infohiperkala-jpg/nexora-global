@@ -46,11 +46,11 @@ class DocumentArchiveController extends Controller
         $entity = $resolver->resolve($data['documentable_type'], (int) $data['documentable_id']);
         if (! empty($data['folder_id'])) {
             $folder = DocumentFolder::query()->findOrFail($data['folder_id']);
-            abort_unless(($folder->owner_user_id === null ? null : (int) $folder->owner_user_id) === $entity['owner_user_id'], 422, 'Folder owner does not match the record owner.');
+            abort_unless(($folder->owner_user_id === null ? null : (int) $folder->owner_user_id) === $entity['owner_user_id'], 422, 'مالک پوشه با مالک سابقه مطابقت ندارد.');
         }
         $file = $request->file('file');
         $path = $file->store('documents/'.date('Y/m'), 'local');
-        abort_unless($path, 500, 'Document storage failed.');
+        abort_unless($path, 500, 'ذخیره‌سازی مدرک ناموفق بود.');
 
         try {
             Document::query()->create([
@@ -76,7 +76,7 @@ class DocumentArchiveController extends Controller
             throw $exception;
         }
 
-        return back()->with('status', 'Document saved in the digital archive.');
+        return back()->with('status', 'مدرک در بایگانی دیجیتال ذخیره شد.');
     }
 
     public function createCustomerFolder(Request $request, User $customer): RedirectResponse
@@ -84,10 +84,10 @@ class DocumentArchiveController extends Controller
         $data = $request->validate(['name' => ['required', 'string', 'max:160'], 'description' => ['nullable', 'string', 'max:500'], 'parent_id' => ['nullable', 'integer', 'exists:document_folders,id']]);
         if (! empty($data['parent_id'])) {
             $parent = DocumentFolder::query()->findOrFail($data['parent_id']);
-            abort_unless((int) $parent->owner_user_id === (int) $customer->id, 422, 'Parent folder belongs to another customer.');
+            abort_unless((int) $parent->owner_user_id === (int) $customer->id, 422, 'پوشه والد متعلق به مشتری دیگری است.');
         }
         DocumentFolder::query()->create(['owner_user_id' => $customer->id, 'parent_id' => $data['parent_id'] ?? null, 'created_by' => $request->user()->id, 'name' => $data['name'], 'description' => $data['description'] ?? null, 'access_scope' => 'private']);
-        return back()->with('status', 'Digital archive folder created.');
+        return back()->with('status', 'پوشه بایگانی دیجیتال ایجاد شد.');
     }
 
     public function customerDownload(Request $request, Document $document, DocumentEntityResolver $resolver): StreamedResponse
@@ -112,6 +112,6 @@ class DocumentArchiveController extends Controller
     {
         Storage::disk($document->storage_disk)->delete($document->storage_path);
         $document->delete();
-        return back()->with('status', 'Document removed from the archive.');
+        return back()->with('status', 'مدرک از بایگانی حذف شد.');
     }
 }

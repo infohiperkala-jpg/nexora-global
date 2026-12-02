@@ -145,13 +145,13 @@ class OrderReturnTest extends TestCase
     public function test_quarantine_can_be_released_to_saleable_stock_only_after_a_second_inspection(): void
     {
         [$order, $item, $buyer, $admin] = $this->createDeliveredOrder();
-        $product = \\App\\Models\\Product::create([
+        $product = \App\Models\Product::create([
             'store_id' => $item->store_id, 'name' => 'Inspection stock', 'slug' => 'inspection-'.Str::lower(Str::random(8)),
             'product_type' => 'physical', 'condition' => 'new', 'stock_quantity' => 0, 'track_inventory' => true,
             'status' => 'active', 'visibility' => 'public', 'published_at' => now(),
         ]);
         $item->update(['product_id' => $product->id]);
-        $warehouse = \\App\\Models\\Warehouse::create([
+        $warehouse = \App\Models\Warehouse::create([
             'store_id' => $item->store_id, 'code' => 'INS-'.Str::upper(Str::random(5)), 'name' => 'Inspection',
             'is_default' => true, 'is_active' => true, 'timezone' => 'UTC',
         ]);
@@ -179,18 +179,18 @@ class OrderReturnTest extends TestCase
     public function test_variant_return_restock_updates_variant_and_parent_aggregate_stock(): void
     {
         [$order, $item, $buyer, $admin] = $this->createDeliveredOrder();
-        $product = \\App\\Models\\Product::create([
+        $product = \App\Models\Product::create([
             'store_id' => $item->store_id, 'name' => 'Variant return', 'slug' => 'variant-return-'.Str::lower(Str::random(8)),
             'product_type' => 'physical', 'condition' => 'new', 'stock_quantity' => 0, 'track_inventory' => true,
             'status' => 'active', 'visibility' => 'public', 'published_at' => now(),
         ]);
-        $variant = \\App\\Models\\ProductVariant::create([
+        $variant = \App\Models\ProductVariant::create([
             'product_id' => $product->id, 'sku' => 'RET-VAR-'.Str::upper(Str::random(5)),
             'name' => 'Blue / M', 'options' => ['color' => 'Blue', 'size' => 'M'],
             'stock_quantity' => 0, 'price_adjustment' => 0, 'is_active' => true,
         ]);
         $item->update(['product_id' => $product->id, 'product_variant_id' => $variant->id]);
-        $warehouse = \\App\\Models\\Warehouse::create([
+        $warehouse = \App\Models\Warehouse::create([
             'store_id' => $item->store_id, 'code' => 'VAR-'.Str::upper(Str::random(5)), 'name' => 'Variant Returns',
             'is_default' => true, 'is_active' => true, 'timezone' => 'UTC',
         ]);

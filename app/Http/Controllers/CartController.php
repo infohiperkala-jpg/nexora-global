@@ -26,7 +26,7 @@ class CartController extends Controller
     private function activeCart(Request $request, ?string $currency = null): Cart
     {
         $currency ??= strtoupper((string) $request->query('currency', PlatformCurrency::query()->where('is_active', true)->where('is_default', true)->value('code') ?? 'USD'));
-        abort_unless(PlatformCurrency::query()->where('code', $currency)->where('is_active', true)->exists(), 422, 'Selected currency is not active.');
+        abort_unless(PlatformCurrency::query()->where('code', $currency)->where('is_active', true)->exists(), 422, __('Selected currency is not active.'));
 
         return Cart::query()->firstOrCreate(
             ['user_id' => $request->user()->id, 'currency_code' => $currency, 'status' => 'active']
@@ -56,29 +56,29 @@ class CartController extends Controller
         DB::transaction(function () use ($request, $data, $currency): void {
             $product = Product::query()->with('store')->lockForUpdate()->findOrFail($data['product_id']);
             if ($product->status !== 'active' || $product->visibility !== 'public' || ! $product->published_at || $product->published_at->isFuture() || $product->store?->status !== 'active') {
-                throw ValidationException::withMessages(['product_id' => 'This product is not currently available.']);
+                throw ValidationException::withMessages(['product_id' => __('This product is not currently available.')]);
             }
             $variant = ! empty($data['product_variant_id']) ? $product->variants()->whereKey($data['product_variant_id'])->where('is_active', true)->lockForUpdate()->first() : null;
             $hasVariants = $product->variants()->exists();
             if (($hasVariants && ! $variant) || (! empty($data['product_variant_id']) && ! $variant)) {
-                throw ValidationException::withMessages(['product_variant_id' => 'Select an active variant for this product.']);
+                throw ValidationException::withMessages(['product_variant_id' => __('Select an active variant for this product.')]);
             }
             $price = ProductPrice::query()->where('product_id', $product->id)->where('currency_code', $currency)->lockForUpdate()->first();
             if (! $price) {
-                throw ValidationException::withMessages(['currency' => 'This product has no price in the selected currency.']);
+                throw ValidationException::withMessages(['currency' => __('This product has no price in the selected currency.')]);
             }
             if ($variant && ((float) $price->amount + (float) $variant->price_adjustment) <= 0) {
-                throw ValidationException::withMessages(['product_variant_id' => 'The resulting variant price must be greater than zero.']);
+                throw ValidationException::withMessages(['product_variant_id' => __('The resulting variant price must be greater than zero.')]);
             }
             $quantity = (float) $data['quantity'];
             $minimum = (float) $price->minimum_order_quantity;
             $step = max((float) $price->quantity_step, 0.001);
             if ($quantity < $minimum || abs((($quantity - $minimum) / $step) - round(($quantity - $minimum) / $step)) > 0.000001) {
-                throw ValidationException::withMessages(['quantity' => 'Quantity must meet the minimum order and quantity step.']);
+                throw ValidationException::withMessages(['quantity' => __('Quantity must meet the minimum order and quantity step.')]);
             }
             $availableStock = $variant ? (int) $variant->stock_quantity : (int) $product->stock_quantity;
             if ($product->track_inventory && (floor($quantity) !== $quantity || $quantity > $availableStock)) {
-                throw ValidationException::withMessages(['quantity' => 'Requested quantity exceeds available stock or must be a whole number.']);
+                throw ValidationException::withMessages(['quantity' => __('Requested quantity exceeds available stock or must be a whole number.')]);
             }
 
             $cart = $this->activeCart($request, $currency);
@@ -87,7 +87,7 @@ class CartController extends Controller
             $item = $itemQuery->lockForUpdate()->first();
             $newQuantity = $quantity + (float) ($item?->quantity ?? 0);
             if ($product->track_inventory && $newQuantity > $availableStock) {
-                throw ValidationException::withMessages(['quantity' => 'The cart quantity exceeds available stock.']);
+                throw ValidationException::withMessages(['quantity' => __('The cart quantity exceeds available stock.')]);
             }
             if ($item) {
                 $item->update(['quantity' => number_format($newQuantity, 3, '.', '')]);
@@ -96,7 +96,7 @@ class CartController extends Controller
             }
         });
 
-        return redirect()->route('cart.index', ['currency' => $currency])->with('status', 'Product added to cart.');
+        return redirect()->route('cart.index', ['currency' => $currency])->with('status', __('Product added to cart.'));
     }
 
     public function update(Request $request, CartItem $item): RedirectResponse
@@ -112,15 +112,15 @@ class CartController extends Controller
             $minimum = (float) $price->minimum_order_quantity;
             $step = max((float) $price->quantity_step, 0.001);
             if ($quantity < $minimum || abs((($quantity - $minimum) / $step) - round(($quantity - $minimum) / $step)) > 0.000001) {
-                throw ValidationException::withMessages(['quantity' => 'Quantity must meet the minimum order and quantity step.']);
+                throw ValidationException::withMessages(['quantity' => __('Quantity must meet the minimum order and quantity step.')]);
             }
             if ($product->track_inventory && (floor($quantity) !== $quantity || $quantity > (int) ($variant?->stock_quantity ?? $product->stock_quantity))) {
-                throw ValidationException::withMessages(['quantity' => 'Requested quantity exceeds available stock.']);
+                throw ValidationException::withMessages(['quantity' => __('Requested quantity exceeds available stock.')]);
             }
             $locked->update(['quantity' => number_format($quantity, 3, '.', '')]);
         });
 
-        return redirect()->route('cart.index', ['currency' => $cart->currency_code])->with('status', 'Cart updated.');
+        return redirect()->route('cart.index', ['currency' => $cart->currency_code])->with('status', __('Cart updated.'));
     }
 
     public function remove(Request $request, CartItem $item): RedirectResponse
@@ -128,7 +128,7 @@ class CartController extends Controller
         $cart = Cart::query()->where('user_id', $request->user()->id)->where('status', 'active')->findOrFail($item->cart_id);
         $item->delete();
 
-        return redirect()->route('cart.index', ['currency' => $cart->currency_code])->with('status', 'Item removed.');
+        return redirect()->route('cart.index', ['currency' => $cart->currency_code])->with('status', __('Item removed.'));
     }
 
     public function checkout(Request $request, InventoryMovementService $inventory, WarehouseOrderAllocationService $warehouseAllocation): RedirectResponse
@@ -151,7 +151,7 @@ class CartController extends Controller
             }
             $items = CartItem::query()->where('cart_id', $lockedCart->id)->orderBy('id')->lockForUpdate()->get();
             if ($items->isEmpty()) {
-                throw ValidationException::withMessages(['cart' => 'Your cart is empty.']);
+                throw ValidationException::withMessages(['cart' => __('Your cart is empty.')]);
             }
 
             $subtotal = 0.0;
@@ -164,7 +164,7 @@ class CartController extends Controller
                 if ($price->product_id !== $product->id || $price->currency_code !== $lockedCart->currency_code ||
                     $product->status !== 'active' || $product->visibility !== 'public' || ! $product->published_at ||
                     $product->published_at->isFuture() || $product->store?->status !== 'active') {
-                    throw ValidationException::withMessages(['cart' => 'A cart item is no longer available. Review your cart.']);
+                    throw ValidationException::withMessages(['cart' => __('A cart item is no longer available. Review your cart.')]);
                 }
                 if ($product->variants()->exists() && ! $variant) {
                     throw ValidationException::withMessages(['cart' => 'Select a valid active variant for '.$product->name.'.']);
@@ -172,7 +172,7 @@ class CartController extends Controller
                 $minimum = (float) $price->minimum_order_quantity;
                 $step = max((float) $price->quantity_step, 0.001);
                 if ($quantity < $minimum || abs((($quantity - $minimum) / $step) - round(($quantity - $minimum) / $step)) > 0.000001) {
-                    throw ValidationException::withMessages(['cart' => 'A cart item no longer meets its minimum order quantity.']);
+                    throw ValidationException::withMessages(['cart' => __('A cart item no longer meets its minimum order quantity.')]);
                 }
                 if ($product->track_inventory) {
                     if (floor($quantity) !== $quantity || $quantity > (int) ($variant?->stock_quantity ?? $product->stock_quantity)) {
@@ -239,13 +239,13 @@ class CartController extends Controller
                 'actor_user_id' => $request->user()->id,
                 'note' => 'Order placed; payment provider is not connected by this phase.',
             ]);
-            DB::afterCommit(fn () => app(OrderWorkflowAdapter::class)->sync($order->id, $request->user()->id, 'Order placed.'));
+            DB::afterCommit(fn () => app(OrderWorkflowAdapter::class)->sync($order->id, $request->user()->id, __('Order placed.')));
             $lockedCart->items()->delete();
 
             return $order;
         }, 3);
 
-        return redirect()->route('orders.show', $order)->with('status', 'Order created. Payment is not yet available.');
+        return redirect()->route('orders.show', $order)->with('status', __('Order created. Payment is not yet available.'));
     }
 
     public function orders(Request $request): View
@@ -267,7 +267,7 @@ class CartController extends Controller
         DB::transaction(function () use ($request, $order, $inventory, $warehouseAllocation): void {
             $locked = Order::query()->whereKey($order->id)->lockForUpdate()->firstOrFail();
             if ($locked->status !== 'pending_payment') {
-                throw ValidationException::withMessages(['order' => 'Only unpaid pending orders can be cancelled by the buyer.']);
+                throw ValidationException::withMessages(['order' => __('Only unpaid pending orders can be cancelled by the buyer.')]);
             }
             foreach ($locked->items as $item) {
                 $warehouseAllocation->releaseForOrderItem($item, (int) $request->user()->id);
@@ -294,6 +294,6 @@ class CartController extends Controller
             DB::afterCommit(fn () => app(OrderWorkflowAdapter::class)->sync($locked->id, $request->user()->id, 'Cancelled by buyer; reserved stock released.'));
         }, 3);
 
-        return redirect()->route('orders.show', $order)->with('status', 'Order cancelled and reserved stock released.');
+        return redirect()->route('orders.show', $order)->with('status', __('Order cancelled and reserved stock released.'));
     }
 }

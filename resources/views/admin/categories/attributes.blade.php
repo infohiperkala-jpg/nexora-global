@@ -15,7 +15,7 @@
 <div class="grid"><div><label>Code</label><input name="code" value="{{ $field->code }}" required></div><div><label>عنوان</label><input name="label" value="{{ $field->label }}" required></div><div><label>Type</label><select name="field_type">@foreach(['text','number','select','multiselect','boolean'] as $type)<option value="{{ $type }}" @selected($field->field_type===$type)>{{ $type }}</option>@endforeach</select></div><div><label>ترتیب نمایش</label><input type="number" name="sort_order" value="{{ $field->sort_order }}"></div></div>
 <label>گزینه‌ها</label><textarea name="options_text" rows="2">{{ implode("\n",$field->options ?? []) }}</textarea>
 <p><label><input style="width:auto" type="checkbox" name="is_required" value="1" @checked($field->is_required)> اجباری</label> <label><input style="width:auto" type="checkbox" name="is_filterable" value="1" @checked($field->is_filterable)> Filterable</label> <label><input style="width:auto" type="checkbox" name="is_visible" value="1" @checked($field->is_visible)> قابل مشاهده</label></p>
-<button class="btn">Save field</button></form>
-<form method="post" action="{{ route('admin.categories.attributes.destroy',[$category,$field]) }}" onsubmit="return confirm('Delete this field definition?')">@csrf @method('DELETE')<button style="border:0;background:none;color:#a22;cursor:pointer">Delete field</button></form>
+<button class="btn">ذخیره field</button></form>
+<form method="post" action="{{ route('admin.categories.attributes.destroy',[$category,$field]) }}" onsubmit="return confirm('حذف this field definition?')">@csrf @method('DELETE')<button style="border:0;background:none;color:#a22;cursor:pointer">حذف field</button></form>
 @empty<p class="muted">خیر custom fields defined for this category yet.</p>@endforelse
 </section></main></body></html>

@@ -48,6 +48,7 @@ jobs:
           const page = await browser.newPage({ viewport: { width: 1440, height: 1100 }, deviceScaleFactor: 1 });
           page.on('pageerror', error => errors.push(error.message));
           page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
+          await page.addInitScript(() => localStorage.setItem('nexora-theme', 'light'));
           const response = await page.goto('http://127.0.0.1:8000/', { waitUntil: 'networkidle' });
           if (!response || !response.ok()) throw new Error('Homepage returned a non-success HTTP status');
           await page.screenshot({ path: 'storefront-desktop.png', fullPage: true });

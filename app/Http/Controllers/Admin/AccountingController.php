@@ -224,20 +224,20 @@ class AccountingController extends Controller
             'created_by' => (int) $request->user()->id,
         ], $data['lines']);
 
-        return back()->with('status', 'Draft journal '.$journal->journal_number.' created. Review and post it when ready.');
+        return back()->with('status', 'پیش‌نویس سند حسابداری '.$journal->journal_number.' ایجاد شد. پس از بررسی، در صورت آماده بودن آن را قطعی کنید.');
     }
 
     public function postJournal(Request $request, AccountingJournal $journal, JournalPostingService $posting): RedirectResponse
     {
         $posting->post($journal, (int) $request->user()->id);
 
-        return back()->with('status', 'Journal posted and locked.');
+        return back()->with('status', 'سند حسابداری ثبت قطعی و قفل شد.');
     }
     public function closePeriod(Request $request, AccountingPeriod $period, FiscalPeriodClosingService $closing): RedirectResponse
     {
         $closing->closePeriod($period, (int) $request->user()->id);
 
-        return back()->with('status', 'Accounting period closed and locked.');
+        return back()->with('status', 'دوره حسابداری بسته و قفل شد.');
     }
 
     public function closeFiscalYear(Request $request, AccountingFiscalYear $year, FiscalYearEndService $yearEnd): RedirectResponse
@@ -263,7 +263,7 @@ class AccountingController extends Controller
             (int) $request->user()->id
         );
 
-        return back()->with('status', 'Opening balances posted in journal '.$journal->journal_number.'.');
+        return back()->with('status', 'مانده‌های افتتاحیه در سند حسابداری '.$journal->journal_number.'.');
     }
 
 
@@ -285,7 +285,7 @@ class AccountingController extends Controller
         ]);
         $account = AccountingAccount::query()->where('allows_posting', true)->findOrFail((int) $data['account_id']);
         if ($data['cash_flow_role'] === 'cash' && $account->account_class !== 'asset') {
-            abort(422, 'Only asset accounts can be mapped as cash or cash equivalents.');
+            abort(422, 'فقط حساب‌های دارایی را می‌توان به‌عنوان وجه نقد یا معادل وجه نقد نگاشت کرد.');
         }
 
         DB::table('accounting_cash_flow_mappings')->updateOrInsert(
@@ -293,7 +293,7 @@ class AccountingController extends Controller
             ['cash_flow_role' => $data['cash_flow_role'], 'updated_by' => (int) $request->user()->id, 'updated_at' => now(), 'created_at' => now()]
         );
 
-        return back()->with('status', 'Cash-flow account mapping saved.');
+        return back()->with('status', 'نگاشت حساب جریان نقدی ذخیره شد.');
     }
 
 
@@ -310,7 +310,7 @@ class AccountingController extends Controller
             : null;
         if ($payable->account_class !== 'liability'
             || ($variance && ($variance->account_class !== 'expense' || $variance->id === $payable->id))) {
-            throw ValidationException::withMessages(['accounts_payable_account_id' => 'Accounts payable must be a liability account and price variance must be a distinct expense account.']);
+            throw ValidationException::withMessages(['accounts_payable_account_id' => 'حساب‌های پرداختنی باید از نوع بدهی باشند و اختلاف قیمت باید به یک حساب هزینه مجزا نگاشت شود.']);
         }
 
         $existing = SupplierInvoiceAccountMapping::query()->where('store_id', (int) $data['store_id'])->first();
@@ -324,7 +324,7 @@ class AccountingController extends Controller
             ]
         );
 
-        return back()->with('status', 'Supplier invoice accounts mapped for the store.');
+        return back()->with('status', 'حساب‌های فاکتور تأمین‌کننده برای فروشگاه نگاشت شدند.');
     }
 
     public function financialStatements(Request $request, FinancialStatementReportService $reports): View
@@ -365,7 +365,7 @@ class AccountingController extends Controller
             ]
         );
 
-        return back()->with('status', 'Inventory and GRNI accounts mapped for the store.');
+        return back()->with('status', 'حساب‌های موجودی کالا و GRNI برای فروشگاه نگاشت شدند.');
     }
 
 }

@@ -31,7 +31,7 @@
                 @foreach($banners as $banner)
                     @php($translation = $banner->translations->firstWhere('locale', app()->getLocale()) ?? $banner->translations->firstWhere('locale', config('app.fallback_locale', 'en')))
                     <article class="banner">
-                        @if($banner->image_path)<img src="{{ asset($banner->image_path) }}" alt="{{ $translation?->title ?? '{{ __('کمپین ویژه') }}' }}" loading="lazy">@endif
+                        @if($banner->image_path)<img src="{{ asset($banner->image_path) }}" alt="{{ $translation?->title ?? 'کمپین ویژه' }}" loading="lazy">@endif
                         <div class="banner-copy">
                             @if($translation?->title)<h2>{{ $translation->title }}</h2>@endif
                             @if($translation?->subtitle)<p>{{ $translation->subtitle }}</p>@endif

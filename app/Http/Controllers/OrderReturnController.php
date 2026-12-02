@@ -29,7 +29,7 @@ class OrderReturnController extends Controller
         $path = null;
         if ($request->hasFile('file')) {
             $path = $request->file('file')->store('documents/returns/'.date('Y/m'), 'local');
-            abort_unless($path, 500, 'Return evidence storage failed.');
+            abort_unless($path, 500, __('Return evidence storage failed.'));
         }
         try {
             $return = DB::transaction(function () use ($service, $order, $item, $request, $data, $path) {
@@ -38,7 +38,7 @@ class OrderReturnController extends Controller
                     $file = $request->file('file');
                     Document::query()->create([
                         'documentable_type' => 'return_request', 'documentable_id' => $return->id,
-                        'uploaded_by' => $request->user()->id, 'title' => 'Return request evidence',
+                        'uploaded_by' => $request->user()->id, 'title' => __('Return request evidence'),
                         'original_name' => mb_substr($file->getClientOriginalName(), 0, 255),
                         'storage_disk' => 'local', 'storage_path' => $path,
                         'mime_type' => $file->getMimeType() ?: 'application/octet-stream',
@@ -54,6 +54,6 @@ class OrderReturnController extends Controller
             throw $exception;
         }
 
-        return back()->with('status', 'Return request '.$return->request_number.' has been submitted for review.');
+        return back()->with('status', __('Return request ').$return->request_number.__(' has been submitted for review.'));
     }
 }

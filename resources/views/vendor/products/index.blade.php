@@ -16,14 +16,14 @@ body{font-family:system-ui,sans-serif;background:#f4f6f9;color:#182230;margin:0}
 @if($products->isEmpty())
 <p class="muted">هنوز محصولی ثبت نکرده‌اید. نخستین محصول خود را برای بررسی اضافه کنید.</p>
 @else
-<div style="overflow-x:auto"><table><thead><tr><th>محصول</th><th>SKU</th><th>قیمت‌ها</th><th>موجودی</th><th>Status</th><th>عملیات</th></tr></thead><tbody>
+<div style="overflow-x:auto"><table><thead><tr><th>محصول</th><th>SKU</th><th>قیمت‌ها</th><th>موجودی</th><th>وضعیت</th><th>عملیات</th></tr></thead><tbody>
 @foreach($products as $product)
 <tr>
 <td><strong>{{ $product->name }}</strong><br><small class="muted">{{ $product->category?->name ?? 'بدون دسته‌بندی' }}</small></td>
 <td>{{ $product->sku ?? '—' }}</td>
 <td>@foreach($product->prices as $price)<div>{{ $price->currency_code }} {{ number_format((float)$price->amount,2) }}</div>@endforeach</td>
 <td>{{ $product->track_inventory ? $product->stock_quantity : 'بدون رهگیری' }}</td>
-<td><span class="pill">{{ str_replace('_',' ',$product->status) }}</span></td>
+<td><span class="pill">{{ ['draft'=>'پیش‌نویس','pending_review'=>'در انتظار بررسی','approved'=>'تأییدشده','rejected'=>'ردشده','published'=>'منتشرشده','inactive'=>'غیرفعال'][$product->status] ?? $product->status }}</span></td>
 <td><a href="{{ route('vendor.products.edit',$product) }}">ویرایش</a>
 <form method="post" action="{{ route('vendor.products.destroy',$product) }}" style="display:inline" onsubmit="return confirm('آیا این محصول حذف شود؟')">@csrf @method('DELETE')<button type="submit" style="border:0;background:none;color:#a22;cursor:pointer">حذف</button></form></td>
 </tr>

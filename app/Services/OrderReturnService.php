@@ -21,7 +21,7 @@ use Illuminate\Validation\ValidationException;
 
 class OrderReturnService
 {
-    private const ACTIVE_STATUSES = ['requested', 'under_review', 'approved', 'item_received', 'refund_pending'];
+    private const ACTIVE_STATUSES = ['requested', 'under_review', 'approved', 'item_received', 'refund_pending', 'partially_refunded', 'refunded'];
 
     public function create(Order $order, OrderItem $item, User $buyer, string $quantity, string $reason, ?string $note): OrderReturnRequest
     {
@@ -165,6 +165,16 @@ class OrderReturnService
                         'actor_user_id' => $adminId,
                         'note' => 'Received return '.$locked->request_number.'.',
                     ]);
+
+                    if ($disposition === 'scrap') {
+                        $inventory = app(InventoryMovementService::class);
+                        if ($item->product_variant_id) {
+                            $variant = ProductVariant::query()->where('product_id', $product->id)->whereKey($item->product_variant_id)->lockForUpdate()->firstOrFail();
+                            $inventory->moveVariant($product, $variant, 0, 'return_scrapped', OrderReturnRequest::class, (int) $locked->id, $adminId, 'Returned goods were scrapped and never added to saleable stock.');
+                        } else {
+                            $inventory->move($product, 0, 'return_scrapped', OrderReturnRequest::class, (int) $locked->id, $adminId, 'Returned goods were scrapped and never added to saleable stock.');
+                        }
+                    }
 
                     if ($disposition === 'restock') {
                         $inventory = app(InventoryMovementService::class);

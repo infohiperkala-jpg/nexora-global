@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Feature;
 
+use App\Models\AccountingAccount;
+use App\Models\AccountingFiscalYear;
+use App\Models\AccountingPeriod;
+use App\Models\InventoryAccountMapping;
 use App\Models\PlatformCurrency;
 use App\Models\Product;
 use App\Models\ProductPrice;
@@ -155,9 +159,40 @@ class CartCheckoutTest extends TestCase
             'store_id' => $product->store_id, 'code' => 'MAIN', 'name' => 'Main Warehouse',
             'is_default' => true, 'is_active' => true, 'timezone' => 'UTC',
         ]);
+        $year = AccountingFiscalYear::query()->create([
+            'code' => 'FY-CART-'.Str::upper(Str::random(5)), 'name' => 'Cart Test Year',
+            'base_currency_code' => 'USD', 'starts_on' => now()->startOfYear()->toDateString(),
+            'ends_on' => now()->endOfYear()->toDateString(), 'status' => 'open',
+        ]);
+        AccountingPeriod::query()->create([
+            'fiscal_year_id' => $year->id, 'code' => now()->format('Y-m'),
+            'name' => now()->format('F Y'), 'starts_on' => now()->startOfMonth()->toDateString(),
+            'ends_on' => now()->endOfMonth()->toDateString(), 'status' => 'open',
+        ]);
+        $inventory = AccountingAccount::query()->create([
+            'code' => 'CART-INV-'.Str::upper(Str::random(5)), 'name' => 'Inventory Asset',
+            'account_class' => 'asset', 'normal_balance' => 'debit', 'level' => 1,
+            'allows_posting' => true, 'is_active' => true,
+        ]);
+        $grni = AccountingAccount::query()->create([
+            'code' => 'CART-GRNI-'.Str::upper(Str::random(5)), 'name' => 'Goods Received Not Invoiced',
+            'account_class' => 'liability', 'normal_balance' => 'credit', 'level' => 1,
+            'allows_posting' => true, 'is_active' => true,
+        ]);
+        $cogs = AccountingAccount::query()->create([
+            'code' => 'CART-COGS-'.Str::upper(Str::random(5)), 'name' => 'Cost of Goods Sold',
+            'account_class' => 'cost', 'normal_balance' => 'debit', 'level' => 1,
+            'allows_posting' => true, 'is_active' => true,
+        ]);
+        InventoryAccountMapping::query()->create([
+            'store_id' => $product->store_id, 'inventory_account_id' => $inventory->id,
+            'grni_account_id' => $grni->id, 'cogs_account_id' => $cogs->id,
+        ]);
         $stock = \App\Models\WarehouseStock::query()->create([
             'warehouse_id' => $warehouse->id, 'product_id' => $product->id,
             'stock_key' => 'product:'.$product->id, 'quantity' => 5, 'reserved_quantity' => 0,
+            'valuation_currency_code' => 'USD', 'average_unit_cost' => '2.000000000',
+            'inventory_value' => '10.000000000',
         ]);
 
         $this->actingAs($buyer)->post(route('cart.items.add'), [
@@ -179,6 +214,7 @@ class CartCheckoutTest extends TestCase
             ->shipForFulfillment((int) $order->id, (int) $product->store_id, (int) $buyer->id);
 
         $this->assertSame(3, (int) $stock->fresh()->quantity);
+        $this->assertSame('6.000000000', $stock->fresh()->inventory_value);
         $this->assertSame(0, (int) $stock->fresh()->reserved_quantity);
         $this->assertDatabaseHas('order_item_warehouse_allocations', [
             'order_item_id' => $line->id, 'status' => 'shipped',

@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" dir="{{ in_array(substr(app()->getLocale(), 0, 2), ['fa','ar','he','ur'], true) ? 'rtl' : 'ltr' }}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>عملیات مالی — NEXORA GLOBAL</title>
-<link rel="stylesheet" href="{{ asset('css/admin/finance.css') }}"><link rel="stylesheet" href="{{ asset('css/admin/digital-archive.css') }}"></head>
-<body><header><strong>NEXORA GLOBAL / عملیات مالی</strong> · <a style="color:white" href="{{ route('admin.dashboard') }}">داشبورد</a></header><main>
+<link rel="stylesheet" href="{{ asset('css/admin/finance.css') }}"><link rel="stylesheet" href="{{ asset('css/admin/digital-archive.css') }}"><link rel="stylesheet" href="{{ asset('css/nexora-theme.css') }}"><link rel="stylesheet" href="{{ asset('css/nexora-admin.css') }}"></head>
+<body><header><strong>NEXORA GLOBAL / عملیات مالی</strong> · <a style="color:white" href="{{ route('admin.dashboard') }}">داشبورد</a><button type="button" class="nx-theme-toggle" data-theme-toggle>تغییر پوسته</button></header><main>
 <h1>عملیات مالی</h1><p class="muted">تنظیم کمیسیون، بررسی درخواست برداشت و گردش‌های قطعی دفتر کل. هیچ درگاه پرداختی از این صفحه فعال یا فراخوانی نمی‌شود.</p>
 @if(session('status'))<p class="status">{{ session('status') }}</p>@endif
 <section class="panel"><h2>کمیسیون پلتفرم</h2><p>نرخ پیش‌فرض فعلی: {{ number_format(($platformRule?->commission_bps ?? 1000)/100,2) }}%</p>
@@ -24,4 +24,4 @@
 </td></tr>@empty<tr><td colspan="6">درخواستی ثبت نشده است.</td></tr>@endforelse</tbody></table></div>{{ $withdrawals->links() }}</section>
 <section class="panel"><h2>تراکنش‌های اخیر دفتر کل</h2><div style="overflow-x:auto"><table><thead><tr><th>شماره</th><th>شرح</th><th>تاریخ ثبت قطعی<th>ردیف‌ها</th></tr></thead><tbody>
 @forelse($transactions as $transaction)<tr><td>{{ $transaction->transaction_number }}</td><td>{{ $transaction->description }}</td><td>{{ $transaction->posted_at?->format('Y-m-d H:i') }}</td><td>@foreach($transaction->entries as $entry)<div>{{ $entry->account?->code }} · {{ $entry->vendorProfile?->business_name ?? 'Platform' }} · {{ $entry->currency_code }} D {{ $entry->debit }} / C {{ $entry->credit }}</div>@endforeach</td></tr>@empty<tr><td colspan="4">تراکنش قطعی‌شده‌ای در دفتر کل وجود ندارد.</td></tr>@endforelse</tbody></table></div></section>
-</main></body></html>
+</main><script src="{{ asset('js/nexora-theme.js') }}" defer></script></body></html>

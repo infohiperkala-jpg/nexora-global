@@ -43,7 +43,7 @@ class PaymentController extends Controller
         $attempt = DB::transaction(function () use ($request, $order, $data): PaymentAttempt {
             $lockedOrder = Order::query()->whereKey($order->id)->lockForUpdate()->firstOrFail();
             if ($lockedOrder->status !== 'pending_payment') {
-                throw ValidationException::withMessages(['payment' => 'This order is not awaiting payment.']);
+                throw ValidationException::withMessages(['payment' => __('This order is not awaiting payment.')]);
             }
             $existing = PaymentAttempt::query()->where('order_id', $lockedOrder->id)->whereIn('status', ['created', 'requires_review'])->latest('id')->first();
             if ($existing) {
@@ -71,7 +71,7 @@ class PaymentController extends Controller
             return redirect()->away($attempt->checkout_url);
         }
         if ($attempt->status !== 'created') {
-            return redirect()->route('payments.show', $order)->withErrors(['payment' => 'This payment attempt needs review. Do not retry payment until its status is reconciled.']);
+            return redirect()->route('payments.show', $order)->withErrors(['payment' => __('This payment attempt needs review. Do not retry payment until its status is reconciled.')]);
         }
 
         try {
@@ -96,7 +96,7 @@ class PaymentController extends Controller
             logger()->warning('Payment session initialization requires review.', ['payment_attempt_id' => $attempt->id]);
 
             return redirect()->route('payments.show', $order)->withErrors([
-                'payment' => 'The payment session could not be started. No payment was collected.',
+                'payment' => __('The payment session could not be started. No payment was collected.'),
             ]);
         }
     }

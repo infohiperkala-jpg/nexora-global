@@ -45,6 +45,19 @@ class OrderReturnController extends Controller
         return back()->with('status', 'دریافت کالای مرجوعی ثبت شد. هیچ بازپرداختی انجام نشده است.');
     }
 
+
+    public function resolveInventory(Request $request, OrderReturnRequest $returnRequest, OrderReturnService $service): RedirectResponse
+    {
+        $data = $request->validate([
+            'decision' => ['required', 'in:restock,scrap'],
+            'admin_note' => ['required', 'string', 'min:5', 'max:500'],
+        ]);
+        $service->resolveQuarantine($returnRequest, (int) $request->user()->id, $data['decision'], $data['admin_note']);
+        return back()->with('status', $data['decision'] === 'restock'
+            ? 'کالای قرنطینه پس از بازرسی به موجودی قابل‌فروش منتقل شد.'
+            : 'کالای قرنطینه اسقاط و از موجودی فیزیکی خارج شد.');
+    }
+
     public function queueRefund(Request $request, OrderReturnRequest $returnRequest, OrderReturnService $service): RedirectResponse
     {
         $data = $request->validate(['admin_note' => ['required', 'string', 'min:5', 'max:500']]);

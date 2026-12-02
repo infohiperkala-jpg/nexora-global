@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Feature;
 
+use App\Models\AccountingAccount;
+use App\Models\AccountingFiscalYear;
+use App\Models\AccountingPeriod;
+use App\Models\InventoryAccountMapping;
 use App\Models\InventoryAdjustmentRequest;
 use App\Models\InventoryMovement;
 use App\Models\Product;
@@ -145,8 +149,8 @@ class InventoryAdjustmentApprovalTest extends TestCase
         $this->assertNotNull($journal);
         $this->assertSame('draft', $journal->status);
         $this->assertSame(2, $journal->lines()->count());
-        $this->assertSame('8.000000000', $journal->lines()->sum('base_debit'));
-        $this->assertSame('8.000000000', $journal->lines()->sum('base_credit'));
+        $this->assertEquals(8.0, (float) $journal->lines()->sum('base_debit'));
+        $this->assertEquals(8.0, (float) $journal->lines()->sum('base_credit'));
         $this->assertDatabaseHas('inventory_adjustment_valuations', [
             'inventory_adjustment_request_id' => $data['request']->id,
             'quantity_before' => 5, 'quantity_after' => 7,

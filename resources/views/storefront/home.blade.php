@@ -20,13 +20,13 @@
         <h1>{{ __('محصولاتی از سراسر جهان کشف کنید') }}</h1>
         <p class="muted">{{ __('فروشگاه‌های مستقل را بررسی کنید، پیشنهادها را مقایسه کنید و با فروشندگان بازارهای مختلف ارتباط بگیرید.') }}</p>
         <form class="search-bar" method="get" action="{{ route('catalog.index') }}">
-            <input type="search" name="q" maxlength="120" placeholder="{{ __('{{ __('جستجوی محصولات') }}, brands or SKU') }}" aria-label="{{ __('جستجوی محصولات') }}">
+            <input type="search" name="q" maxlength="120" placeholder="جستجوی محصولات، برند یا شناسه کالا" aria-label="{{ __('جستجوی محصولات') }}">
             <button class="button" type="submit">{{ __('جستجوی محصولات') }}</button>
         </form>
     </section>
 
     @if($banners->isخیرtEmpty())
-        <section class="section" aria-label="{{ __('{{ __('کمپین ویژه') }}s') }}">
+        <section class="section" aria-label="کمپین‌های ویژه">
             <div class="banner-grid">
                 @foreach($banners as $banner)
                     @php($translation = $banner->translations->firstWhere('locale', app()->getLocale()) ?? $banner->translations->firstWhere('locale', config('app.fallback_locale', 'en')))

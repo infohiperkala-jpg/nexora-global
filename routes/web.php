@@ -17,6 +17,7 @@ use App\Http\Controllers\Admin\CmsController;
 use App\Http\Controllers\Admin\MediaLibraryController;
 use App\Http\Controllers\Admin\OrderReturnController as AdminOrderReturnController;
 use App\Http\Controllers\Admin\InventoryReconciliationController;
+use App\Http\Controllers\Admin\InventoryAdjustmentController;
 use App\Http\Controllers\CmsPageController;
 use App\Http\Controllers\Admin\CategoryAttributeController;
 use App\Http\Controllers\Admin\CategoryController;
@@ -129,6 +130,7 @@ Route::prefix('vendor')->name('vendor.')->middleware(['auth', 'role:vendor'])->g
     Route::post('/warehouses/cycle-counts/{count}/complete', [WarehouseCycleCountController::class, 'complete'])->whereNumber('count')->name('warehouses.cycle-counts.complete');
     Route::post('/warehouses', [WarehouseController::class, 'store'])->name('warehouses.store');
     Route::post('/warehouses/stock', [WarehouseController::class, 'setStock'])->name('warehouses.stock');
+    Route::post('/warehouses/stock-adjustment-requests', [WarehouseController::class, 'requestStockAdjustment'])->middleware('throttle:10,1')->name('warehouses.stock-adjustments.store');
     Route::post('/warehouses/transfers', [WarehouseController::class, 'createTransfer'])->name('warehouses.transfers.store');
     Route::post('/warehouses/transfers/{transfer}/dispatch', [WarehouseController::class, 'dispatch'])->whereNumber('transfer')->name('warehouses.transfers.dispatch');
     Route::post('/warehouses/transfers/{transfer}/receive', [WarehouseController::class, 'receive'])->whereNumber('transfer')->name('warehouses.transfers.receive');
@@ -227,6 +229,10 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:super-admin'])
     Route::post('/workflows/{workflow}/transitions/{transition}/toggle', [WorkflowDesignerController::class, 'toggleTransition'])->name('workflows.transitions.toggle');
     Route::post('/workflows/{workflow}/toggle', [WorkflowDesignerController::class, 'toggleWorkflow'])->name('workflows.toggle');
     Route::get('/inventory-reconciliation', [InventoryReconciliationController::class, 'index'])->name('inventory-reconciliation.index');
+    Route::get('/inventory-adjustments', [InventoryAdjustmentController::class, 'index'])->name('inventory-adjustments.index');
+    Route::post('/inventory-adjustments/{adjustment}/approve', [InventoryAdjustmentController::class, 'approve'])->whereNumber('adjustment')->middleware('throttle:20,1')->name('inventory-adjustments.approve');
+    Route::post('/inventory-adjustments/{adjustment}/reject', [InventoryAdjustmentController::class, 'reject'])->whereNumber('adjustment')->middleware('throttle:20,1')->name('inventory-adjustments.reject');
+    Route::get('/inventory-adjustments/{adjustment}/evidence', [InventoryAdjustmentController::class, 'downloadEvidence'])->whereNumber('adjustment')->name('inventory-adjustments.evidence');
     Route::get('/returns', [AdminOrderReturnController::class, 'index'])->name('returns.index');
     Route::post('/returns/{returnRequest}/review', [AdminOrderReturnController::class, 'review'])->name('returns.review');
     Route::post('/returns/{returnRequest}/received', [AdminOrderReturnController::class, 'received'])->name('returns.received');

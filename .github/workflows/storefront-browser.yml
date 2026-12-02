@@ -62,6 +62,11 @@ jobs:
           }));
           if (desktop.width > desktop.viewport + 2) throw new Error('Desktop horizontal overflow: ' + JSON.stringify(desktop));
           if (!desktop.hero || !desktop.feature) throw new Error('Expected homepage sections missing: ' + JSON.stringify(desktop));
+          const heroBox = await page.locator('.nx-hero').boundingBox();
+          const heroActionBox = await page.locator('.nx-hero-slide.is-active .nx-hero-actions').boundingBox();
+          if (!heroBox || !heroActionBox || heroActionBox.y + heroActionBox.height > heroBox.y + heroBox.height + 2) {
+            throw new Error('Desktop hero actions are clipped: ' + JSON.stringify({ heroBox, heroActionBox }));
+          }
           const themeButton = page.locator('[data-theme-toggle]').first();
           if (!(await themeButton.count())) throw new Error('Theme toggle is missing');
           const lightBackground = await page.locator('html').evaluate(el => getComputedStyle(el).getPropertyValue('--nx-bg').trim());

@@ -404,5 +404,14 @@
   "Document storage failed.": "ذخیره‌سازی مدرک ناموفق بود.",
   "File attached to the support ticket.": "فایل به تیکت پشتیبانی پیوست شد.",
   "This ticket is closed.": "این تیکت بسته شده است.",
-  "Reply sent.": "پاسخ ارسال شد."
+  "Reply sent.": "پاسخ ارسال شد.",
+  "Requested amount or term is outside this product limits.": "مبلغ یا مدت درخواستی خارج از محدوده مجاز این طرح است.",
+  "Credit application evidence": "مدارک پشتیبان درخواست اعتبار",
+  "Credit application submitted for review: ": "درخواست اعتبار برای بررسی ارسال شد: ",
+  "Installment payment evidence": "مدرک پرداخت قسط",
+  "Payment evidence submitted. The payment remains pending verification until reviewed by finance.": "مدرک پرداخت ارسال شد. پرداخت تا زمان بررسی واحد مالی در انتظار تأیید باقی می‌ماند.",
+  "Return evidence storage failed.": "ذخیره‌سازی مدارک مرجوعی ناموفق بود.",
+  "Return request evidence": "مدارک درخواست مرجوعی",
+  "Return request ": "درخواست مرجوعی ",
+  " has been submitted for review.": " برای بررسی ارسال شد."
 }

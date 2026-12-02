@@ -8,7 +8,7 @@
 <section class="panel"><h2>افزودن گونه</h2><form method="post" enctype="multipart/form-data" action="{{ route('vendor.products.variants.store',$product) }}">@csrf
 <div class="grid"><label>شناسه کالای گونه<input name="sku" maxlength="100" required value="{{ old('sku') }}"></label><label>نام گونه<input name="name" maxlength="190" placeholder="مشکی / بزرگ" required value="{{ old('name') }}"></label><label>موجودی اولیه<input type="number" min="0" name="stock_quantity" required value="{{ old('stock_quantity',0) }}"></label><label>تصویر این رنگ / مدل<input type="file" name="image" accept="image/jpeg,image/png,image/webp,image/avif"></label><label>تعدیل قیمت (بر حسب واحد پول محصول)<input type="number" step="0.000001" name="price_adjustment" value="{{ old('price_adjustment',0) }}"></label></div>
 <h3>ویژگی‌ها</h3><div class="grid"><label>رنگ<input name="options[color]" maxlength="100" placeholder="مشکی"></label><label>اندازه<input name="options[size]" maxlength="100" placeholder="بزرگ"></label><label>مدل<input name="options[model]" maxlength="100" placeholder="2026"></label></div>
-<div class="variant-extra-options" data-option-editor><strong>ویژگی‌های دلخواه</strong><div data-option-rows></div><button type="button" class="button-secondary" data-add-option>افزودن ویژگی دلخواه +</button><small class="muted">برای نمونه: حافظه، ظرفیت باتری یا نوع اتصال.</small></div>
+<div class="variant-extra-options" data-option-editor><strong>ویژگی‌های دلخواه</strong><div data-option-rows data-next-index="0"></div><button type="button" class="button-secondary" data-add-option>افزودن ویژگی دلخواه +</button><small class="muted">برای نمونه: حافظه، ظرفیت باتری یا نوع اتصال.</small></div>
 <button type="submit">ایجاد گونه</button></form></section>
 <section class="panel"><h2>گونه‌های موجود</h2><p>موجودی تجمیعی محصول: <strong>{{ $product->stock_quantity }}</strong></p>
 @if($product->variants->isEmpty())<p>هنوز گونه‌ای ثبت نشده است.</p>@else
@@ -34,7 +34,7 @@
 <label>اندازه<input name="options[size]" value="{{ $variant->options['size'] ?? '' }}" maxlength="100"></label>
 <label>مدل<input name="options[model]" value="{{ $variant->options['model'] ?? '' }}" maxlength="100"></label>
 </div>
-<div class="variant-extra-options" data-option-editor><strong>ویژگی‌های دلخواه</strong><div data-option-rows>
+<div class="variant-extra-options" data-option-editor><strong>ویژگی‌های دلخواه</strong><div data-option-rows data-next-index="{{ collect($variant->options)->keys()->reject(fn ($key) => in_array($key, ['color','size','model'], true))->count() }}">
 @php($extraIndex = 0)
 @foreach($variant->options as $key => $value)
 @if(!in_array($key, ['color','size','model'], true))
@@ -50,7 +50,8 @@ document.addEventListener('click', function (event) {
     if (add) {
         const editor = add.closest('[data-option-editor]');
         const rows = editor.querySelector('[data-option-rows]');
-        const index = rows.querySelectorAll('.variant-extra-option').length;
+        const index = Number(rows.dataset.nextIndex || 0);
+        rows.dataset.nextIndex = String(index + 1);
         const row = document.createElement('div');
         row.className = 'variant-extra-option';
         row.innerHTML = '<input maxlength="50" placeholder="نام ویژگی" aria-label="نام ویژگی"><input maxlength="100" placeholder="مقدار" aria-label="مقدار"><button type="button" class="button-secondary" data-remove-option>حذف</button>';

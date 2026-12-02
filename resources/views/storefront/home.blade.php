@@ -110,23 +110,6 @@
 @media(max-width:520px){.nx-home{padding-inline:12px!important}.nx-topline{margin-inline:-12px;padding-inline:12px}.nx-masthead{padding-block:12px}.nx-logo{font-size:19px}.nx-logo-mark{width:36px;height:32px}.nx-tools a{font-size:10px}.nx-nav{margin-inline:-12px;padding-inline:12px}.nx-hero{margin-inline:-12px;min-height:390px}.nx-hero-copy{width:100%;padding:24px 18px}.nx-hero h1{font-size:34px}.nx-hero p{font-size:12px}.nx-home-promo-band{gap:8px}.nx-promo-tile{min-height:155px;padding:14px}.nx-promo-tile strong{font-size:17px}.nx-promo-tile small{font-size:10px}.nx-promo-stats{gap:5px}.nx-promo-stats>div{padding:8px 4px}.nx-promo-stats i{width:30px;height:30px;font-size:17px}.nx-promo-stats strong{font-size:12px}.nx-promo-stats span{font-size:9px}.nx-category-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.nx-category{min-height:100px}.nx-product-image{height:155px}.nx-promo-stack{grid-template-columns:1fr 1fr}}
 
 
-/* Reference four: side promotions, four featured products and newsletter rail */
-.nx-home-promo-band{display:none!important}
-.nx-feature-layout{grid-template-columns:minmax(170px,220px) minmax(0,1fr) minmax(170px,220px);gap:16px;align-items:stretch}
-.nx-promo-stack{grid-column:1;grid-row:1;grid-template-rows:1fr 1fr;gap:12px}
-.nx-feature-products{grid-column:2;min-width:0}
-.nx-products{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
-.nx-product-image{height:clamp(150px,14vw,205px)}
-.nx-promo-headphones{background:linear-gradient(135deg,#102c62,#7b39d4)}
-.nx-promo-vendors{background:linear-gradient(135deg,#087d9e,#102e67)}
-.nx-newsletter-card{grid-column:3;grid-row:1;min-width:0;border-radius:16px;padding:22px;background:linear-gradient(155deg,#071a3b,#102f70);color:#fff;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:12px;text-align:start}
-.nx-newsletter-icon{width:48px;height:48px;display:grid;place-items:center;border-radius:14px;background:#155eef;color:#fff;font-size:26px}
-.nx-newsletter-card h3{margin:0;font-size:19px;font-weight:900}
-.nx-newsletter-card p{margin:0;color:#d4e4ff;font-size:12px;line-height:2}
-.nx-newsletter-card a{margin-top:5px;padding:10px 16px;border-radius:999px;background:#155eef;color:#fff;font-size:12px;font-weight:800}
-@media(max-width:1100px){.nx-feature-layout{grid-template-columns:190px minmax(0,1fr)}.nx-promo-stack{grid-column:1;grid-row:1}.nx-feature-products{grid-column:2}.nx-newsletter-card{grid-column:1/-1;grid-row:2;min-height:145px}}
-@media(max-width:760px){.nx-feature-layout{grid-template-columns:1fr}.nx-promo-stack{grid-column:1;grid-row:auto;grid-template-columns:1fr 1fr;grid-template-rows:auto}.nx-feature-products,.nx-newsletter-card{grid-column:1;grid-row:auto}.nx-products{grid-template-columns:repeat(2,minmax(0,1fr))}.nx-newsletter-card{min-height:180px}}
-
 /* Reference four: side promotions, four product cards and newsletter rail */
 .nx-home-promo-band{display:none!important}
 .nx-feature-layout{grid-template-columns:minmax(170px,220px) minmax(0,1fr) minmax(170px,220px);gap:16px;align-items:stretch}
@@ -200,24 +183,7 @@
         </div>
         <aside class="nx-hero-aside"><strong>{{ __('تجارت جهانی با اطمینان') }}</strong><span>✓ {{ __('پرداخت امن بین‌المللی') }}</span><span>✓ {{ __('فروشندگان تأییدشده') }}</span><span>✓ {{ __('پشتیبانی حرفه‌ای') }}</span></aside>
         @if($banners->count() > 1)
-            <div class="nx-hero-controls"><button type="button" data-nx-prev aria-label="{{ __('اسلاید قبلی') }}">‹</button><div data-nx-dots>@foreach($banners as $banner)<button type="button" data-nx-dot="{{ $loop->index }}" aria-label="{{ __('نمایش اسلاید') }} {{ $loop->iteration }}" @if($loop->first) aria-current="true" @endif></button>@endforeach</div><button type="button" data-nx-next aria-label="{{ __('اسلاید بعدی') }}">›</button></div>
-        @endif
-    </section>
-    <script>
-    (()=>{const root=document.querySelector('[data-nx-carousel]');if(!root)return;const slides=[...root.querySelectorAll('[data-nx-slide]')];if(slides.length<2)return;let active=0;const dots=[...root.querySelectorAll('[data-nx-dot]')];const show=(n)=>{active=(n+slides.length)%slides.length;slides.forEach((s,i)=>s.classList.toggle('is-active',i===active));dots.forEach((d,i)=>{if(i===active)d.setAttribute('aria-current','true');else d.removeAttribute('aria-current')})};root.querySelector('[data-nx-prev]')?.addEventListener('click',()=>show(active-1));root.querySelector('[data-nx-next]')?.addEventListener('click',()=>show(active+1));dots.forEach(d=>d.addEventListener('click',()=>show(Number(d.dataset.nxDot))));})();
-    </script>
-
-    <section class="nx-service-strip" aria-label="{{ __('مزایای خرید') }}">
-        <div class="nx-service"><span class="nx-service-icon">♢</span><div><b>{{ __('پرداخت امن') }}</b><small>{{ __('تراکنش مطمئن و شفاف') }}</small></div></div>
-        <div class="nx-service"><span class="nx-service-icon">♧</span><div><b>{{ __('پشتیبانی حرفه‌ای') }}</b><small>{{ __('همیشه در کنار شما') }}</small></div></div>
-        <div class="nx-service"><span class="nx-service-icon">◎</span><div><b>{{ __('حمل‌ونقل جهانی') }}</b><small>{{ __('ارسال به سراسر کشورها') }}</small></div></div>
-        <div class="nx-service"><span class="nx-service-icon">✧</span><div><b>{{ __('تضمین اصالت کالا') }}</b><small>{{ __('کیفیت و بازگشت وجه') }}</small></div></div>
-    </section>
-
-
-
-
-    <section class="nx-home-section">
+            <div class="nx-hero-controls"><button type="button" data-nx-prev aria-label="{{ __('اسلاید قبلی') }}">‹</button    <section class="nx-home-section">
         <div class="nx-section-head"><h2>{{ __('محصولات منتخب') }}</h2><a href="{{ route('catalog.index') }}">{{ __('مشاهده همه محصولات') }} ←</a></div>
         <div class="nx-feature-layout">
             <aside class="nx-promo-stack" aria-label="{{ __('پیشنهادهای ویژه') }}">
@@ -270,29 +236,13 @@
         </div>
     </section>
 
-    <section class="nx-home-section">
-        <div class="nx-section-head"><h2>{{ __('برندهای معتبر جهانی') }}</h2></div>
-        <div class="nx-brand-row"><span>SAMSUNG</span><span></span><span>mi</span><span>ASUS</span><span>HUAWEI</span><span>SONY</span><span>DELL</span><span>LG</span></div>
-    </section>
+[object Object]
 
-    <section class="nx-home-section">
-        <div class="nx-section-head"><h2>{{ __('دسته‌بندی‌های محبوب') }}</h2><a href="{{ route('catalog.index') }}">{{ __('مشاهده همه دسته‌ها') }} ←</a></div>
-        @if($categories->isNotEmpty())
-            <div class="nx-category-grid">
-                @foreach($categories as $category)
-                    <a class="nx-category" href="{{ route('catalog.index', ['category' => $category->id]) }}">
-                        <strong>{{ $category->localized_name }}</strong><span class="nx-category-symbol">{{ ['💻','🎧','📱','⌚','☕','👟','🎮','🧸','📷','👜','⚽','🌿'][$loop->index % 12] }}</span>
-                    </a>
-                @endforeach
-            </div>
-        @else
-            <div class="nx-empty">{{ __('دسته‌بندی‌ها پس از فعال‌سازی توسط مدیر بازار در این بخش نمایش داده می‌شوند.') }}</div>
+[object Object]
+
+><div data-nx-dots>@foreach($banners as $banner)<button type="button" data-nx-dot="{{ $loop->index }}" aria-label="{{ __('نمایش اسلاید') }} {{ $loop->iteration }}" @if($loop->first) aria-current="true" @endif></button>@endforeach</div><button type="button" data-nx-next aria-label="{{ __('اسلاید بعدی') }}">›</button></div>
         @endif
     </section>
-
-
-</main>
-@endsection
     <script>
     (()=>{const root=document.querySelector('[data-nx-carousel]');if(!root)return;const slides=[...root.querySelectorAll('[data-nx-slide]')];if(slides.length<2)return;let active=0;const dots=[...root.querySelectorAll('[data-nx-dot]')];const show=(n)=>{active=(n+slides.length)%slides.length;slides.forEach((s,i)=>s.classList.toggle('is-active',i===active));dots.forEach((d,i)=>{if(i===active)d.setAttribute('aria-current','true');else d.removeAttribute('aria-current')})};root.querySelector('[data-nx-prev]')?.addEventListener('click',()=>show(active-1));root.querySelector('[data-nx-next]')?.addEventListener('click',()=>show(active+1));dots.forEach(d=>d.addEventListener('click',()=>show(Number(d.dataset.nxDot))));})();
     </script>
@@ -307,86 +257,11 @@
 
 
 
-    <section class="nx-home-section">
-        <div class="nx-section-head"><h2>{{ __('دسته‌بندی‌های محبوب') }}</h2><a href="{{ route('catalog.index') }}">{{ __('مشاهده همه دسته‌ها') }} ←</a></div>
-        @if($categories->isNotEmpty())
-            <div class="nx-category-grid">
-                @foreach($categories as $category)
-                    <a class="nx-category" href="{{ route('catalog.index', ['category' => $category->id]) }}">
-                        <strong>{{ $category->localized_name }}</strong><span class="nx-category-symbol">{{ ['💻','🎧','📱','⌚','☕','👟','🎮','🧸','📷','👜','⚽','🌿'][$loop->index % 12] }}</span>
-                    </a>
-                @endforeach
-            </div>
-        @else
-            <div class="nx-empty">{{ __('دسته‌بندی‌ها پس از فعال‌سازی توسط مدیر بازار در این بخش نمایش داده می‌شوند.') }}</div>
-        @endif
-    </section>
 
-    <section class="nx-home-section">
-        <div class="nx-section-head"><h2>{{ __('محصولات منتخب') }}</h2><a href="{{ route('catalog.index') }}">{{ __('مشاهده همه محصولات') }} ←</a></div>
-        <div class="nx-feature-layout">
-            <div>
-                @if($products->isNotEmpty())
-                    <div class="nx-products">
-                        @foreach($products->take(8) as $product)
-                            <article class="nx-product">
-                                <a href="{{ route('catalog.show', $product) }}">
-                                    <div class="nx-product-image">
-                                        @if($product->images->first())
-                                            <img src="{{ asset($product->images->first()->path) }}" alt="{{ $product->images->first()->alt_text ?? $product->localized_name }}" loading="lazy">
-                                        @else
-                                            <span class="nx-category-symbol">◇</span>
-                                        @endif
-                                    </div>
-                                    <div class="nx-product-info">
-                                        <h3>{{ $product->localized_name }}</h3>
-                                        <p>{{ $product->store->name ?? __('فروشنده بازار') }}</p>
-                                        @if($product->prices->isNotEmpty())
-                                            @php($featuredPrice = $product->prices->first())
-                                            <div class="nx-product-price">{{ $featuredPrice->currency_code }} {{ number_format((float) $featuredPrice->amount, 2) }}
-                                                @if($featuredPrice->compare_at_amount && (float) $featuredPrice->compare_at_amount > (float) $featuredPrice->amount)
-                                                    <del>{{ number_format((float) $featuredPrice->compare_at_amount, 2) }}</del>
-                                                    <span class="nx-discount">{{ (int) round((1 - ((float) $featuredPrice->amount / (float) $featuredPrice->compare_at_amount)) * 100) }}٪ {{ __('تخفیف') }}</span>
-                                                @endif
-                                            </div>
-                                        @else
-                                            <div class="nx-product-price">{{ __('استعلام قیمت') }}</div>
-                                        @endif
-                                    </div>
-                                </a>
-                            </article>
-                        @endforeach
-                    </div>
-                @else
-                    <div class="nx-empty">{{ __('هنوز محصول تأییدشده‌ای منتشر نشده است.') }}</div>
-                @endif
-            </div>
-            <aside class="nx-promo-stack">
-                <div class="nx-promo"><b>{{ __('فرصت‌های ویژه خرید جهانی') }}</b><a href="{{ route('catalog.index') }}">{{ __('مشاهده پیشنهادها') }} ←</a></div>
-                <div class="nx-promo"><b>{{ __('فروشنده شوید و به بازار جهانی بپیوندید') }}</b><a href="{{ route('register') }}">{{ __('شروع همکاری') }} ←</a></div>
-            </aside>
-        </div>
-    </section>
 
-    <section class="nx-home-section">
-        <div class="nx-section-head"><h2>{{ __('دسته‌بندی‌های محبوب') }}</h2><a href="{{ route('catalog.index') }}">{{ __('مشاهده همه دسته‌ها') }} ←</a></div>
-        @if($categories->isNotEmpty())
-            <div class="nx-category-grid">
-                @foreach($categories as $category)
-                    <a class="nx-category" href="{{ route('catalog.index', ['category' => $category->id]) }}">
-                        <strong>{{ $category->localized_name }}</strong><span class="nx-category-symbol">{{ ['💻','🎧','📱','⌚','☕','👟','🎮','🧸','📷','👜','⚽','🌿'][$loop->index % 12] }}</span>
-                    </a>
-                @endforeach
-            </div>
-        @else
-            <div class="nx-empty">{{ __('دسته‌بندی‌ها پس از فعال‌سازی توسط مدیر بازار در این بخش نمایش داده می‌شوند.') }}</div>
-        @endif
-    </section>
 
-    <section class="nx-home-section">
-        <div class="nx-section-head"><h2>{{ __('برندهای معتبر جهانی') }}</h2></div>
-        <div class="nx-brand-row"><span>SAMSUNG</span><span></span><span>mi</span><span>ASUS</span><span>HUAWEI</span><span>SONY</span><span>DELL</span><span>LG</span></div>
-    </section>
+
+
 
 
 </main>

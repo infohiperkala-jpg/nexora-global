@@ -245,7 +245,7 @@ class OrderReturnService
                 'quarantine_before' => $beforeQuarantined,
                 'quarantine_after' => (int) $stock->quarantined_quantity,
                 'actor_user_id' => $adminId,
-                'note' => 'Quarantine decision for return '.$locked->request_number.': '.$note,
+                'note' => mb_substr('Quarantine decision for return '.$locked->request_number.': '.$note, 0, 255),
             ]);
 
             if ($decision === 'restock') {

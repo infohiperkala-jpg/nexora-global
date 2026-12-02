@@ -61,6 +61,18 @@ jobs:
           }));
           if (desktop.width > desktop.viewport + 2) throw new Error('Desktop horizontal overflow: ' + JSON.stringify(desktop));
           if (!desktop.hero || !desktop.feature) throw new Error('Expected homepage sections missing: ' + JSON.stringify(desktop));
+          const themeButton = page.locator('[data-theme-toggle]').first();
+          if (!(await themeButton.count())) throw new Error('Theme toggle is missing');
+          const lightBackground = await page.locator('html').evaluate(el => getComputedStyle(el).getPropertyValue('--nx-bg').trim());
+          await themeButton.click();
+          const darkTheme = await page.locator('html').getAttribute('data-theme');
+          const darkBackground = await page.locator('html').evaluate(el => getComputedStyle(el).getPropertyValue('--nx-bg').trim());
+          if (darkTheme !== 'dark' || !darkBackground || darkBackground === lightBackground) {
+            throw new Error('Dark theme did not apply: ' + JSON.stringify({ darkTheme, lightBackground, darkBackground }));
+          }
+          await page.screenshot({ path: 'storefront-dark.png', fullPage: true });
+          await themeButton.click();
+          if (await page.locator('html').getAttribute('data-theme') !== 'light') throw new Error('Theme toggle did not restore light mode');
           await page.setViewportSize({ width: 390, height: 844 });
           await page.reload({ waitUntil: 'networkidle' });
           await page.screenshot({ path: 'storefront-mobile.png', fullPage: true });

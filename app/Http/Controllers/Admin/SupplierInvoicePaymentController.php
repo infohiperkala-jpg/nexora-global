@@ -29,20 +29,20 @@ class SupplierInvoicePaymentController extends Controller
 
     public function uploadRemittance(Request $request, SupplierInvoicePayment $payment): RedirectResponse
     {
-        abort_unless($payment->status === 'posted', 422, 'Only posted supplier payments can receive remittance evidence.');
+        abort_unless($payment->status === 'posted', 422, 'فقط پرداخت‌های قطعی‌شده تأمین‌کننده می‌توانند مدرک حواله دریافت کنند.');
         $data = $request->validate([
             'file' => ['required','file','mimes:pdf,jpg,jpeg,png,webp','max:20480'],
             'description' => ['nullable','string','max:2000'],
         ]);
         $file = $request->file('file');
         $path = $file->store('documents/supplier-remittances/'.date('Y/m'), 'local');
-        abort_unless($path, 500, 'Private remittance storage failed.');
+        abort_unless($path, 500, 'ذخیره‌سازی خصوصی حواله ناموفق بود.');
         try {
             Document::query()->create([
                 'documentable_type' => 'supplier_invoice_payment',
                 'documentable_id' => $payment->id,
                 'uploaded_by' => $request->user()->id,
-                'title' => 'Supplier remittance '.$payment->payment_reference,
+                'title' => 'حواله تأمین‌کننده '.$payment->payment_reference,
                 'original_name' => mb_substr($file->getClientOriginalName(), 0, 255),
                 'storage_disk' => 'local',
                 'storage_path' => $path,

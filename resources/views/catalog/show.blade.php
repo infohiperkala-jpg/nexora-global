@@ -111,7 +111,7 @@
                                     <label class="product-field">تنوع
                                         <select name="product_variant_id" required>
                                             <option value="">انتخاب تنوع</option>
-                                            @foreach($product->variants as $variant)
+                                            @foreach($product->variants->where('is_active', true) as $variant)
                                                 @if(!$product->track_inventory || $variant->stock_quantity > 0)
                                                     <option value="{{ $variant->id }}">{{ $variant->name }} · {{ $variant->sku }} · {{ $variant->stock_quantity }} عدد موجود @if((float)$variant->price_adjustment !== 0) · تغییر قیمت {{ number_format((float)$variant->price_adjustment,2) }} @endif</option>
                                                 @endif

@@ -149,7 +149,8 @@ class WarehouseController extends Controller
         }
         $pending = InventoryAdjustmentRequest::query()
             ->where('warehouse_id', $stock->warehouse_id)
-            ->where('stock_key', $stockKey)
+            ->where('product_id', $product->id)
+            ->where('product_variant_id', $variant?->id)
             ->where('status', 'pending')
             ->exists();
         if ($pending) {

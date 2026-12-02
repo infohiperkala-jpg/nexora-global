@@ -6,12 +6,12 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>NEXORA GLOBAL — به‌روزرسانی نسخه</title>
     <link rel="stylesheet" href="{{ asset('css/admin/version-updates.css') }}">
-</head>
+<link rel="stylesheet" href="{{ asset('css/nexora-theme.css') }}"><link rel="stylesheet" href="{{ asset('css/nexora-admin.css') }}"></head>
 <body>
 <header>
     <strong>NEXORA GLOBAL / به‌روزرسانی نسخه</strong>
     <span><a href="{{ route('admin.dashboard') }}">مدیریت</a> · {{ auth()->user()->name }}</span>
-</header>
+<button type="button" class="nx-theme-toggle" data-theme-toggle>تغییر پوسته</button></header>
 <main>
     <p class="eyebrow">مدیر ارشد · عیب‌یابی میزبان و دریافت خصوصی بسته انتشار</p>
     <h1>به‌روزرسانی نسخه</h1>
@@ -488,5 +488,5 @@
 })();
 </script>
 
-</body>
+<script src="{{ asset('js/nexora-theme.js') }}" defer></script></body>
 </html>

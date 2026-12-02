@@ -120,6 +120,19 @@ class OrderReturnService
                     throw ValidationException::withMessages(['inventory_disposition' => 'Choose whether the returned item is saleable, quarantined, or scrapped.']);
                 }
                 $finalDisposition = $disposition;
+                if ($disposition === 'scrap') {
+                    // Scrapped returns never enter warehouse saleable/quarantine stock.
+                    // Keep the product-level inventory movement audit, while valuation
+                    // remains blocked until return-cost accounting is implemented.
+                    $inventory = app(InventoryMovementService::class);
+                    if ($item->product_variant_id) {
+                        $variant = ProductVariant::query()->where('product_id', $product->id)->whereKey($item->product_variant_id)->lockForUpdate()->firstOrFail();
+                        $inventory->moveVariant($product, $variant, 0, 'return_scrapped', OrderReturnRequest::class, (int) $locked->id, $adminId, 'Returned goods were scrapped and never added to saleable stock.');
+                    } else {
+                        $inventory->move($product, 0, 'return_scrapped', OrderReturnRequest::class, (int) $locked->id, $adminId, 'Returned goods were scrapped and never added to saleable stock.');
+                    }
+                }
+
                 if (in_array($disposition, ['restock', 'quarantine'], true)) {
                     if (! $warehouseId) {
                         throw ValidationException::withMessages(['warehouse_id' => 'Select the warehouse receiving the returned item.']);
@@ -165,16 +178,6 @@ class OrderReturnService
                         'actor_user_id' => $adminId,
                         'note' => 'Received return '.$locked->request_number.'.',
                     ]);
-
-                    if ($disposition === 'scrap') {
-                        $inventory = app(InventoryMovementService::class);
-                        if ($item->product_variant_id) {
-                            $variant = ProductVariant::query()->where('product_id', $product->id)->whereKey($item->product_variant_id)->lockForUpdate()->firstOrFail();
-                            $inventory->moveVariant($product, $variant, 0, 'return_scrapped', OrderReturnRequest::class, (int) $locked->id, $adminId, 'Returned goods were scrapped and never added to saleable stock.');
-                        } else {
-                            $inventory->move($product, 0, 'return_scrapped', OrderReturnRequest::class, (int) $locked->id, $adminId, 'Returned goods were scrapped and never added to saleable stock.');
-                        }
-                    }
 
                     if ($disposition === 'restock') {
                         $inventory = app(InventoryMovementService::class);

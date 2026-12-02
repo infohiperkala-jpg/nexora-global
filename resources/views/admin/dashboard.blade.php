@@ -5,11 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>NEXORA GLOBAL — {{ __('Administration') }}</title>
     <link rel="stylesheet" href="{{ asset('css/admin/dashboard.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/nexora-theme.css') }}">
 </head>
 <body>
 <header>
     <strong>NEXORA GLOBAL / {{ __('Admin') }}</strong>
-    <span>{{ auth()->user()->name }} · <a style="color:#fff" href="{{ route('home') }}">{{ __('Website') }}</a></span>
+    <span>{{ auth()->user()->name }} · <a style="color:inherit" href="{{ route('home') }}">{{ __('Website') }}</a> <button class="theme-toggle" type="button" data-theme-toggle aria-pressed="false"><span data-theme-label>حالت تیره</span></button></span>
 </header>
 <main>
     <h1>{{ __('Administration dashboard') }}</h1>
@@ -57,5 +58,6 @@
     </section>
     <form method="post" action="{{ route('logout') }}">@csrf<button type="submit">{{ __('Sign out') }}</button></form>
 </main>
+<script src="{{ asset('js/nexora-theme.js') }}" defer></script>
 </body>
 </html>

@@ -1880,6 +1880,9 @@ CREATE TABLE release_backup_pair_verifications (
 ALTER TABLE warehouse_stocks
  ADD quarantined_quantity BIGINT UNSIGNED NOT NULL DEFAULT 0 AFTER reserved_quantity;
 
+ALTER TABLE warehouse_stocks
+ ADD last_valued_movement_id BIGINT UNSIGNED NULL AFTER inventory_value;
+
 ALTER TABLE warehouse_stock_movements
  ADD quarantine_change BIGINT NOT NULL DEFAULT 0 AFTER reserved_change,
  ADD quarantine_before BIGINT UNSIGNED NOT NULL DEFAULT 0 AFTER reserved_after,
@@ -2006,6 +2009,7 @@ INSERT INTO migrations (migration, batch) VALUES
 ('2026_12_02_000001_add_image_path_to_product_variants_table', 1),
 ('2026_12_02_000003_add_return_inventory_disposition_and_quarantine', 1),
 ('2026_12_02_000004_create_inventory_adjustment_requests_table', 1),
-('2026_12_02_000005_add_inventory_adjustment_accounting', 1);
+('2026_12_02_000005_add_inventory_adjustment_accounting', 1),
+('2026_12_02_000006_add_last_valued_stock_movement_pointer', 1);
 
 SET FOREIGN_KEY_CHECKS = 1;

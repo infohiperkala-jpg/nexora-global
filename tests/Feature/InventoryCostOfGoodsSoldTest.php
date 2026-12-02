@@ -112,8 +112,8 @@ class InventoryCostOfGoodsSoldTest extends TestCase
             'warehouse_id' => $warehouse->id,
             'product_id' => $product->id,
             'stock_key' => 'product:'.$product->id,
-            'quantity' => 8,
-            'reserved_quantity' => 0,
+            'quantity' => 10,
+            'reserved_quantity' => 2,
             'quarantined_quantity' => 0,
             'valuation_currency_code' => 'USD',
             'average_unit_cost' => '5.000000000',
@@ -147,28 +147,22 @@ class InventoryCostOfGoodsSoldTest extends TestCase
             'currency_code' => 'USD',
             'inventory_reserved' => true,
         ]);
-        $movement = WarehouseStockMovement::query()->create([
+        $allocation = OrderItemWarehouseAllocation::query()->create([
+            'order_item_id' => $item->id,
             'warehouse_id' => $warehouse->id,
-            'product_id' => $product->id,
-            'movement_type' => 'order_shipped',
-            'quantity_change' => -2,
-            'reserved_change' => -2,
-            'quantity_before' => 10,
-            'quantity_after' => 8,
-            'reserved_before' => 2,
-            'reserved_after' => 0,
-            'quarantine_change' => 0,
-            'quarantine_before' => 0,
-            'quarantine_after' => 0,
-            'actor_user_id' => $seller->id,
-            'note' => 'Test shipment',
+            'quantity' => 2,
+            'status' => 'reserved',
+            'reserved_at' => now(),
         ]);
 
-        $journal = app(InventoryCostOfGoodsSoldService::class)
-            ->postShipmentCost($stock, $movement, $order, $item, $seller->id);
-
-        $this->assertSame('posted', $journal->fresh()->status);
+        app(WarehouseOrderAllocationService::class)->shipForFulfillment($order->id, $store->id, $seller->id);
+        $movement = WarehouseStockMovement::query()->where('movement_type', 'order_shipped')->firstOrFail();
+        $journalId = (int) \\DB::table('inventory_cost_movements')->where('warehouse_stock_movement_id', $movement->id)->value('accounting_journal_id');
+        $journal = \\App\\Models\\AccountingJournal::query()->findOrFail($journalId);        $this->assertSame('posted', $journal->fresh()->status);
+        $this->assertSame(8, (int) $stock->fresh()->quantity);
+        $this->assertSame(0, (int) $stock->fresh()->reserved_quantity);
         $this->assertSame('40.000000000', $stock->fresh()->inventory_value);
+        $this->assertSame('shipped', $allocation->fresh()->status);
         $this->assertSame('5.000000000', $stock->fresh()->average_unit_cost);
         $this->assertSame($movement->id, $stock->fresh()->last_valued_movement_id);
         $this->assertDatabaseHas('inventory_cost_movements', [

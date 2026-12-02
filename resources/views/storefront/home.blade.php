@@ -172,7 +172,7 @@
 .nx-product-info h3{min-height:38px}
 .nx-promo-stack>.nx-promo{min-height:170px}
 .nx-newsletter-card{min-height:100%;padding:22px}
-.nx-hero{min-height:clamp(330px,24vw,390px)}
+.nx-hero{min-height:clamp(460px,32vw,500px)}
 @media(max-width:1100px){
  .nx-feature-layout{grid-template-columns:190px minmax(0,1fr)}
  .nx-feature-products>.nx-section-head{margin-bottom:10px}

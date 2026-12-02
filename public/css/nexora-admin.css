@@ -44,3 +44,20 @@ a{color:inherit;text-underline-offset:4px}
 a:hover{opacity:.78}
 .nx-theme-toggle{min-height:38px;white-space:nowrap}
 @media(max-width:700px){.table-wrap{margin-inline:-2px}.cards{grid-template-columns:1fr}}
+
+
+/* Account document and support workspaces */
+.record{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,2fr) minmax(110px,.8fr) auto;align-items:center;gap:14px;padding:18px 4px;border-bottom:1px solid var(--nx-admin-line)}
+.record:last-child{border-bottom:0}
+.record>strong{font-size:15px;overflow-wrap:anywhere}
+.record>span,.record>small{color:var(--nx-admin-muted);font-size:12px;overflow-wrap:anywhere}
+.record>a{justify-self:start;font-size:13px;font-weight:700;text-underline-offset:4px}
+main nav{display:flex;gap:12px;flex-wrap:wrap}
+main nav a{font-size:13px}
+main form label+label{margin-top:14px}
+main form button{margin-top:14px}
+main .panel>p{line-height:1.85;color:var(--nx-admin-muted)}
+main .panel>h2{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.pagination{display:flex;gap:7px;flex-wrap:wrap;margin-top:20px}
+.pagination a,.pagination span{display:inline-flex;align-items:center;justify-content:center;min-width:36px;padding:7px 11px;border:1px solid var(--nx-admin-line);border-radius:8px;text-decoration:none}
+@media(max-width:760px){.record{grid-template-columns:1fr 1fr;align-items:start}.record>a{grid-column:1/-1}}

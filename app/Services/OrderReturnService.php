@@ -8,6 +8,12 @@ use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\OrderReturnRequest;
 use App\Models\PlatformSetting;
+use App\Models\Product;
+use App\Models\ProductVariant;
+use App\Models\Warehouse;
+use App\Models\WarehouseStock;
+use App\Models\WarehouseStockMovement;
+use App\Services\Inventory\InventoryMovementService;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -88,18 +94,99 @@ class OrderReturnService
         }, 3);
     }
 
-    public function confirmItemReceived(OrderReturnRequest $request, int $adminId, string $note): void
-    {
-        DB::transaction(function () use ($request, $adminId, $note): void {
+    public function confirmItemReceived(
+        OrderReturnRequest $request,
+        int $adminId,
+        string $note,
+        ?string $disposition = null,
+        ?int $warehouseId = null,
+    ): void {
+        DB::transaction(function () use ($request, $adminId, $note, $disposition, $warehouseId): void {
             $locked = OrderReturnRequest::query()->whereKey($request->id)->lockForUpdate()->firstOrFail();
-            if ($locked->status !== 'approved') {
-                throw ValidationException::withMessages(['request' => 'Only approved returns can be marked as received.']);
+            if ($locked->status !== 'approved' || $locked->inventory_processed_at !== null) {
+                throw ValidationException::withMessages(['request' => 'Only an unprocessed approved return can be marked as received.']);
             }
+
+            $item = OrderItem::query()->whereKey($locked->order_item_id)->lockForUpdate()->firstOrFail();
+            $product = $item->product_id ? Product::query()->whereKey($item->product_id)->lockForUpdate()->first() : null;
+            $finalDisposition = 'not_tracked';
+            $stockQuantity = $this->quantityToMilli((string) $locked->quantity);
+
+            if ($product?->track_inventory) {
+                if ($stockQuantity % 1000 !== 0) {
+                    throw ValidationException::withMessages(['quantity' => 'Inventory-tracked returns must use whole-unit quantities.']);
+                }
+                if (! in_array($disposition, ['restock', 'quarantine', 'scrap'], true)) {
+                    throw ValidationException::withMessages(['inventory_disposition' => 'Choose whether the returned item is saleable, quarantined, or scrapped.']);
+                }
+                $finalDisposition = $disposition;
+                if (in_array($disposition, ['restock', 'quarantine'], true)) {
+                    if (! $warehouseId) {
+                        throw ValidationException::withMessages(['warehouse_id' => 'Select the warehouse receiving the returned item.']);
+                    }
+                    $warehouse = Warehouse::query()->whereKey($warehouseId)->where('store_id', $item->store_id)->where('is_active', true)->lockForUpdate()->first();
+                    if (! $warehouse) {
+                        throw ValidationException::withMessages(['warehouse_id' => 'The selected warehouse is not active for this seller.']);
+                    }
+
+                    $quantity = intdiv($stockQuantity, 1000);
+                    $stockKey = $item->product_variant_id ? 'variant:'.$item->product_variant_id : 'product:'.$product->id;
+                    $stock = WarehouseStock::query()->where('warehouse_id', $warehouse->id)->where('stock_key', $stockKey)->lockForUpdate()->first();
+                    if (! $stock) {
+                        $stock = WarehouseStock::query()->create([
+                            'warehouse_id' => $warehouse->id,
+                            'product_id' => $product->id,
+                            'product_variant_id' => $item->product_variant_id,
+                            'stock_key' => $stockKey,
+                            'quantity' => 0,
+                            'reserved_quantity' => 0,
+                            'quarantined_quantity' => 0,
+                        ]);
+                    }
+                    $beforeQuantity = (int) $stock->quantity;
+                    $beforeQuarantined = (int) $stock->quarantined_quantity;
+                    $stock->quantity = $beforeQuantity + $quantity;
+                    if ($disposition === 'quarantine') {
+                        $stock->quarantined_quantity = $beforeQuarantined + $quantity;
+                    }
+                    $stock->save();
+
+                    WarehouseStockMovement::query()->create([
+                        'warehouse_id' => $warehouse->id,
+                        'product_id' => $product->id,
+                        'product_variant_id' => $item->product_variant_id,
+                        'movement_type' => $disposition === 'restock' ? 'return_restock' : 'return_quarantined',
+                        'quantity_change' => $quantity,
+                        'quarantine_change' => $disposition === 'quarantine' ? $quantity : 0,
+                        'quantity_before' => $beforeQuantity,
+                        'quantity_after' => (int) $stock->quantity,
+                        'quarantine_before' => $beforeQuarantined,
+                        'quarantine_after' => (int) $stock->quarantined_quantity,
+                        'actor_user_id' => $adminId,
+                        'note' => 'Received return '.$locked->request_number.'.',
+                    ]);
+
+                    if ($disposition === 'restock') {
+                        $inventory = app(InventoryMovementService::class);
+                        if ($item->product_variant_id) {
+                            $variant = ProductVariant::query()->where('product_id', $product->id)->whereKey($item->product_variant_id)->lockForUpdate()->firstOrFail();
+                            $inventory->moveVariant($product, $variant, $quantity, 'return_restock', OrderReturnRequest::class, (int) $locked->id, $adminId, 'Saleable returned goods restocked.');
+                        } else {
+                            $inventory->move($product, $quantity, 'return_restock', OrderReturnRequest::class, (int) $locked->id, $adminId, 'Saleable returned goods restocked.');
+                        }
+                    }
+                }
+            }
+
             $locked->update([
                 'status' => 'item_received',
                 'admin_note' => $note,
                 'reviewed_by' => $adminId,
                 'received_at' => now(),
+                'inventory_disposition' => $finalDisposition,
+                'inventory_warehouse_id' => in_array($finalDisposition, ['restock', 'quarantine'], true) ? $warehouseId : null,
+                'inventory_processed_at' => now(),
+                'inventory_note' => $note,
             ]);
             DB::afterCommit(fn () => app(OrderReturnWorkflowAdapter::class)->sync($locked->id, $adminId, $note));
         }, 3);

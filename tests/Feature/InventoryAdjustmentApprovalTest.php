@@ -62,6 +62,48 @@ class InventoryAdjustmentApprovalTest extends TestCase
             'is_active' => true,
             'timezone' => 'UTC',
         ]);
+        $year = AccountingFiscalYear::create([
+            'code' => 'FY-ADJ-'.Str::upper(Str::random(5)),
+            'name' => 'Adjustment Test Fiscal Year',
+            'starts_on' => now()->startOfYear()->toDateString(),
+            'ends_on' => now()->endOfYear()->toDateString(),
+            'status' => 'open',
+        ]);
+        $period = AccountingPeriod::create([
+            'fiscal_year_id' => $year->id,
+            'code' => now()->format('Y-m'),
+            'name' => now()->format('F Y'),
+            'starts_on' => now()->startOfMonth()->toDateString(),
+            'ends_on' => now()->endOfMonth()->toDateString(),
+            'status' => 'open',
+        ]);
+        $inventoryAccount = AccountingAccount::create([
+            'code' => 'ADJ-A-'.Str::upper(Str::random(5)), 'name' => 'Inventory Asset',
+            'account_class' => 'asset', 'normal_balance' => 'debit', 'level' => 1,
+            'allows_posting' => true, 'is_active' => true,
+        ]);
+        $grniAccount = AccountingAccount::create([
+            'code' => 'ADJ-L-'.Str::upper(Str::random(5)), 'name' => 'Goods Received Not Invoiced',
+            'account_class' => 'liability', 'normal_balance' => 'credit', 'level' => 1,
+            'allows_posting' => true, 'is_active' => true,
+        ]);
+        $gainAccount = AccountingAccount::create([
+            'code' => 'ADJ-R-'.Str::upper(Str::random(5)), 'name' => 'Inventory Count Gain',
+            'account_class' => 'revenue', 'normal_balance' => 'credit', 'level' => 1,
+            'allows_posting' => true, 'is_active' => true,
+        ]);
+        $lossAccount = AccountingAccount::create([
+            'code' => 'ADJ-E-'.Str::upper(Str::random(5)), 'name' => 'Inventory Count Loss',
+            'account_class' => 'expense', 'normal_balance' => 'debit', 'level' => 1,
+            'allows_posting' => true, 'is_active' => true,
+        ]);
+        InventoryAccountMapping::create([
+            'store_id' => $store->id,
+            'inventory_account_id' => $inventoryAccount->id,
+            'grni_account_id' => $grniAccount->id,
+            'adjustment_gain_account_id' => $gainAccount->id,
+            'adjustment_loss_account_id' => $lossAccount->id,
+        ]);
         $stock = WarehouseStock::create([
             'warehouse_id' => $warehouse->id,
             'product_id' => $product->id,
@@ -69,6 +111,9 @@ class InventoryAdjustmentApprovalTest extends TestCase
             'quantity' => 5,
             'reserved_quantity' => 1,
             'quarantined_quantity' => 1,
+            'valuation_currency_code' => 'USD',
+            'average_unit_cost' => '4.000000000',
+            'inventory_value' => '20.000000000',
         ]);
         $request = InventoryAdjustmentRequest::create([
             'store_id' => $store->id,
@@ -81,7 +126,7 @@ class InventoryAdjustmentApprovalTest extends TestCase
             'requested_by' => $user->id,
         ]);
 
-        return compact('user', 'store', 'product', 'warehouse', 'stock', 'request');
+        return compact('user', 'store', 'product', 'warehouse', 'stock', 'request', 'period');
     }
 
     public function test_approval_updates_global_and_warehouse_balances_and_both_ledgers(): void
@@ -94,6 +139,20 @@ class InventoryAdjustmentApprovalTest extends TestCase
         $this->assertSame(7, (int) $data['stock']->fresh()->quantity);
         $this->assertSame(1, (int) $data['stock']->fresh()->reserved_quantity);
         $this->assertSame(1, (int) $data['stock']->fresh()->quarantined_quantity);
+        $this->assertSame('28.000000000', $data['stock']->fresh()->inventory_value);
+        $this->assertSame('4.000000000', $data['stock']->fresh()->average_unit_cost);
+        $journal = $data['request']->fresh()->accountingJournal;
+        $this->assertNotNull($journal);
+        $this->assertSame('draft', $journal->status);
+        $this->assertSame(2, $journal->lines()->count());
+        $this->assertSame('8.000000000', $journal->lines()->sum('base_debit'));
+        $this->assertSame('8.000000000', $journal->lines()->sum('base_credit'));
+        $this->assertDatabaseHas('inventory_adjustment_valuations', [
+            'inventory_adjustment_request_id' => $data['request']->id,
+            'quantity_before' => 5, 'quantity_after' => 7,
+            'value_before' => '20.000000000', 'value_change' => '8.000000000',
+            'value_after' => '28.000000000',
+        ]);
         $this->assertSame('applied', $data['request']->fresh()->status);
         $this->assertDatabaseHas('warehouse_stock_movements', [
             'movement_type' => 'approved_adjustment',

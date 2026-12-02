@@ -1191,8 +1191,9 @@ INSERT INTO ledger_accounts (code, name, account_type, is_system, is_active, cre
 
 INSERT INTO vendor_commission_rules (scope_key, vendor_profile_id, commission_bps, effective_from, is_active, created_at, updated_at) VALUES ('platform', NULL, 1000, NOW(), 1, NOW(), NOW());
 
-INSERT INTO platform_locales (code, native_name, english_name, is_active, is_default, sort_order, created_at, updated_at)
-VALUES ('en', 'English', 'English', 1, 1, 0, NOW(), NOW());
+INSERT INTO platform_locales (code, native_name, english_name, is_active, is_default, sort_order, created_at, updated_at) VALUES
+('fa', 'فارسی', 'Persian', 1, 1, 0, NOW(), NOW()),
+('en', 'English', 'English', 1, 0, 10, NOW(), NOW());
 
 INSERT INTO platform_currencies (code, name, symbol, decimal_places, manual_rate_to_base, rate_source, rate_updated_at, is_active, is_default, sort_order, created_at, updated_at)
 VALUES ('USD', 'US Dollar', '$', 2, '1.000000000000', 'base', NOW(), 1, 1, 0, NOW(), NOW());

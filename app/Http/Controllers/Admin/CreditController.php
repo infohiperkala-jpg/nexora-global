@@ -132,13 +132,13 @@ class CreditController extends Controller
     {
         $data = $request->validate(['exchange_rate' => ['required','numeric','gt:0','regex:/^\\d{1,15}(?:\\.\\d{1,9})?$/']]);
         $verified = $credit->verifyTransaction($transaction,(int)$request->user()->id,(string)$data['exchange_rate'],$posting);
-        return back()->with('status','تراکنش تأیید و در سند حسابداری شماره '.$verified->accounting_journal_id.'.');
+        return back()->with('status', 'تراکنش تأیید و در سند حسابداری شماره '.$verified->accounting_journal_id.' ثبت شد.');
     }
 
     public function rejectTransaction(Request $request, CreditTransaction $transaction, CreditService $credit): RedirectResponse
     {
         $data = $request->validate(['reason' => ['required','string','min:5','max:1000']]);
         $credit->rejectTransaction($transaction,(int)$request->user()->id,$data['reason']);
-        return back()->with('status','Credit transaction rejected.');
+        return back()->with('status', 'تراکنش اعتباری رد شد.');
     }
 }

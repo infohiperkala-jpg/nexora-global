@@ -101,9 +101,9 @@
             <button type="button" id="release-verify-backup-pair" disabled>تأیید مجموعه پشتیبان‌ها</button>
         </div>
         <progress id="release-upload-progress" max="100" value="0"></progress>
-        <p id="release-upload-status" class="muted" role="status" aria-live="polite">خیر package selected.</p>
+        <p id="release-upload-status" class="muted" role="status" aria-live="polite">هیچ بسته‌ای انتخاب نشده است.</p>
         <div id="release-change-preview" class="release-preview" aria-live="polite"></div>
-        <p id="release-plan-status" class="muted" role="status" aria-live="polite">خیر preflight plan created.</p>
+        <p id="release-plan-status" class="muted" role="status" aria-live="polite">هنوز برنامه بررسی اولیه ایجاد نشده است.</p>
     </section>
 
     <section class="panel">
@@ -295,7 +295,7 @@
         heading.textContent = 'Read-only change preview · ' + data.version + ' (' + data.release_id + ')';
         const note = document.createElement('p');
         note.className = 'muted';
-        note.textContent = 'Snapshot generated ' + data.generated_at + '. خیر files were changed. This preview does not reserve or lock live files.';
+        note.textContent = 'Snapshot generated ' + data.generated_at + '. هیچ فایلی تغییر نکرده است. این پیش‌نمایش، فایل‌های زنده را رزرو یا قفل نمی‌کند.';
         const summary = document.createElement('p');
         summary.textContent = 'Files: ' + data.summary.files + ' · New: ' + data.summary.add + ' · Replace: ' + data.summary.replace + ' · Unchanged: ' + data.summary.unchanged + ' · Explicit deletions: ' + data.summary.delete + ' · Already absent: ' + data.summary.delete_missing;
         const table = document.createElement('table');
@@ -327,7 +327,7 @@
         pager.append(previous, pageLabel, next);
         const warning = document.createElement('p');
         warning.className = 'notice';
-        warning.textContent = 'Important: this is a point-in-time comparison only. Only deletions explicitly listed in the signed manifest are shown; none are performed. خیر file is copied or replaced, and no activation or rollback is available.';
+        warning.textContent = 'Important: this is a point-in-time comparison only. Only deletions explicitly listed in the signed manifest are shown; none are performed. هیچ فایلی کپی یا جایگزین نمی‌شود و فعال‌سازی یا بازگشت نسخه در دسترس نیست.';
         previewContainer.append(heading, note, summary, table, pager, warning);
     };
     const loadPreview = async (page = 1) => {

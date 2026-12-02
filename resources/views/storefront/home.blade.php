@@ -19,7 +19,7 @@
 .nx-nav{display:flex;justify-content:center;align-items:center;gap:clamp(15px,3vw,42px);padding:13px 0;color:var(--nx-ink);font-size:13px;font-weight:700}
 .nx-nav a:hover{color:#155eef}
 .nx-hero{position:relative;min-height:390px;overflow:hidden;border-radius:18px;background:radial-gradient(circle at 68% 45%,#1358b8 0,#092a65 32%,#061632 72%);color:#fff;display:grid;grid-template-columns:1.05fr .95fr;align-items:center;isolation:isolate}
-.nx-hero:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(4,17,43,.1),rgba(4,17,43,.18) 45%,#061632 100%)}
+.nx-hero:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(4,17,43,.08),rgba(4,17,43,.22) 42%,#061632 100%)}
 .nx-hero-image{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
 .nx-hero-copy{padding:clamp(30px,5vw,76px);max-width:720px}
 .nx-hero-kicker{font-size:12px;letter-spacing:.3em;color:#9fc7ff;font-weight:800}
@@ -106,9 +106,7 @@
     @php($leadBanner = $banners->first())
     @php($leadTranslation = $leadBanner ? ($leadBanner->translations->firstWhere('locale', app()->getLocale()) ?? $leadBanner->translations->firstWhere('locale', config('app.fallback_locale', 'en'))) : null)
     <section class="nx-hero">
-        @if($leadBanner?->image_path)
-            <img class="nx-hero-image" src="{{ asset($leadBanner->image_path) }}" alt="{{ $leadTranslation?->title ?? __('نکسورا گلوبال') }}">
-        @endif
+        <img class="nx-hero-image" src="{{ $leadBanner?->image_path ? asset($leadBanner->image_path) : asset('images/nexora-global-hero.svg') }}" alt="{{ $leadTranslation?->title ?? __('نکسورا گلوبال — تجارت جهانی') }}">
         <div class="nx-hero-copy">
             <div class="nx-hero-kicker">N E X O R A &nbsp; G L O B A L</div>
             <h1>{{ __('دسترسی به بهترین محصولات') }}<br><em>{{ __('از سراسر جهان') }}</em></h1>

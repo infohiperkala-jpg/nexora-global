@@ -144,6 +144,9 @@ class WarehouseController extends Controller
             ->where('stock_key', $stockKey)
             ->firstOrFail();
         $target = (int) $data['requested_quantity'];
+        if ($target === (int) $stock->quantity) {
+            throw ValidationException::withMessages(['requested_quantity' => 'The requested quantity must differ from the current warehouse quantity.']);
+        }
         if ($target < (int) $stock->reserved_quantity + (int) $stock->quarantined_quantity) {
             throw ValidationException::withMessages(['requested_quantity' => 'Requested quantity cannot be lower than reserved plus quarantined stock.']);
         }

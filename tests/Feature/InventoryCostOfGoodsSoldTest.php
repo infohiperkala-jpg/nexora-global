@@ -183,6 +183,10 @@ class InventoryCostOfGoodsSoldTest extends TestCase
         $this->assertSame('cost', $lines->firstWhere('account_id', $cogs->id)?->account?->account_class);
         $this->assertEquals(10.0, (float) $lines->sum('base_debit'));
         $this->assertEquals(10.0, (float) $lines->sum('base_credit'));
+        app(WarehouseOrderAllocationService::class)->shipForFulfillment($order->id, $store->id, $seller->id);
+        $this->assertDatabaseCount('inventory_cost_movements', 1);
+        $this->assertDatabaseCount('accounting_journals', 1);
+        $this->assertSame('40.000000000', $stock->fresh()->inventory_value);
     }
 }
 

@@ -21,10 +21,10 @@ return new class extends Migration
 
         Schema::create('inventory_adjustment_valuations', function (Blueprint $table): void {
             $table->id();
-            $table->foreignId('inventory_adjustment_request_id')->constrained('inventory_adjustment_requests', 'inv_adj_val_request_fk')->restrictOnDelete();
+            $table->foreignId('inventory_adjustment_request_id')->constrained('inventory_adjustment_requests', 'id', 'inv_adj_val_request_fk')->restrictOnDelete();
             $table->unique('inventory_adjustment_request_id', 'inv_adj_val_request_unique');
-            $table->foreignId('warehouse_stock_id')->constrained('warehouse_stocks', 'inv_adj_val_stock_fk')->restrictOnDelete();
-            $table->foreignId('accounting_journal_id')->constrained('accounting_journals', 'inv_adj_val_journal_fk')->restrictOnDelete();
+            $table->foreignId('warehouse_stock_id')->constrained('warehouse_stocks', 'id', 'inv_adj_val_stock_fk')->restrictOnDelete();
+            $table->foreignId('accounting_journal_id')->constrained('accounting_journals', 'id', 'inv_adj_val_journal_fk')->restrictOnDelete();
             $table->unique('accounting_journal_id', 'inv_adj_val_journal_unique');
             $table->char('base_currency_code', 3);
             $table->decimal('average_unit_cost', 24, 9);

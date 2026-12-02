@@ -44,7 +44,7 @@ class MediaLibraryController extends Controller
 
         $directory = public_path('uploads/media');
         if (!is_dir($directory) && !mkdir($directory, 0755, true) && !is_dir($directory)) {
-            throw new \RuntimeException('Media upload directory could not be created.');
+            throw new \RuntimeException('امکان ایجاد پوشه بارگذاری رسانه وجود نداشت.');
         }
 
         $stored = [];
@@ -58,7 +58,7 @@ class MediaLibraryController extends Controller
                     'image/png' => 'png',
                     'image/webp' => 'webp',
                     'image/gif' => 'gif',
-                    default => throw new \RuntimeException('Unsupported image type.'),
+                    default => throw new \RuntimeException('نوع تصویر پشتیبانی نمی‌شود.'),
                 };
                 $filename = (string) Str::uuid().'.'.$extension;
                 $file->move($directory, $filename);
@@ -90,7 +90,7 @@ class MediaLibraryController extends Controller
             throw $exception;
         }
 
-        return back()->with('status', count($stored).' image(s) uploaded.');
+        return back()->with('status', count($stored).' تصویر بارگذاری شد.');
     }
 
     public function update(Request $request, MediaAsset $media): RedirectResponse
@@ -101,7 +101,7 @@ class MediaLibraryController extends Controller
         ]);
         $media->update($data);
 
-        return back()->with('status', 'Media details saved.');
+        return back()->with('status', 'جزئیات رسانه ذخیره شد.');
     }
 
     public function destroy(MediaAsset $media): RedirectResponse
@@ -113,13 +113,13 @@ class MediaLibraryController extends Controller
             || DB::table('cms_page_translations')->where('content_blocks', 'like', '%'.$media->path.'%')->exists();
 
         if ($isReferenced) {
-            return back()->withErrors(['media' => 'This asset is referenced by catalog or CMS content and cannot be deleted yet.']);
+            return back()->withErrors(['media' => 'این فایل در فهرست محصولات یا محتوای مدیریت سایت استفاده شده و فعلاً قابل حذف نیست.']);
         }
 
         $path = public_path($media->path);
         DB::transaction(fn () => $media->delete());
         if (is_file($path)) @unlink($path);
 
-        return back()->with('status', 'Media asset deleted.');
+        return back()->with('status', 'فایل رسانه حذف شد.');
     }
 }

@@ -204,6 +204,22 @@ class OrderReturnTest extends TestCase
         $this->assertSame('variant:'.$variant->id, $warehouse->stocks()->firstOrFail()->stock_key);
     }
 
+
+    public function test_completed_refunds_still_count_against_returnable_quantity(): void
+    {
+        [$order, $item, $buyer] = $this->createDeliveredOrder();
+        $service = app(OrderReturnService::class);
+        $first = $service->create($order, $item, $buyer, '1.000', 'damaged', null);
+        $first->update(['status' => 'refunded']);
+
+        try {
+            $service->create($order, $item, $buyer, '0.001', 'other', null);
+            $this->fail('A completed return must continue consuming the purchased quantity.');
+        } catch (ValidationException) {
+            $this->assertDatabaseCount('order_return_requests', 1);
+        }
+    }
+
     private function createDeliveredOrder(): array
     {
         $buyer = User::create(['name' => 'Return Buyer', 'email' => 'return-buyer-'.Str::random(8).'@example.test', 'password' => Hash::make('A-Strong-Test-Password-123')]);

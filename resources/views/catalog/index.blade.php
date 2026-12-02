@@ -61,7 +61,7 @@
                         <label for="catalog-max">حداکثر قیمت</label>
                         <input id="catalog-max" name="max_price" type="number" min="0" step="0.01" value="{{ $filters['max_price'] ?? '' }}" placeholder="بدون محدودیت">
                     </div>
-                    @if($filterDefinitions->isNotEmpty())
+                    @if($filterDefinitions->isخیرtEmpty())
                         @foreach($filterDefinitions as $field)
                             <div class="field">
                                 <label for="filter-{{ $field->code }}">{{ $field->label }}</label>
@@ -72,10 +72,10 @@
                                             <option value="{{ $option }}" @selected(in_array($option, $selectedOptions, true))>{{ $option }}</option>
                                         @endforeach
                                     </select>
-                                    <small id="hint-{{ $field->code }}">You can select more than one option.</small>
+                                    <small id="hint-{{ $field->code }}">می‌توانید بیش از یک گزینه انتخاب کنید.</small>
                                 @elseif($field->field_type === 'select')
                                     <select id="filter-{{ $field->code }}" name="attributes[{{ $field->code }}]">
-                                        <option value="">بدون محدودیت option</option>
+                                        <option value="">بدون محدودیت</option>
                                         @foreach($field->options ?? [] as $option)
                                             <option value="{{ $option }}" @selected(data_get($filters, 'attributes.'.$field->code) === $option)>{{ $option }}</option>
                                         @endforeach
@@ -83,8 +83,8 @@
                                 @elseif($field->field_type === 'boolean')
                                     <select id="filter-{{ $field->code }}" name="attributes[{{ $field->code }}]">
                                         <option value="">بدون محدودیت</option>
-                                        <option value="1" @selected(data_get($filters, 'attributes.'.$field->code) === '1')>Yes</option>
-                                        <option value="0" @selected(data_get($filters, 'attributes.'.$field->code) === '0')>No</option>
+                                        <option value="1" @selected(data_get($filters, 'attributes.'.$field->code) === '1')>بله</option>
+                                        <option value="0" @selected(data_get($filters, 'attributes.'.$field->code) === '0')>خیر</option>
                                     </select>
                                 @elseif($field->field_type === 'number')
                                     <input id="filter-{{ $field->code }}" type="number" step="any" name="attributes[{{ $field->code }}]" value="{{ data_get($filters, 'attributes.'.$field->code) }}">
@@ -96,8 +96,8 @@
                     @endif
                 </div>
                 <div class="filter-actions">
-                    <button class="button" type="submit">Apply filters</button>
-                    <a class="clear-link" href="{{ route('catalog.index') }}">Clear all</a>
+                    <button class="button" type="submit">اعمال فیلترها</button>
+                    <a class="clear-link" href="{{ route('catalog.index') }}">پاک کردن همه</a>
                 </div>
                 <p class="hint">Price filters and price sorting require one selected currency. Values in different currencies are never mixed.</p>
             </form>
@@ -105,7 +105,7 @@
 
         <section class="results-panel">
             <div class="results-top">
-                <div><h2>Available products</h2><span class="hint">{{ number_format($resultCount) }} result(s)</span></div>
+                <div><h2>محصولات موجود</h2><span class="hint">{{ number_format($resultCount) }} نتیجه</span></div>
                 <form method="get" action="{{ route('catalog.index') }}">
                     @foreach($filters as $key => $value)
                         @if(is_array($value))
@@ -122,18 +122,18 @@
                             <input type="hidden" name="{{ $key }}" value="{{ $value }}">
                         @endif
                     @endforeach
-                    <label class="hint" for="catalog-sort">مرتب‌سازی by</label>
+                    <label class="hint" for="catalog-sort">مرتب‌سازی بر اساس</label>
                     <select class="sort-select" id="catalog-sort" name="sort" onchange="this.form.submit()">
-                        <option value="newest" @selected(($filters['sort'] ?? 'newest') === 'newest')>Newest</option>
-                        <option value="oldest" @selected(($filters['sort'] ?? '') === 'oldest')>Oldest</option>
-                        <option value="price_low" @selected(($filters['sort'] ?? '') === 'price_low')>Price: low to high</option>
-                        <option value="price_high" @selected(($filters['sort'] ?? '') === 'price_high')>Price: high to low</option>
+                        <option value="newest" @selected(($filters['sort'] ?? 'newest') === 'newest')>جدیدترین</option>
+                        <option value="oldest" @selected(($filters['sort'] ?? '') === 'oldest')>قدیمی‌ترین</option>
+                        <option value="price_low" @selected(($filters['sort'] ?? '') === 'price_low')>قیمت: از کم به زیاد</option>
+                        <option value="price_high" @selected(($filters['sort'] ?? '') === 'price_high')>قیمت: از زیاد به کم</option>
                     </select>
                 </form>
             </div>
 
             @if($products->isEmpty())
-                <div class="empty-state"><h3>No matching products</h3><p>Try a different search term or remove one or more filters.</p><a class="button" href="{{ route('catalog.index') }}">Show all products</a></div>
+                <div class="empty-state"><h3>خیر matching products</h3><p>عبارت جستجوی دیگری وارد کنید یا یک یا چند فیلتر را حذف کنید.</p><a class="button" href="{{ route('catalog.index') }}">نمایش همه محصولات</a></div>
             @else
                 <div class="product-grid">
                     @foreach($products as $product)
@@ -142,19 +142,19 @@
                                 @if($product->images->first())
                                     <img class="product-image" src="{{ asset($product->images->first()->path) }}" alt="{{ $product->images->first()->alt_text ?? $product->localized_name }}" loading="lazy">
                                 @else
-                                    <div class="product-placeholder">Image coming soon</div>
+                                    <div class="product-placeholder">تصویر به‌زودی اضافه می‌شود</div>
                                 @endif
                                 <div class="product-info">
                                     <div class="product-name">{{ $product->localized_name }}</div>
-                                    <div class="product-meta">{{ $product->store->name ?? 'Marketplace seller' }} · {{ $product->category?->localized_name ?? 'General' }}</div>
-                                    @if($product->prices->isNotEmpty())
+                                    <div class="product-meta">{{ $product->store->name ?? 'فروشنده بازار' }} · {{ $product->category?->localized_name ?? 'عمومی' }}</div>
+                                    @if($product->prices->isخیرtEmpty())
                                         <div class="product-price">
                                             @foreach($product->prices->take(2) as $price)
                                                 {{ $price->currency_code }} {{ number_format((float) $price->amount, 2) }}@if(!$loop->last)<br>@endif
                                             @endforeach
                                         </div>
                                     @else
-                                        <div class="product-meta">Contact seller for pricing</div>
+                                        <div class="product-meta">برای اطلاع از قیمت با فروشنده تماس بگیرید</div>
                                     @endif
                                 </div>
                             </a>

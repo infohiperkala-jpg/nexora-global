@@ -46,7 +46,7 @@ class WorkflowDesignerController extends Controller
             return $workflow;
         });
 
-        return back()->with('status', 'Workflow '.$workflow->name.' created. Add statuses and transitions to activate it.');
+        return back()->with('status', 'گردش کار '.$workflow->name.' ایجاد شد. برای فعال‌سازی، وضعیت‌ها و انتقال‌ها را اضافه کنید.');
     }
 
     public function storeStatus(Request $request, WorkflowDefinition $workflow): RedirectResponse
@@ -63,7 +63,7 @@ class WorkflowDesignerController extends Controller
         DB::transaction(function () use ($request, $workflow, $data): void {
             $locked = WorkflowDefinition::query()->whereKey($workflow->id)->lockForUpdate()->firstOrFail();
             if (($data['is_initial'] ?? false) && $locked->instances()->exists()) {
-                throw ValidationException::withMessages(['is_initial' => 'The initial status cannot be changed after workflow instances exist.']);
+                throw ValidationException::withMessages(['is_initial' => 'پس از ایجاد نمونه‌های گردش کار، وضعیت اولیه قابل تغییر نیست.']);
             }
             if ($data['is_initial'] ?? false) {
                 WorkflowStatus::query()->where('workflow_definition_id', $locked->id)->update(['is_initial' => false]);
@@ -77,7 +77,7 @@ class WorkflowDesignerController extends Controller
             ]);
         });
 
-        return back()->with('status', 'Workflow status created.');
+        return back()->with('status', 'وضعیت گردش کار ایجاد شد.');
     }
 
     public function storeTransition(Request $request, WorkflowDefinition $workflow): RedirectResponse
@@ -93,7 +93,7 @@ class WorkflowDesignerController extends Controller
         $from = $workflow->statuses()->whereKey($data['from_status_id'])->exists();
         $to = $workflow->statuses()->whereKey($data['to_status_id'])->exists();
         if (! $from || ! $to) {
-            throw ValidationException::withMessages(['from_status_id' => 'Both statuses must belong to this workflow.']);
+            throw ValidationException::withMessages(['from_status_id' => 'هر دو وضعیت باید متعلق به همین گردش کار باشند.']);
         }
 
         $transition = WorkflowTransition::query()->create($data + ['workflow_definition_id' => $workflow->id, 'requires_note' => false]);
@@ -104,7 +104,7 @@ class WorkflowDesignerController extends Controller
             'ip_address' => $request->ip(), 'created_at' => now(),
         ]);
 
-        return back()->with('status', 'Allowed transition created.');
+        return back()->with('status', 'انتقال مجاز ایجاد شد.');
     }
 
     public function updateStatus(Request $request, WorkflowDefinition $workflow, WorkflowStatus $status): RedirectResponse
@@ -122,7 +122,7 @@ class WorkflowDesignerController extends Controller
             $locked = WorkflowDefinition::query()->whereKey($workflow->id)->lockForUpdate()->firstOrFail();
             $lockedStatus = WorkflowStatus::query()->whereKey($status->id)->lockForUpdate()->firstOrFail();
             if (! ($data['is_active'] ?? false) && $locked->instances()->where('current_status_id', $lockedStatus->id)->exists()) {
-                throw ValidationException::withMessages(['is_active' => 'A status currently used by active workflow instances cannot be disabled.']);
+                throw ValidationException::withMessages(['is_active' => 'وضعیتی که در نمونه‌های فعال گردش کار استفاده می‌شود، قابل غیرفعال‌سازی نیست.']);
             }
             $lockedStatus->update([
                 'label' => $data['label'],
@@ -139,7 +139,7 @@ class WorkflowDesignerController extends Controller
             ]);
         });
 
-        return back()->with('status', 'Workflow status updated.');
+        return back()->with('status', 'وضعیت گردش کار به‌روزرسانی شد.');
     }
 
     public function toggleTransition(Request $request, WorkflowDefinition $workflow, WorkflowTransition $transition): RedirectResponse
@@ -152,7 +152,7 @@ class WorkflowDesignerController extends Controller
             'metadata' => ['workflow_id' => $workflow->id, 'is_active' => $transition->is_active],
             'ip_address' => $request->ip(), 'created_at' => now(),
         ]);
-        return back()->with('status', 'Transition availability updated.');
+        return back()->with('status', 'وضعیت دسترسی انتقال به‌روزرسانی شد.');
     }
 
     public function toggleWorkflow(Request $request, WorkflowDefinition $workflow): RedirectResponse
@@ -164,6 +164,6 @@ class WorkflowDesignerController extends Controller
             'metadata' => ['is_active' => $workflow->is_active],
             'ip_address' => $request->ip(), 'created_at' => now(),
         ]);
-        return back()->with('status', 'Workflow availability updated.');
+        return back()->with('status', 'وضعیت دسترسی گردش کار به‌روزرسانی شد.');
     }
 }

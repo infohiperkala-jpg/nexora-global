@@ -126,6 +126,23 @@
 .nx-newsletter-card a{margin-top:5px;padding:10px 16px;border-radius:999px;background:#155eef;color:#fff;font-size:12px;font-weight:800}
 @media(max-width:1100px){.nx-feature-layout{grid-template-columns:190px minmax(0,1fr)}.nx-promo-stack{grid-column:1;grid-row:1}.nx-feature-products{grid-column:2}.nx-newsletter-card{grid-column:1/-1;grid-row:2;min-height:145px}}
 @media(max-width:760px){.nx-feature-layout{grid-template-columns:1fr}.nx-promo-stack{grid-column:1;grid-row:auto;grid-template-columns:1fr 1fr;grid-template-rows:auto}.nx-feature-products,.nx-newsletter-card{grid-column:1;grid-row:auto}.nx-products{grid-template-columns:repeat(2,minmax(0,1fr))}.nx-newsletter-card{min-height:180px}}
+
+/* Reference four: side promotions, four product cards and newsletter rail */
+.nx-home-promo-band{display:none!important}
+.nx-feature-layout{grid-template-columns:minmax(170px,220px) minmax(0,1fr) minmax(170px,220px);gap:16px;align-items:stretch}
+.nx-promo-stack{grid-column:1;grid-row:1;grid-template-rows:1fr 1fr;gap:12px}
+.nx-feature-products{grid-column:2;min-width:0}
+.nx-products{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.nx-product-image{height:clamp(150px,14vw,205px)}
+.nx-promo-headphones{background:linear-gradient(135deg,#102c62,#7b39d4)}
+.nx-promo-vendors{background:linear-gradient(135deg,#087d9e,#102e67)}
+.nx-newsletter-card{grid-column:3;grid-row:1;min-width:0;border-radius:16px;padding:22px;background:linear-gradient(155deg,#071a3b,#102f70);color:#fff;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:12px;text-align:start}
+.nx-newsletter-icon{width:48px;height:48px;display:grid;place-items:center;border-radius:14px;background:#155eef;color:#fff;font-size:26px}
+.nx-newsletter-card h3{margin:0;font-size:19px;font-weight:900}
+.nx-newsletter-card p{margin:0;color:#d4e4ff;font-size:12px;line-height:2}
+.nx-newsletter-card a{margin-top:5px;padding:10px 16px;border-radius:999px;background:#155eef;color:#fff;font-size:12px;font-weight:800}
+@media(max-width:1100px){.nx-feature-layout{grid-template-columns:190px minmax(0,1fr)}.nx-promo-stack{grid-column:1;grid-row:1}.nx-feature-products{grid-column:2}.nx-newsletter-card{grid-column:1/-1;grid-row:2;min-height:145px}}
+@media(max-width:760px){.nx-feature-layout{grid-template-columns:1fr}.nx-promo-stack{grid-column:1;grid-row:auto;grid-template-columns:1fr 1fr;grid-template-rows:auto}.nx-feature-products,.nx-newsletter-card{grid-column:1;grid-row:auto}.nx-products{grid-template-columns:repeat(2,minmax(0,1fr))}.nx-newsletter-card{min-height:180px}}
 </style>
 @endpush
 
@@ -249,7 +266,8 @@
                 <p>{{ __('برای دریافت تازه‌ترین پیشنهادها و محصولات بازار جهانی، فروشگاه را دنبال کنید.') }}</p>
                 <a href="{{ route('catalog.index') }}">{{ __('مشاهده محصولات') }} ←</a>
             </aside>
-        </div>        </div>
+        </div>aside>
+        </div>
     </section>
 
     <section class="nx-home-section">

@@ -41,15 +41,13 @@ Each store must configure an active posting inventory asset account and a distin
 
 ## Explicit operational boundary (not production-ready for full COGS)
 
-The current weighted-average implementation covers purchase receipts and warehouse-backed order shipment, but not every stock movement. It updates the warehouse stock row and creates a valuation layer when a purchase receipt is posted. It does not yet calculate or post the cost/value movement for:
+The current weighted-average implementation covers purchase receipts and warehouse-backed order shipment, but not every stock movement. Purchase receipts create immutable receipt valuation layers; shipments create immutable cost-movement audit rows. It does not yet calculate or post the cost/value movement for:
 
-- returns, quarantine release, and scrapped returns;
-- inter-warehouse transfer dispatch and receipt (carrying-value handoff);
-- saleable returns, quarantined returns, quarantine release, or scrapped returns;
+- saleable returns, quarantined returns, quarantine release, and scrapped returns;
 - inter-warehouse transfer dispatch and receipt (carrying-value handoff);
 - cycle-count variances and manual warehouse allocation adjustments;
 - opening warehouse balances and opening-cost imports.
 
 These operations may update physical quantities and movement ledgers without updating inventory_value / average_unit_cost. The inventory-adjustment approval guard detects later physical movements by comparing the latest physical movement ID with last_valued_movement_id; this is a **staleness blocker**, not an automated valuation repair. Do not interpret a successful physical stock movement or a balanced goods-receipt journal as proof that COGS and inventory valuation are complete.
 
-Until return, transfer and count valuation are implemented with immutable valuation records and appropriate accounting entries, deployments must treat inventory valuation as incomplete and must not rely on this module for complete gross margin, COGS, or warehouse carrying values. A future implementation must preserve the source warehouse's weighted-average cost on shipment/transfer, carry that cost to the destination on transfer receipt, restore an appropriate cost on saleable returns, and route count/scrap variances to configured accounts. It must also include idempotency, currency/base-currency checks, open-period validation, and feature tests for each path.
+Until return, transfer and count valuation are implemented with immutable valuation records and appropriate accounting entries, deployments must treat inventory valuation as incomplete and must not rely on this module for complete gross margin, COGS, or warehouse carrying values. A future implementation must carry the source warehouse's weighted-average cost to the destination on transfer receipt, restore an appropriate cost on saleable returns, and route count/scrap variances to configured accounts. It must also include idempotency, currency/base-currency checks, open-period validation, and feature tests for each path.

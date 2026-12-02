@@ -43,7 +43,7 @@ Each store must configure an active posting inventory asset account and a distin
 
 The current weighted-average implementation covers purchase receipts and warehouse-backed order shipment, but not every stock movement. Purchase receipts create immutable receipt valuation layers; shipments create immutable cost-movement audit rows. It does not yet calculate or post the cost/value movement for:
 
-- saleable returns, quarantined returns, quarantine release, and scrapped returns;
+- saleable returns, quarantined returns, quarantine release, and scrapped returns; the product-level `return_scrapped` movement audit is now recorded for direct scrap receipts, but no warehouse valuation or scrap-loss journal is posted yet;
 - inter-warehouse transfer dispatch and receipt (carrying-value handoff);
 - cycle-count variances and manual warehouse allocation adjustments;
 - opening warehouse balances and opening-cost imports.

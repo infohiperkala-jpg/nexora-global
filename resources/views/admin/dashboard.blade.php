@@ -15,7 +15,26 @@
 </header>
 <main>
     <h1>{{ __('Administration dashboard') }}</h1>
-    <p><a href="{{ route('admin.products.index') }}">{{ __('Review products') }}</a> · <a href="{{ route('admin.categories.index') }}">{{ __('Manage categories') }}</a> · <a href="{{ route('admin.settings.index') }}">{{ __('Platform settings') }}</a> · <a href="{{ route('admin.locales-currencies.index') }}">{{ __('Languages & currencies') }}</a> · <a href="{{ route('admin.cms.index') }}">{{ __('Content studio') }}</a> · <a href="{{ route('admin.media.index') }}">{{ __('Media library') }}</a> · <a href="{{ route('admin.finance.index') }}">{{ __('Finance operations') }}</a> · <a href="{{ route('admin.customers.index') }}">{{ __('Customer 360') }}</a> · <a href="{{ route('admin.documents.index') }}">{{ __('Digital archive') }}</a> · <a href="{{ route('admin.tickets.index') }}">{{ __('Support tickets') }}</a> · <a href="{{ route('admin.accounting.index') }}">{{ __('Native accounting') }}</a> · <a href="{{ route('admin.credit.index') }}">{{ __('Credit & installments') }}</a> · <a href="{{ route('admin.fulfillments.index') }}">{{ __('Delivery operations') }}</a> · <a href="{{ route('admin.returns.index') }}">{{ __('Returns review') }}</a> · <a href="{{ route('admin.inventory-reconciliation.index') }}">{{ __('Inventory reconciliation') }}</a> · <a href="{{ route('admin.inventory-adjustments.index') }}">{{ __('Inventory adjustment approvals') }}</a> · <a href="{{ route('admin.workflows.index') }}">{{ __('Workflow designer') }}</a> · <a href="{{ route('admin.version-updates.index') }}">{{ __('Version updates') }}</a></p>
+    <nav class="admin-shortcuts" aria-label="{{ __('Administration tools') }}">
+        <a class="admin-shortcut" href="{{ route('admin.products.index') }}">{{ __('Review products') }}</a>
+        <a class="admin-shortcut" href="{{ route('admin.categories.index') }}">{{ __('Manage categories') }}</a>
+        <a class="admin-shortcut" href="{{ route('admin.settings.index') }}">{{ __('Platform settings') }}</a>
+        <a class="admin-shortcut" href="{{ route('admin.locales-currencies.index') }}">{{ __('Languages & currencies') }}</a>
+        <a class="admin-shortcut" href="{{ route('admin.cms.index') }}">{{ __('Content studio') }}</a>
+        <a class="admin-shortcut" href="{{ route('admin.media.index') }}">{{ __('Media library') }}</a>
+        <a class="admin-shortcut" href="{{ route('admin.finance.index') }}">{{ __('Finance operations') }}</a>
+        <a class="admin-shortcut" href="{{ route('admin.customers.index') }}">{{ __('Customer 360') }}</a>
+        <a class="admin-shortcut" href="{{ route('admin.documents.index') }}">{{ __('Digital archive') }}</a>
+        <a class="admin-shortcut" href="{{ route('admin.tickets.index') }}">{{ __('Support tickets') }}</a>
+        <a class="admin-shortcut" href="{{ route('admin.accounting.index') }}">{{ __('Native accounting') }}</a>
+        <a class="admin-shortcut" href="{{ route('admin.credit.index') }}">{{ __('Credit & installments') }}</a>
+        <a class="admin-shortcut" href="{{ route('admin.fulfillments.index') }}">{{ __('Delivery operations') }}</a>
+        <a class="admin-shortcut" href="{{ route('admin.returns.index') }}">{{ __('Returns review') }}</a>
+        <a class="admin-shortcut" href="{{ route('admin.inventory-reconciliation.index') }}">{{ __('Inventory reconciliation') }}</a>
+        <a class="admin-shortcut" href="{{ route('admin.inventory-adjustments.index') }}">{{ __('Inventory adjustment approvals') }}</a>
+        <a class="admin-shortcut" href="{{ route('admin.workflows.index') }}">{{ __('Workflow designer') }}</a>
+        <a class="admin-shortcut" href="{{ route('admin.version-updates.index') }}">{{ __('Version updates') }}</a>
+    </nav>
     <p class="muted">{{ __('Platform overview and vendor application review.') }}</p>
     @if (session('status')) <div class="status">{{ session('status') }}</div> @endif
     <section class="grid">

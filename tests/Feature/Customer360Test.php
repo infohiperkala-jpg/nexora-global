@@ -27,9 +27,9 @@ class Customer360Test extends TestCase
         $this->actingAs($admin)
             ->get(route('admin.customers.show', $customer))
             ->assertOk()
-            ->assertSee('Customer 360')
-            ->assertSee('Digital archive')
-            ->assertSee('Customer accounting subledger');
+            ->assertSee('نمای جامع مشتری')
+            ->assertSee('بایگانی دیجیتال')
+            ->assertSee('دفتر معین حسابداری');
     }
 
     public function test_customer_registration_can_file_identity_documents_into_customer_binder(): void
@@ -95,7 +95,7 @@ class Customer360Test extends TestCase
 
     public function test_browser_registration_page_is_available(): void
     {
-        $this->get(route('register'))->assertOk()->assertSee('Registration / identity documents');
+        $this->get(route('register'))->assertOk()->assertSee('مدارک ثبت‌نام / هویتی');
     }
 
     public function test_non_admin_cannot_open_customer_360_profile(): void

@@ -99,7 +99,7 @@
         <a href="{{ route('catalog.index') }}">{{ __('فروشگاه') }}</a>
         <a href="{{ route('catalog.index') }}">{{ __('دسته‌بندی‌ها') }}</a>
         @foreach($headerMenus as $item)<a href="{{ $item->url }}">{{ $item->label }}</a>@endforeach
-        <a href="{{ route('vendor.apply') ?? route('register') }}">{{ __('فروشندگان') }}</a>
+        <a href="{{ route('register') }}">{{ __('فروشندگان') }}</a>
         <a href="{{ route('catalog.index') }}">{{ __('پیشنهادهای ویژه') }}</a>
     </nav>
 

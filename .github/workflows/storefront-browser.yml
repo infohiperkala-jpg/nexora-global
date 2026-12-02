@@ -91,4 +91,5 @@ jobs:
           path: |
             storefront-desktop.png
             storefront-mobile.png
+            storefront-dark.png
           if-no-files-found: ignore

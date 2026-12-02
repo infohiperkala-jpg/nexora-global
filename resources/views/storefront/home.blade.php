@@ -111,6 +111,34 @@
 
 
 /* Reference four: side promotions, four product cards and newsletter rail */
+
+/* Keep visual column order stable while the Persian page remains RTL. */
+[dir="rtl"] .nx-feature-layout{direction:ltr}
+[dir="rtl"] .nx-feature-layout>.nx-promo-stack,
+[dir="rtl"] .nx-feature-layout>.nx-feature-products,
+[dir="rtl"] .nx-feature-layout>.nx-newsletter-card{direction:rtl;text-align:right}
+[dir="ltr"] .nx-feature-layout{direction:ltr}
+[dir="ltr"] .nx-feature-layout>.nx-promo-stack,
+[dir="ltr"] .nx-feature-layout>.nx-feature-products,
+[dir="ltr"] .nx-feature-layout>.nx-newsletter-card{direction:ltr;text-align:left}
+.nx-feature-products .nx-product>a{display:block;height:100%}
+.nx-feature-products .nx-product-image img{object-fit:contain}
+.nx-promo{background-size:cover;background-position:center}
+.nx-promo-headphones{background-image:linear-gradient(115deg,rgba(8,24,58,.92),rgba(22,70,160,.28)),url('/images/nexora-promo-tech.svg')}
+.nx-promo-vendors{background-image:linear-gradient(115deg,rgba(8,24,58,.92),rgba(22,70,160,.25)),url('/images/nexora-promo-building.svg')}
+@media(max-width:1100px){
+ [dir="rtl"] .nx-feature-layout{direction:ltr}
+ [dir="rtl"] .nx-feature-layout>.nx-promo-stack,
+ [dir="rtl"] .nx-feature-layout>.nx-feature-products,
+ [dir="rtl"] .nx-feature-layout>.nx-newsletter-card{direction:rtl;text-align:right}
+}
+@media(max-width:760px){
+ [dir="rtl"] .nx-feature-layout{direction:rtl}
+ [dir="rtl"] .nx-feature-layout>.nx-promo-stack,
+ [dir="rtl"] .nx-feature-layout>.nx-feature-products,
+ [dir="rtl"] .nx-feature-layout>.nx-newsletter-card{direction:rtl;text-align:right}
+}
+
 .nx-feature-layout{grid-template-columns:minmax(170px,220px) minmax(0,1fr) minmax(170px,220px);gap:16px;align-items:stretch}
 .nx-promo-stack{grid-column:1;grid-row:1;grid-template-rows:1fr 1fr;gap:12px}
 .nx-feature-products{grid-column:2;min-width:0}

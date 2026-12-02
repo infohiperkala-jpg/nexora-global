@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace App\Services\Inventory;
 
+use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\OrderItemWarehouseAllocation;
 use App\Models\Warehouse;
 use App\Models\WarehouseStock;
 use App\Models\WarehouseStockMovement;
+use App\Services\Accounting\InventoryCostOfGoodsSoldService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 

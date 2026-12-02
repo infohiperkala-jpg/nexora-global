@@ -1,6 +1,6 @@
 @extends('storefront.layout')
 
-@section('title', 'NEXORA GLOBAL — Discover products worldwide')
+@section('title', 'NEXORA GLOBAL — {{ __('Discover products worldwide') }}')
 
 @push('styles')
 <style>
@@ -17,21 +17,21 @@
 @section('content')
 <main class="container">
     <section class="hero">
-        <h1>Discover products from around the world</h1>
-        <p class="muted">Explore independent stores, compare available offers and connect with sellers across markets.</p>
+        <h1>{{ __('Discover products from around the world') }}</h1>
+        <p class="muted">{{ __('Explore independent stores, compare available offers and connect with sellers across markets.') }}</p>
         <form class="search-bar" method="get" action="{{ route('catalog.index') }}">
-            <input type="search" name="q" maxlength="120" placeholder="Search products, brands or SKU" aria-label="Search products">
-            <button class="button" type="submit">Search products</button>
+            <input type="search" name="q" maxlength="120" placeholder="{{ __('{{ __('Search products') }}, brands or SKU') }}" aria-label="{{ __('Search products') }}">
+            <button class="button" type="submit">{{ __('Search products') }}</button>
         </form>
     </section>
 
     @if($banners->isNotEmpty())
-        <section class="section" aria-label="Featured campaigns">
+        <section class="section" aria-label="{{ __('{{ __('Featured campaign') }}s') }}">
             <div class="banner-grid">
                 @foreach($banners as $banner)
                     @php($translation = $banner->translations->firstWhere('locale', app()->getLocale()) ?? $banner->translations->firstWhere('locale', config('app.fallback_locale', 'en')))
                     <article class="banner">
-                        @if($banner->image_path)<img src="{{ asset($banner->image_path) }}" alt="{{ $translation?->title ?? 'Featured campaign' }}" loading="lazy">@endif
+                        @if($banner->image_path)<img src="{{ asset($banner->image_path) }}" alt="{{ $translation?->title ?? '{{ __('Featured campaign') }}' }}" loading="lazy">@endif
                         <div class="banner-copy">
                             @if($translation?->title)<h2>{{ $translation->title }}</h2>@endif
                             @if($translation?->subtitle)<p>{{ $translation->subtitle }}</p>@endif
@@ -46,7 +46,7 @@
     @endif
 
     <section class="section">
-        <div class="section-heading"><h2>Explore categories</h2><a href="{{ route('catalog.index') }}">Browse all products →</a></div>
+        <div class="section-heading"><h2>{{ __('Explore categories') }}</h2><a href="{{ route('catalog.index') }}">{{ __('Browse all products') }} →</a></div>
         @if($categories->isNotEmpty())
             <div class="category-grid">
                 @foreach($categories as $category)
@@ -59,12 +59,12 @@
                 @endforeach
             </div>
         @else
-            <div class="empty-state">Categories will appear here when activated by the marketplace administrator.</div>
+            <div class="empty-state">{{ __('Categories will appear here when activated by the marketplace administrator.') }}</div>
         @endif
     </section>
 
     <section class="section">
-        <div class="section-heading"><h2>Recently published products</h2><a href="{{ route('catalog.index') }}">View catalog →</a></div>
+        <div class="section-heading"><h2>{{ __('Recently published products') }}</h2><a href="{{ route('catalog.index') }}">{{ __('View catalog') }} →</a></div>
         @if($products->isNotEmpty())
             <div class="product-grid">
                 @foreach($products as $product)
@@ -73,7 +73,7 @@
                             @if($product->images->first())
                                 <img src="{{ asset($product->images->first()->path) }}" alt="{{ $product->images->first()->alt_text ?? $product->localized_name }}" loading="lazy">
                             @else
-                                <div class="product-placeholder">Image coming soon</div>
+                                <div class="product-placeholder">{{ __('Image coming soon') }}</div>
                             @endif
                             <div class="product-info">
                                 <span class="product-name">{{ $product->localized_name }}</span>

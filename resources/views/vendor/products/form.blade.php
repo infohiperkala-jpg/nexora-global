@@ -60,9 +60,9 @@ body{font-family:system-ui,sans-serif;background:#f4f6f9;color:#182230;margin:0}
 <section class="panel"><h2>قیمت‌گذاری — چندارزی</h2><p class="muted">برای هر ارز مبلغ جداگانه وارد کنید. تبدیل ارز در این بخش انجام نمی‌شود و به ماژول نرخ ارز وابسته است.</p>
 <div id="prices">
 @php($defaultCurrency = $currencies->first()?->code ?? 'USD')
-@php($existingقیمتs = old('prices', $product->exists ? $product->prices->map(fn($p)=>['currency_code'=>$p->currency_code,'amount'=>$p->amount,'compare_at_amount'=>$p->compare_at_amount])->toArray() : [['currency_code'=>$defaultCurrency,'amount'=>'','compare_at_amount'=>'']]))
+@php($existingPrices = old('prices', $product->exists ? $product->prices->map(fn($p)=>['currency_code'=>$p->currency_code,'amount'=>$p->amount,'compare_at_amount'=>$p->compare_at_amount])->toArray() : [['currency_code'=>$defaultCurrency,'amount'=>'','compare_at_amount'=>'']]))
 <datalist id="active-currencies">@foreach($currencies as $currency)<option value="{{ $currency->code }}" label="{{ $currency->name }}">@endforeach</datalist>
-@foreach($existingقیمتs as $i=>$price)
+@foreach($existingPrices as $i=>$price)
 <div class="price-row">
 <div><label>ارز (استاندارد ISO)</label><input list="active-currencies" name="prices[{{ $i }}][currency_code]" maxlength="3" pattern="[A-Z]{3}" required value="{{ $price['currency_code'] }}"></div>
 <div><label>قیمت *</label><input type="number" step="0.000001" min="0.000001" name="prices[{{ $i }}][amount]" required value="{{ $price['amount'] }}"></div>

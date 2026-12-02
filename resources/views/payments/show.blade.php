@@ -1,27 +1,27 @@
 @extends('storefront.layout')
 @section('title', 'پرداخت — '.$order->order_number)
 @section('content')
-<div class="container" style="padding-top:32px;max-width:900px">
-    <h1>پرداخت سفارش {{ $order->order_number }}</h1>
+<main class="container payment-page">
+    <header class="payment-heading"><p class="product-category">NEXORA / SECURE PAYMENT</p><h1>پرداخت سفارش {{ $order->order_number }}</h1></header>
     <p>مبلغ قابل پرداخت: <strong>{{ $order->currency_code }} {{ number_format((float)$order->grand_total, 2) }}</strong></p>
     @if(session('status'))<p role="status">{{ session('status') }}</p>@endif
     @if($errors->any())<p role="alert">{{ $errors->first() }}</p>@endif
     @if($order->status !== 'pending_payment')
         <p>این سفارش در انتظار پرداخت نیست. وضعیت فعلی: {{ ['pending_payment'=>'در انتظار پرداخت','paid'=>'پرداخت‌شده','processing'=>'در حال پردازش','shipped'=>'ارسال‌شده','delivered'=>'تحویل‌شده','cancelled'=>'لغوشده','refunded'=>'بازپرداخت‌شده'][$order->status] ?? $order->status }}.</p>
     @elseif($methods->isEmpty())
-        <section style="border:1px solid #e1e7ef;border-radius:12px;padding:20px;background:#fff">
+        <section class="payment-notice">
             <h2>درگاه پرداختی متصل نشده است</h2>
             <p>تا زمانی که مدیر سیستم یک درگاه واقعی را پیکربندی و تأیید نکند، پرداخت امکان‌پذیر نیست. هیچ مبلغی دریافت نشده است.</p>
         </section>
     @else
-        <section style="display:grid;gap:14px">
+        <section class="payment-methods">
             @foreach($methods as $method)
-                <form method="post" action="{{ route('payments.create', $order) }}" style="border:1px solid #e1e7ef;border-radius:12px;padding:18px;background:#fff">
+                <form method="post" action="{{ route('payments.create', $order) }}" class="payment-method">
                     @csrf
                     <strong>{{ $method->name }}</strong>
                     <input type="hidden" name="payment_method_id" value="{{ $method->id }}">
                     <input type="hidden" name="idempotency_key" value="{{ (string) \Illuminate\Support\Str::uuid() }}">
-                    <button class="button" type="submit" style="margin-top:12px">ادامه به پرداخت امن</button>
+                    <button class="button" type="submit">ادامه به پرداخت امن</button>
                 </form>
             @endforeach
         </section>
@@ -33,5 +33,5 @@
         <p>هنوز تلاشی برای پرداخت انجام نشده است.</p>
     @endforelse
     <p><a href="{{ route('orders.show', $order) }}">بازگشت به سفارش</a></p>
-</div>
+</main>
 @endsection

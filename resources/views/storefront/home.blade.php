@@ -158,6 +158,35 @@
 @media(max-width:1100px){.nx-feature-layout{grid-template-columns:190px minmax(0,1fr)}.nx-promo-stack{grid-column:1;grid-row:1}.nx-feature-products{grid-column:2}.nx-newsletter-card{grid-column:1/-1;grid-row:2;min-height:145px}}
 @media(max-width:760px){.nx-feature-layout{grid-template-columns:1fr}.nx-promo-stack{grid-column:1;grid-row:auto;grid-template-columns:1fr 1fr;grid-template-rows:auto}.nx-feature-products,.nx-newsletter-card{grid-column:1;grid-row:auto}.nx-products{grid-template-columns:repeat(2,minmax(0,1fr))}.nx-newsletter-card{min-height:180px}}
 
+
+/* Pixel alignment with reference 01: the section title belongs to the product rail. */
+.nx-feature-section{margin-top:24px}
+.nx-feature-layout{grid-template-columns:minmax(180px,230px) minmax(0,1fr) minmax(180px,230px);gap:16px;align-items:stretch}
+.nx-feature-products{display:flex;flex-direction:column;min-width:0}
+.nx-feature-products>.nx-section-head{min-height:34px;margin:0 0 12px;align-items:center}
+.nx-feature-products>.nx-section-head h2{font-size:clamp(19px,2vw,26px);padding-bottom:0}
+.nx-feature-products>.nx-section-head h2:after{display:none}
+.nx-products{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.nx-product{box-shadow:0 5px 18px rgba(20,45,95,.055)}
+.nx-product-image{height:clamp(150px,13vw,195px);background:#fff}
+.nx-product-info h3{min-height:38px}
+.nx-promo-stack>.nx-promo{min-height:170px}
+.nx-newsletter-card{min-height:100%;padding:22px}
+.nx-hero{min-height:clamp(330px,24vw,390px)}
+@media(max-width:1100px){
+ .nx-feature-layout{grid-template-columns:190px minmax(0,1fr)}
+ .nx-feature-products>.nx-section-head{margin-bottom:10px}
+}
+@media(max-width:760px){
+ .nx-feature-layout{grid-template-columns:1fr}
+ .nx-feature-products>.nx-section-head{margin-bottom:10px}
+ .nx-hero{min-height:390px}
+}
+@media(max-width:520px){
+ .nx-feature-layout{gap:10px}
+ .nx-feature-products>.nx-section-head h2{font-size:19px}
+ .nx-product-image{height:150px}
+}
 </style>
 @endpush
 
@@ -239,14 +268,17 @@
 
 
 
-    <section class="nx-home-section">
-        <div class="nx-section-head"><h2>{{ __('محصولات منتخب') }}</h2><a href="{{ route('catalog.index') }}">{{ __('مشاهده همه محصولات') }} ←</a></div>
+    <section class="nx-home-section nx-feature-section">
         <div class="nx-feature-layout">
             <aside class="nx-promo-stack" aria-label="{{ __('پیشنهادهای ویژه') }}">
                 <div class="nx-promo nx-promo-headphones"><b>{{ __('تخفیف‌های ویژهٔ محصولات منتخب') }}</b><a href="{{ route('catalog.index') }}">{{ __('مشاهده پیشنهادها') }} ←</a></div>
                 <div class="nx-promo nx-promo-vendors"><b>{{ __('فروشنده شوید و به بازار جهانی بپیوندید') }}</b><a href="{{ route('register') }}">{{ __('شروع همکاری') }} ←</a></div>
             </aside>
                         <div class="nx-feature-products">
+                <div class="nx-section-head">
+                    <h2>{{ __('محصولات منتخب') }}</h2>
+                    <a href="{{ route('catalog.index') }}">{{ __('مشاهده همه محصولات') }} ←</a>
+                </div>
                 @if($products->isNotEmpty())
                     <div class="nx-products">
                         @foreach($products->take(4) as $product)

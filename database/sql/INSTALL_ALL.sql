@@ -1928,11 +1928,41 @@ CREATE TABLE inventory_adjustment_requests (
 ALTER TABLE inventory_account_mappings
  ADD adjustment_gain_account_id BIGINT UNSIGNED NULL AFTER grni_account_id,
  ADD adjustment_loss_account_id BIGINT UNSIGNED NULL AFTER adjustment_gain_account_id,
+ ADD cogs_account_id BIGINT UNSIGNED NULL AFTER adjustment_loss_account_id,
  ADD CONSTRAINT inv_acct_adj_gain_fk FOREIGN KEY(adjustment_gain_account_id) REFERENCES accounting_accounts(id) ON DELETE RESTRICT,
- ADD CONSTRAINT inv_acct_adj_loss_fk FOREIGN KEY(adjustment_loss_account_id) REFERENCES accounting_accounts(id) ON DELETE RESTRICT;
+ ADD CONSTRAINT inv_acct_adj_loss_fk FOREIGN KEY(adjustment_loss_account_id) REFERENCES accounting_accounts(id) ON DELETE RESTRICT,
+ ADD CONSTRAINT inv_acct_cogs_fk FOREIGN KEY(cogs_account_id) REFERENCES accounting_accounts(id) ON DELETE RESTRICT;
 
 ALTER TABLE inventory_adjustment_requests
  ADD CONSTRAINT inv_adj_journal_fk FOREIGN KEY(accounting_journal_id) REFERENCES accounting_journals(id) ON DELETE RESTRICT;
+
+CREATE TABLE inventory_cost_movements (
+ id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+ warehouse_stock_movement_id BIGINT UNSIGNED NOT NULL,
+ warehouse_stock_id BIGINT UNSIGNED NOT NULL,
+ order_id BIGINT UNSIGNED NOT NULL,
+ order_item_id BIGINT UNSIGNED NOT NULL,
+ accounting_journal_id BIGINT UNSIGNED NOT NULL,
+ base_currency_code CHAR(3) NOT NULL,
+ quantity BIGINT UNSIGNED NOT NULL,
+ average_unit_cost DECIMAL(24,9) NOT NULL,
+ cost_of_goods_sold DECIMAL(24,9) NOT NULL,
+ quantity_before BIGINT UNSIGNED NOT NULL,
+ quantity_after BIGINT UNSIGNED NOT NULL,
+ value_before DECIMAL(24,9) NOT NULL,
+ value_after DECIMAL(24,9) NOT NULL,
+ created_at TIMESTAMP NULL,
+ updated_at TIMESTAMP NULL,
+ PRIMARY KEY(id),
+ UNIQUE KEY inv_cost_move_stock_movement_unique(warehouse_stock_movement_id),
+ UNIQUE KEY inv_cost_move_journal_unique(accounting_journal_id),
+ KEY inv_cost_move_order_item_idx(order_id,order_item_id),
+ CONSTRAINT inv_cost_move_stock_movement_fk FOREIGN KEY(warehouse_stock_movement_id) REFERENCES warehouse_stock_movements(id) ON DELETE RESTRICT,
+ CONSTRAINT inv_cost_move_stock_fk FOREIGN KEY(warehouse_stock_id) REFERENCES warehouse_stocks(id) ON DELETE RESTRICT,
+ CONSTRAINT inv_cost_move_order_fk FOREIGN KEY(order_id) REFERENCES orders(id) ON DELETE RESTRICT,
+ CONSTRAINT inv_cost_move_order_item_fk FOREIGN KEY(order_item_id) REFERENCES order_items(id) ON DELETE RESTRICT,
+ CONSTRAINT inv_cost_move_journal_fk FOREIGN KEY(accounting_journal_id) REFERENCES accounting_journals(id) ON DELETE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE inventory_adjustment_valuations (
  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -2010,6 +2040,7 @@ INSERT INTO migrations (migration, batch) VALUES
 ('2026_12_02_000003_add_return_inventory_disposition_and_quarantine', 1),
 ('2026_12_02_000004_create_inventory_adjustment_requests_table', 1),
 ('2026_12_02_000005_add_inventory_adjustment_accounting', 1),
-('2026_12_02_000006_add_last_valued_stock_movement_pointer', 1);
+('2026_12_02_000006_add_last_valued_stock_movement_pointer', 1),
+('2026_12_02_000007_add_inventory_cogs_accounting', 1);
 
 SET FOREIGN_KEY_CHECKS = 1;

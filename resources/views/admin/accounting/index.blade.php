@@ -24,7 +24,7 @@
 </div><button type="submit">{{ __('ذخیره نگاشت حساب فروشگاه') }}</button></form>
 <table><thead><tr><th>{{ __('Store') }}</th><th>{{ __('Inventory') }}</th><th>{{ __('GRNI liability') }}</th></tr></thead><tbody>@forelse($inventoryMappings as $mapping)<tr><td>{{ $mapping->store?->name }}</td><td>{{ $mapping->inventory{{ __('حساب') }}?->code }} — {{ $mapping->inventory{{ __('حساب') }}?->name }}</td><td>{{ $mapping->grni{{ __('حساب') }}?->code }} — {{ $mapping->grni{{ __('حساب') }}?->name }}</td></tr>@empty<tr><td colspan="3">{{ __('No store mappings configured.') }}</td></tr>@endforelse</tbody></table>
 </section>
-<section class="panel"><h2>{{ __('Supplier invoice account mappings') }}</h2>
+<section class="panel"><h2>نگاشت حساب‌های فاکتور تأمین‌کننده</h2>
 <p class="muted">حساب بدهی پرداختنی و در صورت تفاوت مبلغ فاکتور تأمین‌کننده با ارزش GRNI، حساب هزینه اختلاف قیمت خرید / نرخ ارز را تعیین کنید.</p>
 <form method="post" action="{{ route('admin.accounting.supplier-invoice-account-mappings.store') }}">@csrf
 <div class="grid">
@@ -44,7 +44,7 @@
 <form method="post" action="{{ route('admin.accounting.journals.store') }}">@csrf
 <div class="grid"><label>شماره سند<input name="journal_number" maxlength="50" placeholder="JV-2026-0001" required></label>
 <label>Open period<select name="period_id" required><option value="">Select period</option>@foreach($periods as $period)<option value="{{ $period->id }}">{{ $period->fiscalYear->code }} / {{ $period->name }} ({{ $period->starts_on->format('Y-m-d') }} — {{ $period->ends_on->format('Y-m-d') }})</option>@endforeach</select></label>
-<label>تاریخ سند<input type="date" name="document_date" required></label><label>{{ __('حساب') }}ing date<input type="date" name="accounting_date" required></label>
+<label>تاریخ سند<input type="date" name="document_date" required></label><label>تاریخ حسابداری<input type="date" name="accounting_date" required></label>
 <label style="grid-column:1/-1">شرح<input name="description" maxlength="255" required></label></div>
 <div class="grid">@for($i=0;$i<2;$i++)<div style="border:1px solid #e2e8f0;border-radius:8px;padding:12px"><strong>Line {{ $i+1 }}</strong>
 <label>{{ __('حساب') }}<select name="lines[{{ $i }}][account_id]" required><option value="">Select posting account</option>@foreach($accounts->where('allows_posting', true)->where('is_active', true) as $account)<option value="{{ $account->id }}">{{ $account->code }} — {{ $account->name }}</option>@endforeach</select></label>
@@ -56,7 +56,7 @@
 <label>نرخ تبدیل<input type="number" step="0.000000000001" min="0.000000000001" name="lines[{{ $i }}][exchange_rate]" value="1" required></label>
 <label>Line memo<input name="lines[{{ $i }}][description]" maxlength="255"></label><label>Subledger party type<select name="lines[{{ $i }}][party_type]"><option value="">None</option><option value="customer">Customer</option><option value="vendor">Vendor</option></select></label><label>Party ID<input type="number" min="1" name="lines[{{ $i }}][party_id]" placeholder="User ID / vendor profile ID"></label></div>@endfor</div>
 <button type="submit">ذخیره پیش‌نویس سند</button></form></section><section class="panel"><h2>تراز آزمایشی · اسناد ثبت‌شده · ارز پایه</h2><p class="muted">فقط ردیف‌های اسناد ثبت‌شده لحاظ می‌شوند و پیش‌نویس‌ها حذف شده‌اند. مبالغ با استفاده از نرخ‌های تاریخی ارز پایه ذخیره‌شده در هر ردیف تجمیع می‌شوند.</p>
-<table><thead><tr><th>کد حساب</th><th>{{ __('حساب') }}</th><th>{{ __('گروه') }}</th><th>{{ __('Debit') }} total</th><th>{{ __('Credit') }} total</th></tr></thead><tbody>
+<table><thead><tr><th>کد حساب</th><th>{{ __('حساب') }}</th><th>{{ __('گروه') }}</th><th>جمع بدهکار</th><th>جمع بستانکار</th></tr></thead><tbody>
 @forelse($trialBalance as $row)<tr><td>{{ $row->code }}</td><td>{{ $row->name }}</td><td>{{ $row->account_class }}</td><td>{{ $row->debit_total }}</td><td>{{ $row->credit_total }}</td></tr>@empty<tr><td colspan="5">No posted accounting activity.</td></tr>@endforelse
 <tr><th colspan="3">جمع کل</th><th>{{ $trialBalanceTotals->debit_total ?? '0.000000000' }}</th><th>{{ $trialBalanceTotals->credit_total ?? '0.000000000' }}</th></tr>
 </tbody></table></section>

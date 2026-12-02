@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="{{ str_replace("_", "-", app()->getLocale()) }}" dir="{{ in_array(substr(app()->getLocale(), 0, 2), ["fa", "ar", "he", "ur"], true) ? "rtl" : "ltr" }}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{{ __('Create account') }} — NEXORA GLOBAL</title><link rel="stylesheet" href="{{ asset('css/auth/register.css') }}"></head><body>
+<html lang="{{ str_replace("_", "-", app()->getLocale()) }}" dir="{{ in_array(substr(app()->getLocale(), 0, 2), ["fa", "ar", "he", "ur"], true) ? "rtl" : "ltr" }}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{{ __('Create account') }} — NEXORA GLOBAL</title><link rel="stylesheet" href="{{ asset('css/auth/register.css') }}"><link rel="stylesheet" href="{{ asset('css/nexora-theme.css') }}"></head><body class="auth-page">
 <main class="register-shell"><p class="muted">NEXORA GLOBAL</p><h1>{{ __('Create your customer account') }}</h1><p class="muted">{{ __('You can attach identity, business registration or other supporting documents now. You can also add more files later in your customer digital binder.') }}</p>
 @if(session('status'))<p class="status">{{ session('status') }}</p>@endif
 @if($errors->any())<div class="error"><strong>{{ __('Please correct the following:') }}</strong><ul>@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>@endif
@@ -8,4 +8,5 @@
 <label>{{ __('Password') }}<input name="password" type="password" autocomplete="new-password" required minlength="12"><span class="hint">{{ __('At least 12 characters with uppercase, lowercase and numbers.') }}</span></label>
 <label>{{ __('Confirm password') }}<input name="password_confirmation" type="password" autocomplete="new-password" required></label>
 <label>{{ __('Registration / identity documents (optional)') }}<input name="documents[]" type="file" multiple accept=".pdf,.jpg,.jpeg,.png,.webp,.doc,.docx,.xls,.xlsx,.csv,.txt"><span class="hint">{{ __('Up to 5 files, maximum 20 MB each. Accepted formats: PDF, images, Word, Excel, CSV and TXT.') }}</span></label>
-<button type="submit">{{ __('Create account and save documents') }}</button></form><p class="hint">{{ __('Already registered?') }} <a href="{{ route('login') }}">{{ __('Sign in') }}</a></p></main></body></html>
+<button type="submit">{{ __('Create account and save documents') }}</button></form><p class="hint">{{ __('Already registered?') }} <a href="{{ route('login') }}">{{ __('Sign in') }}</a></p><button class="theme-toggle auth-theme-toggle" type="button" data-theme-toggle><span data-theme-label>حالت تیره</span></button>
+</main><script src="{{ asset('js/nexora-theme.js') }}" defer></script></body></html>

@@ -57,7 +57,7 @@ class FinanceController extends Controller
             );
         });
 
-        return back()->with('status', 'Commission rule saved. It applies to future settlement calculations; existing ledger postings are unchanged.');
+        return back()->with('status', 'قاعده کارمزد ذخیره شد. این قاعده در محاسبات تسویه آینده اعمال می‌شود و ثبت‌های قبلی دفتر مالی تغییری نمی‌کنند.');
     }
 
     public function reviewWithdrawal(Request $request, VendorWithdrawalRequest $withdrawal, VendorFinanceService $finance): RedirectResponse
@@ -68,7 +68,7 @@ class FinanceController extends Controller
         ]);
         $finance->review($withdrawal, (int) $request->user()->id, $data['decision'], $data['admin_note'] ?? null);
 
-        return back()->with('status', 'Withdrawal request reviewed.');
+        return back()->with('status', 'درخواست برداشت بررسی شد.');
     }
 
     public function markWithdrawalPaid(Request $request, VendorWithdrawalRequest $withdrawal, VendorFinanceService $finance): RedirectResponse
@@ -80,7 +80,7 @@ class FinanceController extends Controller
         $path = null;
         if ($request->hasFile('file')) {
             $path = $request->file('file')->store('documents/vendor-withdrawals/'.date('Y/m'), 'local');
-            abort_unless($path, 500, 'Payout evidence storage failed.');
+            abort_unless($path, 500, 'ذخیره‌سازی مدرک پرداخت ناموفق بود.');
         }
         try {
             DB::transaction(function () use ($finance, $withdrawal, $request, $data, $path): void {
@@ -104,6 +104,6 @@ class FinanceController extends Controller
             throw $exception;
         }
 
-        return back()->with('status', 'Payout recorded with its bank evidence.');
+        return back()->with('status', 'پرداخت همراه با مدرک بانکی آن ثبت شد.');
     }
 }

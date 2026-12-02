@@ -20,7 +20,7 @@ class ProductVariantController extends Controller
     public function index(Request $request, Product $product): View
     {
         $this->assertOwnsProduct($request, $product);
-        return view('vendor.products.variants', ['product' => $product->load('variants')]);
+        return view('vendor.products.variants', ['product' => $product->load(['variants.warehouseStocks.warehouse', 'variants.inventoryMovements'])]);
     }
 
     public function store(Request $request, Product $product): RedirectResponse

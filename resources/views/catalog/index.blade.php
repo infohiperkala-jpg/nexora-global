@@ -1,6 +1,6 @@
 @extends('storefront.layout')
 
-@section('title', 'Product catalog — NEXORA GLOBAL')
+@section('title', 'فهرست محصولات — NEXORA GLOBAL')
 
 @push('styles')
 <style>
@@ -21,32 +21,32 @@
 @section('content')
 <main class="container">
     <section class="catalog-intro">
-        <h1>Product catalog</h1>
-        <p class="muted">Search approved listings and narrow results using category-specific attributes and currency-aware prices.</p>
+        <h1>فهرست محصولات</h1>
+        <p class="muted">محصولات تأییدشده را جستجو کنید و با ویژگی‌های دسته‌بندی و قیمت‌های مبتنی بر ارز، نتایج را محدود کنید.</p>
     </section>
 
     <div class="catalog-shell">
         <aside class="filter-panel">
-            <h2>Search and filters</h2>
+            <h2>جستجو و فیلترها</h2>
             <form method="get" action="{{ route('catalog.index') }}">
                 <div class="filter-grid">
                     <div class="field">
-                        <label for="catalog-q">Search</label>
-                        <input id="catalog-q" name="q" type="search" maxlength="120" value="{{ $filters['q'] ?? '' }}" placeholder="Product, SKU or description">
+                        <label for="catalog-q">جستجو</label>
+                        <input id="catalog-q" name="q" type="search" maxlength="120" value="{{ $filters['q'] ?? '' }}" placeholder="نام محصول، شناسه کالا یا توضیحات">
                     </div>
                     <div class="field">
-                        <label for="catalog-category">Category</label>
+                        <label for="catalog-category">دسته‌بندی</label>
                         <select id="catalog-category" name="category">
-                            <option value="">All categories</option>
+                            <option value="">همه دسته‌بندی‌ها</option>
                             @foreach($categories as $category)
                                 <option value="{{ $category->id }}" @selected(($filters['category'] ?? '') == $category->id)>{{ $category->parent ? '— ' : '' }}{{ $category->localized_name }}</option>
                             @endforeach
                         </select>
                     </div>
                     <div class="field">
-                        <label for="catalog-currency">Currency</label>
+                        <label for="catalog-currency">ارز</label>
                         <select id="catalog-currency" name="currency">
-                            <option value="">All currencies</option>
+                            <option value="">همه ارزها</option>
                             @foreach($currencies as $currency)
                                 <option value="{{ $currency->code }}" @selected(strtoupper($filters['currency'] ?? '') === $currency->code)>{{ $currency->code }} — {{ $currency->name }}</option>
                             @endforeach
@@ -54,12 +54,12 @@
                         @error('currency')<span class="field-error">{{ $message }}</span>@enderror
                     </div>
                     <div class="field">
-                        <label for="catalog-min">Minimum price</label>
+                        <label for="catalog-min">حداقل قیمت</label>
                         <input id="catalog-min" name="min_price" type="number" min="0" step="0.01" value="{{ $filters['min_price'] ?? '' }}" placeholder="0.00">
                     </div>
                     <div class="field">
-                        <label for="catalog-max">Maximum price</label>
-                        <input id="catalog-max" name="max_price" type="number" min="0" step="0.01" value="{{ $filters['max_price'] ?? '' }}" placeholder="Any">
+                        <label for="catalog-max">حداکثر قیمت</label>
+                        <input id="catalog-max" name="max_price" type="number" min="0" step="0.01" value="{{ $filters['max_price'] ?? '' }}" placeholder="بدون محدودیت">
                     </div>
                     @if($filterDefinitions->isNotEmpty())
                         @foreach($filterDefinitions as $field)
@@ -75,14 +75,14 @@
                                     <small id="hint-{{ $field->code }}">You can select more than one option.</small>
                                 @elseif($field->field_type === 'select')
                                     <select id="filter-{{ $field->code }}" name="attributes[{{ $field->code }}]">
-                                        <option value="">Any option</option>
+                                        <option value="">بدون محدودیت option</option>
                                         @foreach($field->options ?? [] as $option)
                                             <option value="{{ $option }}" @selected(data_get($filters, 'attributes.'.$field->code) === $option)>{{ $option }}</option>
                                         @endforeach
                                     </select>
                                 @elseif($field->field_type === 'boolean')
                                     <select id="filter-{{ $field->code }}" name="attributes[{{ $field->code }}]">
-                                        <option value="">Any</option>
+                                        <option value="">بدون محدودیت</option>
                                         <option value="1" @selected(data_get($filters, 'attributes.'.$field->code) === '1')>Yes</option>
                                         <option value="0" @selected(data_get($filters, 'attributes.'.$field->code) === '0')>No</option>
                                     </select>
@@ -122,7 +122,7 @@
                             <input type="hidden" name="{{ $key }}" value="{{ $value }}">
                         @endif
                     @endforeach
-                    <label class="hint" for="catalog-sort">Sort by</label>
+                    <label class="hint" for="catalog-sort">مرتب‌سازی by</label>
                     <select class="sort-select" id="catalog-sort" name="sort" onchange="this.form.submit()">
                         <option value="newest" @selected(($filters['sort'] ?? 'newest') === 'newest')>Newest</option>
                         <option value="oldest" @selected(($filters['sort'] ?? '') === 'oldest')>Oldest</option>

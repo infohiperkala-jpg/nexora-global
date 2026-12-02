@@ -15,8 +15,8 @@
 <label>شناسه تنوع (در صورت وجود)<input type="number" min="1" name="product_variant_id"></label><label>تعداد شمارش‌شده فیزیکی<input type="number" min="0" name="counted_quantity" required></label></div><button @if($products->isEmpty()) disabled @endif>ذخیره physical count</button></form>
 @endif
 <div class="table-wrap"><table><thead><tr><th>محصول</th><th>موجودی مورد انتظار</th><th>موجودی شمارش‌شده</th><th>میزان اختلاف</th></tr></thead><tbody>
-@forelse($count->lines as $line)<tr><td>{{ $line->product->name }} @if($line->variant) / {{ $line->variant->name }} @endif</td><td>{{ $line->expected_quantity }}</td><td>{{ $line->counted_quantity }}</td><td class="{{ $line->variance < 0 ? 'negative' : ($line->variance > 0 ? 'positive' : '') }}">{{ $line->variance > 0 ? '+' : '' }}{{ $line->variance }}</td></tr>@empty<tr><td colspan="4">خیر items counted yet.</td></tr>@endforelse
+@forelse($count->lines as $line)<tr><td>{{ $line->product->name }} @if($line->variant) / {{ $line->variant->name }} @endif</td><td>{{ $line->expected_quantity }}</td><td>{{ $line->counted_quantity }}</td><td class="{{ $line->variance < 0 ? 'negative' : ($line->variance > 0 ? 'positive' : '') }}">{{ $line->variance > 0 ? '+' : '' }}{{ $line->variance }}</td></tr>@empty<tr><td colspan="4">هنوز کالایی شمارش نشده است.</td></tr>@endforelse
 </tbody></table></div>
 @if($count->status === 'draft')<form method="post" action="{{ route('vendor.warehouses.cycle-counts.complete',$count) }}" onsubmit="return confirm('این انبارگردانی تکمیل و همه اختلاف‌های موجودی ثبت شود؟')">@csrf<button class="complete" @if($count->lines->isEmpty()) disabled @endif>بررسی و تکمیل انبارگردانی</button></form>@endif
-</article>@empty<p>خیر cycle counts created yet.</p>@endforelse
+</article>@empty<p>هنوز انبارگردانی‌ای ایجاد نشده است.</p>@endforelse
 </section></main></body></html>

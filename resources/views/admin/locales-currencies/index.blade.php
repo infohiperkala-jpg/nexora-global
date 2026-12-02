@@ -9,8 +9,8 @@ section,article{background:white;border:1px solid #e3e8ef;border-radius:10px;pad
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}label{display:block;font-weight:600;margin:9px 0 5px}
 input{box-sizing:border-box;width:100%;padding:9px;border:1px solid #cbd5e1;border-radius:6px}button{padding:9px 14px;border:0;border-radius:6px;background:#1d5eaa;color:white;cursor:pointer;margin-top:12px}
 .muted{color:#667085;font-size:13px}.status{background:#e8f5ed;padding:12px;border-radius:8px}.pill{font-size:12px;background:#edf2f7;padding:3px 7px;border-radius:10px}
-</style></head>
-<body><header><strong>NEXORA GLOBAL / زبان‌ها و ارزها</strong> · <a style="color:white" href="{{ route('admin.dashboard') }}">داشبورد</a></header>
+</style><link rel="stylesheet" href="{{ asset('css/nexora-theme.css') }}"><link rel="stylesheet" href="{{ asset('css/nexora-admin.css') }}"></head>
+<body><header><strong>NEXORA GLOBAL / زبان‌ها و ارزها</strong> · <a style="color:white" href="{{ route('admin.dashboard') }}">داشبورد</a><button type="button" class="nx-theme-toggle" data-theme-toggle>تغییر پوسته</button></header>
 <main><h1>زبان‌ها و ارزها</h1>
 <p class="muted">زبان‌ها و ارزهای قابل استفاده را مدیریت کنید. افزودن زبان، محتوای موجود را خودکار ترجمه نمی‌کند. نرخ‌های ارزی واردشده در این بخش صرفاً نرخ مرجع دستی هستند.</p>
 @if(session('status'))<p class="status">{{ session('status') }}</p>@endif
@@ -32,4 +32,4 @@ input{box-sizing:border-box;width:100%;padding:9px;border:1px solid #cbd5e1;bord
 <div class="grid"><div><label>نام</label><input name="name" value="{{ $currency->name }}" required></div><div><label>نماد</label><input name="symbol" value="{{ $currency->symbol }}"></div><div><label>تعداد رقم اعشار</label><input name="decimal_places" type="number" min="0" max="6" value="{{ $currency->decimal_places }}"></div><div><label>نرخ دستی به ارز پایه</label><input name="manual_rate_to_base" type="number" min="0.000000000001" step="any" value="{{ $currency->manual_rate_to_base }}"></div></div>
 <label><input style="width:auto" type="checkbox" name="is_active" value="1" @checked($currency->is_active)> فعال</label><label><input style="width:auto" type="checkbox" name="is_default" value="1" @checked($currency->is_default)> ارز پیش‌فرض</label><button>ذخیره ارز</button></form></article>
 @empty<p class="muted">هنوز ارزی پیکربندی نشده است.</p>@endforelse
-</main></body></html>
+</main><script src="{{ asset('js/nexora-theme.js') }}" defer></script></body></html>

@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>@yield('title', 'NEXORA GLOBAL — Global Marketplace')</title>
+    <title>@yield('title', 'NEXORA GLOBAL — بازار جهانی')</title>
     @stack('meta')
     <style>
         *{box-sizing:border-box}body{margin:0;background:#f5f7fb;color:#172334;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;line-height:1.55}html[dir="rtl"] body{font-family:Tahoma,"Segoe UI",sans-serif}html[dir="rtl"] .header-inner,html[dir="rtl"] .footer-inner{direction:rtl}html[dir="rtl"] .nav,html[dir="rtl"] .footer-links{direction:rtl}
@@ -21,7 +21,7 @@
 <header class="site-header">
     <div class="header-inner">
         <a class="brand" href="{{ route('home') }}">NEXORA GLOBAL</a>
-        <nav class="nav" aria-label="{{ __('Main navigation') }}">
+        <nav class="nav" aria-label="{{ __('منوی اصلی') }}">
             @foreach($headerMenus as $item)
                 <a href="{{ $item->url }}">{{ $item->label }}</a>
                 @foreach($allMenus->get('header', collect())->where('parent_id', $item->id) as $child)
@@ -30,16 +30,16 @@
             @endforeach
             <a href="{{ route('catalog.index') }}">@if(in_array(substr(app()->getLocale(),0,2),['fa','ar'],true)) محصولات @else Products @endif</a>
             @auth
-                <a href="{{ route('cart.index') }}">{{ __('Cart') }}</a>
-                <a href="{{ route('orders.index') }}">{{ __('My orders') }}</a>
-                @if(auth()->user()->hasRole('super-admin'))<a href="{{ route('admin.dashboard') }}">{{ __('Admin') }}</a>
-                @elseif(auth()->user()->hasRole('vendor'))<a href="{{ route('vendor.products.index') }}">{{ __('Seller center') }}</a>@endif
+                <a href="{{ route('cart.index') }}">{{ __('سبد خرید') }}</a>
+                <a href="{{ route('orders.index') }}">{{ __('سفارش‌های من') }}</a>
+                @if(auth()->user()->hasRole('super-admin'))<a href="{{ route('admin.dashboard') }}">{{ __('مدیریت') }}</a>
+                @elseif(auth()->user()->hasRole('vendor'))<a href="{{ route('vendor.products.index') }}">{{ __('پنل فروشنده') }}</a>@endif
             @else
-                <a href="{{ route('login') }}">{{ __('Sign in') }}</a>
+                <a href="{{ route('login') }}">{{ __('ورود') }}</a>
             @endauth
-            @if($locales->isNotEmpty())
+            @if($locales->isخیرtEmpty())
                 <form method="post" action="{{ route('locale.switch') }}">@csrf
-                    <select name="locale" aria-label="{{ __('Language') }}" onchange="this.form.submit()">
+                    <select name="locale" aria-label="{{ __('زبان') }}" onchange="this.form.submit()">
                         @foreach($locales as $locale)<option value="{{ $locale->code }}" @selected(app()->getLocale()===$locale->code)>{{ $locale->native_name }}</option>@endforeach
                     </select>
                 </form>
@@ -50,8 +50,8 @@
 @yield('content')
 <footer class="site-footer">
     <div class="container footer-inner">
-        <div><strong>NEXORA GLOBAL</strong><p class="muted" style="color:#aab8ca">{{ __('A global marketplace for buyers and independent sellers.') }}</p></div>
-        <nav class="footer-links" aria-label="{{ __('Footer navigation') }}">
+        <div><strong>NEXORA GLOBAL</strong><p class="muted" style="color:#aab8ca">{{ __('بازار جهانی برای خریداران و فروشندگان مستقل.') }}</p></div>
+        <nav class="footer-links" aria-label="{{ __('منوی پایین صفحه') }}">
             @foreach($footerMenus as $item)<a href="{{ $item->url }}">{{ $item->label }}</a>@endforeach
             @foreach($footerPages as $page)
                 @php($pageTranslation = $page->translations->firstWhere('locale', app()->getLocale()) ?? $page->translations->firstWhere('locale', config('app.fallback_locale', 'en')))

@@ -45,7 +45,7 @@ class VendorReviewController extends Controller
             ]);
         });
 
-        return back()->with('status', 'Vendor application approved.');
+        return back()->with('status', 'درخواست فروشندگی تأیید شد.');
     }
 
     public function reject(Request $request, VendorProfile $vendor): RedirectResponse
@@ -71,6 +71,6 @@ class VendorReviewController extends Controller
             ]);
         });
 
-        return back()->with('status', 'Vendor application rejected.');
+        return back()->with('status', 'درخواست فروشندگی رد شد.');
     }
 }

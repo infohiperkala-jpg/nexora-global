@@ -25,13 +25,13 @@ class SupplierInvoiceController extends Controller
     {
         $service->match($invoice, (int) $request->user()->id);
 
-        return back()->with('status', 'Supplier invoice matched against posted goods receipts.');
+        return back()->with('status', 'فاکتور تأمین‌کننده با رسیدهای کالای ثبت‌شده تطبیق داده شد.');
     }
 
     public function post(SupplierInvoice $invoice, Request $request, SupplierInvoiceMatchingService $service, JournalPostingService $journals): RedirectResponse
     {
         $service->post($invoice, (int) $request->user()->id, $journals);
 
-        return back()->with('status', 'Supplier invoice posted to accounts payable and GRNI ledger.');
+        return back()->with('status', 'فاکتور تأمین‌کننده در دفتر حساب‌های پرداختنی و GRNI ثبت قطعی شد.');
     }
 }

@@ -1,4 +1,4 @@
-name: Build cPanel package (PHP 8.3 minimum)
+name: Build cPanel package (verified on PHP 8.3.23)
 
 on:
   push:
@@ -15,6 +15,7 @@ on:
       - 'docs/**'
       - 'deploy/cpanel/**'
       - 'composer.json'
+      - 'composer.lock'
       - '.github/workflows/cpanel-package.yml'
       - 'VERSION'
   workflow_dispatch:
@@ -29,22 +30,28 @@ jobs:
       - name: Check out source
         uses: actions/checkout@v4
 
-      - name: Set up PHP 8.3
+      - name: Set up the hosting PHP version
         uses: shivammathur/setup-php@v2
         with:
-          php-version: '8.3'
-          extensions: ctype, curl, dom, fileinfo, filter, hash, mbstring, openssl, pcre, pdo, pdo_sqlite, tokenizer, xml, zip
+          php-version: '8.3.23'
+          extensions: ctype, curl, dom, fileinfo, filter, hash, mbstring, openssl, pcre, pdo, pdo_mysql, pdo_sqlite, tokenizer, xml, zip
           coverage: none
           tools: composer:v2
 
-      - name: Resolve and lock dependencies
-        run: composer update --no-interaction --prefer-dist --no-progress
+      - name: Verify the exact PHP runtime
+        run: |
+          php -r 'if (PHP_VERSION !== "8.3.23") { fwrite(STDERR, "Expected PHP 8.3.23, got ".PHP_VERSION.PHP_EOL); exit(1); }'
+          composer --version
 
-      - name: Validate PHP source and Composer files
+      - name: Resolve dependencies on the exact hosting PHP runtime
+        run: |
+          composer update --no-interaction --prefer-dist --no-progress
+          composer validate --no-check-publish
+
+      - name: Validate PHP source
         shell: bash
         run: |
           set -euo pipefail
-          composer validate --no-check-publish
           find app bootstrap config database/migrations public routes deploy/cpanel/public_html -type f -name '*.php' -print0 | xargs -0 -n1 php -l
           php -l artisan
 
@@ -64,7 +71,7 @@ jobs:
           composer install --no-dev --no-interaction --prefer-dist --no-progress --optimize-autoloader
           composer dump-autoload --no-dev --optimize --classmap-authoritative
 
-      - name: Assemble cPanel source package
+      - name: Assemble clean cPanel installation package
         shell: bash
         run: |
           set -euo pipefail
@@ -86,27 +93,28 @@ jobs:
           cat > "$STAGE/CPANEL-PACKAGE-STATUS.txt" <<EOF
           NEXORA GLOBAL cPanel package
           Version: $VERSION
-          PHP minimum: 8.3 (8.3+)
-          Composer dependencies: included (production only)
-          Package type: cPanel application package with first-run installer
+          Build runtime: PHP 8.3.23 (same patch version as the target hosting runtime)
+          Dependencies: freshly resolved and installed on PHP 8.3.23; production only
+          Package type: clean cPanel application package with first-run installer
           Installation wizard: public/install.php (requires HTTPS and an empty MySQL database)
           Public-root bridge template: deploy/cpanel/public_html/install.php
           Copy the bridge template to the hosting public_html/install.php; keep nexora_app outside public_html.
           Database: initialized by the installer from database/sql/INSTALL_ALL.sql
+          IMPORTANT: this is a fresh-install package; use only with a new empty database.
           After successful installation, delete public_html/install.php and nexora_app/public/install.php.
           EOF
           cd "$STAGE"
           find . -type f ! -name 'PACKAGE-SHA256SUMS.txt' -print0 | sort -z | xargs -0 sha256sum > PACKAGE-SHA256SUMS.txt
-          zip -qr "$RUNNER_TEMP/NEXORA-GLOBAL-cPanel-PHP83.zip" .
+          zip -qr "$RUNNER_TEMP/NEXORA-GLOBAL-cPanel-PHP83-FRESH.zip" .
           cd "$RUNNER_TEMP"
-          sha256sum "NEXORA-GLOBAL-cPanel-PHP83.zip" > "NEXORA-GLOBAL-cPanel-PHP83.zip.sha256"
+          sha256sum "NEXORA-GLOBAL-cPanel-PHP83-FRESH.zip" > "NEXORA-GLOBAL-cPanel-PHP83-FRESH.zip.sha256"
 
-      - name: Upload package artifact
+      - name: Upload clean installation package
         uses: actions/upload-artifact@v4
         with:
-          name: NEXORA-GLOBAL-cPanel-PHP83
+          name: NEXORA-GLOBAL-cPanel-PHP83-FRESH
           path: |
-            ${{ runner.temp }}/NEXORA-GLOBAL-cPanel-PHP83.zip
-            ${{ runner.temp }}/NEXORA-GLOBAL-cPanel-PHP83.zip.sha256
+            ${{ runner.temp }}/NEXORA-GLOBAL-cPanel-PHP83-FRESH.zip
+            ${{ runner.temp }}/NEXORA-GLOBAL-cPanel-PHP83-FRESH.zip.sha256
           if-no-files-found: error
           retention-days: 14

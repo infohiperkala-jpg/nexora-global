@@ -17,9 +17,9 @@
         .muted{color:#667085;font-size:13px}.status{background:#e8f5ed;padding:12px;border-radius:8px}
         code{overflow-wrap:anywhere}
     </style>
-</head>
+<link rel="stylesheet" href="{{ asset('css/nexora-theme.css') }}"><link rel="stylesheet" href="{{ asset('css/nexora-admin.css') }}"></head>
 <body>
-<header><strong>NEXORA GLOBAL / {{ __("Platform settings") }}</strong> · <a style="color:white" href="{{ route('admin.dashboard') }}">{{ __('Dashboard') }}</a></header>
+<header><strong>NEXORA GLOBAL / {{ __("Platform settings") }}</strong> · <a style="color:white" href="{{ route('admin.dashboard') }}">{{ __('Dashboard') }}</a><button type="button" class="nx-theme-toggle" data-theme-toggle>تغییر پوسته</button></header>
 <main>
     <h1>{{ __("Dynamic platform settings") }}</h1>
     <p class="muted">{{ __("Manage database-backed settings without editing PHP files. New settings are private by default; never store passwords, API secrets or payment credentials here.") }}</p>
@@ -58,5 +58,5 @@
         <p class="muted">{{ __("No settings have been created yet.") }}</p>
     @endforelse
 </main>
-</body>
+<script src="{{ asset('js/nexora-theme.js') }}" defer></script></body>
 </html>

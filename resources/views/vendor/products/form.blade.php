@@ -12,8 +12,8 @@ body{font-family:system-ui,sans-serif;background:#f4f6f9;color:#182230;margin:0}
 @if($errors->any())<div class="panel error"><strong>لطفاً موارد زیر را اصلاح کنید:</strong><ul>@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>@endif
 <form method="post" enctype="multipart/form-data" action="{{ $mode === 'create' ? route('vendor.products.store') : route('vendor.products.update',$product) }}">
 @csrf @if($mode === 'edit') @method('PUT') @endif
-<section class="panel"><h2>محصول details</h2>
-<label for="name">محصول name *</label><input id="name" name="name" maxlength="190" required value="{{ old('name',$product->name) }}">
+<section class="panel"><h2>جزئیات محصول</h2>
+<label for="name">نام محصول *</label><input id="name" name="name" maxlength="190" required value="{{ old('name',$product->name) }}">
 <div class="grid">
 <div><label for="category_id">دسته‌بندی</label><select id="category_id" name="category_id"><option value="">انتخاب دسته‌بندی</option>@foreach($categories as $category)<option value="{{ $category->id }}" @selected(old('category_id',$product->category_id)==$category->id) >{{ $category->localized_name }}</option>@endforeach</select></div>
 <div><label for="sku">شناسه کالا / کد محصول</label><input id="sku" name="sku" maxlength="100" value="{{ old('sku',$product->sku) }}"></div>
@@ -23,7 +23,7 @@ body{font-family:system-ui,sans-serif;background:#f4f6f9;color:#182230;margin:0}
 <label for="short_description">توضیح کوتاه</label><textarea id="short_description" name="short_description" maxlength="1000">{{ old('short_description',$product->short_description) }}</textarea>
 <label for="description">توضیحات کامل</label><textarea id="description" name="description" maxlength="30000">{{ old('description',$product->description) }}</textarea>
 </section>
-<section class="panel" id="dynamic-attributes"><h2>دسته‌بندی-specific specifications</h2>
+<section class="panel" id="dynamic-attributes"><h2>مشخصات اختصاصی دسته‌بندی</h2>
 <p class="muted">این فیلدها توسط مدیر برای هر دسته‌بندی تنظیم شده‌اند. برای نمایش فرم مشخصات، یک دسته‌بندی انتخاب کنید.</p>
 @foreach($categories as $category)
 <div class="dynamic-attribute-group" data-category-id="{{ $category->id }}" hidden>

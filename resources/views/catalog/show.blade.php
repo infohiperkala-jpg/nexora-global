@@ -16,7 +16,7 @@
 .gallery-thumbs img{width:100%;height:100%;object-fit:cover;background:var(--nx-surface-2)}
 .no-image{min-height:320px;display:grid;place-items:center;background:var(--nx-surface-2);border-radius:calc(var(--nx-radius) - 6px);color:var(--nx-muted)}
 .product-category{color:var(--nx-muted);font-size:13px}.product-title{font-size:clamp(25px,4vw,36px);line-height:1.2;margin:9px 0 12px}.short-description{color:var(--nx-muted);line-height:1.9}
-.price-list{display:grid;gap:10px;margin:20px 0}.price-row{display:flex;justify-content:space-between;gap:12px;padding:14px;background:var(--nx-surface-2);color:var(--nx-ink);border:1px solid var(--nx-line);border-radius:12px}.price-value{font-size:18px;font-weight:750}.compare-price{color:var(--nx-muted);font-size:13px;font-weight:400}.detail-meta{font-size:13px;color:var(--nx-muted);margin-top:13px}.stock{display:inline-block;background:#e8f5ed;color:#17663a;padding:5px 9px;border-radius:20px;font-size:12px;font-weight:650}
+.price-list{display:grid;gap:10px;margin:20px 0}.price-row{display:flex;justify-content:space-between;gap:12px;padding:14px;background:var(--nx-surface-2);color:var(--nx-ink);border:1px solid var(--nx-line);border-radius:12px}.price-value{font-size:18px;font-weight:750}.compare-price{color:var(--nx-muted);font-size:13px;font-weight:400}.detail-meta{font-size:13px;color:var(--nx-muted);margin-top:13px}.stock{display:inline-block;background:#e8f5ed;color:#17663a;padding:5px 9px;border-radius:20px;font-size:12px;font-weight:650}.stock-unavailable{background:#fce8e8;color:#9b2424}
 .spec-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:15px}.spec{padding:14px;background:var(--nx-surface-2);color:var(--nx-ink);border:1px solid var(--nx-line);border-radius:12px;overflow-wrap:anywhere}.spec strong{display:block;font-size:12px;color:var(--nx-muted);margin-bottom:4px}.description{white-space:pre-line;overflow-wrap:anywhere;line-height:1.8}
 @media(max-width:760px){.product-detail{grid-template-columns:1fr}.gallery-main{height:340px}.panel{padding:15px}}
 @media(max-width:440px){.spec-grid{grid-template-columns:1fr}.gallery-main{height:270px;min-height:220px}}
@@ -115,7 +115,7 @@
                 $canPurchase = $hasVariants ? $availableVariants->isNotEmpty() : (! $product->track_inventory || $product->stock_quantity > 0);
             @endphp
             @if($product->track_inventory)
-                <p><span class="stock">{{ $canPurchase ? 'موجود' : 'ناموجود' }}</span></p>
+                <p><span class="stock {{ $canPurchase ? '' : 'stock-unavailable' }}">{{ $canPurchase ? 'موجود' : 'ناموجود' }}</span></p>
             @endif
             @if($hasVariants)
                 <div class="variant-picker" data-variant-picker data-required="{{ $canPurchase ? 'true' : 'false' }}">

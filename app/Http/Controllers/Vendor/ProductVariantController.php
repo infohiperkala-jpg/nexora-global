@@ -138,7 +138,7 @@ class ProductVariantController extends Controller
                 continue;
             }
             if (! preg_match('/^[a-z][a-z0-9_ -]{0,49}$/', $key)) {
-                throw \\Illuminate\\Validation\\ValidationException::withMessages([
+                throw \Illuminate\Validation\ValidationException::withMessages([
                     'extra_options' => 'Option keys may contain letters, numbers, spaces, underscores, and hyphens.',
                 ]);
             }

@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Vendor;
 
 use App\Http\Controllers\Controller;
 use App\Models\Product;
+use App\Models\InventoryAdjustmentRequest;
 use App\Models\ProductVariant;
 use App\Models\Warehouse;
 use App\Models\WarehouseStock;
@@ -15,6 +16,7 @@ use App\Models\WarehouseTransferLine;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use Illuminate\Validation\ValidationException;
@@ -29,6 +31,7 @@ class WarehouseController extends Controller
             'warehouses' => Warehouse::query()->where('store_id', $store->id)->with('stocks.product', 'stocks.variant')->withCount('stocks')->orderByDesc('is_default')->orderBy('name')->get(),
             'products' => $store->products()->with('variants')->orderBy('name')->limit(200)->get(),
             'transfers' => WarehouseTransfer::query()->where('store_id', $store->id)->with('source', 'destination', 'lines.product', 'lines.variant')->latest()->limit(50)->get(),
+            'adjustmentRequests' => InventoryAdjustmentRequest::query()->where('store_id', $store->id)->with('warehouse', 'product', 'variant', 'requester', 'reviewer')->latest()->limit(50)->get(),
         ]);
     }
 
@@ -109,6 +112,72 @@ class WarehouseController extends Controller
             }
         }, 3);
         return back()->with('status', 'Warehouse stock allocation saved.');
+    }
+
+    public function requestStockAdjustment(Request $request): RedirectResponse
+    {
+        $store = $this->approvedStore($request);
+        $data = $request->validate([
+            'warehouse_id' => ['required', 'integer', Rule::exists('warehouses', 'id')->where(fn ($query) => $query->where('store_id', $store->id)->where('is_active', true))],
+            'product_id' => ['required', 'integer', Rule::exists('products', 'id')->where('store_id', $store->id)],
+            'product_variant_id' => ['nullable', 'integer', 'exists:product_variants,id'],
+            'requested_quantity' => ['required', 'integer', 'min:0'],
+            'reason' => ['required', 'string', 'min:10', 'max:3000'],
+            'evidence' => ['nullable', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:10240'],
+        ]);
+
+        $product = Product::query()->where('store_id', $store->id)->findOrFail($data['product_id']);
+        if (! $product->track_inventory) {
+            throw ValidationException::withMessages(['product_id' => 'Inventory is not tracked for this product.']);
+        }
+        $variant = null;
+        if (! empty($data['product_variant_id'])) {
+            $variant = ProductVariant::query()->where('product_id', $product->id)->findOrFail($data['product_variant_id']);
+        } elseif ($product->variants()->exists()) {
+            throw ValidationException::withMessages(['product_variant_id' => 'Select a variant for this product.']);
+        }
+
+        $stockKey = $variant ? 'variant:'.$variant->id : 'product:'.$product->id;
+        $stock = WarehouseStock::query()
+            ->where('warehouse_id', $data['warehouse_id'])
+            ->where('product_id', $product->id)
+            ->where('stock_key', $stockKey)
+            ->firstOrFail();
+        $target = (int) $data['requested_quantity'];
+        if ($target < (int) $stock->reserved_quantity + (int) $stock->quarantined_quantity) {
+            throw ValidationException::withMessages(['requested_quantity' => 'Requested quantity cannot be lower than reserved plus quarantined stock.']);
+        }
+        $pending = InventoryAdjustmentRequest::query()
+            ->where('warehouse_id', $stock->warehouse_id)
+            ->where('stock_key', $stockKey)
+            ->where('status', 'pending')
+            ->exists();
+        if ($pending) {
+            throw ValidationException::withMessages(['request' => 'A pending adjustment already exists for this warehouse item.']);
+        }
+
+        $evidencePath = $request->file('evidence')?->store('inventory-adjustments', 'local');
+        try {
+            InventoryAdjustmentRequest::query()->create([
+                'store_id' => $store->id,
+                'warehouse_id' => $stock->warehouse_id,
+                'product_id' => $product->id,
+                'product_variant_id' => $variant?->id,
+                'expected_quantity' => (int) $stock->quantity,
+                'requested_quantity' => $target,
+                'reason' => $data['reason'],
+                'evidence_path' => $evidencePath,
+                'status' => 'pending',
+                'requested_by' => $request->user()->id,
+            ]);
+        } catch (\Throwable $exception) {
+            if ($evidencePath) {
+                Storage::disk('local')->delete($evidencePath);
+            }
+            throw $exception;
+        }
+
+        return back()->with('status', 'Adjustment request submitted for administrator approval. Stock has not changed.');
     }
 
     public function createTransfer(Request $request): RedirectResponse

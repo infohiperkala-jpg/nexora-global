@@ -20,7 +20,7 @@
 .nx-nav a:hover{color:#155eef}
 .nx-hero{position:relative;min-height:390px;overflow:hidden;border-radius:18px;background:radial-gradient(circle at 68% 45%,#1358b8 0,#092a65 32%,#061632 72%);color:#fff;display:grid;grid-template-columns:1.05fr .95fr;align-items:center;isolation:isolate}
 .nx-hero:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(4,17,43,.08),rgba(4,17,43,.22) 42%,#061632 100%)}
-.nx-hero-image{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+.nx-hero-track,.nx-hero-slide{position:absolute;inset:0}.nx-hero-slide{opacity:0;visibility:hidden;transition:opacity .45s ease}.nx-hero-slide.is-active{opacity:1;visibility:visible}.nx-hero-image{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}.nx-hero-slide:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(4,17,43,.08),rgba(4,17,43,.2) 42%,#061632 100%);z-index:-1}.nx-hero-copy{position:relative;z-index:2;padding:clamp(30px,5vw,76px);max-width:720px;height:100%;display:flex;flex-direction:column;justify-content:center}.nx-hero-aside{position:relative;z-index:2;justify-self:end}.nx-hero-controls{position:absolute;left:22px;bottom:20px;display:flex;align-items:center;gap:12px;z-index:3}.nx-hero-controls>button{width:34px;height:34px;border:1px solid #ffffff65;border-radius:50%;background:#071a39aa;color:#fff;font-size:23px;cursor:pointer}.nx-hero-controls [data-nx-dots]{display:flex;gap:6px}.nx-hero-controls [data-nx-dot]{width:8px;height:8px;padding:0;border:0;border-radius:20px;background:#ffffff75;cursor:pointer}.nx-hero-controls [data-nx-dot][aria-current=true]{width:24px;background:#fff}.nx-locale-label{display:inline;font-size:11px}.nx-topline select{background:transparent;color:inherit;border:0;padding:2px 4px;font:inherit;font-size:11px}
 .nx-hero-copy{padding:clamp(30px,5vw,76px);max-width:720px}
 .nx-hero-kicker{font-size:12px;letter-spacing:.3em;color:#9fc7ff;font-weight:800}
 .nx-hero h1{font-size:clamp(34px,5vw,66px);line-height:1.25;letter-spacing:-.04em;margin:15px 0;font-weight:900}
@@ -66,7 +66,7 @@
 .nx-newsletter a{background:#fff;color:#12316c;border-radius:999px;padding:11px 20px;font-size:12px;font-weight:900;white-space:nowrap}
 .nx-empty{padding:25px;border:1px dashed var(--nx-line);border-radius:12px;color:var(--nx-muted);font-size:13px}
 @media(max-width:1000px){.nx-category-grid{grid-template-columns:repeat(3,1fr)}.nx-feature-layout{grid-template-columns:1fr}.nx-promo-stack{grid-template-columns:1fr 1fr;grid-template-rows:auto}.nx-products{grid-template-columns:repeat(3,minmax(0,1fr))}.nx-hero{min-height:350px}.nx-service-strip{grid-template-columns:repeat(2,1fr)}}
-@media(max-width:650px){.nx-home{padding-top:8px}.nx-topline{font-size:10px}.nx-masthead{grid-template-columns:1fr auto;gap:12px}.nx-logo{font-size:18px}.nx-logo-mark{width:34px;height:30px}.nx-search{grid-column:1/-1;grid-row:2}.nx-tools{gap:12px}.nx-tools span{display:none}.nx-nav{justify-content:flex-start;overflow-x:auto;white-space:nowrap;padding:12px 2px}.nx-hero{grid-template-columns:1fr;min-height:430px}.nx-hero-copy{padding:28px 22px}.nx-hero h1{font-size:37px}.nx-hero-aside{display:none}.nx-service-strip{gap:7px}.nx-service{padding:10px;gap:8px}.nx-service-icon{width:34px;height:34px;flex-basis:34px;font-size:18px}.nx-service b{font-size:10px}.nx-service small{font-size:9px}.nx-category-grid{grid-template-columns:repeat(2,1fr);gap:8px}.nx-category{min-height:85px;padding:10px}.nx-category-symbol{font-size:23px}.nx-products{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.nx-product-image{height:150px}.nx-product-info{padding:10px}.nx-promo-stack{grid-template-columns:1fr 1fr}.nx-promo{min-height:140px;padding:13px}.nx-promo b{font-size:13px}.nx-newsletter{align-items:flex-start;flex-direction:column}.nx-brand-row{font-size:14px;padding:18px}}
+@media(max-width:650px){.nx-hero-controls{left:12px;bottom:12px}.nx-home{padding-top:8px}.nx-topline{font-size:10px}.nx-masthead{grid-template-columns:1fr auto;gap:12px}.nx-logo{font-size:18px}.nx-logo-mark{width:34px;height:30px}.nx-search{grid-column:1/-1;grid-row:2}.nx-tools{gap:12px}.nx-tools span{display:none}.nx-nav{justify-content:flex-start;overflow-x:auto;white-space:nowrap;padding:12px 2px}.nx-hero{grid-template-columns:1fr;min-height:430px}.nx-hero-copy{padding:28px 22px}.nx-hero h1{font-size:37px}.nx-hero-aside{display:none}.nx-service-strip{gap:7px}.nx-service{padding:10px;gap:8px}.nx-service-icon{width:34px;height:34px;flex-basis:34px;font-size:18px}.nx-service b{font-size:10px}.nx-service small{font-size:9px}.nx-category-grid{grid-template-columns:repeat(2,1fr);gap:8px}.nx-category{min-height:85px;padding:10px}.nx-category-symbol{font-size:23px}.nx-products{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.nx-product-image{height:150px}.nx-product-info{padding:10px}.nx-promo-stack{grid-template-columns:1fr 1fr}.nx-promo{min-height:140px;padding:13px}.nx-promo b{font-size:13px}.nx-newsletter{align-items:flex-start;flex-direction:column}.nx-brand-row{font-size:14px;padding:18px}}
 </style>
 @endpush
 
@@ -74,7 +74,7 @@
 <main class="container nx-home">
     <div class="nx-topline">
         <div class="nx-topline-group"><span>☎ {{ __('پشتیبانی ۲۴/۷') }}</span><span>✉ info@nexora.com</span></div>
-        <div class="nx-topline-group"><span>{{ __('زبان') }}: {{ app()->getLocale() }}</span><span>{{ __('تجارت جهانی، بدون مرز') }}</span></div>
+        <div class="nx-topline-group"><form method="post" action="{{ route('locale.switch') }}">@csrf<label class="nx-locale-label" for="nx-locale">{{ __('زبان') }}</label><select id="nx-locale" name="locale" onchange="this.form.submit()">@foreach($locales as $locale)<option value="{{ $locale->code }}" @selected(app()->getLocale()===$locale->code)>{{ $locale->native_name }}</option>@endforeach</select></form><span>{{ __('تجارت جهانی، بدون مرز') }}</span></div>
     </div>
 
     <div class="nx-masthead">
@@ -103,26 +103,32 @@
         <a href="{{ route('catalog.index') }}">{{ __('پیشنهادهای ویژه') }}</a>
     </nav>
 
-    @php($leadBanner = $banners->first())
-    @php($leadTranslation = $leadBanner ? ($leadBanner->translations->firstWhere('locale', app()->getLocale()) ?? $leadBanner->translations->firstWhere('locale', config('app.fallback_locale', 'en'))) : null)
-    <section class="nx-hero">
-        <img class="nx-hero-image" src="{{ $leadBanner?->image_path ? asset($leadBanner->image_path) : asset('images/nexora-global-hero.svg') }}" alt="{{ $leadTranslation?->title ?? __('نکسورا گلوبال — تجارت جهانی') }}">
-        <div class="nx-hero-copy">
-            <div class="nx-hero-kicker">N E X O R A &nbsp; G L O B A L</div>
-            <h1>{{ __('دسترسی به بهترین محصولات') }}<br><em>{{ __('از سراسر جهان') }}</em></h1>
-            <p>{{ __('خرید، فروش و تجارت بین‌المللی؛ سریع، امن و مطمئن با نکساورا گلوبال.') }}</p>
-            <div class="nx-hero-actions">
-                <a class="nx-primary" href="{{ route('catalog.index') }}">{{ __('مشاهده فروشگاه') }}　→</a>
-                <a class="nx-ghost" href="{{ $leadBanner?->target_url ?: route('catalog.index') }}">{{ __('بیشتر بدانید') }}</a>
-            </div>
+    <section class="nx-hero" data-nx-carousel>
+        <div class="nx-hero-track">
+            @forelse($banners as $banner)
+                @php($bannerTranslation = $banner->translations->firstWhere('locale', app()->getLocale()) ?? $banner->translations->firstWhere('locale', config('app.fallback_locale', 'en')))
+                <article class="nx-hero-slide {{ $loop->first ? 'is-active' : '' }}" data-nx-slide>
+                    <img class="nx-hero-image" src="{{ $banner->image_path ? asset($banner->image_path) : asset('images/nexora-global-hero.svg') }}" alt="{{ $bannerTranslation?->title ?? __('نکسورا گلوبال — تجارت جهانی') }}">
+                    <div class="nx-hero-copy"><div class="nx-hero-kicker">N E X O R A &nbsp; G L O B A L</div>
+                        <h1>{{ $bannerTranslation?->title ?: __('دسترسی به بهترین محصولات') }}<br><em>{{ $bannerTranslation?->subtitle ?: __('از سراسر جهان') }}</em></h1>
+                        <p>{{ __('خرید، فروش و تجارت بین‌المللی؛ سریع، امن و مطمئن با نکساورا گلوبال.') }}</p>
+                        <div class="nx-hero-actions"><a class="nx-primary" href="{{ $banner->target_url ?: route('catalog.index') }}">{{ __('مشاهده فروشگاه') }}　→</a><a class="nx-ghost" href="{{ route('catalog.index') }}">{{ __('کشف محصولات') }}</a></div>
+                    </div>
+                </article>
+            @empty
+                <article class="nx-hero-slide is-active" data-nx-slide><img class="nx-hero-image" src="{{ asset('images/nexora-global-hero.svg') }}" alt="{{ __('نکسورا گلوبال — تجارت جهانی') }}">
+                    <div class="nx-hero-copy"><div class="nx-hero-kicker">N E X O R A &nbsp; G L O B A L</div><h1>{{ __('دسترسی به بهترین محصولات') }}<br><em>{{ __('از سراسر جهان') }}</em></h1><p>{{ __('خرید، فروش و تجارت بین‌المللی؛ سریع، امن و مطمئن با نکساورا گلوبال.') }}</p><div class="nx-hero-actions"><a class="nx-primary" href="{{ route('catalog.index') }}">{{ __('مشاهده فروشگاه') }}　→</a><a class="nx-ghost" href="{{ route('catalog.index') }}">{{ __('کشف محصولات') }}</a></div></div>
+                </article>
+            @endforelse
         </div>
-        <aside class="nx-hero-aside">
-            <strong>{{ __('تجارت جهانی با اطمینان') }}</strong>
-            <span>✓ {{ __('پرداخت امن بین‌المللی') }}</span>
-            <span>✓ {{ __('فروشندگان تأییدشده') }}</span>
-            <span>✓ {{ __('پشتیبانی حرفه‌ای') }}</span>
-        </aside>
+        <aside class="nx-hero-aside"><strong>{{ __('تجارت جهانی با اطمینان') }}</strong><span>✓ {{ __('پرداخت امن بین‌المللی') }}</span><span>✓ {{ __('فروشندگان تأییدشده') }}</span><span>✓ {{ __('پشتیبانی حرفه‌ای') }}</span></aside>
+        @if($banners->count() > 1)
+            <div class="nx-hero-controls"><button type="button" data-nx-prev aria-label="{{ __('اسلاید قبلی') }}">‹</button><div data-nx-dots>@foreach($banners as $banner)<button type="button" data-nx-dot="{{ $loop->index }}" aria-label="{{ __('نمایش اسلاید') }} {{ $loop->iteration }}" @if($loop->first) aria-current="true" @endif></button>@endforeach</div><button type="button" data-nx-next aria-label="{{ __('اسلاید بعدی') }}">›</button></div>
+        @endif
     </section>
+    <script>
+    (()=>{const root=document.querySelector('[data-nx-carousel]');if(!root)return;const slides=[...root.querySelectorAll('[data-nx-slide]')];if(slides.length<2)return;let active=0;const dots=[...root.querySelectorAll('[data-nx-dot]')];const show=(n)=>{active=(n+slides.length)%slides.length;slides.forEach((s,i)=>s.classList.toggle('is-active',i===active));dots.forEach((d,i)=>{if(i===active)d.setAttribute('aria-current','true');else d.removeAttribute('aria-current')})};root.querySelector('[data-nx-prev]')?.addEventListener('click',()=>show(active-1));root.querySelector('[data-nx-next]')?.addEventListener('click',()=>show(active+1));dots.forEach(d=>d.addEventListener('click',()=>show(Number(d.dataset.nxDot))));})();
+    </script>
 
     <section class="nx-service-strip" aria-label="{{ __('مزایای خرید') }}">
         <div class="nx-service"><span class="nx-service-icon">♢</span><div><b>{{ __('پرداخت امن') }}</b><small>{{ __('تراکنش مطمئن و شفاف') }}</small></div></div>

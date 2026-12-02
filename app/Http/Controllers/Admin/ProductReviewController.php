@@ -46,7 +46,7 @@ class ProductReviewController extends Controller
             ]);
         });
 
-        return back()->with('status', 'Product approved and published.');
+        return back()->with('status', 'محصول تأیید و منتشر شد.');
     }
 
     public function reject(Request $request, Product $product): RedirectResponse
@@ -70,6 +70,6 @@ class ProductReviewController extends Controller
             ]);
         });
 
-        return back()->with('status', 'Product rejected.');
+        return back()->with('status', 'محصول رد شد.');
     }
 }

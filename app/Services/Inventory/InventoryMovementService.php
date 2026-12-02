@@ -44,7 +44,7 @@ final class InventoryMovementService
         return DB::transaction(function () use ($product, $targetQuantity, $actorId, $note): ?InventoryMovement {
             $locked = Product::query()->lockForUpdate()->findOrFail($product->id);
             $before = (int) $locked->stock_quantity;
-            $warehouseAvailable = (int) WarehouseStock::query()->where('product_id', $locked->id)->whereNull('product_variant_id')->selectRaw('COALESCE(SUM(quantity - reserved_quantity), 0) as available')->value('available');
+            $warehouseAvailable = (int) WarehouseStock::query()->where('product_id', $locked->id)->whereNull('product_variant_id')->selectRaw('COALESCE(SUM(quantity - reserved_quantity - quarantined_quantity), 0) as available')->value('available');
             if ($warehouseAvailable > $targetQuantity) {
                 throw ValidationException::withMessages(['stock_quantity' => 'Product stock cannot be reduced below the unreserved quantity allocated across warehouses.']);
             }

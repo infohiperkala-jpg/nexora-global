@@ -142,15 +142,15 @@
     let activePlanId = localStorage.getItem('nexora-release-active-plan');
     let busy = false;
     let lastVerifiedUpload = localStorage.getItem('nexora-release-verified-upload');
-    const savedFileBackup = localStorage.getItem('nexora-release-file-backup-ready') === '1';
-    const savedDatabaseBackup = localStorage.getItem('nexora-release-database-backup-ready') === '1';
+    const savedFileنسخه پشتیبان = localStorage.getItem('nexora-release-file-backup-ready') === '1';
+    const savedDatabaseنسخه پشتیبان = localStorage.getItem('nexora-release-database-backup-ready') === '1';
     if (lastVerifiedUpload) { extractButton.disabled = false; previewButton.disabled = false; planButton.disabled = false; }
     if (activePlanId) {
         backupButton.disabled = savedFileBackup;
         databaseBackupButton.disabled = !savedFileBackup;
         fileBackupDownloadButton.disabled = !savedFileBackup;
-        databaseBackupDownloadButton.disabled = !(savedFileBackup && savedDatabaseBackup);
-        verifyBackupPairButton.disabled = !(savedFileBackup && savedDatabaseBackup);
+        databaseBackupDownloadButton.disabled = !(savedFileنسخه پشتیبان && savedDatabaseBackup);
+        verifyBackupPairButton.disabled = !(savedFileنسخه پشتیبان && savedDatabaseBackup);
     }
 
     const url = (template, upload, index) => template.replace('__UPLOAD__', encodeURIComponent(upload)).replace('__PLAN__', encodeURIComponent(upload)).replace('__INDEX__', String(index));
@@ -176,11 +176,11 @@
             return;
         }
         if (!file.name.toLowerCase().endsWith('.zip') || file.size < 1 || file.size > maxBytes) {
-            setStatus('The selected file is not a ZIP or exceeds the configured application size limit.');
+            setStatus('فایل انتخاب‌شده ZIP نیست یا از حداکثر اندازه مجاز برنامه بزرگ‌تر است.');
             return;
         }
         if (!window.crypto?.subtle) {
-            setStatus('Secure browser cryptography is unavailable. Use HTTPS and a supported browser.');
+            setStatus('قابلیت رمزنگاری امن مرورگر در دسترس نیست. از HTTPS و مرورگر پشتیبانی‌شده استفاده کنید.');
             return;
         }
         busy = true;
@@ -204,20 +204,20 @@
                         extractButton.disabled = false;
                         previewButton.disabled = false;
                         planButton.disabled = false;
-                        setStatus('This package was already verified and is stored privately. Version: ' + (session.version || 'unknown') + '.');
+                        setStatus('این بسته قبلاً تأیید و به‌صورت خصوصی ذخیره شده است. نسخه: ' + (session.version || 'نامشخص') + '.');
                         return;
                     }
                     if (session.status === 'assembling') {
-                        setStatus('The server is already assembling and verifying this package. Refresh this page shortly to check its result.');
+                        setStatus('سرور در حال سرهم‌سازی و تأیید این بسته است. برای مشاهده نتیجه، کمی بعد صفحه را تازه‌سازی کنید.');
                         return;
                     }
                     if (session.status === 'rejected') {
                         localStorage.removeItem(storageKey);
                         activeUpload = null;
-                        setStatus('The previous package verification was rejected. Check the SHA-256 and release signature before starting a new session.');
+                        setStatus('تأیید بسته قبلی رد شده است. پیش از شروع نشست جدید، مقدار SHA-256 و امضای انتشار را بررسی کنید.');
                         return;
                     }
-                    if (session.status !== 'uploading') throw new Error('The saved upload session is no longer active.');
+                    if (session.status !== 'uploading') throw new Error('نشست ذخیره‌شده بارگذاری دیگر فعال نیست.');
                 } catch (_) {
                     localStorage.removeItem(storageKey);
                     session = null;
@@ -249,9 +249,9 @@
                 form.append('sha256', chunkHash);
                 await request(url(panel.dataset.chunkUrl, activeUpload, index), { method: 'POST', body: form });
                 progress.value = Math.round(((index + 1) / session.chunk_count) * 100);
-                setStatus('Uploaded chunk ' + (index + 1) + ' of ' + session.chunk_count + '.');
+                setStatus('بخش بارگذاری‌شده ' + (index + 1) + ' از ' + session.chunk_count + '.');
             }
-            setStatus('All chunks received. Verifying archive signature and file inventory…');
+            setStatus('همه بخش‌ها دریافت شدند. در حال بررسی امضای بایگانی و فهرست فایل‌ها…');
             const completed = await request(url(panel.dataset.completeUrl, activeUpload), { method: 'POST' });
             localStorage.removeItem(storageKey);
             activeUpload = null;
@@ -261,9 +261,9 @@
             extractButton.disabled = false;
             previewButton.disabled = false;
             planButton.disabled = false;
-            setStatus('Package signature verified and stored privately. Version: ' + (completed.version || 'unknown') + '. You may now extract it to isolated private staging.');
+            setStatus('امضای بسته تأیید و فایل به‌صورت خصوصی ذخیره شد. نسخه: ' + (completed.version || 'نامشخص') + '. اکنون می‌توانید آن را در فضای موقت خصوصی و ایزوله استخراج کنید.');
         } catch (error) {
-            setStatus(error.message + ' Select the same file and SHA-256 later to resume.');
+            setStatus(error.message + ' برای ادامه در زمان دیگر، همان فایل و مقدار SHA-256 را انتخاب کنید.');
         } finally {
             busy = false;
             startButton.disabled = false;
@@ -277,7 +277,7 @@
         extractButton.disabled = true;
         try {
             const result = await request(url(panel.dataset.extractUrl, lastVerifiedUpload), { method: 'POST' });
-            setStatus('Verified release expanded into private staging: ' + result.extraction_path + '. The live application has not been changed or activated.');
+            setStatus('نسخه تأییدشده در فضای موقت خصوصی استخراج شد: ' + result.extraction_path + '. برنامه زنده تغییری نکرده و فعال‌سازی انجام نشده است.');
             previewButton.disabled = false;
         } catch (error) {
             setStatus(error.message);
@@ -320,7 +320,7 @@
         previous.type = 'button'; previous.textContent = 'Previous'; previous.disabled = data.pagination.page <= 1;
         previous.addEventListener('click', () => loadPreview(data.pagination.page - 1));
         const pageLabel = document.createElement('span');
-        pageLabel.textContent = 'Page ' + data.pagination.page + ' of ' + data.pagination.last_page + ' (' + data.pagination.total + ' files)';
+        pageLabel.textContent = 'Page ' + data.pagination.page + ' از ' + data.pagination.last_page + ' (' + data.pagination.total + ' files)';
         const next = document.createElement('button');
         next.type = 'button'; next.textContent = 'Next'; next.disabled = data.pagination.page >= data.pagination.last_page;
         next.addEventListener('click', () => loadPreview(data.pagination.page + 1));
@@ -338,7 +338,7 @@
             const data = await request(target, { method: 'POST' });
             previewPage = data.pagination.page;
             renderPreview(data);
-            setStatus('Read-only preview ready. خیر live application files were changed.');
+            setStatus('پیش‌نمایش فقط‌خواندنی آماده است. هیچ فایلی در برنامه زنده تغییر نکرده است.');
         } catch (error) {
             setStatus(error.message);
             previewContainer.replaceChildren();
@@ -352,12 +352,12 @@
         if (!lastVerifiedUpload || busy) return;
         busy = true;
         planButton.disabled = true;
-        planStatus.textContent = 'Creating a signed, read-only preflight snapshot…';
+        planStatus.textContent = 'در حال ایجاد تصویر اولیه امضاشده و فقط‌خواندنی…';
         try {
             const created = await request(url(panel.dataset.planUrl, lastVerifiedUpload), { method: 'POST' });
-            planStatus.textContent = 'Plan ' + created.plan_id + ' prepared. Rechecking the live-file snapshot…';
+            planStatus.textContent = 'برنامه ' + created.plan_id + ' آماده شد. در حال بررسی دوباره وضعیت فایل‌های زنده…';
             const checked = await request(url(panel.dataset.revalidatePlanUrl, created.plan_id), { method: 'POST' });
-            planStatus.textContent = 'Plan ' + checked.plan_id + ' · ' + checked.status.toUpperCase() +
+            planStatus.textContent = 'برنامه ' + checked.plan_id + ' · ' + checked.status.toUpperCase() +
                 ' · release ' + checked.version + ' · expires ' + checked.expires_at +
                 (checked.validated_at ? ' · checked ' + checked.validated_at : '') +
                 '. This is a read-only preflight; it does not back up, replace, delete, migrate or activate files.';
@@ -376,10 +376,10 @@
                 databaseBackupButton.disabled = true;
                 fileBackupDownloadButton.disabled = true;
                 databaseBackupDownloadButton.disabled = true;
-                planStatus.textContent += ' Create a new plan after reviewing the live changes.';
+                planStatus.textContent += ' پس از بررسی تغییرات زنده، برنامه جدیدی ایجاد کنید.';
             }
         } catch (error) {
-            planStatus.textContent = error.message + ' خیر live application files were changed.';
+            planStatus.textContent = error.message + ' هیچ فایلی در برنامه زنده تغییر نکرده است.';
         } finally {
             busy = false;
             planButton.disabled = false;
@@ -393,17 +393,17 @@
         if (!activePlanId || busy) return;
         busy = true;
         backupButton.disabled = true;
-        planStatus.textContent = 'Creating a private backup of files that would be replaced or deleted, then verifying every archived SHA-256…';
+        planStatus.textContent = 'Creating a private backup از files that would be replaced or deleted, then verifying every archived SHA-256…';
         try {
             const result = await request(url(panel.dataset.backupPlanUrl, activePlanId), { method: 'POST' });
-            planStatus.textContent = 'Backup ' + result.backup_id + ' · ' + result.status.toUpperCase() +
+            planStatus.textContent = 'نسخه پشتیبان ' + result.backup_id + ' · ' + result.status.toUpperCase() +
                 ' · ' + result.file_count + ' files · ' + result.archive_bytes + ' bytes · SHA-256 ' + result.archive_sha256 +
                 '. Live files changed: no. Database included: no. Activation and rollback are still disabled.';
             localStorage.setItem('nexora-release-file-backup-ready', '1');
             databaseBackupButton.disabled = false;
             fileBackupDownloadButton.disabled = false;
         } catch (error) {
-            planStatus.textContent = error.message + ' خیر live application files were changed.';
+            planStatus.textContent = error.message + ' هیچ فایلی در برنامه زنده تغییر نکرده است.';
             backupButton.disabled = false;
         } finally {
             busy = false;
@@ -415,10 +415,10 @@
         if (!activePlanId || busy) return;
         busy = true;
         databaseBackupButton.disabled = true;
-        planStatus.textContent = 'Exporting a consistent MySQL snapshot into private gzip storage and verifying the compressed archive…';
+        planStatus.textContent = 'در حال خروجی‌گرفتن از تصویر سازگار MySQL در فضای خصوصی gzip و بررسی بایگانی فشرده…';
         try {
             const result = await request(url(panel.dataset.databaseBackupPlanUrl, activePlanId), { method: 'POST' });
-            planStatus.textContent = 'Database backup ' + result.backup_id + ' · ' + result.status.toUpperCase() +
+            planStatus.textContent = 'پشتیبان پایگاه داده ' + result.backup_id + ' · ' + result.status.toUpperCase() +
                 ' · ' + result.table_count + ' tables · ' + result.row_count + ' rows · ' + result.archive_bytes +
                 ' compressed bytes · SHA-256 ' + result.archive_sha256 +
                 '. Database included: yes. Live files changed: no. User-uploaded files and external provider state are not included; restore and activation remain disabled.';
@@ -426,7 +426,7 @@
             databaseBackupDownloadButton.disabled = false;
             verifyBackupPairButton.disabled = false;
         } catch (error) {
-            planStatus.textContent = error.message + ' خیر live application files were changed.';
+            planStatus.textContent = error.message + ' هیچ فایلی در برنامه زنده تغییر نکرده است.';
             databaseBackupButton.disabled = false;
         } finally {
             busy = false;
@@ -442,16 +442,16 @@
         if (!activePlanId || busy) return;
         busy = true;
         verifyBackupPairButton.disabled = true;
-        planStatus.textContent = 'Re-reading both private archives and verifying their manifests and SHA-256 digests…';
+        planStatus.textContent = 'در حال خواندن دوباره هر دو بایگانی خصوصی و بررسی مانیفست و مقادیر SHA-256 آن‌ها…';
         try {
             const result = await request(url(panel.dataset.verifyBackupPairUrl, activePlanId), { method: 'POST' });
-            planStatus.textContent = 'Backup pair VERIFIED · ' + result.verification_id +
+            planStatus.textContent = 'نسخه پشتیبان pair VERIFIED · ' + result.verification_id +
                 ' · file SHA-256 ' + result.file_archive_sha256 +
                 ' · database SHA-256 ' + result.database_archive_sha256 +
                 ' · verified ' + result.verified_at +
                 '. Live files changed: no. Database restored: no.';
         } catch (error) {
-            planStatus.textContent = error.message + ' خیر live files or database contents were changed.';
+            planStatus.textContent = error.message + ' هیچ فایل زنده یا محتوای پایگاه داده‌ای تغییر نکرده است.';
             verifyBackupPairButton.disabled = false;
         } finally {
             busy = false;
@@ -477,7 +477,7 @@
                 }
             }
             activeUpload = null;
-            setStatus('Upload session aborted and private chunks deleted.');
+            setStatus('نشست بارگذاری لغو و بخش‌های خصوصی حذف شدند.');
             progress.value = 0;
         } catch (error) {
             setStatus(error.message);

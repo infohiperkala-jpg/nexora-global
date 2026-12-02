@@ -180,7 +180,7 @@
                 <a href="{{ route('cart.index') }}">🛒 <span>{{ __('سبد خرید') }}</span></a>
                 <a href="{{ route('orders.index') }}">▤ <span>{{ __('سفارش‌ها') }}</span></a>
             @else
-                <a href="{{ route('login') }}">🛒 <span>{{ __('سبد خرید') }}</span></a>
+                <a href="{{ route('cart.index') }}">🛒 <span>{{ __('سبد خرید') }}</span></a>
             @endauth
             <button class="theme-toggle" type="button" data-theme-toggle aria-pressed="false">◐</button>
         </div>

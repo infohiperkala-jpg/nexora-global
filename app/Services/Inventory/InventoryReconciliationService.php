@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\\Services\\Inventory;
 
 use App\\Models\\InventoryMovement;
-use App\\Models\\Product;
+use App\\Models\\Product;\nuse App\\Models\\Warehouse;
 use App\\Models\\WarehouseStock;
 use App\\Models\\OrderItemWarehouseAllocation;
 use Illuminate\\Support\\Collection;

@@ -5,7 +5,7 @@
     <h1>سفارش {{ $order->order_number }}</h1>
     @if(session('status'))<p role="status">{{ session('status') }}</p>@endif
     @if($errors->any())<p role="alert">{{ $errors->first() }}</p>@endif
-    <p>وضعیت: <strong>{{ str_replace('_',' ', $order->status) }}</strong> · {{ $order->created_at->format('Y-m-d H:i') }}</p>
+    <p>وضعیت: <strong>{{ ['pending_payment'=>'در انتظار پرداخت','paid'=>'پرداخت‌شده','processing'=>'در حال پردازش','shipped'=>'ارسال‌شده','delivered'=>'تحویل‌شده','cancelled'=>'لغوشده','refunded'=>'بازپرداخت‌شده'][$order->status] ?? $order->status }}</strong> · {{ $order->created_at->format('Y-m-d H:i') }}</p>
     <div style="background:#fff;border:1px solid #e1e7ef;border-radius:12px;padding:18px">
         @foreach($order->items as $item)
             <div style="padding:12px 0;border-bottom:1px solid #e8edf2;display:flex;justify-content:space-between;gap:12px">
@@ -21,7 +21,7 @@
         <h2>مرسوله‌های فروشندگان</h2>
         @foreach($order->fulfillments as $fulfillment)
             <section style="background:#fff;border:1px solid #e1e7ef;border-radius:10px;padding:14px;margin:12px 0">
-                <strong>{{ $fulfillment->store->name }}</strong> · {{ str_replace('_',' ', $fulfillment->status) }}
+                <strong>{{ $fulfillment->store->name }}</strong> · {{ ['pending'=>'در انتظار','processing'=>'در حال پردازش','shipped'=>'ارسال‌شده','delivered'=>'تحویل‌شده','cancelled'=>'لغوشده'][$fulfillment->status] ?? $fulfillment->status }}
                 @if($fulfillment->tracking_code)<p>{{ $fulfillment->carrier_name }} · {{ $fulfillment->tracking_code }}</p>@endif
                 @if($fulfillment->delivered_at)<p>تحویل تأیید شد:{{ $fulfillment->delivered_at->format('Y-m-d H:i') }}</p>@endif
             </section>
@@ -29,7 +29,7 @@
     @endif
     <h2>درخواست‌های مرجوعی</h2>
     @foreach($order->returnRequests as $returnRequest)
-        <p>{{ $returnRequest->request_number }} · {{ $returnRequest->orderItem->product_name }} · {{ $returnRequest->quantity }} · {{ str_replace('_',' ', $returnRequest->status) }}</p>
+        <p>{{ $returnRequest->request_number }} · {{ $returnRequest->orderItem->product_name }} · {{ $returnRequest->quantity }} · {{ ['requested'=>'درخواست‌شده','under_review'=>'در حال بررسی','approved'=>'تأییدشده','rejected'=>'ردشده','item_received'=>'کالا دریافت‌شده','refund_pending'=>'در انتظار بازپرداخت','partially_refunded'=>'بازپرداخت جزئی','refunded'=>'بازپرداخت‌شده'][$returnRequest->status] ?? $returnRequest->status }}</p>
     @endforeach
     @foreach($order->items as $item)
         @if($item->store_id && $order->fulfillments->where('store_id', $item->store_id)->where('status', 'delivered')->isNotEmpty())
@@ -50,7 +50,7 @@
         @endif
     @endforeach
     <h2>سوابق وضعیت</h2>
-    <ul>@foreach($order->statusHistory as $history)<li>{{ $history->created_at->format('Y-m-d H:i') }} — {{ str_replace('_',' ', $history->to_status) }} @if($history->note) — {{ $history->note }} @endif</li>@endforeach</ul>
+    <ul>@foreach($order->statusHistory as $history)<li>{{ $history->created_at->format('Y-m-d H:i') }} — {{ ['pending_payment'=>'در انتظار پرداخت','paid'=>'پرداخت‌شده','processing'=>'در حال پردازش','shipped'=>'ارسال‌شده','delivered'=>'تحویل‌شده','cancelled'=>'لغوشده','refunded'=>'بازپرداخت‌شده'][$history->to_status] ?? $history->to_status }} @if($history->note) — {{ $history->note }} @endif</li>@endforeach</ul>
     @if($order->status === 'pending_payment')
         <p>پرداخت در انتظار انجام است. تا زمانی که درگاه متصل، پرداخت را تأیید نکند، پرداخت موفق محسوب نمی‌شود.</p>
         <p><a href="{{ route('payments.show', $order) }}">مشاهده روش‌های پرداخت</a></p>

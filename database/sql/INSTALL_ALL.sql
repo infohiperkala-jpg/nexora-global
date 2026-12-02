@@ -1875,6 +1875,84 @@ CREATE TABLE release_backup_pair_verifications (
  CONSTRAINT release_pair_verifications_user_fk FOREIGN KEY(verified_by) REFERENCES users(id) ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+
+-- Post-baseline inventory controls and valuation-accounting additions.
+ALTER TABLE warehouse_stocks
+ ADD quarantined_quantity BIGINT UNSIGNED NOT NULL DEFAULT 0 AFTER reserved_quantity;
+
+ALTER TABLE warehouse_stock_movements
+ ADD quarantine_change BIGINT NOT NULL DEFAULT 0 AFTER reserved_change,
+ ADD quarantine_before BIGINT UNSIGNED NOT NULL DEFAULT 0 AFTER reserved_after,
+ ADD quarantine_after BIGINT UNSIGNED NOT NULL DEFAULT 0 AFTER quarantine_before;
+
+ALTER TABLE order_return_requests
+ ADD inventory_disposition VARCHAR(24) NULL AFTER received_at,
+ ADD inventory_warehouse_id BIGINT UNSIGNED NULL AFTER inventory_disposition,
+ ADD inventory_processed_at TIMESTAMP NULL AFTER inventory_warehouse_id,
+ ADD inventory_note VARCHAR(500) NULL AFTER inventory_processed_at,
+ ADD CONSTRAINT order_return_inventory_warehouse_fk FOREIGN KEY(inventory_warehouse_id) REFERENCES warehouses(id) ON DELETE SET NULL;
+
+CREATE TABLE inventory_adjustment_requests (
+ id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+ store_id BIGINT UNSIGNED NOT NULL,
+ warehouse_id BIGINT UNSIGNED NOT NULL,
+ product_id BIGINT UNSIGNED NOT NULL,
+ product_variant_id BIGINT UNSIGNED NULL,
+ expected_quantity BIGINT UNSIGNED NOT NULL,
+ requested_quantity BIGINT UNSIGNED NOT NULL,
+ reason TEXT NOT NULL,
+ evidence_path VARCHAR(255) NULL,
+ status VARCHAR(20) NOT NULL DEFAULT 'pending',
+ requested_by BIGINT UNSIGNED NOT NULL,
+ reviewed_by BIGINT UNSIGNED NULL,
+ review_note TEXT NULL,
+ reviewed_at TIMESTAMP NULL,
+ applied_at TIMESTAMP NULL,
+ accounting_journal_id BIGINT UNSIGNED NULL,
+ created_at TIMESTAMP NULL,
+ updated_at TIMESTAMP NULL,
+ PRIMARY KEY(id),
+ KEY inventory_adjustment_review_idx(store_id,status,created_at),
+ KEY inventory_adjustment_stock_idx(warehouse_id,product_id,product_variant_id),
+ CONSTRAINT inv_adj_store_fk FOREIGN KEY(store_id) REFERENCES stores(id) ON DELETE CASCADE,
+ CONSTRAINT inv_adj_warehouse_fk FOREIGN KEY(warehouse_id) REFERENCES warehouses(id) ON DELETE RESTRICT,
+ CONSTRAINT inv_adj_product_fk FOREIGN KEY(product_id) REFERENCES products(id) ON DELETE RESTRICT,
+ CONSTRAINT inv_adj_variant_fk FOREIGN KEY(product_variant_id) REFERENCES product_variants(id) ON DELETE RESTRICT,
+ CONSTRAINT inv_adj_requester_fk FOREIGN KEY(requested_by) REFERENCES users(id) ON DELETE RESTRICT,
+ CONSTRAINT inv_adj_reviewer_fk FOREIGN KEY(reviewed_by) REFERENCES users(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+ALTER TABLE inventory_account_mappings
+ ADD adjustment_gain_account_id BIGINT UNSIGNED NULL AFTER grni_account_id,
+ ADD adjustment_loss_account_id BIGINT UNSIGNED NULL AFTER adjustment_gain_account_id,
+ ADD CONSTRAINT inv_acct_adj_gain_fk FOREIGN KEY(adjustment_gain_account_id) REFERENCES accounting_accounts(id) ON DELETE RESTRICT,
+ ADD CONSTRAINT inv_acct_adj_loss_fk FOREIGN KEY(adjustment_loss_account_id) REFERENCES accounting_accounts(id) ON DELETE RESTRICT;
+
+ALTER TABLE inventory_adjustment_requests
+ ADD CONSTRAINT inv_adj_journal_fk FOREIGN KEY(accounting_journal_id) REFERENCES accounting_journals(id) ON DELETE RESTRICT;
+
+CREATE TABLE inventory_adjustment_valuations (
+ id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+ inventory_adjustment_request_id BIGINT UNSIGNED NOT NULL,
+ warehouse_stock_id BIGINT UNSIGNED NOT NULL,
+ accounting_journal_id BIGINT UNSIGNED NOT NULL,
+ base_currency_code CHAR(3) NOT NULL,
+ average_unit_cost DECIMAL(24,9) NOT NULL,
+ quantity_before BIGINT UNSIGNED NOT NULL,
+ quantity_after BIGINT UNSIGNED NOT NULL,
+ value_before DECIMAL(24,9) NOT NULL,
+ value_change DECIMAL(24,9) NOT NULL,
+ value_after DECIMAL(24,9) NOT NULL,
+ created_at TIMESTAMP NULL,
+ updated_at TIMESTAMP NULL,
+ PRIMARY KEY(id),
+ UNIQUE KEY inv_adj_val_request_unique(inventory_adjustment_request_id),
+ UNIQUE KEY inv_adj_val_journal_unique(accounting_journal_id),
+ CONSTRAINT inv_adj_val_request_fk FOREIGN KEY(inventory_adjustment_request_id) REFERENCES inventory_adjustment_requests(id) ON DELETE RESTRICT,
+ CONSTRAINT inv_adj_val_stock_fk FOREIGN KEY(warehouse_stock_id) REFERENCES warehouse_stocks(id) ON DELETE RESTRICT,
+ CONSTRAINT inv_adj_val_journal_fk FOREIGN KEY(accounting_journal_id) REFERENCES accounting_journals(id) ON DELETE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 INSERT INTO migrations (migration, batch) VALUES
 ('2026_11_30_000001_create_users_table', 1),
 ('2026_11_30_000002_create_roles_table', 1),
@@ -1924,6 +2002,10 @@ INSERT INTO migrations (migration, batch) VALUES
 ('2026_12_01_000055_create_release_backups_table', 1),
 ('2026_12_01_000056_create_release_database_backups_table', 1),
 ('2026_12_01_000058_create_release_backup_pair_verifications_table', 1),
-('2026_12_01_000050_add_private_extraction_metadata_to_release_uploads', 1);
+('2026_12_01_000050_add_private_extraction_metadata_to_release_uploads', 1),
+('2026_12_02_000001_add_image_path_to_product_variants_table', 1),
+('2026_12_02_000003_add_return_inventory_disposition_and_quarantine', 1),
+('2026_12_02_000004_create_inventory_adjustment_requests_table', 1),
+('2026_12_02_000005_add_inventory_adjustment_accounting', 1);
 
 SET FOREIGN_KEY_CHECKS = 1;

@@ -77,3 +77,24 @@ main.container>section.panel h2{font-size:clamp(22px,3vw,32px);letter-spacing:-.
 .payment-method .button{border-radius:2px!important}
 .payment-page h2{font-size:24px;letter-spacing:-.03em;margin-top:34px}
 @media(max-width:680px){.orders-index-page,.payment-page{padding-top:32px!important}.orders-index-item{grid-template-columns:1fr 1fr;gap:8px}.payment-method{align-items:flex-start;flex-direction:column}}
+
+/* Catalog surfaces inherit the same theme tokens despite page-level legacy styles. */
+.catalog-intro{padding:clamp(38px,6vw,78px) 0 24px!important}
+.catalog-intro h1{font-size:clamp(34px,5vw,58px)!important;letter-spacing:-.05em;line-height:1.08}
+.catalog-shell{grid-template-columns:260px minmax(0,1fr)!important;gap:22px!important;padding-bottom:56px!important}
+.catalog-shell .filter-panel,.catalog-shell .results-panel{background:var(--nx-surface)!important;color:var(--nx-ink)!important;border:1px solid var(--nx-line)!important;border-radius:4px!important;box-shadow:none!important;padding:clamp(16px,2vw,24px)!important}
+.catalog-shell .filter-panel{position:sticky;top:94px}
+.catalog-shell .filter-panel h2,.catalog-shell .results-panel h2{color:var(--nx-ink)!important}
+.catalog-shell .field label,.catalog-shell label{color:var(--nx-muted)!important}
+.catalog-shell input,.catalog-shell select,.catalog-shell textarea{background:var(--nx-surface-2)!important;color:var(--nx-ink)!important;border:1px solid var(--nx-line)!important;border-radius:2px!important;min-height:42px}
+.catalog-shell .button{border-radius:2px!important;background:var(--nx-brand)!important;color:#fff!important}
+.catalog-shell .clear-link,.catalog-shell .hint,.catalog-shell .muted{color:var(--nx-muted)!important}
+.catalog-shell .results-top{border-bottom:1px solid var(--nx-line);padding-bottom:16px;margin-bottom:20px}
+.catalog-shell .product-grid{gap:14px!important}
+.catalog-shell .product-card{background:var(--nx-surface)!important;border:1px solid var(--nx-line)!important;border-radius:2px!important;box-shadow:none!important}
+.catalog-shell .product-image,.catalog-shell .product-placeholder{background:var(--nx-surface-2)!important}
+.catalog-shell .product-info{background:var(--nx-surface)!important;color:var(--nx-ink)!important}
+.catalog-shell .product-name,.catalog-shell .product-price{color:var(--nx-ink)!important}
+.catalog-shell .product-meta{color:var(--nx-muted)!important}
+@media(max-width:850px){.catalog-shell{grid-template-columns:1fr!important}.catalog-shell .filter-panel{position:static}}
+@media(max-width:560px){.catalog-intro{padding-top:32px!important}.catalog-shell .product-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}

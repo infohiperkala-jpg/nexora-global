@@ -228,6 +228,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:super-admin'])
     Route::get('/returns', [AdminOrderReturnController::class, 'index'])->name('returns.index');
     Route::post('/returns/{returnRequest}/review', [AdminOrderReturnController::class, 'review'])->name('returns.review');
     Route::post('/returns/{returnRequest}/received', [AdminOrderReturnController::class, 'received'])->name('returns.received');
+    Route::post('/returns/{returnRequest}/inventory-resolution', [AdminOrderReturnController::class, 'resolveInventory'])->name('returns.inventory-resolution');
     Route::post('/returns/{returnRequest}/refund-pending', [AdminOrderReturnController::class, 'queueRefund'])->name('returns.refund-pending');
     Route::post('/returns/{returnRequest}/refund-attempts', [AdminOrderReturnController::class, 'initiateRefund'])->middleware('throttle:5,1')->name('returns.refund-attempts.store');
     Route::post('/refund-attempts/{refundAttempt}/account', [AdminOrderReturnController::class, 'accountRefund'])->middleware('throttle:10,1')->name('returns.refund-attempts.account');

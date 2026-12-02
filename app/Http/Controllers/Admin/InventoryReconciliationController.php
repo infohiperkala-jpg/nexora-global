@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace App\\Http\\Controllers\\Admin;
+namespace App\Http\Controllers\Admin;
 
-use App\\Http\\Controllers\\Controller;
-use App\\Services\\Inventory\\InventoryReconciliationService;
-use Illuminate\\Contracts\\View\\View;
-use Illuminate\\Pagination\\LengthAwarePaginator;
-use Illuminate\\Http\\Request;
+use App\Http\Controllers\Controller;
+use App\Services\Inventory\InventoryReconciliationService;
+use Illuminate\Contracts\View\View;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Http\Request;
 
 class InventoryReconciliationController extends Controller
 {

@@ -17,7 +17,7 @@ body{font-family:system-ui,sans-serif;background:#f4f6f9;color:#182230;margin:0}
 <div class="grid">
 <div><label for="category_id">دسته‌بندی</label><select id="category_id" name="category_id"><option value="">انتخاب دسته‌بندی</option>@foreach($categories as $category)<option value="{{ $category->id }}" @selected(old('category_id',$product->category_id)==$category->id) >{{ $category->localized_name }}</option>@endforeach</select></div>
 <div><label for="sku">شناسه کالا / کد محصول</label><input id="sku" name="sku" maxlength="100" value="{{ old('sku',$product->sku) }}"></div>
-<div><label for="product_type">محصول type</label><select id="product_type" name="product_type">@foreach(['physical'=>'فیزیکی','digital'=>'دیجیتال','service'=>'خدمات'] as $value=>$label)<option value="{{ $value }}" @selected(old('product_type',$product->product_type ?: 'physical')===$value)>{{ $label }}</option>@endforeach</select></div>
+<div><label for="product_type">نوع محصول</label><select id="product_type" name="product_type">@foreach(['physical'=>'فیزیکی','digital'=>'دیجیتال','service'=>'خدمات'] as $value=>$label)<option value="{{ $value }}" @selected(old('product_type',$product->product_type ?: 'physical')===$value)>{{ $label }}</option>@endforeach</select></div>
 <div><label for="condition">وضعیت کالا</label><select id="condition" name="condition">@foreach(['new'=>'نو','used'=>'دست‌دوم','refurbished'=>'بازسازی‌شده'] as $value=>$label)<option value="{{ $value }}" @selected(old('condition',$product->condition ?: 'new')===$value)>{{ $label }}</option>@endforeach</select></div>
 </div>
 <label for="short_description">توضیح کوتاه</label><textarea id="short_description" name="short_description" maxlength="1000">{{ old('short_description',$product->short_description) }}</textarea>
@@ -82,11 +82,11 @@ body{font-family:system-ui,sans-serif;background:#f4f6f9;color:#182230;margin:0}
 <label><input style="width:auto" type="checkbox" name="track_inventory" value="1" @checked(old('track_inventory',$product->track_inventory ?? true))> رهگیری موجودی</label>
 <label for="attributes_json">ویژگی‌های تکمیلی (شیء JSON اختیاری)</label>
 <textarea id="attributes_json" name="attributes_json" placeholder='{"color":"Black","material":"Aluminium","warranty_months":12}'>{{ old('attributes_json', '') }}</textarea>
-<p class="muted">دسته‌بندی-specific fields above are validated against the administrator's field definitions. This JSON box is for additional key/value specifications.</p>
-<label for="images">محصول images (JPG, PNG, WebP; up to 8 files, 4 MB each)</label><input id="images" type="file" name="images[]" accept=".jpg,.jpeg,.png,.webp" multiple>
+<p class="muted">فیلدهای اختصاصی دسته‌بندی بر اساس تعاریف مدیر اعتبارسنجی می‌شوند. این بخش JSON برای مشخصات تکمیلی کلید/مقدار است.</p>
+<label for="images">تصاویر محصول (JPG، PNG، WebP؛ حداکثر ۸ فایل، هرکدام ۴ مگابایت)</label><input id="images" type="file" name="images[]" accept=".jpg,.jpeg,.png,.webp" multiple>
 @if($product->exists && $product->images->isNotEmpty())<p class="muted">تصاویر قبلی حفظ می‌شوند و تصاویر بارگذاری‌شده جدید به آن‌ها افزوده می‌شوند.</p>@endif
 </section>
-<button class="btn" type="submit">{{ $mode === 'create' ? 'ارسال محصول برای بررسی' : 'ذخیره and resubmit for review' }}</button>
+<button class="btn" type="submit">{{ $mode === 'create' ? 'ارسال محصول برای بررسی' : 'ذخیره و ارسال مجدد برای بررسی' }}</button>
 <a href="{{ route('vendor.products.index') }}">انصراف</a>
 </form></main>
 <script>
@@ -104,7 +104,7 @@ body{font-family:system-ui,sans-serif;background:#f4f6f9;color:#182230;margin:0}
  syncAttributeGroups();
  let nextIndex=document.querySelectorAll('#prices .price-row').length;
  document.getElementById('add-price').addEventListener('click',function(){
-  if(document.querySelectorAll('#prices .price-row').length>=10){alert('Maximum 10 currencies per product.');return;}
+  if(document.querySelectorAll('#prices .price-row').length>=10){alert('حداکثر ۱۰ ارز برای هر محصول مجاز است.');return;}
   const row=document.createElement('div');row.className='price-row';
   row.innerHTML='<div><label>ارز (استاندارد ISO)</label><input list="active-currencies" name="prices['+nextIndex+'][currency_code]" maxlength="3" pattern="[A-Z]{3}" required placeholder="EUR"></div><div><label>قیمت *</label><input type="number" step="0.000001" min="0.000001" name="prices['+nextIndex+'][amount]" required></div><div><label>قیمت مقایسه‌ای</label><input type="number" step="0.000001" min="0.000001" name="prices['+nextIndex+'][compare_at_amount]"></div><button type="button" class="btn">حذف</button>';
   row.querySelector('button').addEventListener('click',()=>row.remove());

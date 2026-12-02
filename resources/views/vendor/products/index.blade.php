@@ -5,9 +5,9 @@
 <title>محصولات من — NEXORA GLOBAL</title>
 <style>
 body{font-family:system-ui,sans-serif;background:#f4f6f9;color:#182230;margin:0}header{background:#152238;color:#fff;padding:18px 5%;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}main{max-width:1100px;margin:28px auto;padding:0 18px}.panel{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:20px;margin:16px 0}.btn{display:inline-block;background:#1d5eaa;color:white;text-decoration:none;padding:10px 14px;border-radius:7px;border:0;cursor:pointer}.muted{color:#667085}table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:12px;border-bottom:1px solid #e8edf2}.status{background:#e8f5ed;padding:12px;border-radius:8px}.pill{padding:4px 8px;background:#eef2f6;border-radius:20px;font-size:12px}@media(max-width:650px){table{font-size:13px}th,td{padding:7px}}
-</style></head>
+</style><link rel="stylesheet" href="{{ asset('css/nexora-theme.css') }}"><link rel="stylesheet" href="{{ asset('css/nexora-admin.css') }}"></head>
 <body>
-<header><strong>NEXORA GLOBAL / مرکز فروشنده</strong><nav><a style="color:white" href="{{ route('catalog.index') }}">فهرست عمومی محصولات</a> · <a style="color:white" href="{{ route('vendor.finance.index') }}">امور مالی</a> · <a style="color:white" href="{{ route('vendor.fulfillments.index') }}">مرسوله‌ها</a></nav></header>
+<header><strong>NEXORA GLOBAL / مرکز فروشنده</strong><nav><a style="color:white" href="{{ route('catalog.index') }}">فهرست عمومی محصولات</a> · <a style="color:white" href="{{ route('vendor.finance.index') }}">امور مالی</a> · <a style="color:white" href="{{ route('vendor.fulfillments.index') }}">مرسوله‌ها</a></nav><button type="button" class="nx-theme-toggle" data-theme-toggle>تغییر پوسته</button></header>
 <main>
 <h1>مدیریت محصولات</h1><p class="muted">فهرست محصولات، قیمت‌گذاری، موجودی و ارسال محصولات برای بررسی را مدیریت کنید.</p>
 @if(session('status'))<p class="status">{{ session('status') }}</p>@endif
@@ -33,4 +33,4 @@ body{font-family:system-ui,sans-serif;background:#f4f6f9;color:#182230;margin:0}
 @endif
 </section>
 <form method="post" action="{{ route('logout') }}">@csrf<button class="btn" type="submit">خروج</button></form>
-</main></body></html>
+</main><script src="{{ asset('js/nexora-theme.js') }}" defer></script></body></html>

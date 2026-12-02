@@ -142,15 +142,15 @@
     let activePlanId = localStorage.getItem('nexora-release-active-plan');
     let busy = false;
     let lastVerifiedUpload = localStorage.getItem('nexora-release-verified-upload');
-    const savedFileنسخه پشتیبان = localStorage.getItem('nexora-release-file-backup-ready') === '1';
-    const savedDatabaseنسخه پشتیبان = localStorage.getItem('nexora-release-database-backup-ready') === '1';
+    const savedFileBackup = localStorage.getItem('nexora-release-file-backup-ready') === '1';
+    const savedDatabaseBackup = localStorage.getItem('nexora-release-database-backup-ready') === '1';
     if (lastVerifiedUpload) { extractButton.disabled = false; previewButton.disabled = false; planButton.disabled = false; }
     if (activePlanId) {
         backupButton.disabled = savedFileBackup;
         databaseBackupButton.disabled = !savedFileBackup;
         fileBackupDownloadButton.disabled = !savedFileBackup;
-        databaseBackupDownloadButton.disabled = !(savedFileنسخه پشتیبان && savedDatabaseBackup);
-        verifyBackupPairButton.disabled = !(savedFileنسخه پشتیبان && savedDatabaseBackup);
+        databaseBackupDownloadButton.disabled = !(savedFileBackup && savedDatabaseBackup);
+        verifyBackupPairButton.disabled = !(savedFileBackup && savedDatabaseBackup);
     }
 
     const url = (template, upload, index) => template.replace('__UPLOAD__', encodeURIComponent(upload)).replace('__PLAN__', encodeURIComponent(upload)).replace('__INDEX__', String(index));

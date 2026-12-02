@@ -89,6 +89,7 @@ final class PurchaseReceivingService
                     'reserved_before' => $reserved, 'reserved_after' => $reserved,
                     'actor_user_id' => $actorId, 'note' => 'Goods receipt '.$lockedReceipt->reference,
                 ]);
+                $stock->forceFill(['last_valued_movement_id' => $movement->id])->save();
                 InventoryMovement::query()->create([
                     'product_id' => $product->id, 'product_variant_id' => $variant?->id,
                     'movement_type' => 'purchase_receipt', 'quantity_change' => (int) $receiptLine->received_quantity,

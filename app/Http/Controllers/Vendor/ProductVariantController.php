@@ -127,7 +127,7 @@ class ProductVariantController extends Controller
         }
 
         if ($normalized === []) {
-            throw \\Illuminate\\Validation\\ValidationException::withMessages([
+            throw \Illuminate\Validation\ValidationException::withMessages([
                 'options' => 'At least one product option, such as color, size, or model, is required.',
             ]);
         }

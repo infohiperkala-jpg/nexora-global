@@ -32,3 +32,17 @@ This is a weighted-average valuation foundation at warehouse/variant stock-row l
 ## Goods receipt accounting
 
 Migration `2026_12_01_000039_create_inventory_account_mappings_table` adds one inventory/GRNI account mapping per store. The mapping is configured by a Super Admin in the Native Accounting screen, once per store. If the mapping, open period, base-currency match or valid account is missing, receipt posting fails transactionally and stock/valuation changes roll back. The journal is posted in the same transaction as the goods receipt; no supplier invoice or payment is implied. Supplier invoice matching, AP aging and payment remain separate workflows.
+
+## Explicit operational boundary (not production-ready for full COGS)
+
+The current weighted-average implementation is **receipt-side only**. It updates the warehouse stock row and creates a valuation layer when a purchase receipt is posted. It does not yet calculate or post the cost/value movement for:
+
+- order shipment / fulfillment (COGS and inventory relief);
+- saleable returns, quarantined returns, quarantine release, or scrapped returns;
+- inter-warehouse transfer dispatch and receipt (carrying-value handoff);
+- cycle-count variances and manual warehouse allocation adjustments;
+- opening warehouse balances and opening-cost imports.
+
+These operations may update physical quantities and movement ledgers without updating inventory_value / average_unit_cost. The inventory-adjustment approval guard detects later physical movements by comparing the latest physical movement ID with last_valued_movement_id; this is a **staleness blocker**, not an automated valuation repair. Do not interpret a successful physical stock movement or a balanced goods-receipt journal as proof that COGS and inventory valuation are complete.
+
+Until outbound, return, transfer and count valuation are implemented with immutable valuation records and appropriate accounting entries, deployments must treat inventory valuation as incomplete and must not rely on this module for complete gross margin, COGS, or warehouse carrying values. A future implementation must preserve the source warehouse's weighted-average cost on shipment/transfer, carry that cost to the destination on transfer receipt, restore an appropriate cost on saleable returns, and route count/scrap variances to configured accounts. It must also include idempotency, currency/base-currency checks, open-period validation, and feature tests for each path.

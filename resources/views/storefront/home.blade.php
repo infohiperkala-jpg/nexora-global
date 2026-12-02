@@ -25,7 +25,7 @@
         </form>
     </section>
 
-    @if($banners->isخیرtEmpty())
+    @if($banners->isNotEmpty())
         <section class="section" aria-label="کمپین‌های ویژه">
             <div class="banner-grid">
                 @foreach($banners as $banner)
@@ -47,12 +47,12 @@
 
     <section class="section">
         <div class="section-heading"><h2>{{ __('دسته‌بندی‌ها را ببینید') }}</h2><a href="{{ route('catalog.index') }}">{{ __('مشاهده همه محصولات') }} →</a></div>
-        @if($categories->isخیرtEmpty())
+        @if($categories->isNotEmpty())
             <div class="category-grid">
                 @foreach($categories as $category)
                     <a class="category-card" href="{{ route('catalog.index', ['category' => $category->id]) }}">
                         {{ $category->localized_name }}
-                        @if($category->children->isخیرtEmpty())
+                        @if($category->children->isNotEmpty())
                             <div class="muted" style="font-size:12px;font-weight:400;margin-top:5px">{{ $category->children->take(3)->map(fn ($child) => $child->localized_name)->implode(' · ') }}</div>
                         @endif
                     </a>
@@ -65,7 +65,7 @@
 
     <section class="section">
         <div class="section-heading"><h2>{{ __('محصولات تازه منتشرشده') }}</h2><a href="{{ route('catalog.index') }}">{{ __('مشاهده فهرست محصولات') }} →</a></div>
-        @if($products->isخیرtEmpty())
+        @if($products->isNotEmpty())
             <div class="product-grid">
                 @foreach($products as $product)
                     <article class="product-card">
@@ -78,7 +78,7 @@
                             <div class="product-info">
                                 <span class="product-name">{{ $product->localized_name }}</span>
                                 <div class="product-meta">{{ $product->store->name ?? 'فروشنده بازار' }} · {{ $product->category?->localized_name ?? 'عمومی' }}</div>
-                                @if($product->prices->isخیرtEmpty())
+                                @if($product->prices->isNotEmpty())
                                     <div class="product-price">
                                         @foreach($product->prices->take(2) as $price)
                                             {{ $price->currency_code }} {{ number_format((float) $price->amount, 2) }}@if(!$loop->last)<br>@endif

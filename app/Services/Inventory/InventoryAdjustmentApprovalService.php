@@ -46,6 +46,15 @@ final class InventoryAdjustmentApprovalService
 
             $stockKey = $variant ? 'variant:'.$variant->id : 'product:'.$product->id;
             $stock = WarehouseStock::query()->where('warehouse_id', $warehouse->id)->where('stock_key', $stockKey)->lockForUpdate()->firstOrFail();
+            $latestPhysicalMovementId = WarehouseStockMovement::query()
+                ->where('warehouse_id', $warehouse->id)
+                ->where('product_id', $product->id)
+                ->when($variant, fn ($query) => $query->where('product_variant_id', $variant->id), fn ($query) => $query->whereNull('product_variant_id'))
+                ->where('quantity_change', '!=', 0)
+                ->max('id');
+            if ($latestPhysicalMovementId && (int) ($stock->last_valued_movement_id ?? 0) < (int) $latestPhysicalMovementId) {
+                throw ValidationException::withMessages(['valuation' => 'Physical stock movements occurred after the last cost valuation. Reconcile weighted-average valuation before approving this adjustment.']);
+            }
             $before = (int) $stock->quantity;
             $reserved = (int) $stock->reserved_quantity;
             $quarantined = (int) $stock->quarantined_quantity;
@@ -167,7 +176,7 @@ final class InventoryAdjustmentApprovalService
                 ],
             ]);
 
-            WarehouseStockMovement::query()->create([
+            $warehouseMovement = WarehouseStockMovement::query()->create([
                 'warehouse_id' => $warehouse->id, 'product_id' => $product->id,
                 'product_variant_id' => $variant?->id, 'movement_type' => 'approved_adjustment',
                 'quantity_change' => $change, 'reserved_change' => 0, 'quarantine_change' => 0,
@@ -177,6 +186,8 @@ final class InventoryAdjustmentApprovalService
                 'actor_user_id' => $reviewerId,
                 'note' => 'Approved adjustment request #'.$lockedRequest->id.': '.mb_substr($lockedRequest->reason, 0, 170),
             ]);
+
+            $stock->forceFill(['last_valued_movement_id' => $warehouseMovement->id])->save();
 
             InventoryMovement::query()->create([
                 'product_id' => $product->id, 'product_variant_id' => $variant?->id,

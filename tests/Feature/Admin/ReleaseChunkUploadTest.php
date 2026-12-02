@@ -60,7 +60,7 @@ class ReleaseChunkUploadTest extends TestCase
             'releaseTrustKeyConfigured' => true,
         ])->render();
 
-        self::assertStringContainsString('Private resumable package upload', $html);
+        self::assertStringContainsString('بارگذاری خصوصی و قابل ادامه بسته', $html);
         self::assertStringContainsString('/admin/version-updates/uploads/__UPLOAD__/chunks/__INDEX__', $html);
         self::assertStringContainsString('release-upload-start', $html);
         self::assertStringContainsString('release-extract', $html);

@@ -8,6 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Models\OrderReturnRequest;
 use App\Models\RefundAttempt;
 use App\Models\Document;
+use App\Models\Warehouse;
 use App\Services\OrderReturnService;
 use App\Services\Payments\RefundAccountingService;
 use App\Services\Payments\RefundGatewayRegistry;
@@ -21,8 +22,9 @@ class OrderReturnController extends Controller
     public function index(): View
     {
         $returnRequests = OrderReturnRequest::query()->with(['order', 'orderItem', 'user', 'reviewer', 'refundAttempts'])->latest()->paginate(25);
+        $warehousesByStore = Warehouse::query()->where('is_active', true)->orderByDesc('is_default')->orderBy('name')->get()->groupBy('store_id');
         $returnDocuments = Document::query()->where('documentable_type', 'return_request')->whereIn('documentable_id', $returnRequests->getCollection()->pluck('id'))->latest()->get()->groupBy('documentable_id');
-        return view('admin.returns.index', compact('returnRequests', 'returnDocuments'));
+        return view('admin.returns.index', compact('returnRequests', 'returnDocuments', 'warehousesByStore'));
     }
 
     public function review(Request $request, OrderReturnRequest $returnRequest, OrderReturnService $service): RedirectResponse
@@ -34,8 +36,12 @@ class OrderReturnController extends Controller
 
     public function received(Request $request, OrderReturnRequest $returnRequest, OrderReturnService $service): RedirectResponse
     {
-        $data = $request->validate(['admin_note' => ['required', 'string', 'min:5', 'max:500']]);
-        $service->confirmItemReceived($returnRequest, (int) $request->user()->id, $data['admin_note']);
+        $data = $request->validate([
+            'admin_note' => ['required', 'string', 'min:5', 'max:500'],
+            'inventory_disposition' => ['nullable', 'in:restock,quarantine,scrap'],
+            'warehouse_id' => ['nullable', 'integer', 'exists:warehouses,id'],
+        ]);
+        $service->confirmItemReceived($returnRequest, (int) $request->user()->id, $data['admin_note'], $data['inventory_disposition'] ?? null, isset($data['warehouse_id']) ? (int) $data['warehouse_id'] : null);
         return back()->with('status', 'دریافت کالای مرجوعی ثبت شد. هیچ بازپرداختی انجام نشده است.');
     }
 

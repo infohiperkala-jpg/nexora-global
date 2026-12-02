@@ -201,6 +201,95 @@
 
 
     <section class="nx-home-section">
+        <div class="nx-section-head"><h2>{{ __('محصولات منتخب') }}</h2><a href="{{ route('catalog.index') }}">{{ __('مشاهده همه محصولات') }} ←</a></div>
+        <div class="nx-feature-layout">
+            <aside class="nx-promo-stack" aria-label="{{ __('پیشنهادهای ویژه') }}">
+                <div class="nx-promo nx-promo-headphones"><b>{{ __('تخفیف‌های ویژهٔ محصولات منتخب') }}</b><a href="{{ route('catalog.index') }}">{{ __('مشاهده پیشنهادها') }} ←</a></div>
+                <div class="nx-promo nx-promo-vendors"><b>{{ __('فروشنده شوید و به بازار جهانی بپیوندید') }}</b><a href="{{ route('register') }}">{{ __('شروع همکاری') }} ←</a></div>
+            </aside>
+                        <div class="nx-feature-products">
+                @if($products->isNotEmpty())
+                    <div class="nx-products">
+                        @foreach($products->take(4) as $product)
+                            <article class="nx-product">
+                                <a href="{{ route('catalog.show', $product) }}">
+                                    <div class="nx-product-image">
+                                        @if($product->images->first())
+                                            <img src="{{ asset($product->images->first()->path) }}" alt="{{ $product->images->first()->alt_text ?? $product->localized_name }}" loading="lazy">
+                                        @else
+                                            <span class="nx-category-symbol">◇</span>
+                                        @endif
+                                    </div>
+                                    <div class="nx-product-info">
+                                        <h3>{{ $product->localized_name }}</h3>
+                                        <p>{{ $product->store->name ?? __('فروشنده بازار') }}</p>
+                                        @if($product->prices->isNotEmpty())
+                                            @php($featuredPrice = $product->prices->first())
+                                            <div class="nx-product-price">{{ $featuredPrice->currency_code }} {{ number_format((float) $featuredPrice->amount, 2) }}
+                                                @if($featuredPrice->compare_at_amount && (float) $featuredPrice->compare_at_amount > (float) $featuredPrice->amount)
+                                                    <del>{{ number_format((float) $featuredPrice->compare_at_amount, 2) }}</del>
+                                                    <span class="nx-discount">{{ (int) round((1 - ((float) $featuredPrice->amount / (float) $featuredPrice->compare_at_amount)) * 100) }}٪ {{ __('تخفیف') }}</span>
+                                                @endif
+                                            </div>
+                                        @else
+                                            <div class="nx-product-price">{{ __('استعلام قیمت') }}</div>
+                                        @endif
+                                    </div>
+                                </a>
+                            </article>
+                        @endforeach
+                    </div>
+                @else
+                    <div class="nx-empty">{{ __('هنوز محصول تأییدشده‌ای منتشر نشده است.') }}</div>
+                @endif
+            </div>
+            <aside class="nx-newsletter-card">
+                <span class="nx-newsletter-icon" aria-hidden="true">✉</span>
+                <h3>{{ __('عضویت در خبرنامه') }}</h3>
+                <p>{{ __('برای دریافت تازه‌ترین پیشنهادها و محصولات بازار جهانی، فروشگاه را دنبال کنید.') }}</p>
+                <a href="{{ route('catalog.index') }}">{{ __('مشاهده محصولات') }} ←</a>
+            </aside>
+        </div>        </div>
+    </section>
+
+    <section class="nx-home-section">
+        <div class="nx-section-head"><h2>{{ __('برندهای معتبر جهانی') }}</h2></div>
+        <div class="nx-brand-row"><span>SAMSUNG</span><span></span><span>mi</span><span>ASUS</span><span>HUAWEI</span><span>SONY</span><span>DELL</span><span>LG</span></div>
+    </section>
+
+    <section class="nx-home-section">
+        <div class="nx-section-head"><h2>{{ __('دسته‌بندی‌های محبوب') }}</h2><a href="{{ route('catalog.index') }}">{{ __('مشاهده همه دسته‌ها') }} ←</a></div>
+        @if($categories->isNotEmpty())
+            <div class="nx-category-grid">
+                @foreach($categories as $category)
+                    <a class="nx-category" href="{{ route('catalog.index', ['category' => $category->id]) }}">
+                        <strong>{{ $category->localized_name }}</strong><span class="nx-category-symbol">{{ ['💻','🎧','📱','⌚','☕','👟','🎮','🧸','📷','👜','⚽','🌿'][$loop->index % 12] }}</span>
+                    </a>
+                @endforeach
+            </div>
+        @else
+            <div class="nx-empty">{{ __('دسته‌بندی‌ها پس از فعال‌سازی توسط مدیر بازار در این بخش نمایش داده می‌شوند.') }}</div>
+        @endif
+    </section>
+
+
+</main>
+@endsection
+    <script>
+    (()=>{const root=document.querySelector('[data-nx-carousel]');if(!root)return;const slides=[...root.querySelectorAll('[data-nx-slide]')];if(slides.length<2)return;let active=0;const dots=[...root.querySelectorAll('[data-nx-dot]')];const show=(n)=>{active=(n+slides.length)%slides.length;slides.forEach((s,i)=>s.classList.toggle('is-active',i===active));dots.forEach((d,i)=>{if(i===active)d.setAttribute('aria-current','true');else d.removeAttribute('aria-current')})};root.querySelector('[data-nx-prev]')?.addEventListener('click',()=>show(active-1));root.querySelector('[data-nx-next]')?.addEventListener('click',()=>show(active+1));dots.forEach(d=>d.addEventListener('click',()=>show(Number(d.dataset.nxDot))));})();
+    </script>
+
+    <section class="nx-service-strip" aria-label="{{ __('مزایای خرید') }}">
+        <div class="nx-service"><span class="nx-service-icon">♢</span><div><b>{{ __('پرداخت امن') }}</b><small>{{ __('تراکنش مطمئن و شفاف') }}</small></div></div>
+        <div class="nx-service"><span class="nx-service-icon">♧</span><div><b>{{ __('پشتیبانی حرفه‌ای') }}</b><small>{{ __('همیشه در کنار شما') }}</small></div></div>
+        <div class="nx-service"><span class="nx-service-icon">◎</span><div><b>{{ __('حمل‌ونقل جهانی') }}</b><small>{{ __('ارسال به سراسر کشورها') }}</small></div></div>
+        <div class="nx-service"><span class="nx-service-icon">✧</span><div><b>{{ __('تضمین اصالت کالا') }}</b><small>{{ __('کیفیت و بازگشت وجه') }}</small></div></div>
+    </section>
+
+
+
+
+    <section class="nx-home-section">
         <div class="nx-section-head"><h2>{{ __('دسته‌بندی‌های محبوب') }}</h2><a href="{{ route('catalog.index') }}">{{ __('مشاهده همه دسته‌ها') }} ←</a></div>
         @if($categories->isNotEmpty())
             <div class="nx-category-grid">

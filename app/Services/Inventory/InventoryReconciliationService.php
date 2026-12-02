@@ -26,6 +26,20 @@ final class InventoryReconciliationService
         $stockCount = 0;
 
         Product::query()->where('track_inventory', true)->with(['variants', 'warehouseStocks.warehouse'])->chunkById(100, function ($products) use ($issues, &$productCount, &$stockCount): void {
+            $productIds = $products->pluck('id')->all();
+            $storeIds = $products->pluck('store_id')->unique()->all();
+            $activeStoreIds = Warehouse::query()->whereIn('store_id', $storeIds)->where('is_active', true)->distinct()->pluck('store_id')->flip();
+
+            $latestMovements = InventoryMovement::query()->whereIn('product_id', $productIds)->orderByDesc('id')->get()
+                ->unique(fn (InventoryMovement $movement) => $movement->product_id.'|'.($movement->product_variant_id ?? 0))
+                ->keyBy(fn (InventoryMovement $movement) => $movement->product_id.'|'.($movement->product_variant_id ?? 0));
+
+            $reservedAllocations = OrderItemWarehouseAllocation::query()->where('status', 'reserved')
+                ->whereHas('orderItem', fn ($query) => $query->whereIn('product_id', $productIds))
+                ->with('orderItem:id,product_id,product_variant_id')->get()
+                ->groupBy(fn (OrderItemWarehouseAllocation $allocation) => $allocation->orderItem->product_id.'|'.($allocation->orderItem->product_variant_id ?? 0).'|'.$allocation->warehouse_id)
+                ->map(fn ($rows) => (int) $rows->sum('quantity'));
+
             foreach ($products as $product) {
                 $productCount++;
                 $variants = $product->variants;
@@ -40,7 +54,7 @@ final class InventoryReconciliationService
                     ? $variants->map(fn ($variant) => ['id' => $variant->id, 'label' => $product->name.' / '.$variant->name, 'quantity' => (int) $variant->stock_quantity, 'variant_id' => $variant->id])
                     : collect([['id' => $product->id, 'label' => $product->name, 'quantity' => (int) $product->stock_quantity, 'variant_id' => null]]);
 
-                $hasActiveWarehouses = Warehouse::query()->where('store_id', $product->store_id)->where('is_active', true)->exists();
+                $hasActiveWarehouses = $activeStoreIds->has($product->store_id);
 
                 foreach ($entities as $entity) {
                     $stocks = $product->warehouseStocks->filter(fn ($stock) => $entity['variant_id']
@@ -79,27 +93,15 @@ final class InventoryReconciliationService
                                 'گردش‌های انبار، انتقال‌ها و رزروهای بعد از آخرین ثبت را بررسی کنید.'));
                         }
 
-                        $allocated = (int) OrderItemWarehouseAllocation::query()
-                            ->where('warehouse_id', $stock->warehouse_id)
-                            ->where('status', 'reserved')
-                            ->whereHas('orderItem', function ($query) use ($product, $entity): void {
-                                $query->where('product_id', $product->id);
-                                if ($entity['variant_id']) {
-                                    $query->where('product_variant_id', $entity['variant_id']);
-                                } else {
-                                    $query->whereNull('product_variant_id');
-                                }
-                            })->sum('quantity');
+                        $allocationKey = $product->id.'|'.($entity['variant_id'] ?? 0).'|'.$stock->warehouse_id;
+                        $allocated = (int) $reservedAllocations->get($allocationKey, 0);
                         if ($allocated !== $reserved) {
                             $issues->push($this->issue('high', 'reservation_mismatch', 'رزرو ثبت‌شده با تخصیص‌های سفارش برابر نیست', $subject, $reserved, $allocated, 'سفارش‌های باز، لغوها و تخصیص‌های انبار را تطبیق دهید.'));
                         }
                     }
 
-                    $movementQuery = InventoryMovement::query()->where('product_id', $product->id);
-                    $entity['variant_id']
-                        ? $movementQuery->where('product_variant_id', $entity['variant_id'])
-                        : $movementQuery->whereNull('product_variant_id');
-                    $lastMovement = $movementQuery->orderByDesc('id')->first();
+                    $movementKey = $product->id.'|'.($entity['variant_id'] ?? 0);
+                    $lastMovement = $latestMovements->get($movementKey);
                     if ($lastMovement && (int) $lastMovement->quantity_after !== $entity['quantity']) {
                         $issues->push($this->issue('high', 'movement_ledger_mismatch', 'آخرین مانده دفتر گردش با موجودی فعلی برابر نیست', $entity['label'], $entity['quantity'], (int) $lastMovement->quantity_after, 'گردش‌های پس از آخرین ثبت و تغییرات مستقیم موجودی را بررسی کنید.'));
                     }

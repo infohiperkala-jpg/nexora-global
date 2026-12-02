@@ -1,14 +1,14 @@
 @extends('storefront.layout')
 @section('title', 'سفارش '.$order->order_number.' — NEXORA GLOBAL')
 @section('content')
-<div class="container" style="padding-top:32px;max-width:980px">
-    <h1>سفارش {{ $order->order_number }}</h1>
+<main class="container order-page">
+    <header class="order-heading"><div><p class="product-category">NEXORA / ORDER DETAILS</p><h1>سفارش {{ $order->order_number }}</h1></div><span class="muted">{{ $order->created_at->format('Y-m-d H:i') }}</span></header>
     @if(session('status'))<p role="status">{{ session('status') }}</p>@endif
     @if($errors->any())<p role="alert">{{ $errors->first() }}</p>@endif
     <p>وضعیت: <strong>{{ ['pending_payment'=>'در انتظار پرداخت','paid'=>'پرداخت‌شده','processing'=>'در حال پردازش','shipped'=>'ارسال‌شده','delivered'=>'تحویل‌شده','cancelled'=>'لغوشده','refunded'=>'بازپرداخت‌شده'][$order->status] ?? $order->status }}</strong> · {{ $order->created_at->format('Y-m-d H:i') }}</p>
-    <div style="background:#fff;border:1px solid #e1e7ef;border-radius:12px;padding:18px">
+    <div class="order-card">
         @foreach($order->items as $item)
-            <div style="padding:12px 0;border-bottom:1px solid #e8edf2;display:flex;justify-content:space-between;gap:12px">
+            <div class="order-item">
                 <div><strong>{{ $item->product_name }}</strong>@if($item->variant_name)<div class="muted">{{ $item->variant_name }} · SKU {{ $item->sku }}</div>@endif<div class="muted">{{ $item->quantity }} × {{ $order->currency_code }} {{ number_format((float)$item->unit_price, 2) }}</div></div>
                 <strong>{{ $order->currency_code }} {{ number_format((float)$item->line_total, 2) }}</strong>
             </div>
@@ -20,7 +20,7 @@
     @if($order->fulfillments->isNotEmpty())
         <h2>مرسوله‌های فروشندگان</h2>
         @foreach($order->fulfillments as $fulfillment)
-            <section style="background:#fff;border:1px solid #e1e7ef;border-radius:10px;padding:14px;margin:12px 0">
+            <section class="order-card">
                 <strong>{{ $fulfillment->store->name }}</strong> · {{ ['pending'=>'در انتظار','processing'=>'در حال پردازش','shipped'=>'ارسال‌شده','delivered'=>'تحویل‌شده','cancelled'=>'لغوشده'][$fulfillment->status] ?? $fulfillment->status }}
                 @if($fulfillment->tracking_code)<p>{{ $fulfillment->carrier_name }} · {{ $fulfillment->tracking_code }}</p>@endif
                 @if($fulfillment->delivered_at)<p>تحویل تأیید شد:{{ $fulfillment->delivered_at->format('Y-m-d H:i') }}</p>@endif
@@ -59,5 +59,5 @@
         </form>
     @endif
     <p><a href="{{ route('orders.index') }}">همه سفارش‌ها</a> · <a href="{{ route('catalog.index') }}">ادامه خرید</a></p>
-</div>
+</main>
 @endsection

@@ -7,7 +7,7 @@
     <link rel="stylesheet" href="{{ asset('css/nexora-theme.css') }}">
     <link rel="stylesheet" href="{{ asset('css/nexora-admin.css') }}">
     <style>
-        .audit-wrap{max-width:1440px;margin:0 auto;padding:28px 20px}.audit-head{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;flex-wrap:wrap;margin-bottom:24px}.audit-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:22px 0}.audit-stat,.audit-panel{background:var(--surface, #fff);border:1px solid var(--border, #ddd);border-radius:16px;padding:18px}.audit-stat strong{display:block;font-size:30px;margin-top:8px}.audit-table{width:100%;border-collapse:collapse;min-width:900px}.audit-table th,.audit-table td{padding:13px 12px;border-bottom:1px solid var(--border, #ddd);text-align:start;vertical-align:top}.audit-table th{font-size:12px;color:var(--muted, #777)}.audit-severity{font-weight:700}.audit-severity.critical{color:#c0392b}.audit-severity.high{color:#b7791f}.audit-muted{color:var(--muted, #777)}@media(max-width:700px){.audit-grid{grid-template-columns:1fr}.audit-wrap{padding:18px 12px}}
+        .audit-wrap{max-width:1440px;margin:0 auto;padding:28px 20px}.audit-head{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;flex-wrap:wrap;margin-bottom:24px}.audit-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:22px 0}.audit-stat,.audit-panel{background:var(--surface, #fff);border:1px solid var(--border, #ddd);border-radius:16px;padding:18px}.audit-stat strong{display:block;font-size:30px;margin-top:8px}.audit-table{width:100%;border-collapse:collapse;min-width:900px}.audit-table th,.audit-table td{padding:13px 12px;border-bottom:1px solid var(--border, #ddd);text-align:start;vertical-align:top}.audit-table th{font-size:12px;color:var(--muted, #777)}.audit-severity{font-weight:700}.audit-severity.critical{color:#c0392b}.audit-severity.high{color:#b7791f}.audit-severity.medium{color:#667085}.audit-muted{color:var(--muted, #777)}@media(max-width:700px){.audit-grid{grid-template-columns:1fr}.audit-wrap{padding:18px 12px}}
     </style>
 </head>
 <body>
@@ -37,7 +37,7 @@
                     <tbody>
                     @foreach ($issues as $issue)
                         <tr>
-                            <td><span class="audit-severity {{ $issue['severity'] }}">{{ $issue['severity'] === 'critical' ? __('Critical') : __('High') }}</span></td>
+                            <td><span class="audit-severity {{ $issue['severity'] }}">{{ $issue['severity'] === 'critical' ? __('Critical') : ($issue['severity'] === 'high' ? __('High') : __('Review')) }}</span></td>
                             <td>{{ $issue['title'] }}<small class="audit-muted" style="display:block">{{ $issue['code'] }}</small></td>
                             <td>{{ $issue['subject'] }}</td>
                             <td>{{ is_array($issue['current']) ? json_encode($issue['current'], JSON_UNESCAPED_UNICODE) : $issue['current'] }}</td>

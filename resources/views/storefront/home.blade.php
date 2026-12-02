@@ -67,6 +67,48 @@
 .nx-empty{padding:25px;border:1px dashed var(--nx-line);border-radius:12px;color:var(--nx-muted);font-size:13px}
 @media(max-width:1000px){.nx-category-grid{grid-template-columns:repeat(3,1fr)}.nx-feature-layout{grid-template-columns:1fr}.nx-promo-stack{grid-template-columns:1fr 1fr;grid-template-rows:auto}.nx-products{grid-template-columns:repeat(3,minmax(0,1fr))}.nx-hero{min-height:350px}.nx-service-strip{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:650px){.nx-hero-controls{left:12px;bottom:12px}.nx-home{padding-top:8px}.nx-topline{font-size:10px}.nx-masthead{grid-template-columns:1fr auto;gap:12px}.nx-logo{font-size:18px}.nx-logo-mark{width:34px;height:30px}.nx-search{grid-column:1/-1;grid-row:2}.nx-tools{gap:12px}.nx-tools span{display:none}.nx-nav{justify-content:flex-start;overflow-x:auto;white-space:nowrap;padding:12px 2px}.nx-hero{grid-template-columns:1fr;min-height:430px}.nx-hero-copy{padding:28px 22px}.nx-hero h1{font-size:37px}.nx-hero-aside{display:none}.nx-service-strip{gap:7px}.nx-service{padding:10px;gap:8px}.nx-service-icon{width:34px;height:34px;flex-basis:34px;font-size:18px}.nx-service b{font-size:10px}.nx-service small{font-size:9px}.nx-category-grid{grid-template-columns:repeat(2,1fr);gap:8px}.nx-category{min-height:85px;padding:10px}.nx-category-symbol{font-size:23px}.nx-products{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.nx-product-image{height:150px}.nx-product-info{padding:10px}.nx-promo-stack{grid-template-columns:1fr 1fr}.nx-promo{min-height:140px;padding:13px}.nx-promo b{font-size:13px}.nx-newsletter{align-items:flex-start;flex-direction:column}.nx-brand-row{font-size:14px;padding:18px}}
+
+/* Reference-led Nexora homepage composition */
+.nx-home{max-width:1480px!important;padding-inline:clamp(14px,2.7vw,42px)!important;padding-top:0!important}
+.nx-topline{margin-inline:calc(clamp(14px,2.7vw,42px)*-1);padding:7px clamp(14px,2.7vw,42px);background:#071a39;color:#eaf2ff}
+.nx-masthead{border:0;padding:14px 0 16px;grid-template-columns:220px minmax(240px,1fr) 220px;gap:24px}
+.nx-logo{font-size:25px;color:#0b1c3c}.nx-logo-mark{width:48px;height:42px}
+.nx-search{max-width:600px;background:#f0f3fb;border-color:#e4e9f4;box-shadow:0 3px 14px #18376d0b}
+.nx-search input{text-align:start}.nx-tools{justify-content:flex-end;gap:18px}.nx-tools a{font-size:12px}
+.nx-nav{margin-inline:calc(clamp(14px,2.7vw,42px)*-1);padding:13px clamp(14px,2.7vw,42px);border-top:1px solid #e8edf7;border-bottom:1px solid #e8edf7;background:#fff;gap:clamp(16px,3vw,42px)}
+.nx-hero{margin:0 calc(clamp(14px,2.7vw,42px)*-1);border-radius:0;min-height:clamp(340px,31vw,470px);grid-template-columns:1fr}
+.nx-hero-copy{width:min(58%,760px);margin-inline-start:auto;padding:clamp(28px,5vw,76px)}
+.nx-hero h1{font-size:clamp(36px,4.4vw,64px);max-width:650px}
+.nx-hero-aside{margin-inline-end:clamp(18px,3vw,46px);min-width:190px}
+.nx-service-strip{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:15px 0 24px}
+.nx-service{justify-content:center;min-height:76px;border-radius:15px;box-shadow:0 6px 20px #173a7608}
+.nx-service-icon{width:46px;height:46px;flex-basis:46px;border-radius:50%;font-size:24px}
+.nx-home-promo-band{display:grid;grid-template-columns:minmax(0,1.1fr) 220px minmax(0,1fr);gap:16px;margin:22px 0 28px;align-items:stretch}
+.nx-promo-tile{min-height:190px;padding:22px 25px;border-radius:16px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:7px;color:#fff;overflow:hidden;position:relative;isolation:isolate}
+.nx-promo-tile:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#061a3a 0%,#092a61dd 52%,#092a6122 100%)}
+.nx-promo-building{background:radial-gradient(circle at 75% 65%,#2496e7,#071b3d 70%)}
+.nx-promo-products{background:radial-gradient(circle at 25% 35%,#dce7ff,#9daee1 46%,#f4f6ff 100%);color:#101d35}
+.nx-promo-products:after{background:linear-gradient(90deg,#f3f5ff 0%,#f1f3ffdb 48%,#e4e9ff22 100%)}
+.nx-promo-eyebrow{font-size:10px;letter-spacing:.2em;font-weight:800;color:#9fc8ff}
+.nx-promo-tile strong{font-size:clamp(20px,2vw,29px);font-weight:900;line-height:1.45}
+.nx-promo-tile small{font-size:12px;opacity:.86}
+.nx-promo-tile>b{margin-top:8px;padding:8px 14px;background:#fff;color:#102b60;border-radius:99px;font-size:11px}
+.nx-promo-stats{display:grid;align-content:stretch;gap:8px}
+.nx-promo-stats>div{display:grid;grid-template-columns:42px 1fr;grid-template-rows:auto auto;column-gap:9px;align-content:center;padding:8px 12px;border:1px solid var(--nx-line);border-radius:13px;background:var(--nx-surface);text-align:start}
+.nx-promo-stats i{grid-row:1/3;align-self:center;display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:#155eef12;color:#155eef;font-size:22px;font-style:normal}
+.nx-promo-stats strong{font-size:15px}.nx-promo-stats span{font-size:10px;color:var(--nx-muted)}
+.nx-section-head h2{position:relative;padding-bottom:9px}.nx-section-head h2:after{content:"";position:absolute;bottom:0;inset-inline-start:0;width:54px;height:3px;background:#155eef;border-radius:3px}
+.nx-category-grid{grid-template-columns:repeat(6,minmax(0,1fr));gap:11px}
+.nx-category{min-height:116px;flex-direction:column-reverse;justify-content:center;align-items:center;text-align:center;border-radius:15px;gap:8px}
+.nx-category-symbol{font-size:32px}.nx-category strong{font-size:12px}
+.nx-products{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.nx-product{border-radius:15px}.nx-product-image{height:205px}.nx-product-info{padding:14px}
+.nx-promo{border-radius:15px}
+.nx-brand-row{border:1px solid var(--nx-line);background:var(--nx-surface-2);border-radius:14px}
+@media(max-width:1050px){.nx-masthead{grid-template-columns:180px minmax(200px,1fr) auto}.nx-home-promo-band{grid-template-columns:1fr 190px 1fr}.nx-category-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:760px){.nx-masthead{grid-template-columns:1fr auto}.nx-tools{gap:10px}.nx-nav{justify-content:flex-start}.nx-hero{min-height:410px}.nx-hero-copy{width:75%;margin-inline-start:0;padding:26px 20px}.nx-hero-aside{display:none}.nx-service-strip{grid-template-columns:repeat(2,minmax(0,1fr))}.nx-home-promo-band{grid-template-columns:1fr 1fr}.nx-promo-stats{grid-column:1/-1;grid-row:2;grid-template-columns:repeat(3,1fr)}.nx-promo-stats>div{grid-template-columns:1fr;justify-items:center;text-align:center}.nx-promo-stats i{grid-row:auto}.nx-products{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.nx-home{padding-inline:12px!important}.nx-topline{margin-inline:-12px;padding-inline:12px}.nx-masthead{padding-block:12px}.nx-logo{font-size:19px}.nx-logo-mark{width:36px;height:32px}.nx-tools a{font-size:10px}.nx-nav{margin-inline:-12px;padding-inline:12px}.nx-hero{margin-inline:-12px;min-height:390px}.nx-hero-copy{width:100%;padding:24px 18px}.nx-hero h1{font-size:34px}.nx-hero p{font-size:12px}.nx-home-promo-band{gap:8px}.nx-promo-tile{min-height:155px;padding:14px}.nx-promo-tile strong{font-size:17px}.nx-promo-tile small{font-size:10px}.nx-promo-stats{gap:5px}.nx-promo-stats>div{padding:8px 4px}.nx-promo-stats i{width:30px;height:30px;font-size:17px}.nx-promo-stats strong{font-size:12px}.nx-promo-stats span{font-size:9px}.nx-category-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.nx-category{min-height:100px}.nx-product-image{height:155px}.nx-promo-stack{grid-template-columns:1fr 1fr}}
+
 </style>
 @endpush
 
@@ -138,13 +180,20 @@
         <div class="nx-service"><span class="nx-service-icon">✧</span><div><b>{{ __('تضمین اصالت کالا') }}</b><small>{{ __('کیفیت و بازگشت وجه') }}</small></div></div>
     </section>
 
+
+    <section class="nx-home-promo-band" aria-label="{{ __('پیشنهادهای ویژه نکساورا') }}">
+        <a class="nx-promo-tile nx-promo-building" href="{{ route('catalog.index') }}"><span class="nx-promo-eyebrow">NEXORA GLOBAL</span><strong>{{ __('تجارت هوشمند، آینده روشن') }}</strong><small>{{ __('مرزهای تجارت را با نکساورا کنار بزنید') }}</small><b>{{ __('اطلاعات بیشتر') }} ←</b></a>
+        <div class="nx-promo-stats"><div><i>◎</i><strong>۵۰+</strong><span>{{ __('کشور تحت پوشش') }}</span></div><div><i>♙</i><strong>۲M+</strong><span>{{ __('مشتری و کاربر') }}</span></div><div><i>♧</i><strong>۱۰K+</strong><span>{{ __('فروشنده و شریک') }}</span></div></div>
+        <a class="nx-promo-tile nx-promo-products" href="{{ route('catalog.index') }}"><span class="nx-promo-eyebrow">{{ __('پیشنهاد ویژه') }}</span><strong>{{ __('تا ۷۰٪ تخفیف') }}</strong><small>{{ __('فرصت استثنایی خرید هوشمند') }}</small><b>{{ __('مشاهده پیشنهادها') }} ←</b></a>
+    </section>
+
     <section class="nx-home-section">
         <div class="nx-section-head"><h2>{{ __('دسته‌بندی‌های محبوب') }}</h2><a href="{{ route('catalog.index') }}">{{ __('مشاهده همه دسته‌ها') }} ←</a></div>
         @if($categories->isNotEmpty())
             <div class="nx-category-grid">
                 @foreach($categories as $category)
                     <a class="nx-category" href="{{ route('catalog.index', ['category' => $category->id]) }}">
-                        <strong>{{ $category->localized_name }}</strong><span class="nx-category-symbol">{{ ['▣','◈','⌚','♧','⚽','✿'][$loop->index % 6] }}</span>
+                        <strong>{{ $category->localized_name }}</strong><span class="nx-category-symbol">{{ ['💻','🎧','📱','⌚','☕','👟','🎮','🧸','📷','👜','⚽','🌿'][$loop->index % 12] }}</span>
                     </a>
                 @endforeach
             </div>

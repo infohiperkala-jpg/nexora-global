@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="fa" dir="rtl">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>تطبیق صورت‌حساب تأمین‌کنندگان | NEXORA GLOBAL</title><link rel="stylesheet" href="{{ asset('css/admin/supplier-statements.css') }}"></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>تطبیق صورت‌حساب تأمین‌کنندگان | NEXORA GLOBAL</title><link rel="stylesheet" href="{{ asset('css/admin/supplier-statements.css') }}"><link rel="stylesheet" href="{{ asset('css/nexora-theme.css') }}"><link rel="stylesheet" href="{{ asset('css/nexora-admin.css') }}"></head>
 <body>
-<header><strong>NEXORA GLOBAL / تطبیق صورت‌حساب تأمین‌کننده</strong><nav><a href="{{ route('admin.supplier-payments.index') }}">پرداخت‌ها</a> · <a href="{{ route('admin.supplier-invoices.index') }}">فاکتورها</a></nav></header>
+<header><strong>NEXORA GLOBAL / تطبیق صورت‌حساب تأمین‌کننده</strong><nav><a href="{{ route('admin.supplier-payments.index') }}">پرداخت‌ها</a> · <a href="{{ route('admin.supplier-invoices.index') }}">فاکتورها</a></nav><button type="button" class="nx-theme-toggle" data-theme-toggle>تغییر پوسته</button></header>
 <main>
 <h1>صورت‌حساب تأمین‌کنندگان</h1>
 <p class="muted">هر فاکتور با مبلغ مثبت و هر پرداخت با مبلغ منفی وارد می‌شود. تطبیق فقط بر اساس تأمین‌کننده، شماره مرجع، تاریخ، ارز و مبلغ دقیق انجام می‌شود. تکمیل صورت‌حساب نیازمند تطبیق همه ردیف‌ها و برابری مانده پایانی است.</p>
@@ -66,4 +66,4 @@
 @empty<section class="panel">صورت‌حسابی ثبت نشده است.</section>@endforelse
 </section>
 </main>
-</body></html>
+<script src="{{ asset('js/nexora-theme.js') }}" defer></script></body></html>

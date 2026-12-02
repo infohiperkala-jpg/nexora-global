@@ -39,11 +39,17 @@ final class InventoryReconciliationService
                     ? $variants->map(fn ($variant) => ['id' => $variant->id, 'label' => $product->name.' / '.$variant->name, 'quantity' => (int) $variant->stock_quantity, 'variant_id' => $variant->id])
                     : collect([['id' => $product->id, 'label' => $product->name, 'quantity' => (int) $product->stock_quantity, 'variant_id' => null]]);
 
+                $hasActiveWarehouses = Warehouse::query()->where('store_id', $product->store_id)->where('is_active', true)->exists();
+
                 foreach ($entities as $entity) {
                     $stocks = $product->warehouseStocks->filter(fn ($stock) => $entity['variant_id']
                         ? (int) $stock->product_variant_id === (int) $entity['variant_id']
                         : $stock->product_variant_id === null);
-                    $warehouseSaleable = (int) $stocks->sum(fn ($stock) => (int) $stock->quantity - (int) $stock->reserved_quantity - (int) $stock->quarantined_quantity);
+                    $activeStocks = $stocks->filter(fn ($stock) => $stock->warehouse?->is_active);
+                    $warehouseSaleable = (int) $activeStocks->sum(fn ($stock) => (int) $stock->quantity - (int) $stock->reserved_quantity - (int) $stock->quarantined_quantity);
+                    if ($hasActiveWarehouses && $warehouseSaleable !== $entity['quantity']) {
+                        $issues->push($this->issue('medium', 'warehouse_global_balance', 'موجودی قابل‌فروش انبارها با موجودی کل برابر نیست', $entity['label'], $entity['quantity'], $warehouseSaleable, 'موجودی‌های خارج از انبار، انبارهای فعال و گردش‌های اخیر را تطبیق دهید.'));
+                    }
 
                     foreach ($stocks as $stock) {
                         $stockCount++;

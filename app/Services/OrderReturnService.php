@@ -192,11 +192,77 @@ class OrderReturnService
         }, 3);
     }
 
+
+    public function resolveQuarantine(OrderReturnRequest $request, int $adminId, string $decision, string $note): void
+    {
+        DB::transaction(function () use ($request, $adminId, $decision, $note): void {
+            $locked = OrderReturnRequest::query()->whereKey($request->id)->lockForUpdate()->firstOrFail();
+            if ($locked->status !== 'item_received' || $locked->inventory_disposition !== 'quarantine' || ! in_array($decision, ['restock', 'scrap'], true)) {
+                throw ValidationException::withMessages(['request' => 'Only quarantined returned goods can be released or scrapped.']);
+            }
+
+            $item = OrderItem::query()->whereKey($locked->order_item_id)->lockForUpdate()->firstOrFail();
+            $product = Product::query()->whereKey($item->product_id)->lockForUpdate()->firstOrFail();
+            $warehouse = Warehouse::query()->whereKey($locked->inventory_warehouse_id)->where('store_id', $item->store_id)->lockForUpdate()->firstOrFail();
+            $stockKey = $item->product_variant_id ? 'variant:'.$item->product_variant_id : 'product:'.$product->id;
+            $stock = WarehouseStock::query()->where('warehouse_id', $warehouse->id)->where('stock_key', $stockKey)->lockForUpdate()->firstOrFail();
+            $milli = $this->quantityToMilli((string) $locked->quantity);
+            if ($milli % 1000 !== 0) {
+                throw ValidationException::withMessages(['quantity' => 'Inventory-tracked returns must use whole-unit quantities.']);
+            }
+            $quantity = intdiv($milli, 1000);
+            if ((int) $stock->quarantined_quantity < $quantity || (int) $stock->quantity < $quantity) {
+                throw new \\RuntimeException('Quarantine stock is inconsistent with the return receipt.');
+            }
+
+            $beforeQuantity = (int) $stock->quantity;
+            $beforeQuarantined = (int) $stock->quarantined_quantity;
+            $stock->quarantined_quantity = $beforeQuarantined - $quantity;
+            if ($decision === 'scrap') {
+                $stock->quantity = $beforeQuantity - $quantity;
+            }
+            $stock->save();
+
+            WarehouseStockMovement::query()->create([
+                'warehouse_id' => $warehouse->id,
+                'product_id' => $product->id,
+                'product_variant_id' => $item->product_variant_id,
+                'movement_type' => $decision === 'restock' ? 'quarantine_released' : 'quarantine_scrapped',
+                'quantity_change' => $decision === 'scrap' ? -$quantity : 0,
+                'quarantine_change' => -$quantity,
+                'quantity_before' => $beforeQuantity,
+                'quantity_after' => (int) $stock->quantity,
+                'quarantine_before' => $beforeQuarantined,
+                'quarantine_after' => (int) $stock->quarantined_quantity,
+                'actor_user_id' => $adminId,
+                'note' => 'Quarantine decision for return '.$locked->request_number.': '.$note,
+            ]);
+
+            if ($decision === 'restock') {
+                $inventory = app(InventoryMovementService::class);
+                if ($item->product_variant_id) {
+                    $variant = ProductVariant::query()->where('product_id', $product->id)->whereKey($item->product_variant_id)->lockForUpdate()->firstOrFail();
+                    $inventory->moveVariant($product, $variant, $quantity, 'return_restock', OrderReturnRequest::class, (int) $locked->id, $adminId, 'Quarantined returned goods passed inspection.');
+                } else {
+                    $inventory->move($product, $quantity, 'return_restock', OrderReturnRequest::class, (int) $locked->id, $adminId, 'Quarantined returned goods passed inspection.');
+                }
+            }
+
+            $locked->update([
+                'inventory_disposition' => $decision,
+                'inventory_processed_at' => now(),
+                'inventory_note' => $note,
+                'admin_note' => $note,
+                'reviewed_by' => $adminId,
+            ]);
+        }, 3);
+    }
+
     public function queueRefund(OrderReturnRequest $request, int $adminId, string $note): void
     {
         DB::transaction(function () use ($request, $adminId, $note): void {
             $locked = OrderReturnRequest::query()->whereKey($request->id)->lockForUpdate()->firstOrFail();
-            if ($locked->status !== 'item_received') {
+            if ($locked->status !== 'item_received' || $locked->inventory_disposition === 'quarantine') {
                 throw ValidationException::withMessages(['request' => 'The returned item must be received before refund review.']);
             }
             $locked->update([

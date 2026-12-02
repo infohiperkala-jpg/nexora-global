@@ -14,3 +14,17 @@ input,select,textarea{background:var(--nx-surface);color:var(--nx-ink);border-co
 .auth-page .muted,.auth-page .hint{color:var(--nx-muted)!important}
 .auth-theme-toggle{width:auto!important;margin:0 0 18px!important;float:inline-end}
 .auth-page .error,.auth-page .status{background:var(--nx-surface-2)!important;border:1px solid var(--nx-line)!important;color:var(--nx-ink)!important}
+
+/* Nexora Global visual system — blue international marketplace */
+:root{--nx-bg:#f5f7fc;--nx-surface:#fff;--nx-surface-2:#eef2fb;--nx-ink:#101d35;--nx-muted:#68758e;--nx-line:#e0e6f1;--nx-brand:#155eef;--nx-accent:#3b82f6;--nx-shadow:0 12px 34px rgba(20,49,105,.07);--nx-radius:16px}
+:root[data-theme="dark"]{--nx-bg:#071326;--nx-surface:#0d1d37;--nx-surface-2:#132746;--nx-ink:#edf4ff;--nx-muted:#a8bad7;--nx-line:#263b5d;--nx-brand:#3b82f6;--nx-accent:#60a5fa;--nx-shadow:0 16px 42px rgba(0,0,0,.24)}
+.site-header{background:color-mix(in srgb,var(--nx-surface) 94%,transparent)!important;border-bottom:1px solid var(--nx-line)!important;box-shadow:0 4px 20px rgba(8,31,75,.045)}
+.brand{color:var(--nx-ink)!important;letter-spacing:.04em!important}
+.brand:before{background:linear-gradient(135deg,#0b8bff,#153cc7)!important;width:13px!important;height:13px!important}
+.nav a:hover{color:var(--nx-brand)!important}
+.button{background:var(--nx-brand)!important;border-color:var(--nx-brand)!important;border-radius:999px!important;color:white!important}
+.theme-toggle{border-radius:999px!important}
+.site-footer{background:#071a39!important}
+.panel,.category-card,.product-card,.empty-state{border-radius:16px!important;box-shadow:var(--nx-shadow)!important}
+input,select,textarea{border-radius:10px}
+@media(prefers-reduced-motion:no-preference){.product-card,.category-card,.button{transition:transform .2s ease,box-shadow .2s ease}.product-card:hover,.category-card:hover{transform:translateY(-3px)}}

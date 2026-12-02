@@ -69,7 +69,7 @@ class InventoryCostOfGoodsSoldTest extends TestCase
             'timezone' => 'UTC',
         ]);
 
-        PlatformCurrency::query()->create([
+        PlatformCurrency::query()->updateOrCreate(['code' => 'USD'], [
             'code' => 'USD', 'name' => 'US Dollar', 'symbol' => '$',
             'decimal_places' => 2, 'is_active' => true, 'is_default' => true,
         ]);

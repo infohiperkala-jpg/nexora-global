@@ -41,7 +41,7 @@ class CmsController extends Controller
             $page->translations()->create($this->translationData($data));
             $this->audit($request, 'cms.page.created', $page);
         });
-        return back()->with('status', 'Page created.');
+        return back()->with('status', 'صفحه ایجاد شد.');
     }
 
     public function updatePage(Request $request, CmsPage $page): RedirectResponse
@@ -59,7 +59,7 @@ class CmsController extends Controller
             );
             $this->audit($request, 'cms.page.updated', $page);
         });
-        return back()->with('status', 'Page and translation saved.');
+        return back()->with('status', 'صفحه و ترجمه آن ذخیره شد.');
     }
 
     public function storeBanner(Request $request): RedirectResponse
@@ -70,7 +70,7 @@ class CmsController extends Controller
             $banner->translations()->create(collect($data)->only(['locale','title','subtitle','button_label'])->all());
             $this->audit($request, 'cms.banner.created', $banner);
         });
-        return back()->with('status', 'Banner created.');
+        return back()->with('status', 'بنر ایجاد شد.');
     }
 
     public function updateBanner(Request $request, CmsBanner $banner): RedirectResponse
@@ -84,7 +84,7 @@ class CmsController extends Controller
             );
             $this->audit($request, 'cms.banner.updated', $banner);
         });
-        return back()->with('status', 'Banner updated.');
+        return back()->with('status', 'بنر به‌روزرسانی شد.');
     }
 
     public function storeMenuItem(Request $request): RedirectResponse
@@ -92,7 +92,7 @@ class CmsController extends Controller
         $data = $this->menuData($request);
         $item = CmsMenuItem::create($data + ['is_active' => $request->boolean('is_active', true)]);
         $this->audit($request, 'cms.menu.created', $item);
-        return back()->with('status', 'Menu item created.');
+        return back()->with('status', 'مورد منو ایجاد شد.');
     }
 
     public function updateMenuItem(Request $request, CmsMenuItem $menuItem): RedirectResponse
@@ -100,7 +100,7 @@ class CmsController extends Controller
         $data = $this->menuData($request, $menuItem);
         $menuItem->update($data + ['is_active' => $request->boolean('is_active')]);
         $this->audit($request, 'cms.menu.updated', $menuItem);
-        return back()->with('status', 'Menu item updated.');
+        return back()->with('status', 'مورد منو به‌روزرسانی شد.');
     }
 
     private function pageData(Request $request, ?CmsPage $page = null): array
@@ -118,20 +118,20 @@ class CmsController extends Controller
         try {
             $blocks = json_decode($data['content_blocks_json'] ?? '[]', true, 32, JSON_THROW_ON_ERROR);
         } catch (\JsonException) {
-            throw ValidationException::withMessages(['content_blocks_json' => 'Content blocks must be valid JSON.']);
+            throw ValidationException::withMessages(['content_blocks_json' => 'بلوک‌های محتوا باید JSON معتبر باشند.']);
         }
         if (!is_array($blocks) || count($blocks) > 80) {
-            throw ValidationException::withMessages(['content_blocks_json' => 'Provide an array containing up to 80 blocks.']);
+            throw ValidationException::withMessages(['content_blocks_json' => 'یک آرایه شامل حداکثر ۸۰ بلوک ارائه کنید.']);
         }
         foreach ($blocks as $block) {
             if (!is_array($block) || !in_array($block['type'] ?? null, ['heading','paragraph','image','button'], true)) {
-                throw ValidationException::withMessages(['content_blocks_json' => 'Allowed block types: heading, paragraph, image, button.']);
+                throw ValidationException::withMessages(['content_blocks_json' => 'انواع مجاز بلوک: عنوان، پاراگراف، تصویر و دکمه هستند.']);
             }
             if (isset($block['text']) && (!is_string($block['text']) || mb_strlen($block['text']) > 5000)) {
-                throw ValidationException::withMessages(['content_blocks_json' => 'Block text must be at most 5000 characters.']);
+                throw ValidationException::withMessages(['content_blocks_json' => 'متن بلوک نباید بیشتر از ۵۰۰۰ نویسه باشد.']);
             }
             if (isset($block['url']) && (!is_string($block['url']) || !$this->isSafePublicUrl($block['url']))) {
-                throw ValidationException::withMessages(['content_blocks_json' => 'Block URLs must be local paths or HTTPS URLs.']);
+                throw ValidationException::withMessages(['content_blocks_json' => 'نشانی بلوک‌ها باید مسیر محلی یا نشانی HTTPS باشد.']);
             }
         }
         $data['content_blocks'] = $blocks;
@@ -160,7 +160,7 @@ class CmsController extends Controller
 
         foreach (['image_path', 'target_url'] as $urlField) {
             if (! empty($data[$urlField]) && ! $this->isSafePublicUrl($data[$urlField])) {
-                throw ValidationException::withMessages([$urlField => 'Use a local path or an HTTPS URL.']);
+                throw ValidationException::withMessages([$urlField => 'از مسیر محلی یا نشانی HTTPS استفاده کنید.']);
             }
         }
 
@@ -179,7 +179,7 @@ class CmsController extends Controller
         ]);
 
         if (! $this->isSafePublicUrl($data['url'])) {
-            throw ValidationException::withMessages(['url' => 'Use a local path or an HTTPS URL.']);
+            throw ValidationException::withMessages(['url' => 'از مسیر محلی یا نشانی HTTPS استفاده کنید.']);
         }
 
         return $data;

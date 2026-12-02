@@ -31,11 +31,14 @@ class ProductVariantController extends Controller
             'name' => ['required', 'string', 'max:190'],
             'options' => ['required', 'array', 'min:1', 'max:20'],
             'options.*' => ['nullable', 'string', 'max:100'],
+            'extra_options' => ['nullable', 'array', 'max:10'],
+            'extra_options.*.key' => ['nullable', 'string', 'max:50'],
+            'extra_options.*.value' => ['nullable', 'string', 'max:100'],
             'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp,avif', 'max:5120'],
             'stock_quantity' => ['required', 'integer', 'min:0'],
             'price_adjustment' => ['nullable', 'numeric', 'between:-999999999,999999999'],
         ]);
-        $data['options'] = $this->normalizeOptions($data['options'] ?? []);
+        $data['options'] = $this->normalizeOptions(array_merge($data['options'] ?? [], $this->extraOptions($data['extra_options'] ?? [])));
         $imagePath = $request->file('image')?->store('product-variants', 'public');
 
         DB::transaction(function () use ($request, $product, $data, $imagePath): void {
@@ -94,13 +97,16 @@ class ProductVariantController extends Controller
             'name' => ['required', 'string', 'max:190'],
             'options' => ['required', 'array', 'min:1', 'max:20'],
             'options.*' => ['nullable', 'string', 'max:100'],
+            'extra_options' => ['nullable', 'array', 'max:10'],
+            'extra_options.*.key' => ['nullable', 'string', 'max:50'],
+            'extra_options.*.value' => ['nullable', 'string', 'max:100'],
             'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp,avif', 'max:5120'],
             'price_adjustment' => ['nullable', 'numeric', 'between:-999999999,999999999'],
             'stock_quantity' => ['required', 'integer', 'min:0'],
             'stock_note' => ['nullable', 'string', 'max:255'],
             'is_active' => ['required', 'boolean'],
         ]);
-        $data['options'] = $this->normalizeOptions($data['options'] ?? []);
+        $data['options'] = $this->normalizeOptions(array_merge($data['options'] ?? [], $this->extraOptions($data['extra_options'] ?? [])));
         $imagePath = $request->file('image')?->store('product-variants', 'public');
 
         DB::transaction(function () use ($request, $product, $variant, $data, $inventory, $imagePath): void {
@@ -120,6 +126,26 @@ class ProductVariantController extends Controller
         });
 
         return back()->with('status', 'Product variant updated.');
+    }
+
+    private function extraOptions(array $rows): array
+    {
+        $options = [];
+        foreach ($rows as $row) {
+            $key = strtolower(trim((string) ($row['key'] ?? '')));
+            $value = trim((string) ($row['value'] ?? ''));
+            if ($key === '' || $value === '') {
+                continue;
+            }
+            if (! preg_match('/^[a-z][a-z0-9_ -]{0,49}$/', $key)) {
+                throw \\Illuminate\\Validation\\ValidationException::withMessages([
+                    'extra_options' => 'Option keys may contain letters, numbers, spaces, underscores, and hyphens.',
+                ]);
+            }
+            $options[$key] = $value;
+        }
+
+        return $options;
     }
 
     private function normalizeOptions(array $options): array

@@ -2,24 +2,24 @@
 
 declare(strict_types=1);
 
-namespace App\\Services\\Inventory;
+namespace App\Services\Inventory;
 
-use App\\Models\\AccountingAccount;
-use App\\Models\\AccountingJournal;
-use App\\Models\\AccountingPeriod;
-use App\\Models\\InventoryAccountMapping;
-use App\\Models\\InventoryAdjustmentRequest;
-use App\\Models\\InventoryAdjustmentValuation;
-use App\\Models\\InventoryMovement;
-use App\\Models\\Product;
-use App\\Models\\ProductVariant;
-use App\\Models\\Warehouse;
-use App\\Models\\WarehouseStock;
-use App\\Models\\WarehouseStockMovement;
-use App\\Services\\Accounting\\JournalPostingService;
-use App\\Support\\DecimalAmount;
-use Illuminate\\Support\\Facades\\DB;
-use Illuminate\\Validation\\ValidationException;
+use App\Models\AccountingAccount;
+use App\Models\AccountingJournal;
+use App\Models\AccountingPeriod;
+use App\Models\InventoryAccountMapping;
+use App\Models\InventoryAdjustmentRequest;
+use App\Models\InventoryAdjustmentValuation;
+use App\Models\InventoryMovement;
+use App\Models\Product;
+use App\Models\ProductVariant;
+use App\Models\Warehouse;
+use App\Models\WarehouseStock;
+use App\Models\WarehouseStockMovement;
+use App\Services\Accounting\JournalPostingService;
+use App\Support\DecimalAmount;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 final class InventoryAdjustmentApprovalService
 {

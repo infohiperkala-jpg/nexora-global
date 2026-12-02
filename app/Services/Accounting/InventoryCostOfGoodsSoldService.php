@@ -140,7 +140,7 @@ final class InventoryCostOfGoodsSoldService
                 'last_valued_movement_id' => $lockedMovement->id,
             ])->save();
 
-            DB::table('inventory_cost_movements')->insert([
+            InventoryCostMovement::query()->create([
                 'warehouse_stock_movement_id' => $lockedMovement->id,
                 'warehouse_stock_id' => $lockedStock->id,
                 'order_id' => $order->id,
@@ -154,8 +154,6 @@ final class InventoryCostOfGoodsSoldService
                 'quantity_after' => $quantityAfter,
                 'value_before' => $valueBefore,
                 'value_after' => $valueAfter,
-                'created_at' => now(),
-                'updated_at' => now(),
             ]);
 
             return $posted;

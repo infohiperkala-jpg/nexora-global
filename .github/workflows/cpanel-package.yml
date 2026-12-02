@@ -1,4 +1,4 @@
-name: Build cPanel package (PHP 8.4)
+name: Build cPanel package (PHP 8.3 minimum)
 
 on:
   push:
@@ -29,10 +29,10 @@ jobs:
       - name: Check out source
         uses: actions/checkout@v4
 
-      - name: Set up PHP 8.4
+      - name: Set up PHP 8.3
         uses: shivammathur/setup-php@v2
         with:
-          php-version: '8.4'
+          php-version: '8.3'
           extensions: ctype, curl, dom, fileinfo, filter, hash, mbstring, openssl, pcre, pdo, pdo_sqlite, tokenizer, xml, zip
           coverage: none
           tools: composer:v2
@@ -86,7 +86,7 @@ jobs:
           cat > "$STAGE/CPANEL-PACKAGE-STATUS.txt" <<EOF
           NEXORA GLOBAL cPanel package
           Version: $VERSION
-          PHP target: 8.4
+          PHP minimum: 8.3 (8.3+)
           Composer dependencies: included (production only)
           Package type: cPanel application package with first-run installer
           Installation wizard: public/install.php (requires HTTPS and an empty MySQL database)
@@ -97,16 +97,16 @@ jobs:
           EOF
           cd "$STAGE"
           find . -type f ! -name 'PACKAGE-SHA256SUMS.txt' -print0 | sort -z | xargs -0 sha256sum > PACKAGE-SHA256SUMS.txt
-          zip -qr "$RUNNER_TEMP/NEXORA-GLOBAL-cPanel-PHP84.zip" .
+          zip -qr "$RUNNER_TEMP/NEXORA-GLOBAL-cPanel-PHP83.zip" .
           cd "$RUNNER_TEMP"
-          sha256sum "NEXORA-GLOBAL-cPanel-PHP84.zip" > "NEXORA-GLOBAL-cPanel-PHP84.zip.sha256"
+          sha256sum "NEXORA-GLOBAL-cPanel-PHP83.zip" > "NEXORA-GLOBAL-cPanel-PHP83.zip.sha256"
 
       - name: Upload package artifact
         uses: actions/upload-artifact@v4
         with:
-          name: NEXORA-GLOBAL-cPanel-PHP84
+          name: NEXORA-GLOBAL-cPanel-PHP83
           path: |
-            ${{ runner.temp }}/NEXORA-GLOBAL-cPanel-PHP84.zip
-            ${{ runner.temp }}/NEXORA-GLOBAL-cPanel-PHP84.zip.sha256
+            ${{ runner.temp }}/NEXORA-GLOBAL-cPanel-PHP83.zip
+            ${{ runner.temp }}/NEXORA-GLOBAL-cPanel-PHP83.zip.sha256
           if-no-files-found: error
           retention-days: 14

@@ -33,6 +33,20 @@
 .product-field input[type=number]{width:124px}
 .product-detail .button{cursor:pointer}
 @media(max-width:760px){.product-detail{gap:14px}.gallery-main{height:min(100vw,420px);min-height:240px}}
+
+.variant-picker{margin:22px 0 8px;padding:18px 0;border-top:1px solid var(--nx-line);border-bottom:1px solid var(--nx-line)}
+.variant-picker-title{display:block;margin-bottom:12px;font-size:14px;color:var(--nx-ink)}
+.variant-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:9px}
+.variant-option{display:block;cursor:pointer}
+.variant-option>input{position:absolute;opacity:0;pointer-events:none}
+.variant-option-content{display:flex;align-items:center;gap:11px;min-height:66px;padding:11px 12px;border:1px solid var(--nx-line);background:var(--nx-surface);color:var(--nx-ink);transition:border-color .15s,background .15s}
+.variant-option>input:checked+.variant-option-content{border:2px solid var(--nx-accent);background:var(--nx-surface-2);padding:10px 11px}
+.variant-option>input:focus-visible+.variant-option-content{outline:3px solid var(--nx-accent);outline-offset:3px}
+.variant-swatch{flex:0 0 25px;width:25px;height:25px;border-radius:50%;background:var(--variant-swatch);border:1px solid rgba(128,128,128,.45);box-shadow:inset 0 0 0 2px rgba(255,255,255,.22)}
+.variant-option-copy{display:grid;gap:3px;min-width:0}
+.variant-option-copy strong{font-size:13px}
+.variant-option-copy small{font-size:11px;color:var(--nx-muted)}
+.variant-stock{margin-inline-start:auto;white-space:nowrap;font-size:11px;color:var(--nx-muted)}
 </style>
 @endpush
 
@@ -95,8 +109,36 @@
                 <p><span class="stock">{{ $product->stock_quantity > 0 ? 'موجود' : 'ناموجود' }}</span></p>
             @endif
             @if($product->variants->where('is_active', true)->isNotEmpty())
-                <div class="detail-meta"><strong>تنوع‌های موجود</strong>
-                    <ul>@foreach($product->variants as $variant)<li>{{ $variant->name }} — SKU {{ $variant->sku }} — {{ $variant->stock_quantity }} عدد موجود</li>@endforeach</ul>
+                <div class="variant-picker" data-variant-picker>
+                    <strong class="variant-picker-title">انتخاب مدل و رنگ</strong>
+                    <div class="variant-options">
+                        @foreach($product->variants->where('is_active', true) as $variant)
+                            @if(!$product->track_inventory || $variant->stock_quantity > 0)
+                                @php
+                                    $variantOptions = is_array($variant->options) ? $variant->options : [];
+                                    $variantColor = $variantOptions['color'] ?? null;
+                                    $colorMap = ['مشکی'=>'#202124','black'=>'#202124','سفید'=>'#f5f5f2','white'=>'#f5f5f2','آبی'=>'#2563eb','blue'=>'#2563eb','سرمه‌ای'=>'#172554','navy'=>'#172554','قرمز'=>'#dc2626','red'=>'#dc2626','سبز'=>'#16a34a','green'=>'#16a34a','طلایی'=>'#c69c35','gold'=>'#c69c35','نقره‌ای'=>'#a8adb5','silver'=>'#a8adb5','بنفش'=>'#9333ea','purple'=>'#9333ea','صورتی'=>'#ec4899','pink'=>'#ec4899','خاکستری'=>'#737373','gray'=>'#737373','grey'=>'#737373'];
+                                    $swatchColor = $variantColor ? ($colorMap[mb_strtolower($variantColor)] ?? '#9ca3af') : null;
+                                @endphp
+                                <label class="variant-option">
+                                    <input type="radio" name="product_variant_id" value="{{ $variant->id }}" required data-variant-radio data-variant-price="{{ number_format((float) $variant->price_adjustment, 2, '.', '') }}" @checked($loop->first)>
+                                    <span class="variant-option-content">
+                                        @if($variantColor)
+                                            <span class="variant-swatch" style="--variant-swatch: {{ $swatchColor }}" aria-hidden="true"></span>
+                                        @endif
+                                        <span class="variant-option-copy">
+                                            <strong>{{ $variantColor ?: $variant->name }}</strong>
+                                            <small>{{ collect($variantOptions)->except('color')->map(fn($value, $key) => $value)->implode(' · ') ?: $variant->sku }}</small>
+                                            @if((float) $variant->price_adjustment !== 0)
+                                                <small>تغییر قیمت: {{ number_format((float) $variant->price_adjustment, 2) }}</small>
+                                            @endif
+                                        </span>
+                                        <span class="variant-stock">{{ $product->track_inventory ? $variant->stock_quantity.' عدد' : 'موجود' }}</span>
+                                    </span>
+                                </label>
+                            @endif
+                        @endforeach
+                    </div>
                 </div>
             @endif
             @auth
@@ -108,16 +150,7 @@
                                 <input type="hidden" name="product_id" value="{{ $product->id }}">
                                 <input type="hidden" name="currency" value="{{ $price->currency_code }}">
                                 @if($product->variants->isNotEmpty())
-                                    <label class="product-field">تنوع
-                                        <select name="product_variant_id" required>
-                                            <option value="">انتخاب تنوع</option>
-                                            @foreach($product->variants->where('is_active', true) as $variant)
-                                                @if(!$product->track_inventory || $variant->stock_quantity > 0)
-                                                    <option value="{{ $variant->id }}">{{ $variant->name }} · {{ $variant->sku }} · {{ $variant->stock_quantity }} عدد موجود @if((float)$variant->price_adjustment !== 0) · تغییر قیمت {{ number_format((float)$variant->price_adjustment,2) }} @endif</option>
-                                                @endif
-                                            @endforeach
-                                        </select>
-                                    </label>
+                                    <input type="hidden" name="product_variant_id" value="{{ $product->variants->where('is_active', true)->firstWhere(fn($variant) => !$product->track_inventory || $variant->stock_quantity > 0)?->id }}">
                                 @endif
                                 <label class="product-field">تعداد
                                     <input type="number" name="quantity" min="{{ $price->minimum_order_quantity }}" step="{{ $price->quantity_step }}" value="{{ $price->minimum_order_quantity }}" required>
@@ -163,6 +196,24 @@ document.addEventListener("click", function (event) {
     main.src = thumb.dataset.image;
     main.alt = thumb.dataset.alt || "";
     gallery.querySelectorAll("[data-gallery-thumb]").forEach((item) => item.setAttribute("aria-pressed", String(item === thumb)));
+});
+
+document.addEventListener("change", function(event){
+    const radio=event.target.closest("[data-variant-radio]");
+    if(!radio)return;
+    const form=radio.closest("form");
+    const hidden=form && form.querySelector('input[type="hidden"][name="product_variant_id"]');
+    if(hidden) hidden.value=radio.value;
+});
+document.addEventListener("submit", function(event){
+    const form=event.target;
+    if(!form.matches(".product-purchase-form"))return;
+    const picker=document.querySelector("[data-variant-picker]");
+    if(picker){
+        const selected=picker.querySelector("[data-variant-radio]:checked");
+        const hidden=form.querySelector('input[type="hidden"][name="product_variant_id"]');
+        if(selected && hidden) hidden.value=selected.value;
+    }
 });
 </script>
 @endsection

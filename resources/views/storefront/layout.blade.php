@@ -37,7 +37,7 @@
             @else
                 <a href="{{ route('login') }}">{{ __('ورود') }}</a>
             @endauth
-            @if($locales->isخیرtEmpty())
+            @if($locales->isNotEmpty())
                 <form method="post" action="{{ route('locale.switch') }}">@csrf
                     <select name="locale" aria-label="{{ __('زبان') }}" onchange="this.form.submit()">
                         @foreach($locales as $locale)<option value="{{ $locale->code }}" @selected(app()->getLocale()===$locale->code)>{{ $locale->native_name }}</option>@endforeach

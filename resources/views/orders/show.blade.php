@@ -55,9 +55,9 @@
         <p>پرداخت در انتظار انجام است. تا زمانی که درگاه متصل، پرداخت را تأیید نکند، پرداخت موفق محسوب نمی‌شود.</p>
         <p><a href="{{ route('payments.show', $order) }}">مشاهده روش‌های پرداخت</a></p>
         <form method="post" action="{{ route('orders.cancel', $order) }}">@csrf
-            <button type="submit" style="padding:10px 16px;border:0;border-radius:8px;background:#a83232;color:#fff">Cancel unpaid order</button>
+            <button type="submit" style="padding:10px 16px;border:0;border-radius:8px;background:#a83232;color:#fff">لغو سفارش پرداخت‌نشده</button>
         </form>
     @endif
-    <p><a href="{{ route('orders.index') }}">All orders</a> · <a href="{{ route('catalog.index') }}">Continue shopping</a></p>
+    <p><a href="{{ route('orders.index') }}">همه سفارش‌ها</a> · <a href="{{ route('catalog.index') }}">ادامه خرید</a></p>
 </div>
 @endsection

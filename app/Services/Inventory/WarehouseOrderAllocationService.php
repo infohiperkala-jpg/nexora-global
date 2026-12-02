@@ -14,6 +14,8 @@ use Illuminate\Validation\ValidationException;
 
 final class WarehouseOrderAllocationService
 {
+    public function __construct(private readonly InventoryCostOfGoodsSoldService $cogs) {}
+
     public function reserve(OrderItem $item, int $actorId): void
     {
         DB::transaction(function () use ($item, $actorId): void {
@@ -130,7 +132,7 @@ final class WarehouseOrderAllocationService
                     $stock->quantity = $beforeQuantity - $allocation->quantity;
                     $stock->reserved_quantity = $beforeReserved - $allocation->quantity;
                     $stock->save();
-                    WarehouseStockMovement::query()->create([
+                    $movement = WarehouseStockMovement::query()->create([
                         'warehouse_id' => $stock->warehouse_id, 'product_id' => $item->product_id,
                         'product_variant_id' => $item->product_variant_id, 'movement_type' => 'order_shipped',
                         'quantity_change' => -$allocation->quantity, 'reserved_change' => -$allocation->quantity,
@@ -139,6 +141,8 @@ final class WarehouseOrderAllocationService
                         'quarantine_change' => 0, 'quarantine_before' => $beforeQuarantined, 'quarantine_after' => $beforeQuarantined,
                         'actor_user_id' => $actorId, 'note' => 'Warehouse stock dispatched for order '.$orderId.'.',
                     ]);
+                    $order = Order::query()->whereKey($orderId)->firstOrFail();
+                    $this->cogs->postShipmentCost($stock, $movement, $order, $item, $actorId);
                     $allocation->update(['status' => 'shipped', 'shipped_at' => now()]);
                 }
             }

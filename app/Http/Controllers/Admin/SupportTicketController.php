@@ -49,7 +49,7 @@ class SupportTicketController extends Controller
                 'last_reply_at' => now(),
             ])->save();
         }, 3);
-        return back()->with('status', 'Ticket reply saved.');
+        return back()->with('status', 'پاسخ تیکت ذخیره شد.');
     }
 
     public function updateStatus(Request $request, SupportTicket $ticket): RedirectResponse
@@ -61,6 +61,6 @@ class SupportTicketController extends Controller
             'closed_at' => $data['status'] === 'closed' ? now() : null,
             'assigned_to' => $ticket->assigned_to ?: $request->user()->id,
         ])->save();
-        return back()->with('status', 'Ticket status updated.');
+        return back()->with('status', 'وضعیت تیکت به‌روزرسانی شد.');
     }
 }

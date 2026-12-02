@@ -54,22 +54,22 @@ class CreditController extends Controller
             'interest_income_account_id' => ['required','integer','exists:accounting_accounts,id'],
             'terms' => ['nullable','string','max:10000'],
         ]);
-        abort_unless(\App\Support\DecimalAmount::compare((string) $data['maximum_principal'], (string) $data['minimum_principal']) >= 0, 422, 'Maximum principal must not be below minimum principal.');
+        abort_unless(\App\Support\DecimalAmount::compare((string) $data['maximum_principal'], (string) $data['minimum_principal']) >= 0, 422, 'حداکثر اصل مبلغ نباید کمتر از حداقل اصل مبلغ باشد.');
         $mapping = AccountingAccount::query()->where('is_active', true)->where('allows_posting', true)->whereIn('id', [$data['loan_receivable_account_id'],$data['cash_account_id'],$data['interest_income_account_id']])->get()->keyBy('id');
         abort_unless($mapping->count() === 3, 422);
-        abort_unless($mapping[$data['loan_receivable_account_id']]->account_class === 'asset', 422, 'Loan receivable account must be an asset.');
-        abort_unless($mapping[$data['cash_account_id']]->account_class === 'asset', 422, 'Cash/bank account must be an asset.');
-        abort_unless($mapping[$data['interest_income_account_id']]->account_class === 'revenue', 422, 'Interest account must be revenue.');
+        abort_unless($mapping[$data['loan_receivable_account_id']]->account_class === 'asset', 422, 'حساب دریافتنی تسهیلات باید از نوع دارایی باشد.');
+        abort_unless($mapping[$data['cash_account_id']]->account_class === 'asset', 422, 'حساب نقدی/بانکی باید از نوع دارایی باشد.');
+        abort_unless($mapping[$data['interest_income_account_id']]->account_class === 'revenue', 422, 'حساب سود تسهیلات باید از نوع درآمد باشد.');
         $product = CreditProduct::query()->create($data + ['is_active' => true, 'created_by' => $request->user()->id]);
         AuditLog::query()->create(['actor_user_id' => $request->user()->id, 'action' => 'credit.product.created', 'subject_type' => CreditProduct::class, 'subject_id' => $product->id, 'metadata' => ['code' => $product->code, 'currency_code' => $product->currency_code, 'monthly_interest_bps' => $product->monthly_interest_bps], 'ip_address' => $request->ip(), 'created_at' => now()]);
-        return back()->with('status','Credit product created.');
+        return back()->with('status','طرح اعتباری ایجاد شد.');
     }
 
     public function toggleProduct(CreditProduct $product): RedirectResponse
     {
         $product->forceFill(['is_active' => ! $product->is_active])->save();
         AuditLog::query()->create(['actor_user_id' => request()->user()->id, 'action' => 'credit.product.status_changed', 'subject_type' => CreditProduct::class, 'subject_id' => $product->id, 'metadata' => ['is_active' => $product->is_active], 'ip_address' => request()->ip(), 'created_at' => now()]);
-        return back()->with('status', 'Credit product status updated.');
+        return back()->with('status', 'وضعیت طرح اعتباری به‌روزرسانی شد.');
     }
 
     public function showApplication(CreditApplication $application): View
@@ -83,14 +83,14 @@ class CreditController extends Controller
     {
         $data = $request->validate(['first_due_date' => ['required','date','after_or_equal:today'], 'review_note' => ['nullable','string','max:2000']]);
         $contract = $credit->approve($application, (int) $request->user()->id, $data['first_due_date'], $data['review_note'] ?? null);
-        return redirect()->route('admin.credit.contracts.show',$contract)->with('status','Application approved. Contract and installment schedule created; no funds have been disbursed yet.');
+        return redirect()->route('admin.credit.contracts.show',$contract)->with('status','درخواست تأیید شد و قرارداد و برنامه اقساط ایجاد شدند؛ هنوز وجهی پرداخت نشده است.');
     }
 
     public function reject(Request $request, CreditApplication $application, CreditService $credit): RedirectResponse
     {
         $data = $request->validate(['reason' => ['required','string','min:5','max:2000']]);
         $credit->reject($application, (int) $request->user()->id, $data['reason']);
-        return back()->with('status','Credit application rejected.');
+        return back()->with('status','درخواست اعتبار رد شد.');
     }
 
     public function showContract(CreditContract $contract): View
@@ -108,7 +108,7 @@ class CreditController extends Controller
         if ($request->hasFile('file')) {
             $file = $request->file('file');
             $path = $file->store('documents/credit/'.date('Y/m'), 'local');
-            abort_unless($path, 500, 'Document storage failed.');
+            abort_unless($path, 500, 'ذخیره‌سازی مدرک ناموفق بود.');
             try {
                 Document::query()->create([
                     'documentable_type' => 'credit_transaction', 'documentable_id' => $transaction->id,
@@ -125,14 +125,14 @@ class CreditController extends Controller
                 throw $exception;
             }
         }
-        return back()->with('status','Disbursement recorded and awaiting verification. It is not yet posted to accounting.');
+        return back()->with('status','پرداخت تسهیلات ثبت شد و در انتظار تأیید است؛ هنوز در حسابداری قطعی نشده است.');
     }
 
     public function verifyTransaction(Request $request, CreditTransaction $transaction, CreditService $credit, JournalPostingService $posting): RedirectResponse
     {
         $data = $request->validate(['exchange_rate' => ['required','numeric','gt:0','regex:/^\\d{1,15}(?:\\.\\d{1,9})?$/']]);
         $verified = $credit->verifyTransaction($transaction,(int)$request->user()->id,(string)$data['exchange_rate'],$posting);
-        return back()->with('status','Transaction verified and posted to accounting journal #'.$verified->accounting_journal_id.'.');
+        return back()->with('status','تراکنش تأیید و در سند حسابداری شماره '.$verified->accounting_journal_id.'.');
     }
 
     public function rejectTransaction(Request $request, CreditTransaction $transaction, CreditService $credit): RedirectResponse

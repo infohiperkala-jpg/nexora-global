@@ -16,6 +16,7 @@ use App\Http\Controllers\Admin\DocumentArchiveController;
 use App\Http\Controllers\Admin\CmsController;
 use App\Http\Controllers\Admin\MediaLibraryController;
 use App\Http\Controllers\Admin\OrderReturnController as AdminOrderReturnController;
+use App\Http\Controllers\Admin\InventoryReconciliationController;
 use App\Http\Controllers\CmsPageController;
 use App\Http\Controllers\Admin\CategoryAttributeController;
 use App\Http\Controllers\Admin\CategoryController;
@@ -225,6 +226,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:super-admin'])
     Route::post('/workflows/{workflow}/transitions', [WorkflowDesignerController::class, 'storeTransition'])->name('workflows.transitions.store');
     Route::post('/workflows/{workflow}/transitions/{transition}/toggle', [WorkflowDesignerController::class, 'toggleTransition'])->name('workflows.transitions.toggle');
     Route::post('/workflows/{workflow}/toggle', [WorkflowDesignerController::class, 'toggleWorkflow'])->name('workflows.toggle');
+    Route::get('/inventory-reconciliation', [InventoryReconciliationController::class, 'index'])->name('inventory-reconciliation.index');
     Route::get('/returns', [AdminOrderReturnController::class, 'index'])->name('returns.index');
     Route::post('/returns/{returnRequest}/review', [AdminOrderReturnController::class, 'review'])->name('returns.review');
     Route::post('/returns/{returnRequest}/received', [AdminOrderReturnController::class, 'received'])->name('returns.received');

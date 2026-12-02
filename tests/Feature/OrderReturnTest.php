@@ -175,6 +175,35 @@ class OrderReturnTest extends TestCase
         $this->assertSame('refund_pending', $return->fresh()->status);
     }
 
+
+    public function test_variant_return_restock_updates_variant_and_parent_aggregate_stock(): void
+    {
+        [$order, $item, $buyer, $admin] = $this->createDeliveredOrder();
+        $product = \\App\\Models\\Product::create([
+            'store_id' => $item->store_id, 'name' => 'Variant return', 'slug' => 'variant-return-'.Str::lower(Str::random(8)),
+            'product_type' => 'physical', 'condition' => 'new', 'stock_quantity' => 0, 'track_inventory' => true,
+            'status' => 'active', 'visibility' => 'public', 'published_at' => now(),
+        ]);
+        $variant = \\App\\Models\\ProductVariant::create([
+            'product_id' => $product->id, 'sku' => 'RET-VAR-'.Str::upper(Str::random(5)),
+            'name' => 'Blue / M', 'options' => ['color' => 'Blue', 'size' => 'M'],
+            'stock_quantity' => 0, 'price_adjustment' => 0, 'is_active' => true,
+        ]);
+        $item->update(['product_id' => $product->id, 'product_variant_id' => $variant->id]);
+        $warehouse = \\App\\Models\\Warehouse::create([
+            'store_id' => $item->store_id, 'code' => 'VAR-'.Str::upper(Str::random(5)), 'name' => 'Variant Returns',
+            'is_default' => true, 'is_active' => true, 'timezone' => 'UTC',
+        ]);
+        $service = app(OrderReturnService::class);
+        $return = $service->create($order, $item, $buyer, '1.000', 'not_as_described', null);
+        $service->review($return, $admin->id, 'approve', 'Approved');
+        $service->confirmItemReceived($return->fresh(), $admin->id, 'Variant inspected and saleable', 'restock', $warehouse->id);
+
+        $this->assertSame(1, $variant->fresh()->stock_quantity);
+        $this->assertSame(1, $product->fresh()->stock_quantity);
+        $this->assertSame('variant:'.$variant->id, $warehouse->stocks()->firstOrFail()->stock_key);
+    }
+
     private function createDeliveredOrder(): array
     {
         $buyer = User::create(['name' => 'Return Buyer', 'email' => 'return-buyer-'.Str::random(8).'@example.test', 'password' => Hash::make('A-Strong-Test-Password-123')]);

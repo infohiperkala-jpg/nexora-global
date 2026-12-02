@@ -29,7 +29,7 @@ body{font-family:system-ui,sans-serif;background:#f4f6f9;color:#182230;margin:0}
 <div class="dynamic-attribute-group" data-category-id="{{ $category->id }}" hidden>
 <h3>{{ $category->localized_name }}</h3>
 @if($category->attributeDefinitions->isEmpty())
-<p class="muted">خیر extra specifications are configured for this category.</p>
+<p class="muted">برای این دسته‌بندی مشخصه اضافه‌ای تنظیم نشده است.</p>
 @endif
 <div class="grid">
 @foreach($category->attributeDefinitions->where('is_visible',true) as $field)

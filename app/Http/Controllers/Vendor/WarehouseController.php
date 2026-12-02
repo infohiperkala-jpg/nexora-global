@@ -84,13 +84,13 @@ class WarehouseController extends Controller
             $warehouse = Warehouse::query()->whereKey($data['warehouse_id'])->lockForUpdate()->firstOrFail();
             $row = WarehouseStock::query()->where('warehouse_id', $warehouse->id)->where('stock_key', $stockKey)->lockForUpdate()->first();
             $before = (int) ($row?->quantity ?? 0);
-            $otherAvailable = (int) WarehouseStock::query()->where('stock_key', $stockKey)->where('warehouse_id', '<>', $warehouse->id)->selectRaw('COALESCE(SUM(quantity - reserved_quantity), 0) as available')->value('available');
+            $otherAvailable = (int) WarehouseStock::query()->where('stock_key', $stockKey)->where('warehouse_id', '<>', $warehouse->id)->selectRaw('COALESCE(SUM(quantity - reserved_quantity - quarantined_quantity), 0) as available')->value('available');
             $newAvailable = (int) $data['quantity'] - (int) ($row?->reserved_quantity ?? 0);
             if ($otherAvailable + $newAvailable > $globalQuantity) {
                 throw ValidationException::withMessages(['quantity' => 'Warehouse allocation cannot exceed the product or variant total stock.']);
             }
             $row ??= new WarehouseStock(['warehouse_id' => $warehouse->id, 'product_id' => $product->id, 'product_variant_id' => $variant?->id, 'stock_key' => $stockKey]);
-            if ((int) $data['quantity'] < (int) ($row?->reserved_quantity ?? 0)) {
+            if ((int) $data['quantity'] < ((int) ($row?->reserved_quantity ?? 0) + (int) ($row?->quarantined_quantity ?? 0))) {
                 throw ValidationException::withMessages(['quantity' => 'Warehouse on-hand quantity cannot be lower than its reserved quantity.']);
             }
             $row->quantity = (int) $data['quantity'];
@@ -165,7 +165,8 @@ class WarehouseController extends Controller
                 $stock = WarehouseStock::query()->where('warehouse_id', $locked->source_warehouse_id)->where('stock_key', $line->stock_key)->lockForUpdate()->first();
                 $before = (int) ($stock?->quantity ?? 0);
                 $reserved = (int) ($stock?->reserved_quantity ?? 0);
-                if (($before - $reserved) < $line->quantity) {
+                $quarantined = (int) ($stock?->quarantined_quantity ?? 0);
+                if (($before - $reserved - $quarantined) < $line->quantity) {
                     throw ValidationException::withMessages(['transfer' => 'Insufficient source warehouse stock for '.$line->stock_key.'.']);
                 }
                 $stock->quantity = $before - $line->quantity;

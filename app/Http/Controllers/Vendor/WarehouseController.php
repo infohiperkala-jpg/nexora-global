@@ -84,8 +84,9 @@ class WarehouseController extends Controller
             $warehouse = Warehouse::query()->whereKey($data['warehouse_id'])->lockForUpdate()->firstOrFail();
             $row = WarehouseStock::query()->where('warehouse_id', $warehouse->id)->where('stock_key', $stockKey)->lockForUpdate()->first();
             $before = (int) ($row?->quantity ?? 0);
-            $otherAllocated = (int) WarehouseStock::query()->where('stock_key', $stockKey)->where('warehouse_id', '<>', $warehouse->id)->sum('quantity');
-            if ($otherAllocated + (int) $data['quantity'] > $globalQuantity) {
+            $otherAvailable = (int) WarehouseStock::query()->where('stock_key', $stockKey)->where('warehouse_id', '<>', $warehouse->id)->selectRaw('COALESCE(SUM(quantity - reserved_quantity), 0) as available')->value('available');
+            $newAvailable = (int) $data['quantity'] - (int) ($row?->reserved_quantity ?? 0);
+            if ($otherAvailable + $newAvailable > $globalQuantity) {
                 throw ValidationException::withMessages(['quantity' => 'Warehouse allocation cannot exceed the product or variant total stock.']);
             }
             $row ??= new WarehouseStock(['warehouse_id' => $warehouse->id, 'product_id' => $product->id, 'product_variant_id' => $variant?->id, 'stock_key' => $stockKey]);

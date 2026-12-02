@@ -1,6 +1,6 @@
 <!doctype html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" dir="{{ in_array(substr(app()->getLocale(), 0, 2), ['fa','ar','he','ur'], true) ? 'rtl' : 'ltr' }}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>گونه‌های محصول — NEXORA GLOBAL</title><link rel="stylesheet" href="{{ asset('css/vendor/product-variants.css') }}"></head>
-<body><header><strong>NEXORA GLOBAL / مرکز فروشنده</strong></header><main>
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" dir="{{ in_array(substr(app()->getLocale(), 0, 2), ['fa','ar','he','ur'], true) ? 'rtl' : 'ltr' }}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>گونه‌های محصول — NEXORA GLOBAL</title><link rel="stylesheet" href="{{ asset('css/vendor/product-variants.css') }}"><link rel="stylesheet" href="{{ asset('css/nexora-theme.css') }}"><link rel="stylesheet" href="{{ asset('css/nexora-admin.css') }}"></head>
+<body><header><strong>NEXORA GLOBAL / مرکز فروشنده</strong><button type="button" class="nx-theme-toggle" data-theme-toggle>تغییر پوسته</button></header><main>
 <a href="{{ route('vendor.products.index') }}">محصولات ←</a><h1>گونه‌های محصول: {{ $product->name }}</h1>
 <p class="muted">هر گونه محصول، شناسه کالا، ویژگی‌ها، موجودی و تعدیل قیمت مستقل دارد. پس از تعریف گونه‌ها، موجودی محصول از مجموع موجودی گونه‌های آن محاسبه می‌شود.</p>
 @if(session('status'))<p role="status" class="notice">{{ session('status') }}</p>@endif
@@ -16,4 +16,4 @@
 <input name="sku" value="{{ $variant->sku }}" required><input name="name" value="{{ $variant->name }}" required>
 @foreach($variant->options as $key=>$value)<input name="options[{{ $key }}]" value="{{ $value }}" aria-label="{{ $key }}">@endforeach
 <label>موجودی<input type="number" min="0" name="stock_quantity" value="{{ $variant->stock_quantity }}" required></label><label>دلیل تغییر موجودی<input name="stock_note" maxlength="255" placeholder="در صورت تغییر موجودی الزامی است"></label><input type="number" step="0.000001" name="price_adjustment" value="{{ $variant->price_adjustment }}"><select name="is_active"><option value="1" @selected($variant->is_active)>فعال</option><option value="0" @selected(!$variant->is_active)>غیرفعال</option></select><button>ذخیره</button></form></td></tr>@endforeach
-</tbody></table></div>@endif</section></main></body></html>
+</tbody></table></div>@endif</section></main><script src="{{ asset('js/nexora-theme.js') }}" defer></script></body></html>

@@ -1,4 +1,4 @@
-name: Build cPanel package (verified on PHP 8.3.23)
+name: Build cPanel package (PHP 8.3 compatible)
 
 on:
   push:
@@ -33,14 +33,15 @@ jobs:
       - name: Set up the hosting PHP version
         uses: shivammathur/setup-php@v2
         with:
-          php-version: '8.3.23'
+          php-version: '8.3'
           extensions: ctype, curl, dom, fileinfo, filter, hash, mbstring, openssl, pcre, pdo, pdo_mysql, pdo_sqlite, tokenizer, xml, zip
           coverage: none
           tools: composer:v2
 
       - name: Verify the exact PHP runtime
         run: |
-          php -r 'if (PHP_VERSION !== "8.3.23") { fwrite(STDERR, "Expected PHP 8.3.23, got ".PHP_VERSION.PHP_EOL); exit(1); }'
+          php -r 'if (PHP_VERSION_ID < 80300 || PHP_VERSION_ID >= 80400) { fwrite(STDERR, "Expected PHP 8.3.x, got ".PHP_VERSION.PHP_EOL); exit(1); }'
+          composer config platform.php 8.3.0
           composer --version
 
       - name: Resolve dependencies on the exact hosting PHP runtime
@@ -93,8 +94,8 @@ jobs:
           cat > "$STAGE/CPANEL-PACKAGE-STATUS.txt" <<EOF
           NEXORA GLOBAL cPanel package
           Version: $VERSION
-          Build runtime: PHP 8.3.23 (same patch version as the target hosting runtime)
-          Dependencies: freshly resolved and installed on PHP 8.3.23; production only
+          Build runtime: PHP 8.3.x; Composer dependency resolution constrained to PHP 8.3.0 compatibility
+          Dependencies: freshly resolved for PHP 8.3.0 compatibility and installed on PHP 8.3.x; production only
           Package type: clean cPanel application package with first-run installer
           Installation wizard: public/install.php (requires HTTPS and an empty MySQL database)
           Public-root bridge template: deploy/cpanel/public_html/install.php

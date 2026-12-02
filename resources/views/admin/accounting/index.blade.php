@@ -32,7 +32,7 @@
 <label>حساب بدهی پرداختنی‌ها<select name="accounts_payable_account_id" required><option value="">انتخاب حساب بدهی</option>@foreach($accounts->where('account_class','liability')->where('allows_posting',true)->where('is_active',true) as $account)<option value="{{ $account->id }}">{{ $account->code }} — {{ $account->name }}</option>@endforeach</select></label>
 <label>Purchase price / FX variance expense<select name="purchase_price_variance_account_id"><option value="">Not configured (only exact matches can post)</option>@foreach($accounts->where('account_class','expense')->where('allows_posting',true)->where('is_active',true) as $account)<option value="{{ $account->id }}">{{ $account->code }} — {{ $account->name }}</option>@endforeach</select></label>
 </div><button type="submit">ذخیره حساب‌های فاکتور تأمین‌کننده</button></form>
-<table><thead><tr><th>{{ __('Store') }}</th><th>{{ __('حساب') }}s payable</th><th>اختلاف قیمت / نرخ ارز</th></tr></thead><tbody>
+<table><thead><tr><th>{{ __('Store') }}</th><th>حساب‌های پرداختنی</th><th>اختلاف قیمت / نرخ ارز</th></tr></thead><tbody>
 @forelse($supplierInvoiceMappings as $mapping)<tr><td>{{ $mapping->store?->name }}</td><td>{{ $mapping->accountsPayable{{ __('حساب') }}?->code }} — {{ $mapping->accountsPayable{{ __('حساب') }}?->name }}</td><td>{{ $mapping->purchasePriceVariance{{ __('حساب') }}?->code ?? 'Not configured' }} — {{ $mapping->purchasePriceVariance{{ __('حساب') }}?->name ?? '' }}</td></tr>@empty<tr><td colspan="3">No supplier invoice mappings configured.</td></tr>@endforelse
 </tbody></table>
 </section>

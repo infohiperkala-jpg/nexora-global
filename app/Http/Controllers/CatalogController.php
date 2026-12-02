@@ -31,13 +31,13 @@ class CatalogController extends Controller
 
         if (($request->filled('min_price') || $request->filled('max_price') || in_array($request->query('sort'), ['price_low', 'price_high'], true)) && ! $request->filled('currency')) {
             throw ValidationException::withMessages([
-                'currency' => 'Select a currency before filtering or sorting by price. Different currencies are not directly comparable.',
+                'currency' => __('Select a currency before filtering or sorting by price. Different currencies are not directly comparable.'),
             ]);
         }
 
         if ($request->filled('min_price') && $request->filled('max_price') && (float) $request->query('min_price') > (float) $request->query('max_price')) {
             throw ValidationException::withMessages([
-                'max_price' => 'Maximum price must be greater than or equal to minimum price.',
+                'max_price' => __('Maximum price must be greater than or equal to minimum price.'),
             ]);
         }
 
@@ -104,26 +104,26 @@ class CatalogController extends Controller
 
             if ($definition->field_type === 'text') {
                 if (! is_string($value) || mb_strlen($value) > 120) {
-                    throw ValidationException::withMessages(['attributes.'.$definition->code => 'Enter up to 120 characters.']);
+                    throw ValidationException::withMessages(['attributes.'.$definition->code => __('Enter up to 120 characters.')]);
                 }
                 $query->where($jsonPath, 'like', '%'.$value.'%');
             } elseif ($definition->field_type === 'number') {
                 if (! is_numeric($value)) {
-                    throw ValidationException::withMessages(['attributes.'.$definition->code => 'Enter a valid number.']);
+                    throw ValidationException::withMessages(['attributes.'.$definition->code => __('Enter a valid number.')]);
                 }
                 $query->where($jsonPath, (float) $value);
             } elseif ($definition->field_type === 'select') {
                 if (! is_string($value) || ! in_array($value, $options, true)) {
-                    throw ValidationException::withMessages(['attributes.'.$definition->code => 'Choose a valid option.']);
+                    throw ValidationException::withMessages(['attributes.'.$definition->code => __('Choose a valid option.')]);
                 }
                 $query->where($jsonPath, $value);
             } elseif ($definition->field_type === 'multiselect') {
                 if (! is_array($value) || count($value) > count($options)) {
-                    throw ValidationException::withMessages(['attributes.'.$definition->code => 'Choose one or more valid options.']);
+                    throw ValidationException::withMessages(['attributes.'.$definition->code => __('Choose one or more valid options.')]);
                 }
                 foreach ($value as $selectedOption) {
                     if (! is_string($selectedOption) || ! in_array($selectedOption, $options, true)) {
-                        throw ValidationException::withMessages(['attributes.'.$definition->code => 'Choose only valid options.']);
+                        throw ValidationException::withMessages(['attributes.'.$definition->code => __('Choose only valid options.')]);
                     }
                 }
                 if ($value !== []) {
@@ -135,7 +135,7 @@ class CatalogController extends Controller
                 }
             } elseif ($definition->field_type === 'boolean') {
                 if (! in_array((string) $value, ['0', '1'], true)) {
-                    throw ValidationException::withMessages(['attributes.'.$definition->code => 'Choose yes or no.']);
+                    throw ValidationException::withMessages(['attributes.'.$definition->code => __('Choose yes or no.')]);
                 }
                 $query->where($jsonPath, $value === '1' ? 'true' : 'false');
             }

@@ -2,7 +2,7 @@ name: PHP source validation
 
 on:
   push:
-    branches: [main]
+    branches: [main, feature/persian-complete]
   pull_request:
     branches: [main]
 

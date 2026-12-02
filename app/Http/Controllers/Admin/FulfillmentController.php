@@ -25,6 +25,6 @@ class FulfillmentController extends Controller
         $data = $request->validate(['delivery_note' => ['required', 'string', 'min:5', 'max:500']]);
         $service->confirmDelivered($fulfillment, (int) $request->user()->id, $data['delivery_note'], $finance);
 
-        return back()->with('status', 'Delivery confirmed and the vendor settlement journal was posted.');
+        return back()->with('status', 'تحویل تأیید شد و سند تسویه فروشنده ثبت قطعی گردید.');
     }
 }

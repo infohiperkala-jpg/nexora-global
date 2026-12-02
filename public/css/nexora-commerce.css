@@ -101,3 +101,17 @@ main.container>section.panel h2{font-size:clamp(22px,3vw,32px);letter-spacing:-.
 
 /* Variant identity remains visible throughout cart and order review. */
 .variant-summary{margin:.45rem 0;padding:.65rem .8rem;border-inline-start:2px solid var(--nx-accent,#9bbd42);background:var(--nx-surface-soft,rgba(120,130,140,.08));border-radius:8px}.variant-summary p{margin:.2rem 0}.variant-summary small{display:block;margin-top:.25rem}
+
+/* Shared marketplace refinements */
+.product-detail>.panel:first-child{border-radius:18px!important;background:var(--nx-surface-2)!important}
+.product-detail>.panel:nth-child(2){border-radius:18px!important}
+.price-row{border-radius:12px!important;border-inline-start:3px solid var(--nx-brand)!important}
+.product-detail .button,.order-page .button,.cart-line .button,.cart-summary .button{border-radius:999px!important}
+.cart-lines{border-radius:16px!important;overflow:hidden}
+.cart-summary{border-radius:16px!important;background:var(--nx-surface)!important;box-shadow:var(--nx-shadow)}
+.cart-empty{border-radius:18px!important}
+.order-card,.payment-notice,.payment-method{border-radius:16px!important}
+.orders-index-item{border-radius:12px!important}
+.catalog-shell .filter-panel,.catalog-shell .results-panel{border-radius:16px!important}
+.product-card{border-radius:16px!important}
+@media(max-width:850px){.cart-summary{position:static}}

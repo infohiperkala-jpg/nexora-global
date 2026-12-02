@@ -10,21 +10,29 @@
 <style>
 .breadcrumbs{padding:20px 0;color:#6b788b;font-size:13px}.breadcrumbs a{text-decoration:underline}
 .product-detail{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(300px,.9fr);gap:22px;align-items:start;padding-bottom:25px}
-.panel{background:#fff;border:1px solid #e3e8ef;border-radius:14px;padding:20px;min-width:0}
-.gallery-main{width:100%;height:min(54vw,480px);min-height:260px;object-fit:contain;background:#f3f5f8;border-radius:10px}
+.panel{background:var(--nx-surface);color:var(--nx-ink);border:1px solid var(--nx-line);border-radius:var(--nx-radius);padding:clamp(16px,2.4vw,28px);min-width:0;box-shadow:var(--nx-shadow)}
+.gallery-main{width:100%;height:min(54vw,560px);min-height:280px;object-fit:contain;background:var(--nx-surface-2);border-radius:calc(var(--nx-radius) - 6px)}
 .gallery-thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:9px;margin-top:12px}
-.gallery-thumbs img{width:100%;height:76px;object-fit:cover;border:1px solid #e2e8f0;border-radius:8px;background:#f3f5f8}
-.no-image{min-height:320px;display:grid;place-items:center;background:#f3f5f8;border-radius:10px;color:#718096}
-.product-category{color:#66778d;font-size:13px}.product-title{font-size:clamp(25px,4vw,36px);line-height:1.2;margin:9px 0 12px}.short-description{color:#59697e}
-.price-list{display:grid;gap:10px;margin:20px 0}.price-row{display:flex;justify-content:space-between;gap:12px;padding:12px;background:#f6f8fb;border-radius:9px}.price-value{font-size:18px;font-weight:750}.compare-price{color:#8491a2;font-size:13px;font-weight:400}.detail-meta{font-size:13px;color:#68778a;margin-top:13px}.stock{display:inline-block;background:#e8f5ed;color:#17663a;padding:5px 9px;border-radius:20px;font-size:12px;font-weight:650}
-.spec-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:15px}.spec{padding:12px;background:#f6f8fb;border-radius:9px;overflow-wrap:anywhere}.spec strong{display:block;font-size:12px;color:#68778a;margin-bottom:4px}.description{white-space:pre-line;overflow-wrap:anywhere;line-height:1.8}
+.gallery-thumbs img{width:100%;height:100%;object-fit:cover;background:var(--nx-surface-2)}
+.no-image{min-height:320px;display:grid;place-items:center;background:var(--nx-surface-2);border-radius:calc(var(--nx-radius) - 6px);color:var(--nx-muted)}
+.product-category{color:var(--nx-muted);font-size:13px}.product-title{font-size:clamp(25px,4vw,36px);line-height:1.2;margin:9px 0 12px}.short-description{color:var(--nx-muted);line-height:1.9}
+.price-list{display:grid;gap:10px;margin:20px 0}.price-row{display:flex;justify-content:space-between;gap:12px;padding:14px;background:var(--nx-surface-2);color:var(--nx-ink);border:1px solid var(--nx-line);border-radius:12px}.price-value{font-size:18px;font-weight:750}.compare-price{color:#8491a2;font-size:13px;font-weight:400}.detail-meta{font-size:13px;color:var(--nx-muted);margin-top:13px}.stock{display:inline-block;background:#e8f5ed;color:#17663a;padding:5px 9px;border-radius:20px;font-size:12px;font-weight:650}
+.spec-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:15px}.spec{padding:14px;background:var(--nx-surface-2);color:var(--nx-ink);border:1px solid var(--nx-line);border-radius:12px;overflow-wrap:anywhere}.spec strong{display:block;font-size:12px;color:var(--nx-muted);margin-bottom:4px}.description{white-space:pre-line;overflow-wrap:anywhere;line-height:1.8}
 @media(max-width:760px){.product-detail{grid-template-columns:1fr}.gallery-main{height:340px}.panel{padding:15px}}
 @media(max-width:440px){.spec-grid{grid-template-columns:1fr}.gallery-main{height:270px;min-height:220px}}
 .gallery-thumbs{display:flex;flex-wrap:wrap;gap:9px;margin-top:14px}
-.gallery-thumb{width:78px;height:78px;padding:0;border:1px solid var(--nx-line);background:var(--nx-surface);cursor:pointer;opacity:.72}
+.gallery-thumb{width:78px;height:78px;padding:3px;border:1px solid var(--nx-line);border-radius:10px;background:var(--nx-surface);cursor:pointer;opacity:.76;overflow:hidden}
 .gallery-thumb[aria-pressed="true"],.gallery-thumb:hover{opacity:1;border:2px solid var(--nx-accent)}
 .gallery-thumb img{display:block;width:100%;height:100%;object-fit:cover}
 .gallery-thumb:focus-visible{outline:3px solid var(--nx-accent);outline-offset:3px}
+
+.product-purchase-list{display:grid;gap:12px;margin-top:20px}
+.product-purchase-form{display:flex;align-items:end;gap:12px;flex-wrap:wrap;border-top:1px solid var(--nx-line);padding-top:16px}
+.product-field{display:grid;gap:6px;color:var(--nx-muted);font-size:12px;font-weight:650}
+.product-field select,.product-field input{display:block;min-height:44px;padding:9px 12px;border:1px solid var(--nx-line);border-radius:10px;background:var(--nx-surface-2);color:var(--nx-ink);font:inherit}
+.product-field input[type=number]{width:124px}
+.product-detail .button{cursor:pointer}
+@media(max-width:760px){.product-detail{gap:14px}.gallery-main{height:min(100vw,420px);min-height:240px}}
 </style>
 @endpush
 
@@ -93,28 +101,28 @@
             @endif
             @auth
                 @if($product->prices->isNotEmpty() && (!$product->track_inventory || $product->stock_quantity > 0) && ($product->variants->isEmpty() || $product->variants->contains(fn($variant) => $variant->is_active)))
-                    <div style="display:grid;gap:12px;margin-top:18px">
+                    <div class="product-purchase-list">
                         @foreach($product->prices as $price)
-                            <form method="post" action="{{ route('cart.items.add') }}" style="display:flex;align-items:end;gap:9px;flex-wrap:wrap;border-top:1px solid #e8edf2;padding-top:12px">
+                            <form class="product-purchase-form" method="post" action="{{ route('cart.items.add') }}">
                                 @csrf
                                 <input type="hidden" name="product_id" value="{{ $product->id }}">
                                 <input type="hidden" name="currency" value="{{ $price->currency_code }}">
                                 @if($product->variants->isNotEmpty())
-                                    <label style="font-size:13px">تنوع
-                                        <select name="product_variant_id" required style="display:block;padding:9px;border:1px solid #cbd5e1;border-radius:8px">
+                                    <label class="product-field">تنوع
+                                        <select name="product_variant_id" required>
                                             <option value="">انتخاب تنوع</option>
                                             @foreach($product->variants as $variant)
                                                 @if(!$product->track_inventory || $variant->stock_quantity > 0)
-                                                    <option value="{{ $variant->id }}">{{ $variant->name }} · {{ $variant->sku }} · {{ $variant->stock_quantity }} in stock @if((float)$variant->price_adjustment !== 0) · تغییر قیمت {{ number_format((float)$variant->price_adjustment,2) }} @endif</option>
+                                                    <option value="{{ $variant->id }}">{{ $variant->name }} · {{ $variant->sku }} · {{ $variant->stock_quantity }} عدد موجود @if((float)$variant->price_adjustment !== 0) · تغییر قیمت {{ number_format((float)$variant->price_adjustment,2) }} @endif</option>
                                                 @endif
                                             @endforeach
                                         </select>
                                     </label>
                                 @endif
-                                <label style="font-size:13px">تعداد
-                                    <input type="number" name="quantity" min="{{ $price->minimum_order_quantity }}" step="{{ $price->quantity_step }}" value="{{ $price->minimum_order_quantity }}" required style="display:block;width:120px;padding:9px;border:1px solid #cbd5e1;border-radius:8px">
+                                <label class="product-field">تعداد
+                                    <input type="number" name="quantity" min="{{ $price->minimum_order_quantity }}" step="{{ $price->quantity_step }}" value="{{ $price->minimum_order_quantity }}" required>
                                 </label>
-                                <button class="button" type="submit">افزودن {{ $price->currency_code }} به سبد خرید</button>
+                                <button class="button" type="submit">افزودن به سبد خرید · {{ $price->currency_code }}</button>
                             </form>
                         @endforeach
                     </div>
@@ -133,7 +141,7 @@
         <div class="description">{{ $product->localized_description ?: 'توضیحات تکمیلی برای این محصول ثبت نشده است.' }}</div>
 
         @if(is_array($product->attributes) && count($product->attributes))
-            <h2 style="margin-top:26px">مشخصات فنی</h2>
+            <h2>مشخصات فنی</h2>
             <div class="spec-grid">
                 @foreach($product->attributes as $key => $value)
                     <div class="spec">

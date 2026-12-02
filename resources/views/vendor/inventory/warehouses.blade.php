@@ -1,6 +1,6 @@
 <!doctype html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" dir="{{ in_array(substr(app()->getLocale(), 0, 2), ['fa','ar','he','ur'], true) ? 'rtl' : 'ltr' }}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>انبارها — NEXORA GLOBAL</title><link rel="stylesheet" href="{{ asset('css/vendor/warehouses.css') }}"></head>
-<body><header><strong>NEXORA GLOBAL / مرکز فروشنده</strong></header><main>
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" dir="{{ in_array(substr(app()->getLocale(), 0, 2), ['fa','ar','he','ur'], true) ? 'rtl' : 'ltr' }}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>انبارها — NEXORA GLOBAL</title><link rel="stylesheet" href="{{ asset('css/vendor/warehouses.css') }}"><link rel="stylesheet" href="{{ asset('css/nexora-theme.css') }}"><link rel="stylesheet" href="{{ asset('css/nexora-admin.css') }}"></head>
+<body><header><strong>NEXORA GLOBAL / مرکز فروشنده</strong><button type="button" class="nx-theme-toggle" data-theme-toggle>تغییر پوسته</button></header><main>
 <h1>مدیریت موجودی چندانباره</h1><p><a href="{{ route('vendor.purchasing.index') }}">ورود به خرید از تأمین‌کننده و دریافت کالا ←</a></p><p><a href="{{ route('vendor.warehouses.cycle-counts.index') }}">ورود به شمارش دوره‌ای انبار ←</a></p><p class="muted">موجودی محصولات را بین انبارها تخصیص دهید و با ثبت حواله و رسید، کالا جابه‌جا کنید. مجموع موجودی محصول و گونه‌ها مبنای نمایش موجودی در بازار است.</p>
 @if(session('status'))<p class="notice">{{ session('status') }}</p>@endif
 @if($errors->any())<div class="error"><ul>@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>@endif
@@ -23,4 +23,4 @@
 @elseif($transfer->status === 'in_transit')<form method="post" action="{{ route('vendor.warehouses.transfers.receive',$transfer) }}">@csrf<button>دریافت</button></form>
 @else — @endif</td></tr>@empty<tr><td colspan="5">هیچ انتقالی ثبت نشده است.</td></tr>@endforelse
 </tbody></table></div></section>
-</main></body></html>
+</main><script src="{{ asset('js/nexora-theme.js') }}" defer></script></body></html>

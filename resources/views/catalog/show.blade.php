@@ -26,8 +26,8 @@
 @section('content')
 <main class="container">
     <nav class="breadcrumbs" aria-label="Breadcrumb">
-        <a href="{{ route('home') }}">Home</a> /
-        <a href="{{ route('catalog.index') }}">Products</a> /
+        <a href="{{ route('home') }}">خانه</a> /
+        <a href="{{ route('catalog.index') }}">محصولات</a> /
         <span>{{ $product->localized_name }}</span>
     </nav>
 
@@ -43,12 +43,12 @@
                     </div>
                 @endif
             @else
-                <div class="no-image">No product images available</div>
+                <div class="no-image">تصویری برای این محصول موجود نیست</div>
             @endif
         </section>
 
         <section class="panel">
-            <div class="product-category">{{ $product->category?->localized_name ?? 'Marketplace product' }} · {{ ucfirst(str_replace('_', ' ', $product->condition)) }}</div>
+            <div class="product-category">{{ $product->category?->localized_name ?? 'محصول فروشگاه' }} · {{ ucfirst(str_replace('_', ' ', $product->condition)) }}</div>
             <h1 class="product-title">{{ $product->localized_name }}</h1>
             @php($localized = $product->translations->firstWhere('locale', app()->getLocale()))
             @if($localized?->short_description || $product->short_description)
@@ -56,12 +56,12 @@
             @endif
 
             @if($product->prices->isNotEmpty())
-                <div class="price-list" aria-label="Available prices">
+                <div class="price-list" aria-label="قیمت‌های موجود">
                     @foreach($product->prices as $price)
                         <div class="price-row">
                             <div><strong>{{ $price->currency_code }}</strong>
                                 @if($price->minimum_order_quantity > 1)
-                                    <div class="detail-meta">Minimum order: {{ rtrim(rtrim(number_format((float) $price->minimum_order_quantity, 3), '0'), '.') }}</div>
+                                    <div class="detail-meta">حداقل سفارش: {{ rtrim(rtrim(number_format((float) $price->minimum_order_quantity, 3), '0'), '.') }}</div>
                                 @endif
                             </div>
                             <div class="price-value">
@@ -74,15 +74,15 @@
                     @endforeach
                 </div>
             @else
-                <p class="detail-meta">Contact the seller for pricing information.</p>
+                <p class="detail-meta">برای اطلاع از قیمت با فروشنده تماس بگیرید.</p>
             @endif
 
-            <p class="detail-meta">Seller: {{ $product->store->name ?? 'Marketplace seller' }} · {{ $product->store?->vendorProfile?->country_code ?? 'International' }}</p>
+            <p class="detail-meta">فروشنده: {{ $product->store->name ?? 'Marketplace seller' }} · {{ $product->store?->vendorProfile?->country_code ?? 'بین‌المللی' }}</p>
             @if($product->track_inventory)
-                <p><span class="stock">{{ $product->stock_quantity > 0 ? 'In stock' : 'Currently out of stock' }}</span></p>
+                <p><span class="stock">{{ $product->stock_quantity > 0 ? 'موجود' : 'ناموجود' }}</span></p>
             @endif
             @if($product->variants->where('is_active', true)->isNotEmpty())
-                <div class="detail-meta"><strong>Available variants</strong>
+                <div class="detail-meta"><strong>تنوع‌های موجود</strong>
                     <ul>@foreach($product->variants as $variant)<li>{{ $variant->name }} — SKU {{ $variant->sku }} — {{ $variant->stock_quantity }} available</li>@endforeach</ul>
                 </div>
             @endif
@@ -97,7 +97,7 @@
                                 @if($product->variants->isNotEmpty())
                                     <label style="font-size:13px">Variant
                                         <select name="product_variant_id" required style="display:block;padding:9px;border:1px solid #cbd5e1;border-radius:8px">
-                                            <option value="">Choose variant</option>
+                                            <option value="">انتخاب تنوع</option>
                                             @foreach($product->variants as $variant)
                                                 @if(!$product->track_inventory || $variant->stock_quantity > 0)
                                                     <option value="{{ $variant->id }}">{{ $variant->name }} · {{ $variant->sku }} · {{ $variant->stock_quantity }} in stock @if((float)$variant->price_adjustment !== 0) · adjustment {{ number_format((float)$variant->price_adjustment,2) }} @endif</option>
@@ -106,29 +106,29 @@
                                         </select>
                                     </label>
                                 @endif
-                                <label style="font-size:13px">Quantity
+                                <label style="font-size:13px">تعداد
                                     <input type="number" name="quantity" min="{{ $price->minimum_order_quantity }}" step="{{ $price->quantity_step }}" value="{{ $price->minimum_order_quantity }}" required style="display:block;width:120px;padding:9px;border:1px solid #cbd5e1;border-radius:8px">
                                 </label>
-                                <button class="button" type="submit">Add {{ $price->currency_code }} option to cart</button>
+                                <button class="button" type="submit">افزودن {{ $price->currency_code }} به سبد خرید</button>
                             </form>
                         @endforeach
                     </div>
                 @endif
             @else
-                <p class="detail-meta"><a href="{{ route('login') }}">Sign in</a> to add this product to your cart.</p>
+                <p class="detail-meta"><a href="{{ route('login') }}">ورود</a> برای افزودن این محصول به سبد خرید.</p>
             @endauth
             @if($product->product_type === 'physical' && $product->weight_kg)
-                <p class="detail-meta">Weight: {{ number_format((float) $product->weight_kg, 3) }} kg</p>
+                <p class="detail-meta">وزن: {{ number_format((float) $product->weight_kg, 3) }} kg</p>
             @endif
         </section>
     </div>
 
     <section class="panel">
-        <h2>Product description</h2>
-        <div class="description">{{ $product->localized_description ?: 'No detailed description has been provided.' }}</div>
+        <h2>توضیحات محصول</h2>
+        <div class="description">{{ $product->localized_description ?: 'توضیحات تکمیلی برای این محصول ثبت نشده است.' }}</div>
 
         @if(is_array($product->attributes) && count($product->attributes))
-            <h2 style="margin-top:26px">Specifications</h2>
+            <h2 style="margin-top:26px">مشخصات فنی</h2>
             <div class="spec-grid">
                 @foreach($product->attributes as $key => $value)
                     <div class="spec">

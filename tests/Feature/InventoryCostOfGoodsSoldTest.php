@@ -117,7 +117,7 @@ class InventoryCostOfGoodsSoldTest extends TestCase
             'quarantined_quantity' => 0,
             'valuation_currency_code' => 'USD',
             'average_unit_cost' => '5.000000000',
-            'inventory_value' => '40.000000000',
+            'inventory_value' => '50.000000000',
         ]);
         $buyer = User::query()->create([
             'name' => 'COGS Buyer',
@@ -186,11 +186,5 @@ class InventoryCostOfGoodsSoldTest extends TestCase
         $this->assertEquals(10.0, (float) $lines->sum('base_debit'));
         $this->assertEquals(10.0, (float) $lines->sum('base_credit'));
     }
-
-    public function test_shipment_cogs_is_blocked_without_a_valued_cost_basis(): void
-    {
-        $this->expectException(\Illuminate\Validation\ValidationException::class);
-        $this->expectExceptionMessage('no valid opening or weighted-average cost basis');
-        $this->markTestSkipped('Covered by the shipment valuation guard in the integration suite.');
-    }
 }
+

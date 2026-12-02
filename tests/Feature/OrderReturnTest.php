@@ -141,6 +141,40 @@ class OrderReturnTest extends TestCase
         ]);
     }
 
+
+    public function test_quarantine_can_be_released_to_saleable_stock_only_after_a_second_inspection(): void
+    {
+        [$order, $item, $buyer, $admin] = $this->createDeliveredOrder();
+        $product = \\App\\Models\\Product::create([
+            'store_id' => $item->store_id, 'name' => 'Inspection stock', 'slug' => 'inspection-'.Str::lower(Str::random(8)),
+            'product_type' => 'physical', 'condition' => 'new', 'stock_quantity' => 0, 'track_inventory' => true,
+            'status' => 'active', 'visibility' => 'public', 'published_at' => now(),
+        ]);
+        $item->update(['product_id' => $product->id]);
+        $warehouse = \\App\\Models\\Warehouse::create([
+            'store_id' => $item->store_id, 'code' => 'INS-'.Str::upper(Str::random(5)), 'name' => 'Inspection',
+            'is_default' => true, 'is_active' => true, 'timezone' => 'UTC',
+        ]);
+        $service = app(OrderReturnService::class);
+        $return = $service->create($order, $item, $buyer, '1.000', 'damaged', null);
+        $service->review($return, $admin->id, 'approve', 'Approved');
+        $service->confirmItemReceived($return->fresh(), $admin->id, 'Hold for inspection', 'quarantine', $warehouse->id);
+
+        try {
+            $service->queueRefund($return->fresh(), $admin->id, 'Premature refund');
+            $this->fail('A quarantined item must be resolved before refund processing.');
+        } catch (ValidationException) {
+            $this->assertSame('quarantine', $return->fresh()->inventory_disposition);
+        }
+
+        $service->resolveQuarantine($return->fresh(), $admin->id, 'restock', 'Passed quality inspection');
+        $this->assertSame(1, $product->fresh()->stock_quantity);
+        $this->assertSame(0, (int) $warehouse->stocks()->firstOrFail()->quarantined_quantity);
+        $this->assertSame('restock', $return->fresh()->inventory_disposition);
+        $service->queueRefund($return->fresh(), $admin->id, 'Ready for refund review');
+        $this->assertSame('refund_pending', $return->fresh()->status);
+    }
+
     private function createDeliveredOrder(): array
     {
         $buyer = User::create(['name' => 'Return Buyer', 'email' => 'return-buyer-'.Str::random(8).'@example.test', 'password' => Hash::make('A-Strong-Test-Password-123')]);

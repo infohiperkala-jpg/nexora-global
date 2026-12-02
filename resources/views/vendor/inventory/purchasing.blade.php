@@ -1,6 +1,6 @@
 <!doctype html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" dir="{{ in_array(substr(app()->getLocale(), 0, 2), ['fa','ar','he','ur'], true) ? 'rtl' : 'ltr' }}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>خرید و دریافت کالا — NEXORA GLOBAL</title><link rel="stylesheet" href="{{ asset('css/vendor/purchasing.css') }}"></head>
-<body><header><strong>NEXORA GLOBAL / مرکز فروشنده</strong><nav><a href="{{ route('vendor.warehouses.index') }}">انبارها</a> · <a href="{{ route('vendor.warehouses.cycle-counts.index') }}">شمارش دوره‌ای</a></nav></header><main>
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" dir="{{ in_array(substr(app()->getLocale(), 0, 2), ['fa','ar','he','ur'], true) ? 'rtl' : 'ltr' }}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>خرید و دریافت کالا — NEXORA GLOBAL</title><link rel="stylesheet" href="{{ asset('css/vendor/purchasing.css') }}"><link rel="stylesheet" href="{{ asset('css/nexora-theme.css') }}"><link rel="stylesheet" href="{{ asset('css/nexora-admin.css') }}"></head>
+<body><header><strong>NEXORA GLOBAL / مرکز فروشنده</strong><nav><a href="{{ route('vendor.warehouses.index') }}">انبارها</a> · <a href="{{ route('vendor.warehouses.cycle-counts.index') }}">شمارش دوره‌ای</a></nav><button type="button" class="nx-theme-toggle" data-theme-toggle>تغییر پوسته</button></header><main>
 <h1>خرید و دریافت کالا</h1><p class="muted">سفارش خرید از تأمین‌کننده ایجاد و تأیید کنید، سپس رسید جزئی یا نهایی کالا را در انبار فعال ثبت کنید. قطعی‌کردن رسید، دفتر موجودی را به‌روزرسانی می‌کند و به‌تنهایی فاکتور تأمین‌کننده یا سند حسابداری ایجاد نمی‌کند.</p>
 @if(session('status'))<p class="notice">{{ session('status') }}</p>@endif
 @if($errors->any())<div class="error"><ul>@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>@endif
@@ -36,4 +36,4 @@
 <section class="panel"><h2>فاکتورهای ارسال‌شده تأمین‌کننده</h2><div class="table-wrap"><table><thead><tr><th>فاکتور تأمین‌کننده</th><th>تأمین‌کننده / سفارش خرید</th><th>مبلغ</th><th>وضعیت</th></tr></thead><tbody>
 @forelse($supplierInvoices as $invoice)<tr><td>{{ $invoice->supplier_invoice_number }}<small>{{ $invoice->invoice_date?->format('Y-m-d') }}</small></td><td>{{ $invoice->supplier?->name }} · {{ $invoice->purchaseOrder?->reference }}</td><td>{{ $invoice->currency_code }} {{ $invoice->grand_total }}</td><td>{{ ['draft'=>'پیش‌نویس','submitted'=>'ارسال‌شده','approved'=>'تأییدشده','posted'=>'ثبت‌شده','paid'=>'پرداخت‌شده','rejected'=>'ردشده'][$invoice->status] ?? $invoice->status }}</td></tr>@empty<tr><td colspan="4">فاکتوری از تأمین‌کننده ارسال نشده است.</td></tr>@endforelse
 </tbody></table></div></section>
-</main></body></html>
+</main><script src="{{ asset('js/nexora-theme.js') }}" defer></script></body></html>

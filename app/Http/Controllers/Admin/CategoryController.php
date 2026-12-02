@@ -31,7 +31,7 @@ class CategoryController extends Controller
             'slug' => $this->uniqueSlug($data['name']),
         ]);
 
-        return back()->with('status', 'Category created.');
+        return back()->with('status', 'دسته‌بندی ایجاد شد.');
     }
 
     public function update(Request $request, Category $category): RedirectResponse
@@ -43,15 +43,15 @@ class CategoryController extends Controller
             'slug' => $this->uniqueSlug($data['name'], $category->id),
         ]);
 
-        return back()->with('status', 'Category updated.');
+        return back()->with('status', 'دسته‌بندی به‌روزرسانی شد.');
     }
 
     public function destroy(Category $category): RedirectResponse
     {
-        abort_if($category->children()->exists(), 409, 'Move or delete child categories first.');
+        abort_if($category->children()->exists(), 409, 'ابتدا دسته‌بندی‌های زیرمجموعه را جابه‌جا یا حذف کنید.');
         $category->delete();
 
-        return back()->with('status', 'Category deleted. Products remain available but become uncategorized.');
+        return back()->with('status', 'دسته‌بندی حذف شد. محصولات باقی می‌مانند اما بدون دسته‌بندی خواهند بود.');
     }
 
     private function validated(Request $request, ?Category $category = null): array

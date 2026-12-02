@@ -32,7 +32,15 @@
                         <div>
                             <p class="product-category">{{ $item->product->store?->name ?? 'NEXORA MARKETPLACE' }}</p>
                             <strong>{{ $item->product->name }}</strong>
-                            @if($item->variant)<p>تنوع: {{ $item->variant->name }} · SKU {{ $item->variant->sku }}</p>@endif
+                            @if($item->variant)
+                                <div class="variant-summary">
+                                    <p><strong>مدل انتخاب‌شده:</strong> {{ $item->variant->name }}</p>
+                                    @if(is_array($item->variant->options))
+                                        <p class="muted">@foreach($item->variant->options as $optionName => $optionValue)@if(is_scalar($optionValue)){{ is_string($optionName) ? $optionName : 'ویژگی' }}: {{ $optionValue }}@if(!$loop->last) · @endif @endif @endforeach</p>
+                                    @endif
+                                    @if($item->variant->sku)<small class="muted">SKU: {{ $item->variant->sku }}</small>@endif
+                                </div>
+                            @endif
                             <p>{{ $item->price->currency_code }} {{ number_format((float)$item->price->amount + (float)($item->variant?->price_adjustment ?? 0), 2) }} برای هر واحد</p>
                             <small class="muted">حداقل سفارش {{ $item->price->minimum_order_quantity }} · گام سفارش {{ $item->price->quantity_step }}</small>
                         </div>

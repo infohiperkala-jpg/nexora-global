@@ -24,13 +24,13 @@
 <p class="muted">فقط مقادیر فاکتور که قبلاً به موجودی انبار دریافت شده‌اند، از تطبیق عبور می‌کنند. مدیر فاکتور را بررسی و قطعی می‌کند. ارز فاکتور تأمین‌کننده و نرخ تبدیل تأییدشده به ارز پایه فروشگاه را وارد کنید.</p>
 <form method="post" action="{{ route('vendor.purchasing.supplier-invoices.store') }}">@csrf
 <div class="grid">
-<label>Purchase order<select name="purchase_order_id" required>@foreach($orders->whereIn('status',['partially_received','received']) as $o)<option value="{{ $o->id }}">{{ $o->reference }} · {{ $o->supplier->name }} · {{ $o->currency_code }}</option>@endforeach</select></label>
-<label>فاکتور تأمین‌کننده number<input name="supplier_invoice_number" maxlength="80" required></label>
-<label>Invoice date<input type="date" name="invoice_date" value="{{ now()->toDateString() }}" required></label>
-<label>Due date<input type="date" name="due_date"></label>
-<label>FX rate to base currency<input type="number" name="exchange_rate_to_base" min="0.000000000001" step="0.000000000001" placeholder="Approved invoice-date rate" required></label>
+<label>سفارش خرید<select name="purchase_order_id" required>@foreach($orders->whereIn('status',['partially_received','received']) as $o)<option value="{{ $o->id }}">{{ $o->reference }} · {{ $o->supplier->name }} · {{ $o->currency_code }}</option>@endforeach</select></label>
+<label>شماره فاکتور تأمین‌کننده<input name="supplier_invoice_number" maxlength="80" required></label>
+<label>تاریخ فاکتور<input type="date" name="invoice_date" value="{{ now()->toDateString() }}" required></label>
+<label>سررسید<input type="date" name="due_date"></label>
+<label>نرخ تبدیل به ارز پایه<input type="number" name="exchange_rate_to_base" min="0.000000000001" step="0.000000000001" placeholder="نرخ تأییدشده در تاریخ فاکتور" required></label>
 </div>
-<p class="muted">For the selected purchase order, enter the purchase-order line ID, invoiced quantity and unit cost as printed on the supplier invoice.</p>
+<p class="muted">برای سفارش خرید انتخاب‌شده، شناسه ردیف سفارش، تعداد فاکتورشده و بهای واحد درج‌شده در فاکتور تأمین‌کننده را وارد کنید.</p>
 <div class="line"><label>شناسه ردیف سفارش خرید<input type="number" min="1" name="lines[0][purchase_order_line_id]" required></label><label>تعداد فاکتورشده<input type="number" min="1" name="lines[0][invoiced_quantity]" required></label><label>بهای واحد در فاکتور<input type="number" min="0.000000001" step="0.000000001" name="lines[0][unit_cost]" required></label></div>
 <button @if($orders->whereIn('status',['partially_received','received'])->isEmpty()) disabled @endif>ارسال فاکتور برای بررسی</button></form></section>
 <section class="panel"><h2>فاکتورهای ارسال‌شده تأمین‌کننده</h2><div class="table-wrap"><table><thead><tr><th>فاکتور تأمین‌کننده</th><th>تأمین‌کننده / سفارش خرید</th><th>مبلغ</th><th>وضعیت</th></tr></thead><tbody>

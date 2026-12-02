@@ -130,7 +130,7 @@
                                     $swatchColor = $variantColor ? ($colorMap[mb_strtolower($variantColor)] ?? '#9ca3af') : null;
                                 @endphp
                                 <label class="variant-option">
-                                    <input type="radio" name="product_variant_id" value="{{ $variant->id }}" required data-variant-radio data-variant-price="{{ number_format((float) $variant->price_adjustment, 2, '.', '') }}">
+                                    <input type="radio" name="product_variant_id" value="{{ $variant->id }}" required data-variant-radio data-variant-price="{{ number_format((float) $variant->price_adjustment, 6, '.', '') }}">
                                     <span class="variant-option-content">
                                         @if($variantColor)
                                             <span class="variant-swatch" style="--variant-swatch: {{ $swatchColor }}" aria-hidden="true"></span>
@@ -145,7 +145,6 @@
                                         <span class="variant-stock">{{ $product->track_inventory ? $variant->stock_quantity.' عدد' : 'موجود' }}</span>
                                     </span>
                                 </label>
-                            @endif
                         @endforeach
                     </div>
                     @else

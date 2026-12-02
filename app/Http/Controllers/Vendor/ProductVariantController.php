@@ -12,6 +12,7 @@ use App\Services\Inventory\InventoryMovementService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
@@ -31,17 +32,20 @@ class ProductVariantController extends Controller
             'name' => ['required', 'string', 'max:190'],
             'options' => ['required', 'array', 'min:1', 'max:20'],
             'options.*' => ['nullable', 'string', 'max:100'],
+            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp,avif', 'max:5120'],
             'stock_quantity' => ['required', 'integer', 'min:0'],
             'price_adjustment' => ['nullable', 'numeric', 'between:-999999999,999999999'],
         ]);
         $data['options'] = $this->normalizeOptions($data['options'] ?? []);
+        $imagePath = $request->file('image')?->store('product-variants', 'public');
 
-        DB::transaction(function () use ($request, $product, $data): void {
+        DB::transaction(function () use ($request, $product, $data, $imagePath): void {
             $locked = Product::query()->lockForUpdate()->findOrFail($product->id);
             $variant = $locked->variants()->create([
                 'sku' => strtoupper(trim($data['sku'])),
                 'name' => trim($data['name']),
                 'options' => $data['options'],
+                'image_path' => $imagePath,
                 'stock_quantity' => (int) $data['stock_quantity'],
                 'price_adjustment' => $data['price_adjustment'] ?? 0,
                 'is_active' => true,
@@ -90,15 +94,17 @@ class ProductVariantController extends Controller
             'sku' => ['required', 'string', 'max:100', Rule::unique('product_variants', 'sku')->where('product_id', $product->id)->ignore($variant->id)],
             'name' => ['required', 'string', 'max:190'],
             'options' => ['required', 'array', 'min:1', 'max:20'],
-            'options.*' => ['required', 'string', 'max:100'],
+            'options.*' => ['nullable', 'string', 'max:100'],
+            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp,avif', 'max:5120'],
             'price_adjustment' => ['nullable', 'numeric', 'between:-999999999,999999999'],
             'stock_quantity' => ['required', 'integer', 'min:0'],
             'stock_note' => ['nullable', 'string', 'max:255'],
             'is_active' => ['required', 'boolean'],
         ]);
         $data['options'] = $this->normalizeOptions($data['options'] ?? []);
+        $imagePath = $request->file('image')?->store('product-variants', 'public');
 
-        DB::transaction(function () use ($request, $product, $variant, $data, $inventory): void {
+        DB::transaction(function () use ($request, $product, $variant, $data, $inventory, $imagePath): void {
         $stockTarget = (int) $data['stock_quantity'];
         if ($stockTarget !== (int) $variant->stock_quantity && trim((string) ($data['stock_note'] ?? '')) === '') {
             throw \Illuminate\Validation\ValidationException::withMessages(['stock_note' => 'A reason is required when changing variant stock.']);
@@ -108,6 +114,7 @@ class ProductVariantController extends Controller
             'sku' => strtoupper(trim($data['sku'])),
             'name' => trim($data['name']),
             'options' => $data['options'],
+            'image_path' => $imagePath ?? $variant->image_path,
             'price_adjustment' => $data['price_adjustment'] ?? 0,
             'is_active' => (bool) $data['is_active'],
         ]);

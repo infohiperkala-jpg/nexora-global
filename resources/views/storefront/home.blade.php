@@ -73,7 +73,7 @@
 @section('content')
 <main class="container nx-home">
     <div class="nx-topline">
-        <div class="nx-topline-group"><span>☎ {{ __('پشتیبانی ۲۴/۷') }}</span><span>✉ info@nexora.com</span></div>
+        <div class="nx-topline-group"><span>✧ {{ __('مرکز پشتیبانی و راهنمایی') }}</span></div>
         <div class="nx-topline-group"><form method="post" action="{{ route('locale.switch') }}">@csrf<label class="nx-locale-label" for="nx-locale">{{ __('زبان') }}</label><select id="nx-locale" name="locale" onchange="this.form.submit()">@foreach($locales as $locale)<option value="{{ $locale->code }}" @selected(app()->getLocale()===$locale->code)>{{ $locale->native_name }}</option>@endforeach</select></form><span>{{ __('تجارت جهانی، بدون مرز') }}</span></div>
     </div>
 
@@ -113,7 +113,7 @@
                     <div class="nx-hero-copy"><div class="nx-hero-kicker">N E X O R A &nbsp; G L O B A L</div>
                         <h1>{{ $bannerTranslation?->title ?: __('دسترسی به بهترین محصولات') }}<br><em>{{ $bannerTranslation?->subtitle ?: __('از سراسر جهان') }}</em></h1>
                         <p>{{ __('خرید، فروش و تجارت بین‌المللی؛ سریع، امن و مطمئن با نکساورا گلوبال.') }}</p>
-                        <div class="nx-hero-actions"><a class="nx-primary" href="{{ $banner->target_url ?: route('catalog.index') }}">{{ __('مشاهده فروشگاه') }}　→</a><a class="nx-ghost" href="{{ route('catalog.index') }}">{{ __('کشف محصولات') }}</a></div>
+                        <div class="nx-hero-actions"><a class="nx-primary" href="{{ $banner->target_url ?: route('catalog.index') }}">{{ $bannerTranslation?->button_label ?: __('مشاهده فروشگاه') }}　→</a><a class="nx-ghost" href="{{ route('catalog.index') }}">{{ __('کشف محصولات') }}</a></div>
                     </div>
                 </article>
             @empty

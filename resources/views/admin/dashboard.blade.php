@@ -5,9 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>NEXORA GLOBAL — {{ __('Administration') }}</title>
     <link rel="stylesheet" href="{{ asset('css/admin/dashboard.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/nexora-theme.css') }}">
     <link rel="stylesheet" href="{{ asset('css/nexora-admin.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/nexora-theme.css') }}">
 </head>
 <body>
 <header>

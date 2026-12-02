@@ -20,6 +20,11 @@
 .spec-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:15px}.spec{padding:12px;background:#f6f8fb;border-radius:9px;overflow-wrap:anywhere}.spec strong{display:block;font-size:12px;color:#68778a;margin-bottom:4px}.description{white-space:pre-line;overflow-wrap:anywhere;line-height:1.8}
 @media(max-width:760px){.product-detail{grid-template-columns:1fr}.gallery-main{height:340px}.panel{padding:15px}}
 @media(max-width:440px){.spec-grid{grid-template-columns:1fr}.gallery-main{height:270px;min-height:220px}}
+.gallery-thumbs{display:flex;flex-wrap:wrap;gap:9px;margin-top:14px}
+.gallery-thumb{width:78px;height:78px;padding:0;border:1px solid var(--nx-line);background:var(--nx-surface);cursor:pointer;opacity:.72}
+.gallery-thumb[aria-pressed="true"],.gallery-thumb:hover{opacity:1;border:2px solid var(--nx-accent)}
+.gallery-thumb img{display:block;width:100%;height:100%;object-fit:cover}
+.gallery-thumb:focus-visible{outline:3px solid var(--nx-accent);outline-offset:3px}
 </style>
 @endpush
 
@@ -34,11 +39,11 @@
     <div class="product-detail">
         <section class="panel" aria-label="تصاویر محصول">
             @if($product->images->isNotEmpty())
-                <img class="gallery-main" src="{{ asset($product->images->first()->path) }}" alt="{{ $product->images->first()->alt_text ?? $product->localized_name }}">
+                <img class="gallery-main" data-gallery-main src="{{ asset($product->images->first()->path) }}" alt="{{ $product->images->first()->alt_text ?? $product->localized_name }}">
                 @if($product->images->count() > 1)
                     <div class="gallery-thumbs">
                         @foreach($product->images->skip(1) as $image)
-                            <img src="{{ asset($image->path) }}" alt="{{ $image->alt_text ?? $product->localized_name }}" loading="lazy">
+                            <button class="gallery-thumb" type="button" data-gallery-thumb data-image="{{ asset($image->path) }}" data-alt="{{ $image->alt_text ?? $product->localized_name }}" aria-label="نمایش تصویر دیگر"><img src="{{ asset($image->path) }}" alt="" loading="lazy"></button>
                         @endforeach
                     </div>
                 @endif
@@ -83,7 +88,7 @@
             @endif
             @if($product->variants->where('is_active', true)->isNotEmpty())
                 <div class="detail-meta"><strong>تنوع‌های موجود</strong>
-                    <ul>@foreach($product->variants as $variant)<li>{{ $variant->name }} — SKU {{ $variant->sku }} — {{ $variant->stock_quantity }} available</li>@endforeach</ul>
+                    <ul>@foreach($product->variants as $variant)<li>{{ $variant->name }} — SKU {{ $variant->sku }} — {{ $variant->stock_quantity }} عدد موجود</li>@endforeach</ul>
                 </div>
             @endif
             @auth
@@ -100,7 +105,7 @@
                                             <option value="">انتخاب تنوع</option>
                                             @foreach($product->variants as $variant)
                                                 @if(!$product->track_inventory || $variant->stock_quantity > 0)
-                                                    <option value="{{ $variant->id }}">{{ $variant->name }} · {{ $variant->sku }} · {{ $variant->stock_quantity }} in stock @if((float)$variant->price_adjustment !== 0) · adjustment {{ number_format((float)$variant->price_adjustment,2) }} @endif</option>
+                                                    <option value="{{ $variant->id }}">{{ $variant->name }} · {{ $variant->sku }} · {{ $variant->stock_quantity }} in stock @if((float)$variant->price_adjustment !== 0) · تغییر قیمت {{ number_format((float)$variant->price_adjustment,2) }} @endif</option>
                                                 @endif
                                             @endforeach
                                         </select>
@@ -140,4 +145,16 @@
         @endif
     </section>
 </main>
+<script>
+document.addEventListener("click", function (event) {
+    const thumb = event.target.closest("[data-gallery-thumb]");
+    if (!thumb) return;
+    const gallery = thumb.closest(".panel");
+    const main = gallery && gallery.querySelector("[data-gallery-main]");
+    if (!main) return;
+    main.src = thumb.dataset.image;
+    main.alt = thumb.dataset.alt || "";
+    gallery.querySelectorAll("[data-gallery-thumb]").forEach((item) => item.setAttribute("aria-pressed", String(item === thumb)));
+});
+</script>
 @endsection

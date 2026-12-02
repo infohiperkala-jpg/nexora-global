@@ -83,6 +83,64 @@ class OrderReturnTest extends TestCase
         $this->assertDatabaseCount('ledger_transactions', 0);
     }
 
+
+    public function test_saleable_return_restock_updates_warehouse_and_global_inventory_once(): void
+    {
+        [$order, $item, $buyer, $admin] = $this->createDeliveredOrder();
+        $product = \App\Models\Product::create([
+            'store_id' => $item->store_id, 'name' => 'Returned stock', 'slug' => 'returned-stock-'.Str::lower(Str::random(8)),
+            'product_type' => 'physical', 'condition' => 'new', 'stock_quantity' => 0, 'track_inventory' => true,
+            'status' => 'active', 'visibility' => 'public', 'published_at' => now(),
+        ]);
+        $item->update(['product_id' => $product->id]);
+        $warehouse = \App\Models\Warehouse::create([
+            'store_id' => $item->store_id, 'code' => 'RET-'.Str::upper(Str::random(5)), 'name' => 'Returns',
+            'is_default' => true, 'is_active' => true, 'timezone' => 'UTC',
+        ]);
+        $return = app(OrderReturnService::class)->create($order, $item, $buyer, '1.000', 'not_as_described', null);
+        $service = app(OrderReturnService::class);
+        $service->review($return, $admin->id, 'approve', 'Approved');
+        $service->confirmItemReceived($return->fresh(), $admin->id, 'Inspected and saleable', 'restock', $warehouse->id);
+
+        $this->assertSame(1, $product->fresh()->stock_quantity);
+        $stock = $warehouse->stocks()->firstOrFail();
+        $this->assertSame(1, (int) $stock->quantity);
+        $this->assertSame(0, (int) $stock->quarantined_quantity);
+        $this->assertSame('restock', $return->fresh()->inventory_disposition);
+        $this->assertDatabaseHas('inventory_movements', [
+            'product_id' => $product->id, 'movement_type' => 'return_restock',
+            'reference_type' => OrderReturnRequest::class, 'reference_id' => $return->id, 'quantity_change' => 1,
+        ]);
+    }
+
+    public function test_quarantined_return_is_recorded_physically_but_not_added_to_saleable_stock(): void
+    {
+        [$order, $item, $buyer, $admin] = $this->createDeliveredOrder();
+        $product = \App\Models\Product::create([
+            'store_id' => $item->store_id, 'name' => 'Quarantined stock', 'slug' => 'quarantine-'.Str::lower(Str::random(8)),
+            'product_type' => 'physical', 'condition' => 'new', 'stock_quantity' => 0, 'track_inventory' => true,
+            'status' => 'active', 'visibility' => 'public', 'published_at' => now(),
+        ]);
+        $item->update(['product_id' => $product->id]);
+        $warehouse = \App\Models\Warehouse::create([
+            'store_id' => $item->store_id, 'code' => 'QRT-'.Str::upper(Str::random(5)), 'name' => 'Inspection',
+            'is_default' => true, 'is_active' => true, 'timezone' => 'UTC',
+        ]);
+        $return = app(OrderReturnService::class)->create($order, $item, $buyer, '1.000', 'damaged', null);
+        $service = app(OrderReturnService::class);
+        $service->review($return, $admin->id, 'approve', 'Approved for inspection');
+        $service->confirmItemReceived($return->fresh(), $admin->id, 'Damage confirmed', 'quarantine', $warehouse->id);
+
+        $stock = $warehouse->stocks()->firstOrFail();
+        $this->assertSame(0, $product->fresh()->stock_quantity);
+        $this->assertSame(1, (int) $stock->quantity);
+        $this->assertSame(1, (int) $stock->quarantined_quantity);
+        $this->assertSame('quarantine', $return->fresh()->inventory_disposition);
+        $this->assertDatabaseMissing('inventory_movements', [
+            'product_id' => $product->id, 'movement_type' => 'return_restock', 'reference_id' => $return->id,
+        ]);
+    }
+
     private function createDeliveredOrder(): array
     {
         $buyer = User::create(['name' => 'Return Buyer', 'email' => 'return-buyer-'.Str::random(8).'@example.test', 'password' => Hash::make('A-Strong-Test-Password-123')]);

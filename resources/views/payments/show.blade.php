@@ -1,17 +1,17 @@
 @extends('storefront.layout')
-@section('title', 'Payment — '.$order->order_number)
+@section('title', 'پرداخت — '.$order->order_number)
 @section('content')
 <div class="container" style="padding-top:32px;max-width:900px">
-    <h1>Pay order {{ $order->order_number }}</h1>
-    <p>Amount due: <strong>{{ $order->currency_code }} {{ number_format((float)$order->grand_total, 2) }}</strong></p>
+    <h1>پرداخت سفارش {{ $order->order_number }}</h1>
+    <p>مبلغ قابل پرداخت: <strong>{{ $order->currency_code }} {{ number_format((float)$order->grand_total, 2) }}</strong></p>
     @if(session('status'))<p role="status">{{ session('status') }}</p>@endif
     @if($errors->any())<p role="alert">{{ $errors->first() }}</p>@endif
     @if($order->status !== 'pending_payment')
-        <p>This order is not awaiting payment. Current status: {{ str_replace('_', ' ', $order->status) }}.</p>
+        <p>این سفارش در انتظار پرداخت نیست. وضعیت فعلی: {{ str_replace('_', ' ', $order->status) }}.</p>
     @elseif($methods->isEmpty())
         <section style="border:1px solid #e1e7ef;border-radius:12px;padding:20px;background:#fff">
-            <h2>No payment provider is connected</h2>
-            <p>Payment is unavailable until an administrator configures and verifies a real provider integration. No payment has been collected.</p>
+            <h2>درگاه پرداختی متصل نشده است</h2>
+            <p>تا زمانی که مدیر سیستم یک درگاه واقعی را پیکربندی و تأیید نکند، پرداخت امکان‌پذیر نیست. هیچ مبلغی دریافت نشده است.</p>
         </section>
     @else
         <section style="display:grid;gap:14px">
@@ -21,17 +21,17 @@
                     <strong>{{ $method->name }}</strong>
                     <input type="hidden" name="payment_method_id" value="{{ $method->id }}">
                     <input type="hidden" name="idempotency_key" value="{{ (string) \Illuminate\Support\Str::uuid() }}">
-                    <button class="button" type="submit" style="margin-top:12px">Continue to secure payment</button>
+                    <button class="button" type="submit" style="margin-top:12px">ادامه به پرداخت امن</button>
                 </form>
             @endforeach
         </section>
     @endif
-    <h2>Payment attempts</h2>
+    <h2>تلاش‌های پرداخت</h2>
     @forelse($order->paymentAttempts as $attempt)
         <p>{{ $attempt->attempt_number }} · {{ str_replace('_', ' ', $attempt->status) }} · {{ $attempt->currency_code }} {{ number_format((float)$attempt->amount, 2) }} · {{ $attempt->paymentMethod->name }}</p>
     @empty
-        <p>No payment attempts yet.</p>
+        <p>هنوز تلاشی برای پرداخت انجام نشده است.</p>
     @endforelse
-    <p><a href="{{ route('orders.show', $order) }}">Back to order</a></p>
+    <p><a href="{{ route('orders.show', $order) }}">بازگشت به سفارش</a></p>
 </div>
 @endsection

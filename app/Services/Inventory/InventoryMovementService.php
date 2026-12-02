@@ -6,6 +6,7 @@ namespace App\Services\Inventory;
 
 use App\Models\InventoryMovement;
 use App\Models\Product;
+use App\Models\WarehouseStock;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -43,6 +44,10 @@ final class InventoryMovementService
         return DB::transaction(function () use ($product, $targetQuantity, $actorId, $note): ?InventoryMovement {
             $locked = Product::query()->lockForUpdate()->findOrFail($product->id);
             $before = (int) $locked->stock_quantity;
+            $warehouseAvailable = (int) WarehouseStock::query()->where('product_id', $locked->id)->whereNull('product_variant_id')->selectRaw('COALESCE(SUM(quantity - reserved_quantity), 0) as available')->value('available');
+            if ($warehouseAvailable > $targetQuantity) {
+                throw ValidationException::withMessages(['stock_quantity' => 'Product stock cannot be reduced below the unreserved quantity allocated across warehouses.']);
+            }
             if ($before === $targetQuantity) {
                 return null;
             }
@@ -72,6 +77,10 @@ final class InventoryMovementService
             $lockedProduct = Product::query()->lockForUpdate()->findOrFail($product->id);
             $lockedVariant = \App\Models\ProductVariant::query()->where('product_id', $lockedProduct->id)->lockForUpdate()->findOrFail($variant->id);
             $before = (int) $lockedVariant->stock_quantity;
+            $warehouseAvailable = (int) WarehouseStock::query()->where('product_id', $lockedProduct->id)->where('product_variant_id', $lockedVariant->id)->selectRaw('COALESCE(SUM(quantity - reserved_quantity), 0) as available')->value('available');
+            if ($warehouseAvailable > $targetQuantity) {
+                throw ValidationException::withMessages(['stock_quantity' => 'Variant stock cannot be reduced below the unreserved quantity allocated across warehouses.']);
+            }
             if ($before === $targetQuantity) {
                 return null;
             }

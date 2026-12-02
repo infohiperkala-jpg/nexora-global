@@ -244,6 +244,30 @@ class CartCheckoutTest extends TestCase
         $this->assertSame(0, (int) $warehouse->stocks()->value('reserved_quantity'));
     }
 
+
+    public function test_checkout_cannot_reserve_quarantined_warehouse_stock(): void
+    {
+        [$buyer, $product] = $this->createMarketplaceFixture();
+        $warehouse = \App\Models\Warehouse::query()->create([
+            'store_id' => $product->store_id, 'code' => 'QRT', 'name' => 'Inspection',
+            'is_default' => true, 'is_active' => true, 'timezone' => 'UTC',
+        ]);
+        $stock = \App\Models\WarehouseStock::query()->create([
+            'warehouse_id' => $warehouse->id, 'product_id' => $product->id,
+            'stock_key' => 'product:'.$product->id, 'quantity' => 2,
+            'reserved_quantity' => 0, 'quarantined_quantity' => 2,
+        ]);
+        $this->actingAs($buyer)->post(route('cart.items.add'), [
+            'product_id' => $product->id, 'currency' => 'USD', 'quantity' => 1,
+        ])->assertRedirect();
+
+        $this->post(route('cart.checkout'), ['idempotency_key' => (string) Str::uuid()])
+            ->assertSessionHasErrors('inventory');
+        $this->assertDatabaseCount('orders', 0);
+        $this->assertSame(2, (int) $stock->fresh()->quantity);
+        $this->assertSame(2, (int) $stock->fresh()->quarantined_quantity);
+    }
+
     private function createMarketplaceFixture(): array
     {
         PlatformCurrency::query()->updateOrCreate(['code' => 'USD'], [

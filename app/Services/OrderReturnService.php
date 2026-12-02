@@ -212,7 +212,7 @@ class OrderReturnService
             }
             $quantity = intdiv($milli, 1000);
             if ((int) $stock->quarantined_quantity < $quantity || (int) $stock->quantity < $quantity) {
-                throw new \\RuntimeException('Quarantine stock is inconsistent with the return receipt.');
+                throw new \RuntimeException('Quarantine stock is inconsistent with the return receipt.');
             }
 
             $beforeQuantity = (int) $stock->quantity;

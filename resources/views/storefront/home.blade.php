@@ -44,7 +44,7 @@
 .nx-category-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
 .nx-category{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:105px;padding:14px;border:1px solid var(--nx-line);border-radius:14px;background:var(--nx-surface);transition:transform .2s,border-color .2s}
 .nx-category:hover{transform:translateY(-3px);border-color:#155eef}
-.nx-category-symbol{font-size:27px;color:#155eef}.nx-category strong{font-size:12px;line-height:1.6}
+.nx-category-symbol{font-size:27px;color:#155eef}.nx-category:nth-child(6n+1){background:linear-gradient(135deg,var(--nx-surface),#e9edff)}.nx-category:nth-child(6n+2){background:linear-gradient(135deg,var(--nx-surface),#e4f3ff)}.nx-category:nth-child(6n+3){background:linear-gradient(135deg,var(--nx-surface),#f1eaff)}.nx-category:nth-child(6n+4){background:linear-gradient(135deg,var(--nx-surface),#e5f7ef)}.nx-category:nth-child(6n+5){background:linear-gradient(135deg,var(--nx-surface),#fff1df)}.nx-category:nth-child(6n){background:linear-gradient(135deg,var(--nx-surface),#ffeaf1)}.nx-category strong{font-size:12px;line-height:1.6}
 .nx-feature-layout{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:18px;align-items:stretch}
 .nx-products{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
 .nx-product{position:relative;min-width:0;overflow:hidden;border:1px solid var(--nx-line);border-radius:14px;background:var(--nx-surface);transition:transform .2s,box-shadow .2s}
@@ -55,7 +55,7 @@
 .nx-product-info{padding:13px}
 .nx-product-info h3{font-size:12px;line-height:1.8;margin:0 0 5px;min-height:42px}
 .nx-product-info p{font-size:10px;color:var(--nx-muted);margin:0}
-.nx-product-price{margin-top:9px;color:#155eef;font-size:13px;font-weight:900}
+.nx-product-price{margin-top:9px;color:#155eef;font-size:13px;font-weight:900;display:flex;align-items:center;gap:7px;flex-wrap:wrap}.nx-product-price del{color:var(--nx-muted);font-size:10px;font-weight:500}.nx-discount{display:inline-flex;padding:2px 6px;border-radius:20px;background:#e5484d;color:#fff;font-size:9px;font-weight:800}
 .nx-promo-stack{display:grid;grid-template-rows:1fr 1fr;gap:12px}
 .nx-promo{position:relative;min-height:145px;overflow:hidden;border-radius:14px;padding:19px;color:#fff;background:linear-gradient(135deg,#5624d8,#0a2b70);display:flex;flex-direction:column;justify-content:space-between}
 .nx-promo:nth-child(2){background:linear-gradient(135deg,#087d9e,#102e67)}
@@ -172,7 +172,13 @@
                                         <h3>{{ $product->localized_name }}</h3>
                                         <p>{{ $product->store->name ?? __('فروشنده بازار') }}</p>
                                         @if($product->prices->isNotEmpty())
-                                            <div class="nx-product-price">{{ $product->prices->first()->currency_code }} {{ number_format((float) $product->prices->first()->amount, 2) }}</div>
+                                            @php($featuredPrice = $product->prices->first())
+                                            <div class="nx-product-price">{{ $featuredPrice->currency_code }} {{ number_format((float) $featuredPrice->amount, 2) }}
+                                                @if($featuredPrice->compare_at_amount && (float) $featuredPrice->compare_at_amount > (float) $featuredPrice->amount)
+                                                    <del>{{ number_format((float) $featuredPrice->compare_at_amount, 2) }}</del>
+                                                    <span class="nx-discount">{{ (int) round((1 - ((float) $featuredPrice->amount / (float) $featuredPrice->compare_at_amount)) * 100) }}٪ {{ __('تخفیف') }}</span>
+                                                @endif
+                                            </div>
                                         @else
                                             <div class="nx-product-price">{{ __('استعلام قیمت') }}</div>
                                         @endif

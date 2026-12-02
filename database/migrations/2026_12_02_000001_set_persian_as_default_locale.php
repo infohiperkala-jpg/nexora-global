@@ -20,7 +20,7 @@ return new class extends Migration
                 'is_default' => true,
                 'sort_order' => 0,
                 'updated_at' => now(),
-                'created_at' => DB::raw('COALESCE(created_at, CURRENT_TIMESTAMP)'),
+                'created_at' => now(),
             ]
         );
     }

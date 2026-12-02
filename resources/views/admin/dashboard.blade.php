@@ -1,33 +1,33 @@
 <!doctype html>
-<html lang="en">
+<html lang="{{ str_replace("_", "-", app()->getLocale()) }}" dir="{{ in_array(substr(app()->getLocale(), 0, 2), ["fa", "ar", "he", "ur"], true) ? "rtl" : "ltr" }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>NEXORA GLOBAL — Administration</title>
+    <title>NEXORA GLOBAL — {{ __('Administration') }}</title>
     <link rel="stylesheet" href="{{ asset('css/admin/dashboard.css') }}">
 </head>
 <body>
 <header>
-    <strong>NEXORA GLOBAL / Admin</strong>
-    <span>{{ auth()->user()->name }} · <a style="color:#fff" href="{{ route('home') }}">Website</a></span>
+    <strong>NEXORA GLOBAL / {{ __('Admin') }}</strong>
+    <span>{{ auth()->user()->name }} · <a style="color:#fff" href="{{ route('home') }}">{{ __('Website') }}</a></span>
 </header>
 <main>
-    <h1>Administration dashboard</h1>
-    <p><a href="{{ route('admin.products.index') }}">Review products</a> · <a href="{{ route('admin.categories.index') }}">Manage categories</a> · <a href="{{ route('admin.settings.index') }}">Platform settings</a> · <a href="{{ route('admin.locales-currencies.index') }}">Languages & currencies</a> · <a href="{{ route('admin.cms.index') }}">Content studio</a> · <a href="{{ route('admin.media.index') }}">Media library</a> · <a href="{{ route('admin.finance.index') }}">Finance operations</a> · <a href="{{ route('admin.customers.index') }}">Customer 360</a> · <a href="{{ route('admin.documents.index') }}">Digital archive</a> · <a href="{{ route('admin.tickets.index') }}">Support tickets</a> · <a href="{{ route('admin.accounting.index') }}">Native accounting</a> · <a href="{{ route('admin.credit.index') }}">Credit & installments</a> · <a href="{{ route('admin.fulfillments.index') }}">Delivery operations</a> · <a href="{{ route('admin.returns.index') }}">Returns review</a> · <a href="{{ route('admin.workflows.index') }}">Workflow designer</a> · <a href="{{ route('admin.version-updates.index') }}">Version updates</a></p>
-    <p class="muted">Platform overview and vendor application review.</p>
+    <h1>{{ __('Administration dashboard') }}</h1>
+    <p><a href="{{ route('admin.products.index') }}">{{ __('Review products') }}</a> · <a href="{{ route('admin.categories.index') }}">{{ __('Manage categories') }}</a> · <a href="{{ route('admin.settings.index') }}">{{ __('Platform settings') }}</a> · <a href="{{ route('admin.locales-currencies.index') }}">{{ __('Languages & currencies') }}</a> · <a href="{{ route('admin.cms.index') }}">{{ __('Content studio') }}</a> · <a href="{{ route('admin.media.index') }}">{{ __('Media library') }}</a> · <a href="{{ route('admin.finance.index') }}">{{ __('Finance operations') }}</a> · <a href="{{ route('admin.customers.index') }}">{{ __('Customer 360') }}</a> · <a href="{{ route('admin.documents.index') }}">{{ __('Digital archive') }}</a> · <a href="{{ route('admin.tickets.index') }}">{{ __('Support tickets') }}</a> · <a href="{{ route('admin.accounting.index') }}">{{ __('Native accounting') }}</a> · <a href="{{ route('admin.credit.index') }}">{{ __('Credit & installments') }}</a> · <a href="{{ route('admin.fulfillments.index') }}">{{ __('Delivery operations') }}</a> · <a href="{{ route('admin.returns.index') }}">{{ __('Returns review') }}</a> · <a href="{{ route('admin.workflows.index') }}">{{ __('Workflow designer') }}</a> · <a href="{{ route('admin.version-updates.index') }}">{{ __('Version updates') }}</a></p>
+    <p class="muted">{{ __('Platform overview and vendor application review.') }}</p>
     @if (session('status')) <div class="status">{{ session('status') }}</div> @endif
     <section class="grid">
-        <div class="card"><div class="muted">Registered users</div><div class="number">{{ $userCount }}</div></div>
-        <div class="card"><div class="muted">Vendor profiles</div><div class="number">{{ $vendorCount }}</div></div>
-        <div class="card"><div class="muted">Pending review</div><div class="number">{{ $pendingVendors->count() }}</div></div>
+        <div class="card"><div class="muted">{{ __('Registered users') }}</div><div class="number">{{ $userCount }}</div></div>
+        <div class="card"><div class="muted">{{ __('Vendor profiles') }}</div><div class="number">{{ $vendorCount }}</div></div>
+        <div class="card"><div class="muted">{{ __('Pending review') }}</div><div class="number">{{ $pendingVendors->count() }}</div></div>
     </section>
     <section class="card">
-        <h2>Vendor applications awaiting review</h2>
+        <h2>{{ __('Vendor applications awaiting review') }}</h2>
         @if ($pendingVendors->isEmpty())
-            <p class="muted">No pending applications.</p>
+            <p class="muted">{{ __('No pending applications.') }}</p>
         @else
             <table>
-                <thead><tr><th>Business</th><th>Applicant</th><th>Country</th><th>Actions</th></tr></thead>
+                <thead><tr><th>{{ __('Business') }}</th><th>{{ __('Applicant') }}</th><th>{{ __('Country') }}</th><th>{{ __('Actions') }}</th></tr></thead>
                 <tbody>
                 @foreach ($pendingVendors as $vendor)
                     <tr>
@@ -35,10 +35,10 @@
                         <td>{{ $vendor->user->email }}</td>
                         <td>{{ $vendor->country_code ?? '—' }}</td>
                         <td>
-                            <form method="post" action="{{ route('admin.vendors.approve', $vendor) }}">@csrf<button type="submit">Approve</button></form>
+                            <form method="post" action="{{ route('admin.vendors.approve', $vendor) }}">@csrf<button type="submit">{{ __('Approve') }}</button></form>
                             <form method="post" action="{{ route('admin.vendors.reject', $vendor) }}">@csrf
-                                <input name="reason" required minlength="5" maxlength="1000" placeholder="Reason for rejection">
-                                <button class="danger" type="submit">Reject</button>
+                                <input name="reason" required minlength="5" maxlength="1000" placeholder="{{ __('Reason for rejection') }}">
+                                <button class="danger" type="submit">{{ __('Reject') }}</button>
                             </form>
                         </td>
                     </tr>
@@ -48,14 +48,14 @@
         @endif
     </section>
     <section class="card">
-        <h2>Recent administrative activity</h2>
+        <h2>{{ __('Recent administrative activity') }}</h2>
         @forelse ($recentActivity as $entry)
             <p>{{ $entry->created_at?->format('Y-m-d H:i') }} — {{ $entry->actor?->email ?? 'System' }} — {{ $entry->action }}</p>
         @empty
-            <p class="muted">No activity recorded yet.</p>
+            <p class="muted">{{ __('No activity recorded yet.') }}</p>
         @endforelse
     </section>
-    <form method="post" action="{{ route('logout') }}">@csrf<button type="submit">Sign out</button></form>
+    <form method="post" action="{{ route('logout') }}">@csrf<button type="submit">{{ __('Sign out') }}</button></form>
 </main>
 </body>
 </html>

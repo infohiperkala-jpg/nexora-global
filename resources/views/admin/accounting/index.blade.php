@@ -29,7 +29,7 @@
 <form method="post" action="{{ route('admin.accounting.supplier-invoice-account-mappings.store') }}">@csrf
 <div class="grid">
 <label>{{ __('Store') }}<select name="store_id" required><option value="">{{ __('Select store') }}</option>@foreach($stores as $store)<option value="{{ $store->id }}">{{ $store->name }} — {{ $store->vendorProfile?->business_name }}</option>@endforeach</select></label>
-<label>{{ __('حساب') }}s payable liability<select name="accounts_payable_account_id" required><option value="">انتخاب حساب بدهی</option>@foreach($accounts->where('account_class','liability')->where('allows_posting',true)->where('is_active',true) as $account)<option value="{{ $account->id }}">{{ $account->code }} — {{ $account->name }}</option>@endforeach</select></label>
+<label>حساب بدهی پرداختنی‌ها<select name="accounts_payable_account_id" required><option value="">انتخاب حساب بدهی</option>@foreach($accounts->where('account_class','liability')->where('allows_posting',true)->where('is_active',true) as $account)<option value="{{ $account->id }}">{{ $account->code }} — {{ $account->name }}</option>@endforeach</select></label>
 <label>Purchase price / FX variance expense<select name="purchase_price_variance_account_id"><option value="">Not configured (only exact matches can post)</option>@foreach($accounts->where('account_class','expense')->where('allows_posting',true)->where('is_active',true) as $account)<option value="{{ $account->id }}">{{ $account->code }} — {{ $account->name }}</option>@endforeach</select></label>
 </div><button type="submit">ذخیره حساب‌های فاکتور تأمین‌کننده</button></form>
 <table><thead><tr><th>{{ __('Store') }}</th><th>{{ __('حساب') }}s payable</th><th>اختلاف قیمت / نرخ ارز</th></tr></thead><tbody>

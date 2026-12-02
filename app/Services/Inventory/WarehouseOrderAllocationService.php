@@ -47,6 +47,7 @@ final class WarehouseOrderAllocationService
                 }
                 $take = min($available, $remaining);
                 $beforeReserved = (int) $stock->reserved_quantity;
+                $beforeQuarantined = (int) $stock->quarantined_quantity;
                 $stock->reserved_quantity = $beforeReserved + $take;
                 $stock->save();
                 OrderItemWarehouseAllocation::query()->create([
@@ -67,6 +68,7 @@ final class WarehouseOrderAllocationService
                     'quantity_after' => (int) $stock->quantity,
                     'reserved_before' => $beforeReserved,
                     'reserved_after' => (int) $stock->reserved_quantity,
+                    'quarantine_change' => 0, 'quarantine_before' => $beforeQuarantined, 'quarantine_after' => $beforeQuarantined,
                     'actor_user_id' => $actorId,
                     'note' => 'Warehouse stock reserved for order item '.$lockedItem->id.'.',
                 ]);
@@ -90,6 +92,7 @@ final class WarehouseOrderAllocationService
                     ->where('stock_key', $item->product_variant_id ? 'variant:'.$item->product_variant_id : 'product:'.$item->product_id)
                     ->lockForUpdate()->firstOrFail();
                 $before = (int) $stock->reserved_quantity;
+                $beforeQuarantined = (int) $stock->quarantined_quantity;
                 if ($before < $allocation->quantity) {
                     throw new \RuntimeException('Warehouse reserved quantity is inconsistent with its allocation record.');
                 }
@@ -101,6 +104,7 @@ final class WarehouseOrderAllocationService
                     'quantity_change' => 0, 'reserved_change' => -$allocation->quantity,
                     'quantity_before' => (int) $stock->quantity, 'quantity_after' => (int) $stock->quantity,
                     'reserved_before' => $before, 'reserved_after' => (int) $stock->reserved_quantity,
+                    'quarantine_change' => 0, 'quarantine_before' => $beforeQuarantined, 'quarantine_after' => $beforeQuarantined,
                     'actor_user_id' => $actorId, 'note' => 'Warehouse reservation released for cancelled order item '.$item->id.'.',
                 ]);
                 $allocation->update(['status' => 'released', 'released_at' => now()]);
@@ -119,6 +123,7 @@ final class WarehouseOrderAllocationService
                     $stock = WarehouseStock::query()->where('warehouse_id', $allocation->warehouse_id)->where('stock_key', $stockKey)->lockForUpdate()->firstOrFail();
                     $beforeQuantity = (int) $stock->quantity;
                     $beforeReserved = (int) $stock->reserved_quantity;
+                    $beforeQuarantined = (int) $stock->quarantined_quantity;
                     if ($beforeQuantity < $allocation->quantity || $beforeReserved < $allocation->quantity) {
                         throw new \RuntimeException('Warehouse on-hand or reserved quantity is insufficient to ship this order item.');
                     }
@@ -131,6 +136,7 @@ final class WarehouseOrderAllocationService
                         'quantity_change' => -$allocation->quantity, 'reserved_change' => -$allocation->quantity,
                         'quantity_before' => $beforeQuantity, 'quantity_after' => (int) $stock->quantity,
                         'reserved_before' => $beforeReserved, 'reserved_after' => (int) $stock->reserved_quantity,
+                        'quarantine_change' => 0, 'quarantine_before' => $beforeQuarantined, 'quarantine_after' => $beforeQuarantined,
                         'actor_user_id' => $actorId, 'note' => 'Warehouse stock dispatched for order '.$orderId.'.',
                     ]);
                     $allocation->update(['status' => 'shipped', 'shipped_at' => now()]);

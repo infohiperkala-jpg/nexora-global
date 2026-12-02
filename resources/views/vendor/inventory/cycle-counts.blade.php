@@ -6,7 +6,7 @@
 @if($errors->any())<div class="error"><ul>@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>@endif
 <section class="panel"><h2>شروع انبارگردانی</h2><form method="post" action="{{ route('vendor.warehouses.cycle-counts.store') }}">@csrf<div class="grid">
 <label>انبار<select name="warehouse_id" required>@foreach($warehouses as $warehouse)<option value="{{ $warehouse->id }}">{{ $warehouse->name }} ({{ $warehouse->code }})</option>@endforeach</select></label>
-<label>شناسه<input name="reference" maxlength="50" required placeholder="CC-2026-001"></label><label>خیرte<input name="note" maxlength="2000"></label></div><button @if($warehouses->isEmpty()) disabled @endif>ایجاد پیش‌نویس انبارگردانی</button></form></section>
+<label>شناسه<input name="reference" maxlength="50" required placeholder="CC-2026-001"></label><label>یادداشت<input name="note" maxlength="2000"></label></div><button @if($warehouses->isEmpty()) disabled @endif>ایجاد پیش‌نویس انبارگردانی</button></form></section>
 <section class="panel"><h2>سوابق انبارگردانی</h2>
 @forelse($counts as $count)<article class="count"><div class="count-head"><div><strong>{{ $count->reference }}</strong><small>{{ $count->warehouse->name }} · {{ $count->created_at }}</small></div><span class="status">{{ ['draft'=>'پیش‌نویس','completed'=>'تکمیل‌شده','posted'=>'ثبت‌شده','cancelled'=>'لغوشده'][$count->status] ?? $count->status }}</span></div>
 @if($count->status === 'draft')

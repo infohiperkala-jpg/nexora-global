@@ -10,6 +10,7 @@ use App\Models\AccountingPeriod;
 use App\Models\InventoryAccountMapping;
 use App\Models\Order;
 use App\Models\OrderItem;
+use App\Models\OrderItemWarehouseAllocation;
 use App\Models\PlatformCurrency;
 use App\Models\Product;
 use App\Models\Store;
@@ -18,8 +19,10 @@ use App\Models\VendorProfile;
 use App\Models\Warehouse;
 use App\Models\WarehouseStock;
 use App\Models\WarehouseStockMovement;
-use App\Services\Accounting\InventoryCostOfGoodsSoldService;
+use App\Models\AccountingJournal;
+use App\Services\Inventory\WarehouseOrderAllocationService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Tests\TestCase;
 
@@ -157,8 +160,9 @@ class InventoryCostOfGoodsSoldTest extends TestCase
 
         app(WarehouseOrderAllocationService::class)->shipForFulfillment($order->id, $store->id, $seller->id);
         $movement = WarehouseStockMovement::query()->where('movement_type', 'order_shipped')->firstOrFail();
-        $journalId = (int) \\DB::table('inventory_cost_movements')->where('warehouse_stock_movement_id', $movement->id)->value('accounting_journal_id');
-        $journal = \\App\\Models\\AccountingJournal::query()->findOrFail($journalId);        $this->assertSame('posted', $journal->fresh()->status);
+        $journalId = (int) DB::table('inventory_cost_movements')->where('warehouse_stock_movement_id', $movement->id)->value('accounting_journal_id');
+        $journal = AccountingJournal::query()->findOrFail($journalId);
+        $this->assertSame('posted', $journal->fresh()->status);
         $this->assertSame(8, (int) $stock->fresh()->quantity);
         $this->assertSame(0, (int) $stock->fresh()->reserved_quantity);
         $this->assertSame('40.000000000', $stock->fresh()->inventory_value);

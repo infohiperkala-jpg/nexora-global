@@ -7,6 +7,7 @@ namespace App\Services\Accounting;
 use App\Models\AccountingJournal;
 use App\Models\AccountingPeriod;
 use App\Models\InventoryAccountMapping;
+use App\Models\InventoryCostMovement;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\WarehouseStock;
@@ -44,6 +45,28 @@ final class InventoryCostOfGoodsSoldService
             }
 
             $lockedStock = WarehouseStock::query()->whereKey($stock->id)->lockForUpdate()->firstOrFail();
+            if ((int) $lockedMovement->warehouse_id !== (int) $lockedStock->warehouse_id
+                || (int) $lockedMovement->product_id !== (int) $lockedStock->product_id
+                || (int) ($lockedMovement->product_variant_id ?? 0) !== (int) ($lockedStock->product_variant_id ?? 0)
+                || (int) ($item->product_id ?? 0) !== (int) $lockedStock->product_id
+                || (int) ($item->product_variant_id ?? 0) !== (int) ($lockedStock->product_variant_id ?? 0)) {
+                throw new RuntimeException('Shipment movement, order item and warehouse stock do not identify the same product variant.');
+            }
+
+            $latestPriorMovementId = WarehouseStockMovement::query()
+                ->where('warehouse_id', $lockedStock->warehouse_id)
+                ->where('product_id', $lockedStock->product_id)
+                ->when($lockedStock->product_variant_id === null,
+                    fn ($query) => $query->whereNull('product_variant_id'),
+                    fn ($query) => $query->where('product_variant_id', $lockedStock->product_variant_id))
+                ->where('quantity_change', '<>', 0)
+                ->where('id', '<', $lockedMovement->id)
+                ->orderByDesc('id')
+                ->value('id');
+            if ((int) ($lockedStock->last_valued_movement_id ?? 0) !== (int) ($latestPriorMovementId ?? 0)) {
+                throw ValidationException::withMessages(['valuation' => 'A prior physical warehouse movement has not been valued. Reconcile this stock row before shipping.']);
+            }
+
             $quantity = abs((int) $lockedMovement->quantity_change);
             $quantityBefore = (int) $lockedMovement->quantity_before;
             $quantityAfter = (int) $lockedMovement->quantity_after;
@@ -56,6 +79,14 @@ final class InventoryCostOfGoodsSoldService
             $valueBefore = DecimalAmount::normalize((string) $lockedStock->inventory_value, 9);
             if ($baseCurrency === '' || DecimalAmount::compare($averageCost, '0') <= 0 || DecimalAmount::compare($valueBefore, '0') <= 0) {
                 throw ValidationException::withMessages(['valuation' => 'This warehouse item has no valid opening or weighted-average cost basis. Shipment is blocked until its stock valuation is completed.']);
+            }
+
+            $expectedValueBefore = DecimalAmount::multiply($averageCost, (string) $quantityBefore, 9);
+            $valuationDifference = DecimalAmount::compare($valueBefore, $expectedValueBefore) >= 0
+                ? DecimalAmount::subtract($valueBefore, $expectedValueBefore, 9)
+                : DecimalAmount::subtract($expectedValueBefore, $valueBefore, 9);
+            if (DecimalAmount::compare($valuationDifference, '0.000000010', 9) > 0) {
+                throw ValidationException::withMessages(['valuation' => 'Warehouse inventory value and weighted-average unit cost are inconsistent. Reconcile this stock row before shipping.']);
             }
 
             $cost = DecimalAmount::multiply($averageCost, (string) $quantity, 9);

@@ -112,6 +112,10 @@
 
 /* Reference four: side promotions, four product cards and newsletter rail */
 
+
+/* Homepage is intentionally wider than the generic inner-page container. */
+.container.nx-home{width:calc(100% - 40px);max-width:1480px!important;padding-inline:0}
+@media(max-width:650px){.container.nx-home{width:calc(100% - 24px)}}
 /* Keep visual column order stable while the Persian page remains RTL. */
 [dir="rtl"] .nx-feature-layout{direction:ltr}
 [dir="rtl"] .nx-feature-layout>.nx-promo-stack,

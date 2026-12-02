@@ -133,7 +133,7 @@
             </div>
 
             @if($products->isEmpty())
-                <div class="empty-state"><h3>خیر matching products</h3><p>عبارت جستجوی دیگری وارد کنید یا یک یا چند فیلتر را حذف کنید.</p><a class="button" href="{{ route('catalog.index') }}">نمایش همه محصولات</a></div>
+                <div class="empty-state"><h3>محصولی مطابق جستجو یافت نشد</h3><p>عبارت جستجوی دیگری وارد کنید یا یک یا چند فیلتر را حذف کنید.</p><a class="button" href="{{ route('catalog.index') }}">نمایش همه محصولات</a></div>
             @else
                 <div class="product-grid">
                     @foreach($products as $product)

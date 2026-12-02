@@ -33,9 +33,9 @@
     @endforeach
     @foreach($order->items as $item)
         @if($item->store_id && $order->fulfillments->where('store_id', $item->store_id)->where('status', 'delivered')->isNotEmpty())
-            <section style="background:#fff;border:1px solid #e1e7ef;border-radius:10px;padding:14px;margin:12px 0">
+            <section class="order-card return-request-card">
                 <strong>درخواست مرجوعی: {{ $item->product_name }}</strong>
-                <form method="post" enctype="multipart/form-data" action="{{ route('orders.returns.store', $order) }}" style="display:grid;gap:8px;max-width:520px;margin-top:10px">
+                <form method="post" enctype="multipart/form-data" action="{{ route('orders.returns.store', $order) }}" class="return-request-form">
                     @csrf
                     <input type="hidden" name="order_item_id" value="{{ $item->id }}">
                     <label>تعداد (خریداری‌شده: {{ $item->quantity }})</label>
@@ -44,7 +44,7 @@
                     <select name="reason_code" required><option value="damaged">آسیب‌دیده</option><option value="not_as_described">مغایر با توضیحات</option><option value="wrong_item">کالای اشتباه</option><option value="missing_parts">دارای قطعات ناقص</option><option value="other">سایر</option></select>
                     <textarea name="buyer_note" maxlength="500" placeholder="توضیحات تکمیلی (اختیاری)"></textarea>
                     <label>تصاویر / فاکتور / مدارک پشتیبان</label><input type="file" name="file" accept=".pdf,.jpg,.jpeg,.png,.webp,.doc,.docx,.xls,.xlsx,.csv,.txt">
-                    <button type="submit" style="padding:10px 16px;border:0;border-radius:8px;background:#2459a6;color:#fff">ثبت درخواست مرجوعی</button>
+                    <button type="submit" class="button">ثبت درخواست مرجوعی</button>
                 </form>
             </section>
         @endif
@@ -55,7 +55,7 @@
         <p>پرداخت در انتظار انجام است. تا زمانی که درگاه متصل، پرداخت را تأیید نکند، پرداخت موفق محسوب نمی‌شود.</p>
         <p><a href="{{ route('payments.show', $order) }}">مشاهده روش‌های پرداخت</a></p>
         <form method="post" action="{{ route('orders.cancel', $order) }}">@csrf
-            <button type="submit" style="padding:10px 16px;border:0;border-radius:8px;background:#a83232;color:#fff">لغو سفارش پرداخت‌نشده</button>
+            <button type="submit" class="button button-danger">لغو سفارش پرداخت‌نشده</button>
         </form>
     @endif
     <p><a href="{{ route('orders.index') }}">همه سفارش‌ها</a> · <a href="{{ route('catalog.index') }}">ادامه خرید</a></p>

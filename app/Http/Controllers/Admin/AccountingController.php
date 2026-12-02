@@ -35,7 +35,7 @@ class AccountingController extends Controller
     {
         return view('admin.accounting.index', [
             'accounts' => AccountingAccount::query()->with('parent')->orderBy('code')->get(),
-            'inventoryMappings' => InventoryAccountMapping::query()->with(['store.vendorProfile', 'inventoryAccount', 'grniAccount', 'adjustmentGainAccount', 'adjustmentLossAccount'])->get(),
+            'inventoryMappings' => InventoryAccountMapping::query()->with(['store.vendorProfile', 'inventoryAccount', 'grniAccount', 'adjustmentGainAccount', 'adjustmentLossAccount', 'cogsAccount'])->get(),
             'supplierInvoiceMappings' => SupplierInvoiceAccountMapping::query()->with(['store', 'accountsPayableAccount', 'purchasePriceVarianceAccount'])->get(),
             'stores' => Store::query()->with('vendorProfile')->orderBy('name')->get(),
             'fiscalYears' => AccountingFiscalYear::query()->withCount(['periods', 'journals'])->latest('starts_on')->get(),
@@ -345,13 +345,15 @@ class AccountingController extends Controller
             'grni_account_id' => ['required', 'integer', 'exists:accounting_accounts,id'],
             'adjustment_gain_account_id' => ['required', 'integer', 'different:adjustment_loss_account_id', 'exists:accounting_accounts,id'],
             'adjustment_loss_account_id' => ['required', 'integer', 'exists:accounting_accounts,id'],
+            'cogs_account_id' => ['required', 'integer', 'exists:accounting_accounts,id'],
         ]);
 
         $inventory = AccountingAccount::query()->where('allows_posting', true)->where('is_active', true)->findOrFail((int) $data['inventory_account_id']);
         $grni = AccountingAccount::query()->where('allows_posting', true)->where('is_active', true)->findOrFail((int) $data['grni_account_id']);
         $gain = AccountingAccount::query()->where('allows_posting', true)->where('is_active', true)->findOrFail((int) $data['adjustment_gain_account_id']);
         $loss = AccountingAccount::query()->where('allows_posting', true)->where('is_active', true)->findOrFail((int) $data['adjustment_loss_account_id']);
-        if ($inventory->account_class !== 'asset' || $grni->account_class !== 'liability' || $gain->account_class !== 'revenue' || $loss->account_class !== 'expense' || $gain->id === $loss->id || in_array($gain->id, [$inventory->id, $grni->id], true) || in_array($loss->id, [$inventory->id, $grni->id], true)) {
+        $cogs = AccountingAccount::query()->where('allows_posting', true)->where('is_active', true)->findOrFail((int) $data['cogs_account_id']);
+        if ($inventory->account_class !== 'asset' || $grni->account_class !== 'liability' || $gain->account_class !== 'revenue' || $loss->account_class !== 'expense' || ! in_array($cogs->account_class, ['expense', 'cost'], true) || $gain->id === $loss->id || in_array($gain->id, [$inventory->id, $grni->id], true) || in_array($loss->id, [$inventory->id, $grni->id], true) || in_array($cogs->id, [$inventory->id, $grni->id, $gain->id, $loss->id], true)) {
             throw ValidationException::withMessages([
                 'inventory_account_id' => 'Inventory must be an active posting asset account.',
                 'grni_account_id' => 'GRNI must be an active posting liability account.',
@@ -366,12 +368,13 @@ class AccountingController extends Controller
                 'grni_account_id' => $grni->id,
                 'adjustment_gain_account_id' => $gain->id,
                 'adjustment_loss_account_id' => $loss->id,
+                'cogs_account_id' => $cogs->id,
                 'created_by' => $existing?->created_by ?? (int) $request->user()->id,
                 'updated_by' => (int) $request->user()->id,
             ]
         );
 
-        return back()->with('status', 'حساب‌های موجودی کالا و GRNI برای فروشگاه نگاشت شدند.');
+        return back()->with('status', 'حساب‌های موجودی، GRNI، سود و زیان اصلاح و بهای تمام‌شده فروش برای فروشگاه نگاشت شدند.');
     }
 
 }

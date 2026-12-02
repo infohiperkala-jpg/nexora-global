@@ -162,7 +162,7 @@
     const request = async (target, options = {}) => {
         const response = await fetch(target, { credentials: 'same-origin', ...options, headers: { 'X-CSRF-TOKEN': csrf, 'Accept': 'application/json', ...(options.headers || {}) } });
         const body = await response.json().catch(() => ({}));
-        if (!response.ok) throw new Error(body.message || ('Request failed (' + response.status + ')'));
+        if (!response.ok) throw new Error(body.message || ('درخواست ناموفق بود (' + response.status + ')'));
         return body;
     };
     const keyFor = (file, sha) => 'nexora-release-upload:' + [file.name, file.size, file.lastModified, sha].join(':');
@@ -393,7 +393,7 @@
         if (!activePlanId || busy) return;
         busy = true;
         backupButton.disabled = true;
-        planStatus.textContent = 'Creating a private backup از files that would be replaced or deleted, then verifying every archived SHA-256…';
+        planStatus.textContent = 'در حال تهیه نسخه پشتیبان خصوصی از فایل‌هایی که جایگزین یا حذف می‌شوند و بررسی SHA-256 هر فایل…';
         try {
             const result = await request(url(panel.dataset.backupPlanUrl, activePlanId), { method: 'POST' });
             planStatus.textContent = 'نسخه پشتیبان ' + result.backup_id + ' · ' + result.status.toUpperCase() +
@@ -445,7 +445,7 @@
         planStatus.textContent = 'در حال خواندن دوباره هر دو بایگانی خصوصی و بررسی مانیفست و مقادیر SHA-256 آن‌ها…';
         try {
             const result = await request(url(panel.dataset.verifyBackupPairUrl, activePlanId), { method: 'POST' });
-            planStatus.textContent = 'نسخه پشتیبان pair VERIFIED · ' + result.verification_id +
+            planStatus.textContent = 'مجموعه پشتیبان‌ها تأیید شد · ' + result.verification_id +
                 ' · file SHA-256 ' + result.file_archive_sha256 +
                 ' · database SHA-256 ' + result.database_archive_sha256 +
                 ' · verified ' + result.verified_at +

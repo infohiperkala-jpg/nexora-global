@@ -117,10 +117,10 @@ class AccountingController extends Controller
             if (! empty($data['parent_id'])) {
                 $parent = AccountingAccount::query()->lockForUpdate()->findOrFail($data['parent_id']);
                 if ($parent->account_class !== $data['account_class']) {
-                    abort(422, 'Child accounts must use the same account class as their parent.');
+                    abort(422, 'حساب‌های فرزند باید از همان گروه حساب والد استفاده کنند.');
                 }
                 if ($parent->level >= 20) {
-                    abort(422, 'The chart-of-accounts hierarchy is limited to 20 levels.');
+                    abort(422, 'ساختار درختی سرفصل حساب‌ها حداکثر می‌تواند ۲۰ سطح داشته باشد.');
                 }
                 if ($parent->allows_posting) {
                     $parent->update(['allows_posting' => false]);
@@ -140,7 +140,7 @@ class AccountingController extends Controller
             ]);
         }, 3);
 
-        return back()->with('status', 'Account created.');
+        return back()->with('status', 'حساب ایجاد شد.');
     }
 
     public function storeFiscalYear(Request $request): RedirectResponse
@@ -161,7 +161,7 @@ class AccountingController extends Controller
                 ->whereDate('ends_on', '>=', $start->toDateString())
                 ->exists();
             if ($overlap) {
-                abort(422, 'Fiscal-year dates cannot overlap another fiscal year.');
+                abort(422, 'بازه تاریخ سال مالی نمی‌تواند با سال مالی دیگری هم‌پوشانی داشته باشد.');
             }
 
             $year = AccountingFiscalYear::query()->create([
@@ -189,7 +189,7 @@ class AccountingController extends Controller
             }
         }, 3);
 
-        return back()->with('status', 'Fiscal year and its monthly periods created.');
+        return back()->with('status', 'سال مالی و دوره‌های ماهانه آن ایجاد شدند.');
     }
 
 

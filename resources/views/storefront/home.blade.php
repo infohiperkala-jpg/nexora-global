@@ -17,21 +17,21 @@
 @section('content')
 <main class="container">
     <section class="hero">
-        <h1>{{ __('Discover products from around the world') }}</h1>
-        <p class="muted">{{ __('Explore independent stores, compare available offers and connect with sellers across markets.') }}</p>
+        <h1>{{ __('محصولاتی از سراسر جهان کشف کنید') }}</h1>
+        <p class="muted">{{ __('فروشگاه‌های مستقل را بررسی کنید، پیشنهادها را مقایسه کنید و با فروشندگان بازارهای مختلف ارتباط بگیرید.') }}</p>
         <form class="search-bar" method="get" action="{{ route('catalog.index') }}">
-            <input type="search" name="q" maxlength="120" placeholder="{{ __('{{ __('Search products') }}, brands or SKU') }}" aria-label="{{ __('Search products') }}">
-            <button class="button" type="submit">{{ __('Search products') }}</button>
+            <input type="search" name="q" maxlength="120" placeholder="{{ __('{{ __('جستجوی محصولات') }}, brands or SKU') }}" aria-label="{{ __('جستجوی محصولات') }}">
+            <button class="button" type="submit">{{ __('جستجوی محصولات') }}</button>
         </form>
     </section>
 
-    @if($banners->isNotEmpty())
-        <section class="section" aria-label="{{ __('{{ __('Featured campaign') }}s') }}">
+    @if($banners->isخیرtEmpty())
+        <section class="section" aria-label="{{ __('{{ __('کمپین ویژه') }}s') }}">
             <div class="banner-grid">
                 @foreach($banners as $banner)
                     @php($translation = $banner->translations->firstWhere('locale', app()->getLocale()) ?? $banner->translations->firstWhere('locale', config('app.fallback_locale', 'en')))
                     <article class="banner">
-                        @if($banner->image_path)<img src="{{ asset($banner->image_path) }}" alt="{{ $translation?->title ?? '{{ __('Featured campaign') }}' }}" loading="lazy">@endif
+                        @if($banner->image_path)<img src="{{ asset($banner->image_path) }}" alt="{{ $translation?->title ?? '{{ __('کمپین ویژه') }}' }}" loading="lazy">@endif
                         <div class="banner-copy">
                             @if($translation?->title)<h2>{{ $translation->title }}</h2>@endif
                             @if($translation?->subtitle)<p>{{ $translation->subtitle }}</p>@endif
@@ -46,26 +46,26 @@
     @endif
 
     <section class="section">
-        <div class="section-heading"><h2>{{ __('Explore categories') }}</h2><a href="{{ route('catalog.index') }}">{{ __('Browse all products') }} →</a></div>
-        @if($categories->isNotEmpty())
+        <div class="section-heading"><h2>{{ __('دسته‌بندی‌ها را ببینید') }}</h2><a href="{{ route('catalog.index') }}">{{ __('مشاهده همه محصولات') }} →</a></div>
+        @if($categories->isخیرtEmpty())
             <div class="category-grid">
                 @foreach($categories as $category)
                     <a class="category-card" href="{{ route('catalog.index', ['category' => $category->id]) }}">
                         {{ $category->localized_name }}
-                        @if($category->children->isNotEmpty())
+                        @if($category->children->isخیرtEmpty())
                             <div class="muted" style="font-size:12px;font-weight:400;margin-top:5px">{{ $category->children->take(3)->map(fn ($child) => $child->localized_name)->implode(' · ') }}</div>
                         @endif
                     </a>
                 @endforeach
             </div>
         @else
-            <div class="empty-state">{{ __('Categories will appear here when activated by the marketplace administrator.') }}</div>
+            <div class="empty-state">{{ __('دسته‌بندی‌ها پس از فعال‌سازی توسط مدیر بازار در این بخش نمایش داده می‌شوند.') }}</div>
         @endif
     </section>
 
     <section class="section">
-        <div class="section-heading"><h2>{{ __('Recently published products') }}</h2><a href="{{ route('catalog.index') }}">{{ __('View catalog') }} →</a></div>
-        @if($products->isNotEmpty())
+        <div class="section-heading"><h2>{{ __('محصولات تازه منتشرشده') }}</h2><a href="{{ route('catalog.index') }}">{{ __('مشاهده فهرست محصولات') }} →</a></div>
+        @if($products->isخیرtEmpty())
             <div class="product-grid">
                 @foreach($products as $product)
                     <article class="product-card">
@@ -73,19 +73,19 @@
                             @if($product->images->first())
                                 <img src="{{ asset($product->images->first()->path) }}" alt="{{ $product->images->first()->alt_text ?? $product->localized_name }}" loading="lazy">
                             @else
-                                <div class="product-placeholder">{{ __('Image coming soon') }}</div>
+                                <div class="product-placeholder">{{ __('تصویر به‌زودی اضافه می‌شود') }}</div>
                             @endif
                             <div class="product-info">
                                 <span class="product-name">{{ $product->localized_name }}</span>
-                                <div class="product-meta">{{ $product->store->name ?? 'Marketplace seller' }} · {{ $product->category?->localized_name ?? 'General' }}</div>
-                                @if($product->prices->isNotEmpty())
+                                <div class="product-meta">{{ $product->store->name ?? 'فروشنده بازار' }} · {{ $product->category?->localized_name ?? 'عمومی' }}</div>
+                                @if($product->prices->isخیرtEmpty())
                                     <div class="product-price">
                                         @foreach($product->prices->take(2) as $price)
                                             {{ $price->currency_code }} {{ number_format((float) $price->amount, 2) }}@if(!$loop->last)<br>@endif
                                         @endforeach
                                     </div>
                                 @else
-                                    <div class="product-meta">Contact seller for pricing</div>
+                                    <div class="product-meta">برای اطلاع از قیمت با فروشنده تماس بگیرید</div>
                                 @endif
                             </div>
                         </a>
@@ -93,7 +93,7 @@
                 @endforeach
             </div>
         @else
-            <div class="empty-state">No approved products are published yet. New listings will appear here after moderation.</div>
+            <div class="empty-state">هنوز محصول تأییدشده‌ای منتشر نشده است. محصولات جدید پس از بررسی در این بخش نمایش داده می‌شوند.</div>
         @endif
     </section>
 </main>

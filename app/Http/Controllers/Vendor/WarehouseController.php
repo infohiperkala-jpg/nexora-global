@@ -100,7 +100,10 @@ class WarehouseController extends Controller
                 WarehouseStockMovement::query()->create([
                     'warehouse_id' => $warehouse->id, 'product_id' => $product->id,
                     'product_variant_id' => $variant?->id, 'movement_type' => 'allocation_adjustment',
-                    'quantity_change' => $change, 'quantity_before' => $before, 'quantity_after' => $row->quantity,
+                    'quantity_change' => $change, 'reserved_change' => 0, 'quarantine_change' => 0,
+                    'quantity_before' => $before, 'quantity_after' => $row->quantity,
+                    'reserved_before' => (int) $row->reserved_quantity, 'reserved_after' => (int) $row->reserved_quantity,
+                    'quarantine_before' => (int) $row->quarantined_quantity, 'quarantine_after' => (int) $row->quarantined_quantity,
                     'actor_user_id' => $request->user()->id, 'note' => $data['note'],
                 ]);
             }
@@ -174,9 +177,10 @@ class WarehouseController extends Controller
                 WarehouseStockMovement::query()->create([
                     'warehouse_id' => $locked->source_warehouse_id, 'product_id' => $line->product_id,
                     'product_variant_id' => $line->product_variant_id, 'transfer_id' => $locked->id,
-                    'movement_type' => 'transfer_out', 'quantity_change' => -$line->quantity, 'reserved_change' => 0,
+                    'movement_type' => 'transfer_out', 'quantity_change' => -$line->quantity, 'reserved_change' => 0, 'quarantine_change' => 0,
                     'quantity_before' => $before, 'quantity_after' => $stock->quantity,
                     'reserved_before' => $reserved, 'reserved_after' => $reserved,
+                    'quarantine_before' => $quarantined, 'quarantine_after' => $quarantined,
                     'actor_user_id' => $request->user()->id, 'note' => 'Transfer '.$locked->reference.' dispatched.',
                 ]);
             }
@@ -209,9 +213,10 @@ class WarehouseController extends Controller
                 WarehouseStockMovement::query()->create([
                     'warehouse_id' => $locked->destination_warehouse_id, 'product_id' => $line->product_id,
                     'product_variant_id' => $line->product_variant_id, 'transfer_id' => $locked->id,
-                    'movement_type' => 'transfer_in', 'quantity_change' => $line->quantity, 'reserved_change' => 0,
+                    'movement_type' => 'transfer_in', 'quantity_change' => $line->quantity, 'reserved_change' => 0, 'quarantine_change' => 0,
                     'quantity_before' => $before, 'quantity_after' => $stock->quantity,
                     'reserved_before' => (int) $stock->reserved_quantity, 'reserved_after' => (int) $stock->reserved_quantity,
+                    'quarantine_before' => (int) $stock->quarantined_quantity, 'quarantine_after' => (int) $stock->quarantined_quantity,
                     'actor_user_id' => $request->user()->id, 'note' => 'Transfer '.$locked->reference.' received.',
                 ]);
             }

@@ -47,6 +47,9 @@ final class InventoryAdjustmentApprovalService
                 throw ValidationException::withMessages(['request' => 'Warehouse stock changed after this request was submitted. Reject it and ask the vendor to submit a fresh count.']);
             }
             $target = (int) $lockedRequest->requested_quantity;
+            if ($target === $before) {
+                throw ValidationException::withMessages(['request' => 'The requested quantity matches the current warehouse quantity.']);
+            }
             if ($target < $reserved + $quarantined) {
                 throw ValidationException::withMessages(['request' => 'Requested quantity cannot be lower than reserved plus quarantined stock.']);
             }

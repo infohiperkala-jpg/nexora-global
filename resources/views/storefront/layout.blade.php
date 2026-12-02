@@ -7,6 +7,7 @@
     <title>@yield('title', 'NEXORA GLOBAL — بازار جهانی')</title>
     @stack('meta')
     <link rel="stylesheet" href="{{ asset('css/nexora-theme.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/nexora-commerce.css') }}">
     <style>
         *{box-sizing:border-box}body{margin:0;background:#f5f7fb;color:#172334;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;line-height:1.55}html[dir="rtl"] body{font-family:Tahoma,"Segoe UI",sans-serif}html[dir="rtl"] .header-inner,html[dir="rtl"] .footer-inner{direction:rtl}html[dir="rtl"] .nav,html[dir="rtl"] .footer-links{direction:rtl}
         a{color:inherit;text-decoration:none}.site-header{background:#142238;color:#fff}.header-inner{max-width:1200px;margin:auto;padding:16px 20px;display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap}

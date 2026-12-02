@@ -41,7 +41,7 @@ final class WarehouseOrderAllocationService
                 ->lockForUpdate()
                 ->get();
             foreach ($stocks as $stock) {
-                $available = (int) $stock->quantity - (int) $stock->reserved_quantity;
+                $available = (int) $stock->quantity - (int) $stock->reserved_quantity - (int) $stock->quarantined_quantity;
                 if ($available <= 0) {
                     continue;
                 }

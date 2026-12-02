@@ -173,6 +173,25 @@ class InventoryAdjustmentApprovalTest extends TestCase
         ]);
     }
 
+    public function test_negative_adjustment_reduces_valuation_and_creates_balanced_loss_draft(): void
+    {
+        $data = $this->fixture();
+        $data['request']->forceFill(['requested_quantity' => 3])->save();
+
+        app(InventoryAdjustmentApprovalService::class)->approve($data['request'], $data['user']->id);
+
+        $this->assertSame(8, (int) $data['product']->fresh()->stock_quantity);
+        $this->assertSame(3, (int) $data['stock']->fresh()->quantity);
+        $this->assertSame('12.000000000', $data['stock']->fresh()->inventory_value);
+        $journal = $data['request']->fresh()->accountingJournal;
+        $this->assertSame('draft', $journal->status);
+        $lines = $journal->lines()->with('account')->get();
+        $this->assertEquals(8.0, (float) $lines->sum('base_debit'));
+        $this->assertEquals(8.0, (float) $lines->sum('base_credit'));
+        $this->assertSame('expense', $lines->firstWhere('debit', '>', 0)?->account?->account_class);
+        $this->assertSame('asset', $lines->firstWhere('credit', '>', 0)?->account?->account_class);
+    }
+
     public function test_rejection_does_not_change_any_stock_balance(): void
     {
         $data = $this->fixture();

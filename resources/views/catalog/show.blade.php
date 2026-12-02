@@ -25,14 +25,14 @@
 
 @section('content')
 <main class="container">
-    <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <nav class="breadcrumbs" aria-label="مسیر راهنما">
         <a href="{{ route('home') }}">خانه</a> /
         <a href="{{ route('catalog.index') }}">محصولات</a> /
         <span>{{ $product->localized_name }}</span>
     </nav>
 
     <div class="product-detail">
-        <section class="panel" aria-label="Product images">
+        <section class="panel" aria-label="تصاویر محصول">
             @if($product->images->isNotEmpty())
                 <img class="gallery-main" src="{{ asset($product->images->first()->path) }}" alt="{{ $product->images->first()->alt_text ?? $product->localized_name }}">
                 @if($product->images->count() > 1)
@@ -48,7 +48,7 @@
         </section>
 
         <section class="panel">
-            <div class="product-category">{{ $product->category?->localized_name ?? 'محصول فروشگاه' }} · {{ ucfirst(str_replace('_', ' ', $product->condition)) }}</div>
+            <div class="product-category">{{ $product->category?->localized_name ?? 'محصول فروشگاه' }} · {{ ['new'=>'نو','used'=>'دست‌دوم','refurbished'=>'بازسازی‌شده'][$product->condition] ?? $product->condition }}</div>
             <h1 class="product-title">{{ $product->localized_name }}</h1>
             @php($localized = $product->translations->firstWhere('locale', app()->getLocale()))
             @if($localized?->short_description || $product->short_description)
@@ -77,7 +77,7 @@
                 <p class="detail-meta">برای اطلاع از قیمت با فروشنده تماس بگیرید.</p>
             @endif
 
-            <p class="detail-meta">فروشنده: {{ $product->store->name ?? 'Marketplace seller' }} · {{ $product->store?->vendorProfile?->country_code ?? 'بین‌المللی' }}</p>
+            <p class="detail-meta">فروشنده: {{ $product->store->name ?? 'فروشنده بازار' }} · {{ $product->store?->vendorProfile?->country_code ?? 'بین‌المللی' }}</p>
             @if($product->track_inventory)
                 <p><span class="stock">{{ $product->stock_quantity > 0 ? 'موجود' : 'ناموجود' }}</span></p>
             @endif
@@ -95,7 +95,7 @@
                                 <input type="hidden" name="product_id" value="{{ $product->id }}">
                                 <input type="hidden" name="currency" value="{{ $price->currency_code }}">
                                 @if($product->variants->isNotEmpty())
-                                    <label style="font-size:13px">Variant
+                                    <label style="font-size:13px">تنوع
                                         <select name="product_variant_id" required style="display:block;padding:9px;border:1px solid #cbd5e1;border-radius:8px">
                                             <option value="">انتخاب تنوع</option>
                                             @foreach($product->variants as $variant)
@@ -118,7 +118,7 @@
                 <p class="detail-meta"><a href="{{ route('login') }}">ورود</a> برای افزودن این محصول به سبد خرید.</p>
             @endauth
             @if($product->product_type === 'physical' && $product->weight_kg)
-                <p class="detail-meta">وزن: {{ number_format((float) $product->weight_kg, 3) }} kg</p>
+                <p class="detail-meta">وزن: {{ number_format((float) $product->weight_kg, 3) }} کیلوگرم</p>
             @endif
         </section>
     </div>
@@ -132,7 +132,7 @@
             <div class="spec-grid">
                 @foreach($product->attributes as $key => $value)
                     <div class="spec">
-                        <strong>{{ str_replace('_', ' ', ucfirst($key)) }}</strong>
+                        <strong>{{ ['color'=>'رنگ','size'=>'اندازه','model'=>'مدل','material'=>'جنس','warranty_months'=>'مدت ضمانت'][$key] ?? str_replace('_', ' ', ucfirst($key)) }}</strong>
                         {{ is_scalar($value) ? $value : json_encode($value, JSON_UNESCAPED_UNICODE) }}
                     </div>
                 @endforeach

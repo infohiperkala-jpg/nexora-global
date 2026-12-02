@@ -46,11 +46,11 @@ class BankReconciliationController extends Controller
         ]);
         $account = AccountingAccount::query()->findOrFail($data['accounting_account_id']);
         if (! $account->allows_posting || ! $account->is_active || $account->account_class !== 'asset') {
-            return back()->withErrors(['accounting_account_id' => 'Select an active posting asset account.'])->withInput();
+            return back()->withErrors(['accounting_account_id' => 'یک حساب دارایی فعال و قابل ثبت انتخاب کنید.'])->withInput();
         }
         AccountingBankAccount::query()->create(array_merge($data, ['currency_code' => strtoupper($data['currency_code']), 'created_by' => $request->user()->id]));
 
-        return back()->with('status', 'Bank account linked to the chart of accounts.');
+        return back()->with('status', 'حساب بانکی به سرفصل حساب‌ها متصل شد.');
     }
 
     public function storeReconciliation(Request $request): RedirectResponse
@@ -70,12 +70,12 @@ class BankReconciliationController extends Controller
             'created_by' => $request->user()->id,
         ]);
 
-        return redirect()->route('admin.accounting.bank-reconciliations.index')->with('status', 'Reconciliation draft #'.$reconciliation->id.' created. Enter statement lines to begin matching.');
+        return redirect()->route('admin.accounting.bank-reconciliations.index')->with('status', 'پیش‌نویس مغایرت‌گیری شماره '.$reconciliation->id.' ایجاد شد. برای آغاز تطبیق، ردیف‌های صورت‌حساب را وارد کنید.');
     }
 
     public function storeStatementLine(Request $request, BankReconciliation $reconciliation): RedirectResponse
     {
-        abort_unless($reconciliation->status === 'draft', 409, 'Completed reconciliations are locked.');
+        abort_unless($reconciliation->status === 'draft', 409, 'مغایرت‌گیری‌های تکمیل‌شده قفل هستند.');
         $data = $request->validate([
             'transaction_date' => ['required', 'date', 'before_or_equal:'.$reconciliation->statement_date->toDateString()],
             'bank_reference' => ['nullable', 'string', 'max:120'],
@@ -84,7 +84,7 @@ class BankReconciliationController extends Controller
         ]);
         BankStatementLine::query()->create($data + ['bank_reconciliation_id' => $reconciliation->id]);
 
-        return back()->with('status', 'Statement line added. Match it to a posted journal line.');
+        return back()->with('status', 'ردیف صورت‌حساب افزوده شد. آن را با یک ردیف سند حسابداری قطعی تطبیق دهید.');
     }
 
     public function importStatement(Request $request, BankReconciliation $reconciliation, BankStatementImportService $service): RedirectResponse
@@ -94,7 +94,7 @@ class BankReconciliationController extends Controller
         ]);
         $result = $service->import($reconciliation, $data['statement_file'], (int) $request->user()->id);
 
-        return back()->with('status', 'Import complete: '.$result['imported'].' added, '.$result['duplicated'].' duplicate rows skipped, '.$result['seen'].' rows read.');
+        return back()->with('status', 'ورود اطلاعات انجام شد: '.$result['imported'].' ردیف افزوده شد، '.$result['duplicated'].' ردیف تکراری نادیده گرفته شد، '.$result['seen'].' ردیف خوانده شد.');
     }
 
     public function matchStatementLine(Request $request, BankStatementLine $line, BankReconciliationService $service): RedirectResponse
@@ -102,13 +102,13 @@ class BankReconciliationController extends Controller
         $data = $request->validate(['journal_line_id' => ['required', 'integer', 'exists:accounting_journal_lines,id']]);
         $service->match($line, AccountingJournalLine::query()->findOrFail($data['journal_line_id']), (int) $request->user()->id);
 
-        return back()->with('status', 'Statement line matched to a posted journal line.');
+        return back()->with('status', 'ردیف صورت‌حساب با یک ردیف سند حسابداری قطعی تطبیق داده شد.');
     }
 
     public function complete(Request $request, BankReconciliation $reconciliation, BankReconciliationService $service): RedirectResponse
     {
         $service->complete($reconciliation, (int) $request->user()->id);
 
-        return back()->with('status', 'Statement-line matching completed and locked.');
+        return back()->with('status', 'تطبیق ردیف‌های صورت‌حساب تکمیل و قفل شد.');
     }
 }

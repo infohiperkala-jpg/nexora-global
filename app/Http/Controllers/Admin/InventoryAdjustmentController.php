@@ -17,7 +17,7 @@ class InventoryAdjustmentController extends Controller
     public function index(): View
     {
         $requests = InventoryAdjustmentRequest::query()
-            ->with('store', 'warehouse', 'product', 'variant', 'requester', 'reviewer')
+            ->with('store', 'warehouse', 'product', 'variant', 'requester', 'reviewer', 'accountingJournal')
             ->latest()
             ->paginate(25);
 

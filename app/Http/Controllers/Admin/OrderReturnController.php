@@ -21,7 +21,7 @@ class OrderReturnController extends Controller
 {
     public function index(): View
     {
-        $returnRequests = OrderReturnRequest::query()->with(['order', 'orderItem', 'user', 'reviewer', 'refundAttempts'])->latest()->paginate(25);
+        $returnRequests = OrderReturnRequest::query()->with(['order', 'orderItem.product', 'user', 'reviewer', 'refundAttempts'])->latest()->paginate(25);
         $warehousesByStore = Warehouse::query()->where('is_active', true)->orderByDesc('is_default')->orderBy('name')->get()->groupBy('store_id');
         $returnDocuments = Document::query()->where('documentable_type', 'return_request')->whereIn('documentable_id', $returnRequests->getCollection()->pluck('id'))->latest()->get()->groupBy('documentable_id');
         return view('admin.returns.index', compact('returnRequests', 'returnDocuments', 'warehousesByStore'));

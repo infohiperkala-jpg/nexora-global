@@ -9,7 +9,14 @@
     <div class="order-card">
         @foreach($order->items as $item)
             <div class="order-item">
-                <div><strong>{{ $item->product_name }}</strong>@if($item->variant_name)<div class="muted">{{ $item->variant_name }} · SKU {{ $item->sku }}</div>@endif<div class="muted">{{ $item->quantity }} × {{ $order->currency_code }} {{ number_format((float)$item->unit_price, 2) }}</div></div>
+                <div><strong>{{ $item->product_name }}</strong>@if($item->variant_name)
+                        <div class="variant-summary"><strong>مدل انتخاب‌شده: {{ $item->variant_name }}</strong>
+                            @if(is_array($item->variant_options))
+                                <div class="muted">@foreach($item->variant_options as $optionName => $optionValue)@if(is_scalar($optionValue)){{ is_string($optionName) ? $optionName : 'ویژگی' }}: {{ $optionValue }}@if(!$loop->last) · @endif @endif @endforeach</div>
+                            @endif
+                            @if($item->sku)<small class="muted">SKU: {{ $item->sku }}</small>@endif
+                        </div>
+                    @endif<div class="muted">{{ $item->quantity }} × {{ $order->currency_code }} {{ number_format((float)$item->unit_price, 2) }}</div></div>
                 <strong>{{ $order->currency_code }} {{ number_format((float)$item->line_total, 2) }}</strong>
             </div>
         @endforeach

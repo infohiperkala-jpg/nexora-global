@@ -61,7 +61,7 @@
                         <label for="catalog-max">حداکثر قیمت</label>
                         <input id="catalog-max" name="max_price" type="number" min="0" step="0.01" value="{{ $filters['max_price'] ?? '' }}" placeholder="بدون محدودیت">
                     </div>
-                    @if($filterDefinitions->isخیرtEmpty())
+                    @if($filterDefinitions->isNotEmpty())
                         @foreach($filterDefinitions as $field)
                             <div class="field">
                                 <label for="filter-{{ $field->code }}">{{ $field->label }}</label>
@@ -147,7 +147,7 @@
                                 <div class="product-info">
                                     <div class="product-name">{{ $product->localized_name }}</div>
                                     <div class="product-meta">{{ $product->store->name ?? 'فروشنده بازار' }} · {{ $product->category?->localized_name ?? 'عمومی' }}</div>
-                                    @if($product->prices->isخیرtEmpty())
+                                    @if($product->prices->isNotEmpty())
                                         <div class="product-price">
                                             @foreach($product->prices->take(2) as $price)
                                                 {{ $price->currency_code }} {{ number_format((float) $price->amount, 2) }}@if(!$loop->last)<br>@endif

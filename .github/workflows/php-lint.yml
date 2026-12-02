@@ -2,7 +2,7 @@ name: PHP source validation
 
 on:
   push:
-    branches: [main, feature/persian-complete]
+    branches: [main, feature/persian-complete, design/nexora-dual-theme]
   pull_request:
     branches: [main]
 

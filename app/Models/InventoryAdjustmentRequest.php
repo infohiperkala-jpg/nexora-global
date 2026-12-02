@@ -12,7 +12,7 @@ class InventoryAdjustmentRequest extends Model
     protected $fillable = [
         'store_id', 'warehouse_id', 'product_id', 'product_variant_id',
         'expected_quantity', 'requested_quantity', 'reason', 'evidence_path',
-        'status', 'requested_by', 'reviewed_by', 'review_note', 'reviewed_at', 'applied_at',
+        'status', 'requested_by', 'reviewed_by', 'review_note', 'reviewed_at', 'applied_at', 'accounting_journal_id',
     ];
 
     protected function casts(): array

@@ -16,7 +16,7 @@
             <article style="background:#fff;border:1px solid #e1e7ef;border-radius:12px;padding:18px;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap">
                 <div>
                     <strong>{{ $item->product->name }}</strong>
-                    <p class="muted">{{ $item->product->store?->name }} · {{ $item->price->currency_code }} {{ number_format((float)$item->price->amount + (float)($item->variant?->price_adjustment ?? 0), 2) }} each</p>
+                    <p class="muted">{{ $item->product->store?->name }} · {{ $item->price->currency_code }} {{ number_format((float)$item->price->amount + (float)($item->variant?->price_adjustment ?? 0), 2) }} برای هر واحد</p>
                     @if($item->variant)<p>گونه: {{ $item->variant->name }} · SKU {{ $item->variant->sku }}</p>@endif
                     <small>حداقل {{ $item->price->minimum_order_quantity }} · گام {{ $item->price->quantity_step }}</small>
                 </div>

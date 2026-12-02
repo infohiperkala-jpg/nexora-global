@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 680" role="img" aria-labelledby="title desc">
+<title id="title">Nexora Global international trade</title><desc id="desc">Illustration of a connected blue globe, cargo ship, airplane and freight truck.</desc>
+<defs>
+ <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#07142f"/><stop offset=".55" stop-color="#0b2d67"/><stop offset="1" stop-color="#06152f"/></linearGradient>
+ <radialGradient id="globe"><stop stop-color="#3ea5ff" stop-opacity=".75"/><stop offset=".65" stop-color="#1265c9" stop-opacity=".7"/><stop offset="1" stop-color="#071b45" stop-opacity=".9"/></radialGradient>
+ <linearGradient id="metal" x2="0" y2="1"><stop stop-color="#e7f5ff"/><stop offset="1" stop-color="#527cae"/></linearGradient>
+ <linearGradient id="ship" x2="0" y2="1"><stop stop-color="#315d94"/><stop offset="1" stop-color="#07152b"/></linearGradient>
+ <filter id="glow"><feGaussianBlur stdDeviation="9"/></filter>
+</defs>
+<rect width="1600" height="680" fill="url(#bg)"/>
+<g opacity=".28" stroke="#1b8cff" fill="none"><path d="M0 520Q390 350 770 490T1600 410"/><path d="M0 570Q400 400 810 540T1600 455"/><path d="M0 620Q450 450 900 590T1600 500"/></g>
+<circle cx="1040" cy="320" r="248" fill="#1488ff" opacity=".22" filter="url(#glow)"/>
+<circle cx="1040" cy="320" r="218" fill="url(#globe)" stroke="#57b9ff" stroke-width="4"/>
+<g fill="none" stroke="#75caff" stroke-width="2" opacity=".75"><ellipse cx="1040" cy="320" rx="218" ry="78"/><ellipse cx="1040" cy="320" rx="112" ry="218"/><ellipse cx="1040" cy="320" rx="175" ry="218"/><path d="M825 320h430M850 230h380M850 410h380"/></g>
+<path d="M940 150l40 20 25-8 26 28-8 25 36 22-12 34-32 5-18 33-34 12-14 40-28 15-24-36 14-38-22-31 13-38-28-28 25-31zM1080 270l40-22 48 10 29 38-20 30-42 6-16 44-38-12-18-43zM1140 410l44-14 34 27-12 40-44 20-30-28z" fill="#45a4ec" opacity=".65"/>
+<g fill="#d8f3ff"><circle cx="950" cy="230" r="4"/><circle cx="1105" cy="190" r="4"/><circle cx="1170" cy="330" r="4"/><circle cx="1010" cy="425" r="4"/><circle cx="900" cy="340" r="4"/></g>
+<g stroke="#3faaff" stroke-width="2" fill="none" opacity=".8"><path d="M950 230L1105 190 1170 330 1010 425 900 340 950 230"/><path d="M950 230L1170 330M1105 190L1010 425M900 340L1105 190"/></g>
+<!-- airplane -->
+<g transform="translate(1180 105) rotate(-13)"><path d="M-145 18L-18 4 52-55 77-51 45 4 145 18 153 32 43 29 10 72-9 73 2 29-145 30z" fill="url(#metal)" stroke="#9ccdf5" stroke-width="2"/><path d="M-18 4L42-4 74-43" fill="none" stroke="#5b83b4" stroke-width="3"/></g>
+<!-- cargo ship and sea -->
+<path d="M0 535Q330 485 620 545T1120 535T1600 530V680H0z" fill="#061a37"/>
+<g transform="translate(105 400)"><path d="M0 130h520l-60 92H90z" fill="url(#ship)" stroke="#6ea8dd" stroke-width="3"/><path d="M80 90h95v40H80zM185 70h105v60H185zM300 88h90v42h-90zM395 65h75v65h-75z" fill="#e26c45"/><path d="M80 50h95v40H80zM185 30h105v40H185zM300 48h90v40h-90zM395 25h75v40h-75z" fill="#1e6da9"/><path d="M35 128V18h18v110M470 128V12h12v116" fill="#d9e8f7"/><path d="M0 222q240 24 520 0" fill="none" stroke="#3aaaff" stroke-width="5" opacity=".7"/></g>
+<!-- truck -->
+<g transform="translate(660 505)"><rect x="0" y="0" width="205" height="90" rx="8" fill="#d7e8f6"/><rect x="205" y="25" width="95" height="65" rx="9" fill="#2c82ca"/><path d="M222 32h47l23 32h-70z" fill="#9bd4ff"/><circle cx="65" cy="94" r="24" fill="#071326" stroke="#9ebbd9" stroke-width="8"/><circle cx="240" cy="94" r="24" fill="#071326" stroke="#9ebbd9" stroke-width="8"/><path d="M20 20h165v8H20z" fill="#4d89bd"/></g>
+<g fill="none" stroke="#47b5ff" stroke-width="2" opacity=".7"><path d="M40 315q150-160 330-70t300 10"/><path d="M55 340q140-140 300-60t310 10"/></g>
+<g fill="#8bd3ff"><circle cx="70" cy="305" r="5"/><circle cx="360" cy="244" r="5"/><circle cx="650" cy="285" r="5"/><circle cx="1360" cy="220" r="5"/></g>
+<path d="M0 650Q400 610 800 655T1600 640" fill="none" stroke="#188bff" stroke-width="3" opacity=".7"/>
+</svg>

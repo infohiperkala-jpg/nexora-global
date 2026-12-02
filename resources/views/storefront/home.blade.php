@@ -86,8 +86,8 @@
 .nx-home-promo-band{display:grid;grid-template-columns:minmax(0,1.1fr) 220px minmax(0,1fr);gap:16px;margin:22px 0 28px;align-items:stretch}
 .nx-promo-tile{min-height:190px;padding:22px 25px;border-radius:16px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:7px;color:#fff;overflow:hidden;position:relative;isolation:isolate}
 .nx-promo-tile:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#061a3a 0%,#092a61dd 52%,#092a6122 100%)}
-.nx-promo-building{background:radial-gradient(circle at 75% 65%,#2496e7,#071b3d 70%)}
-.nx-promo-products{background:radial-gradient(circle at 25% 35%,#dce7ff,#9daee1 46%,#f4f6ff 100%);color:#101d35}
+.nx-promo-building{background:#071b3d url('{{ asset('images/nexora-promo-building.svg') }}') center/cover no-repeat}
+.nx-promo-products{background:#dce7ff url('{{ asset('images/nexora-promo-tech.svg') }}') center/cover no-repeat;color:#101d35}
 .nx-promo-products:after{background:linear-gradient(90deg,#f3f5ff 0%,#f1f3ffdb 48%,#e4e9ff22 100%)}
 .nx-promo-eyebrow{font-size:10px;letter-spacing:.2em;font-weight:800;color:#9fc8ff}
 .nx-promo-tile strong{font-size:clamp(20px,2vw,29px);font-weight:900;line-height:1.45}

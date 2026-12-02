@@ -45,7 +45,7 @@ class SupportTicketController extends Controller
             return $ticket;
         }, 3);
 
-        return redirect()->route('account.tickets.show', $ticket)->with('status', 'Support ticket created.');
+        return redirect()->route('account.tickets.show', $ticket)->with('status', __('Support ticket created.'));
     }
 
     public function show(Request $request, SupportTicket $ticket): View
@@ -65,7 +65,7 @@ class SupportTicketController extends Controller
         ]);
         $file = $request->file('file');
         $path = $file->store('documents/support/'.date('Y/m'), 'local');
-        abort_unless($path, 500, 'Document storage failed.');
+        abort_unless($path, 500, __('Document storage failed.'));
         try {
             Document::query()->create([
                 'documentable_type' => 'support_ticket', 'documentable_id' => $ticket->id,
@@ -81,20 +81,20 @@ class SupportTicketController extends Controller
             Storage::disk('local')->delete($path);
             throw $exception;
         }
-        return back()->with('status', 'File attached to the support ticket.');
+        return back()->with('status', __('File attached to the support ticket.'));
     }
 
     public function reply(Request $request, SupportTicket $ticket): RedirectResponse
     {
         abort_unless((int) $ticket->user_id === (int) $request->user()->id, 404);
-        abort_if(in_array($ticket->status, ['closed'], true), 422, 'This ticket is closed.');
+        abort_if(in_array($ticket->status, ['closed'], true), 422, __('This ticket is closed.'));
         $data = $request->validate(['message' => ['required', 'string', 'min:2', 'max:10000']]);
         DB::transaction(function () use ($request, $ticket, $data): void {
             $locked = SupportTicket::query()->lockForUpdate()->findOrFail($ticket->id);
-            abort_if($locked->status === 'closed', 422, 'This ticket is closed.');
+            abort_if($locked->status === 'closed', 422, __('This ticket is closed.'));
             $locked->messages()->create(['sender_user_id' => $request->user()->id, 'body' => $data['message'], 'is_internal' => false]);
             $locked->forceFill(['status' => 'open', 'last_reply_at' => now(), 'resolved_at' => null, 'closed_at' => null])->save();
         }, 3);
-        return back()->with('status', 'Reply sent.');
+        return back()->with('status', __('Reply sent.'));
     }
 }

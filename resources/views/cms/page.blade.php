@@ -13,5 +13,5 @@
 @elseif(($block['type'] ?? '')==='button' && !empty($block['url']))<p><a class="cta" href="{{ $block['url'] }}">{{ $block['text'] ?? 'اطلاعات بیشتر' }}</a></p>@endif
 @endforeach
 </article>
-@if($footerPages->isخیرtEmpty() || $footerMenu->isخیرtEmpty())<footer class="content"><strong>اطلاعات</strong><p>@foreach($footerMenu as $menuItem)<a href="{{ $menuItem->url }}">{{ $menuItem->label }}</a> · @endforeach @foreach($footerPages as $footerPage)@php($footerTranslation = $footerPage->translations->firstWhere('locale', app()->getLocale()) ?? $footerPage->translations->firstWhere('locale', $fallbackLocale))@if($footerTranslation)<a href="{{ route('cms.pages.show',$footerPage->slug) }}">{{ $footerTranslation->title }}</a> · @endif @endforeach</p></footer>@endif
+@if($footerPages->isNotEmpty() || $footerMenu->isNotEmpty())<footer class="content"><strong>اطلاعات</strong><p>@foreach($footerMenu as $menuItem)<a href="{{ $menuItem->url }}">{{ $menuItem->label }}</a> · @endforeach @foreach($footerPages as $footerPage)@php($footerTranslation = $footerPage->translations->firstWhere('locale', app()->getLocale()) ?? $footerPage->translations->firstWhere('locale', $fallbackLocale))@if($footerTranslation)<a href="{{ route('cms.pages.show',$footerPage->slug) }}">{{ $footerTranslation->title }}</a> · @endif @endforeach</p></footer>@endif
 </main></body></html>

@@ -43,7 +43,7 @@
 .variant-option>input:checked+.variant-option-content{border:2px solid var(--nx-accent);background:var(--nx-surface-2);padding:10px 11px}
 .variant-option>input:focus-visible+.variant-option-content{outline:3px solid var(--nx-accent);outline-offset:3px}
 .variant-swatch{flex:0 0 25px;width:25px;height:25px;border-radius:50%;background:var(--variant-swatch);border:1px solid rgba(128,128,128,.45);box-shadow:inset 0 0 0 2px rgba(255,255,255,.22)}
-.variant-option-copy{display:grid;gap:3px;min-width:0}
+.variant-option-copy{display:grid;gap:3px;min-width:0}.variant-image{width:48px;height:48px;flex:0 0 48px;object-fit:contain;border-radius:8px;background:var(--nx-surface-2)}
 .variant-option-copy strong{font-size:13px}
 .variant-option-copy small{font-size:11px;color:var(--nx-muted)}
 .variant-stock{margin-inline-start:auto;white-space:nowrap;font-size:11px;color:var(--nx-muted)}
@@ -130,8 +130,9 @@
                                     $swatchColor = $variantColor ? ($colorMap[mb_strtolower($variantColor)] ?? '#9ca3af') : null;
                                 @endphp
                                 <label class="variant-option">
-                                    <input type="radio" name="product_variant_id" value="{{ $variant->id }}" required data-variant-radio data-variant-price="{{ number_format((float) $variant->price_adjustment, 6, '.', '') }}">
+                                    <input type="radio" name="product_variant_id" value="{{ $variant->id }}" required data-variant-radio data-variant-price="{{ number_format((float) $variant->price_adjustment, 6, '.', '') }}" data-variant-image="{{ $variant->image_path ? asset('storage/'.$variant->image_path) : '' }}">
                                     <span class="variant-option-content">
+                                        @if($variant->image_path)<img class="variant-image" src="{{ asset('storage/'.$variant->image_path) }}" alt="" loading="lazy">@endif
                                         @if($variantColor)
                                             <span class="variant-swatch" style="--variant-swatch: {{ $swatchColor }}" aria-hidden="true"></span>
                                         @endif
@@ -217,6 +218,11 @@ document.addEventListener("change", function (event) {
     if (!picker) return;
     const variantId = radio.value;
     const variantAdjustment = Number(radio.dataset.variantPrice || 0);
+    const variantImage = radio.dataset.variantImage || "";
+    if (variantImage) {
+        const mainImage = document.querySelector("[data-gallery-main]");
+        if (mainImage) mainImage.src = variantImage;
+    }
     document.querySelectorAll(".product-purchase-form").forEach((form) => {
         const hidden = form.querySelector("[data-selected-variant]");
         const price = form.querySelector("[data-variant-final-price]");

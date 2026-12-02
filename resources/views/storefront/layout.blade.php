@@ -20,6 +20,7 @@
     @stack('styles')
 </head>
 <body>
+@unless(request()->routeIs('home'))
 <header class="site-header">
     <div class="header-inner">
         <a class="brand" href="{{ route('home') }}">NEXORA GLOBAL</a>
@@ -50,6 +51,7 @@
         </nav>
     </div>
 </header>
+@endunless
 @yield('content')
 <footer class="site-footer">
     <div class="container footer-inner">

@@ -8,6 +8,7 @@ use App\Models\InventoryMovement;
 use App\Models\Product;
 use App\Models\Warehouse;
 use App\Models\WarehouseStock;
+use App\Models\WarehouseStockMovement;
 use App\Models\OrderItemWarehouseAllocation;
 use Illuminate\Support\Collection;
 
@@ -59,6 +60,23 @@ final class InventoryReconciliationService
                         $subject = $entity['label'].' · '.($stock->warehouse?->name ?? 'انبار حذف‌شده');
                         if ($quantity < 0 || $reserved < 0 || $quarantined < 0 || $reserved + $quarantined > $quantity) {
                             $issues->push($this->issue('critical', 'warehouse_bounds', 'مقادیر فیزیکی، رزرو یا قرنطینه در محدوده معتبر نیست', $subject, $quantity, ['reserved' => $reserved, 'quarantined' => $quarantined], 'ابتدا تخصیص‌های باز و گردش‌های انبار را بررسی کنید؛ اصلاح خودکار انجام نشد.'));
+                        }
+
+                        $lastWarehouseMovement = WarehouseStockMovement::query()
+                            ->where('warehouse_id', $stock->warehouse_id)
+                            ->where('product_id', $product->id)
+                            ->when($entity['variant_id'], fn ($query) => $query->where('product_variant_id', $entity['variant_id']), fn ($query) => $query->whereNull('product_variant_id'))
+                            ->orderByDesc('id')
+                            ->first();
+                        if ($lastWarehouseMovement && (
+                            (int) $lastWarehouseMovement->quantity_after !== $quantity
+                            || (int) $lastWarehouseMovement->reserved_after !== $reserved
+                            || (int) $lastWarehouseMovement->quarantine_after !== $quarantined
+                        )) {
+                            $issues->push($this->issue('high', 'warehouse_movement_ledger_mismatch', 'آخرین گردش انبار با مانده فعلی انبار برابر نیست', $subject,
+                                ['quantity' => $quantity, 'reserved' => $reserved, 'quarantined' => $quarantined],
+                                ['quantity' => (int) $lastWarehouseMovement->quantity_after, 'reserved' => (int) $lastWarehouseMovement->reserved_after, 'quarantined' => (int) $lastWarehouseMovement->quarantine_after],
+                                'گردش‌های انبار، انتقال‌ها و رزروهای بعد از آخرین ثبت را بررسی کنید.'));
                         }
 
                         $allocated = (int) OrderItemWarehouseAllocation::query()

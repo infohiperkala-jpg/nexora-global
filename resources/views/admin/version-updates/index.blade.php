@@ -1,60 +1,60 @@
 <!doctype html>
-<html lang="en">
+<html lang="{{ str_replace("_", "-", app()->getLocale()) }}" dir="{{ in_array(substr(app()->getLocale(), 0, 2), ["fa", "ar", "he", "ur"], true) ? "rtl" : "ltr" }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>NEXORA GLOBAL — Version updates</title>
+    <title>NEXORA GLOBAL — به‌روزرسانی نسخه</title>
     <link rel="stylesheet" href="{{ asset('css/admin/version-updates.css') }}">
 </head>
 <body>
 <header>
-    <strong>NEXORA GLOBAL / Version updates</strong>
-    <span><a href="{{ route('admin.dashboard') }}">Administration</a> · {{ auth()->user()->name }}</span>
+    <strong>NEXORA GLOBAL / به‌روزرسانی نسخه</strong>
+    <span><a href="{{ route('admin.dashboard') }}">مدیریت</a> · {{ auth()->user()->name }}</span>
 </header>
 <main>
-    <p class="eyebrow">SUPER ADMIN · HOST DIAGNOSTICS + PRIVATE RELEASE INTAKE</p>
-    <h1>Version updates</h1>
-    <p class="muted">Host limits and secure release-package intake. Code activation remains disabled.</p>
+    <p class="eyebrow">مدیر ارشد · عیب‌یابی میزبان و دریافت خصوصی بسته انتشار</p>
+    <h1>به‌روزرسانی نسخه</h1>
+    <p class="muted">محدودیت‌های میزبان و دریافت امن بسته انتشار. فعال‌سازی کد غیرفعال است.</p>
 
     <section class="summary">
-        <div><span>Installed version</span><strong>{{ $version }}</strong></div>
-        <div><span>PHP runtime</span><strong>{{ $phpVersion }}</strong></div>
-        <div><span>Execution interface</span><strong>{{ $sapi }}</strong></div>
+        <div><span>نسخه نصب‌شده</span><strong>{{ $version }}</strong></div>
+        <div><span>نسخه PHP</span><strong>{{ $phpVersion }}</strong></div>
+        <div><span>رابط اجرا</span><strong>{{ $sapi }}</strong></div>
     </section>
 
     <section class="panel">
-        <h2>Upload and execution limits</h2>
+        <h2>محدودیت‌های بارگذاری و اجرا</h2>
         <table>
             <tbody>
-                <tr><th>PHP upload_max_filesize</th><td>{{ $uploadLimit['raw'] }}</td></tr>
-                <tr><th>PHP post_max_size</th><td>{{ $postLimit['raw'] }}</td></tr>
-                <tr><th>memory_limit</th><td>{{ $memoryLimit }}</td></tr>
-                <tr><th>max_execution_time</th><td>{{ $maxExecutionTime }} seconds</td></tr>
-                <tr><th>max_input_time</th><td>{{ $maxInputTime }} seconds</td></tr>
-                <tr><th>Web server / proxy request limit</th><td>Not exposed to PHP — must be confirmed with hosting provider</td></tr>
+                <tr><th>حداکثر اندازه فایل بارگذاری PHP</th><td>{{ $uploadLimit['raw'] }}</td></tr>
+                <tr><th>حداکثر اندازه درخواست POST در PHP</th><td>{{ $postLimit['raw'] }}</td></tr>
+                <tr><th>محدودیت حافظه</th><td>{{ $memoryLimit }}</td></tr>
+                <tr><th>حداکثر زمان اجرا</th><td>{{ $maxExecutionTime }} ثانیه</td></tr>
+                <tr><th>حداکثر زمان پردازش ورودی</th><td>{{ $maxInputTime }} ثانیه</td></tr>
+                <tr><th>محدودیت درخواست وب‌سرور / پراکسی</th><td>از طریق PHP قابل مشاهده نیست — باید از شرکت میزبانی تأیید شود</td></tr>
             </tbody>
         </table>
-        <p class="notice">The effective browser upload ceiling is no higher than the smaller of upload_max_filesize and post_max_size, and may be lower because of web-server, proxy, temporary-storage or account-quota limits. This page does not claim that 2,000 MB uploads are available.</p>
+        <p class="notice">حداکثر واقعی بارگذاری مرورگر از مقدار کوچک‌تر upload_max_filesize و post_max_size بیشتر نیست و ممکن است به‌دلیل محدودیت وب‌سرور، پراکسی، فضای موقت یا سهمیه حساب کمتر باشد. این صفحه ادعا نمی‌کند بارگذاری ۲۰۰۰ مگابایتی در دسترس است.</p>
     </section>
 
     <section class="panel">
-        <h2>Disk and private storage</h2>
+        <h2>فضای دیسک و ذخیره‌سازی خصوصی</h2>
         <table>
             <tbody>
-                <tr><th>Free space visible to PHP</th><td>{{ $freeDisk }}</td></tr>
-                <tr><th>Total filesystem size visible to PHP</th><td>{{ $totalDisk }}</td></tr>
-                <tr><th>Laravel storage directory writable</th><td><span class="{{ $storageWritable ? 'ok' : 'bad' }}">{{ $storageWritable ? 'Yes' : 'No' }}</span></td></tr>
+                <tr><th>فضای آزاد قابل مشاهده برای PHP</th><td>{{ $freeDisk }}</td></tr>
+                <tr><th>کل فضای فایل‌سیستم قابل مشاهده برای PHP</th><td>{{ $totalDisk }}</td></tr>
+                <tr><th>امکان نوشتن در پوشه ذخیره‌سازی لاراول</th><td><span class="{{ $storageWritable ? 'ok' : 'bad' }}">{{ $storageWritable ? 'بله' : 'خیر' }}</span></td></tr>
             </tbody>
         </table>
-        <p class="muted">Filesystem free space is not necessarily the hosting account's remaining disk quota.</p>
+        <p class="muted">فضای آزاد فایل‌سیستم لزوماً معادل سهمیه باقی‌مانده حساب میزبانی نیست.</p>
     </section>
 
     <section class="panel">
-        <h2>Required PHP extensions</h2>
+        <h2>افزونه‌های موردنیاز PHP</h2>
         <div class="extension-grid">
             @foreach ($extensions as $name => $loaded)
-                <div class="extension"><span>{{ $name }}</span><strong class="{{ $loaded ? 'ok' : 'bad' }}">{{ $loaded ? 'Loaded' : 'Missing' }}</strong></div>
+                <div class="extension"><span>{{ $name }}</span><strong class="{{ $loaded ? 'ok' : 'bad' }}">{{ $loaded ? 'بارگذاری‌شده' : 'موجود نیست' }}</strong></div>
             @endforeach
         </div>
     </section>
@@ -77,42 +77,42 @@
         data-database-backup-download-url="{{ route('admin.version-updates.plans.database-backup.download', ['plan' => '__PLAN__']) }}"
         data-verify-backup-pair-url="{{ route('admin.version-updates.plans.verify-backup-pair', ['plan' => '__PLAN__']) }}"
         data-abort-url="{{ route('admin.version-updates.uploads.abort', ['upload' => '__UPLOAD__']) }}">
-        <h2>Private resumable package upload</h2>
-        <p class="muted">Each chunk is sent separately and stored outside the public web root. Select the same file and provide the same SHA-256 after reconnecting to resume an interrupted session. Verified packages can be expanded into a separate private staging directory; this does not change live application files.</p>
+        <h2>بارگذاری خصوصی و قابل ادامه بسته</h2>
+        <p class="muted">هر بخش فایل جداگانه ارسال و خارج از مسیر عمومی وب ذخیره می‌شود. برای ادامه بارگذاری قطع‌شده، پس از اتصال مجدد همان فایل و مقدار SHA-256 قبلی را انتخاب کنید. بسته‌های تأییدشده در پوشه موقت خصوصی جداگانه استخراج می‌شوند و فایل‌های زنده برنامه را تغییر نمی‌دهند.</p>
         <div class="upload-warning">
-            Configured chunk size: {{ number_format($releaseUploadChunkBytes / 1024, 0) }} KiB · Maximum declared package size: {{ number_format($releaseUploadMaxBytes / (1024 ** 3), 2) }} GiB.
-            These are application limits, not confirmation of the host's HTTP limits or disk quota.
+            اندازه تنظیم‌شده هر بخش: {{ number_format($releaseUploadChunkBytes / 1024, 0) }} کیبی‌بایت · حداکثر اندازه تعریف‌شده بسته: {{ number_format($releaseUploadMaxBytes / (1024 ** 3), 2) }} گیبی‌بایت.
+            این موارد محدودیت‌های برنامه هستند و تأییدکننده محدودیت HTTP یا سهمیه دیسک میزبان نیستند.
         </div>
-        <p><strong>Release trust key:</strong> <span class="{{ $releaseTrustKeyConfigured ? 'ok' : 'bad' }}">{{ $releaseTrustKeyConfigured ? 'Configured' : 'Not configured — verification will fail closed' }}</span></p>
-        <label for="release-file">Release ZIP</label>
+        <p><strong>کلید اعتماد انتشار:</strong> <span class="{{ $releaseTrustKeyتنظیم‌شده ? 'ok' : 'bad' }}">{{ $releaseTrustKeyتنظیم‌شده ? 'تنظیم‌شده' : 'خیرt configured — verification will fail closed' }}</span></p>
+        <label for="release-file">فایل ZIP انتشار</label>
         <input id="release-file" type="file" accept=".zip,application/zip">
-        <label for="release-sha256">Expected SHA-256 of the complete ZIP</label>
-        <input id="release-sha256" type="text" inputmode="text" autocomplete="off" placeholder="64 lowercase hexadecimal characters">
+        <label for="release-sha256">مقدار SHA-256 مورد انتظار فایل ZIP کامل</label>
+        <input id="release-sha256" type="text" inputmode="text" autocomplete="off" placeholder="۶۴ نویسه هگزادسیمال کوچک">
         <div class="upload-actions">
-            <button type="button" id="release-upload-start" {{ $releaseTrustKeyConfigured && $extensions['zip'] ? '' : 'disabled' }}>Upload / resume</button>
-            <button type="button" id="release-upload-abort" disabled>Abort session</button>
-            <button type="button" id="release-extract" disabled>Extract to private staging</button>
-            <button type="button" id="release-preview" disabled>Preview live-file changes</button>
-            <button type="button" id="release-plan" disabled>Create preflight plan</button>
-            <button type="button" id="release-backup" disabled>Create verified private file backup</button>
-            <button type="button" id="release-database-backup" disabled>Create verified MySQL database backup</button>
-            <button type="button" id="release-file-backup-download" disabled>Download verified file backup</button>
-            <button type="button" id="release-database-backup-download" disabled>Download verified database backup</button>
-            <button type="button" id="release-verify-backup-pair" disabled>Verify backup pair</button>
+            <button type="button" id="release-upload-start" {{ $releaseTrustKeyتنظیم‌شده && $extensions['zip'] ? '' : 'disabled' }}>بارگذاری / ادامه</button>
+            <button type="button" id="release-upload-abort" disabled>لغو نشست</button>
+            <button type="button" id="release-extract" disabled>استخراج در فضای موقت خصوصی</button>
+            <button type="button" id="release-preview" disabled>پیش‌نمایش تغییرات فایل‌های زنده</button>
+            <button type="button" id="release-plan" disabled>ایجاد برنامه بررسی اولیه</button>
+            <button type="button" id="release-backup" disabled>ایجاد پشتیبان خصوصی و تأییدشده فایل‌ها</button>
+            <button type="button" id="release-database-backup" disabled>ایجاد پشتیبان تأییدشده پایگاه داده MySQL</button>
+            <button type="button" id="release-file-backup-download" disabled>دریافت پشتیبان تأییدشده فایل‌ها</button>
+            <button type="button" id="release-database-backup-download" disabled>دریافت پشتیبان تأییدشده پایگاه داده</button>
+            <button type="button" id="release-verify-backup-pair" disabled>تأیید مجموعه پشتیبان‌ها</button>
         </div>
         <progress id="release-upload-progress" max="100" value="0"></progress>
-        <p id="release-upload-status" class="muted" role="status" aria-live="polite">No package selected.</p>
+        <p id="release-upload-status" class="muted" role="status" aria-live="polite">خیر package selected.</p>
         <div id="release-change-preview" class="release-preview" aria-live="polite"></div>
-        <p id="release-plan-status" class="muted" role="status" aria-live="polite">No preflight plan created.</p>
+        <p id="release-plan-status" class="muted" role="status" aria-live="polite">خیر preflight plan created.</p>
     </section>
 
     <section class="panel">
-        <h2>Updater availability</h2>
-        <p><span class="state">Private intake + isolated extraction + read-only change preview</span></p>
-        <p>Resumable chunk upload, signed archive verification, isolated private extraction and a paginated read-only comparison against live application files are available to Super Admins. The preview classifies manifest files as new, replace or unchanged, validates the staged tree, and shows SHA-256 values without writing to live paths. The preflight can create checksum-verified private file and MySQL database snapshots. Database export requires MySQL with InnoDB tables and stops if views, triggers, routines or events exist. Neither backup changes live files. User uploads and external provider state are not included; restoration, replacement, deletion, migrations, activation and rollback remain disabled.</p>
+        <h2>وضعیت به‌روزرسان</h2>
+        <p><span class="state">دریافت خصوصی + استخراج ایزوله + پیش‌نمایش فقط‌خواندنی تغییرات</span></p>
+        <p>بارگذاری بخش‌بخش قابل ادامه، تأیید امضای بسته، استخراج خصوصی ایزوله و مقایسه صفحه‌بندی‌شده و فقط‌خواندنی با فایل‌های زنده برای مدیران ارشد فراهم است. پیش‌نمایش فایل‌های مانیفست را به جدید، جایگزین یا بدون تغییر دسته‌بندی می‌کند، ساختار استخراج‌شده را اعتبارسنجی می‌کند و بدون نوشتن روی مسیرهای زنده، مقادیر SHA-256 را نشان می‌دهد. بررسی اولیه می‌تواند نسخه پشتیبان خصوصی فایل‌ها و پایگاه داده MySQL را با کنترل چک‌سام ایجاد کند. خروجی پایگاه داده به MySQL با جداول InnoDB نیاز دارد و در صورت وجود view، trigger، routine یا event متوقف می‌شود. هیچ‌یک از پشتیبان‌ها فایل زنده را تغییر نمی‌دهد. فایل‌های بارگذاری‌شده کاربران و وضعیت سرویس‌دهندگان خارجی شامل پشتیبان نیستند؛ بازیابی، جایگزینی، حذف، مهاجرت، فعال‌سازی و بازگشت نسخه همچنان غیرفعال هستند.</p>
     </section>
 
-    <p><a href="{{ route('admin.dashboard') }}">← Back to administration</a></p>
+    <p><a href="{{ route('admin.dashboard') }}">← بازگشت به مدیریت</a></p>
 </main>
 
 <script>
@@ -172,7 +172,7 @@
         const file = fileInput.files?.[0];
         const expectedHash = hashInput.value.trim().toLowerCase();
         if (!file || !/^[a-f0-9]{64}$/.test(expectedHash)) {
-            setStatus('Choose a ZIP file and enter its 64-character SHA-256 digest.');
+            setStatus('یک فایل ZIP انتخاب کنید و مقدار ۶۴ نویسه‌ای SHA-256 آن را وارد کنید.');
             return;
         }
         if (!file.name.toLowerCase().endsWith('.zip') || file.size < 1 || file.size > maxBytes) {
@@ -295,7 +295,7 @@
         heading.textContent = 'Read-only change preview · ' + data.version + ' (' + data.release_id + ')';
         const note = document.createElement('p');
         note.className = 'muted';
-        note.textContent = 'Snapshot generated ' + data.generated_at + '. No files were changed. This preview does not reserve or lock live files.';
+        note.textContent = 'Snapshot generated ' + data.generated_at + '. خیر files were changed. This preview does not reserve or lock live files.';
         const summary = document.createElement('p');
         summary.textContent = 'Files: ' + data.summary.files + ' · New: ' + data.summary.add + ' · Replace: ' + data.summary.replace + ' · Unchanged: ' + data.summary.unchanged + ' · Explicit deletions: ' + data.summary.delete + ' · Already absent: ' + data.summary.delete_missing;
         const table = document.createElement('table');
@@ -327,7 +327,7 @@
         pager.append(previous, pageLabel, next);
         const warning = document.createElement('p');
         warning.className = 'notice';
-        warning.textContent = 'Important: this is a point-in-time comparison only. Only deletions explicitly listed in the signed manifest are shown; none are performed. No file is copied or replaced, and no activation or rollback is available.';
+        warning.textContent = 'Important: this is a point-in-time comparison only. Only deletions explicitly listed in the signed manifest are shown; none are performed. خیر file is copied or replaced, and no activation or rollback is available.';
         previewContainer.append(heading, note, summary, table, pager, warning);
     };
     const loadPreview = async (page = 1) => {
@@ -338,7 +338,7 @@
             const data = await request(target, { method: 'POST' });
             previewPage = data.pagination.page;
             renderPreview(data);
-            setStatus('Read-only preview ready. No live application files were changed.');
+            setStatus('Read-only preview ready. خیر live application files were changed.');
         } catch (error) {
             setStatus(error.message);
             previewContainer.replaceChildren();
@@ -379,7 +379,7 @@
                 planStatus.textContent += ' Create a new plan after reviewing the live changes.';
             }
         } catch (error) {
-            planStatus.textContent = error.message + ' No live application files were changed.';
+            planStatus.textContent = error.message + ' خیر live application files were changed.';
         } finally {
             busy = false;
             planButton.disabled = false;
@@ -403,7 +403,7 @@
             databaseBackupButton.disabled = false;
             fileBackupDownloadButton.disabled = false;
         } catch (error) {
-            planStatus.textContent = error.message + ' No live application files were changed.';
+            planStatus.textContent = error.message + ' خیر live application files were changed.';
             backupButton.disabled = false;
         } finally {
             busy = false;
@@ -426,7 +426,7 @@
             databaseBackupDownloadButton.disabled = false;
             verifyBackupPairButton.disabled = false;
         } catch (error) {
-            planStatus.textContent = error.message + ' No live application files were changed.';
+            planStatus.textContent = error.message + ' خیر live application files were changed.';
             databaseBackupButton.disabled = false;
         } finally {
             busy = false;
@@ -451,7 +451,7 @@
                 ' · verified ' + result.verified_at +
                 '. Live files changed: no. Database restored: no.';
         } catch (error) {
-            planStatus.textContent = error.message + ' No live files or database contents were changed.';
+            planStatus.textContent = error.message + ' خیر live files or database contents were changed.';
             verifyBackupPairButton.disabled = false;
         } finally {
             busy = false;

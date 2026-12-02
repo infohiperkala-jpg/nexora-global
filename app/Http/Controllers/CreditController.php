@@ -41,7 +41,7 @@ class CreditController extends Controller
         $principal = \App\Support\DecimalAmount::normalize((string) $data['requested_principal']);
         abort_unless(\App\Support\DecimalAmount::compare($principal, (string) $product->minimum_principal) >= 0
             && \App\Support\DecimalAmount::compare($principal, (string) $product->maximum_principal) <= 0
-            && $data['requested_term_months'] <= $product->maximum_term_months, 422, 'Requested amount or term is outside this product limits.');
+            && $data['requested_term_months'] <= $product->maximum_term_months, 422, __('Requested amount or term is outside this product limits.'));
 
         $requestRecord = CreditApplication::query()->create([
             'application_number' => 'NX-CA-'.strtoupper(Str::random(12)),
@@ -55,11 +55,11 @@ class CreditController extends Controller
         if ($request->hasFile('file')) {
             $file = $request->file('file');
             $path = $file->store('documents/credit/'.date('Y/m'), 'local');
-            abort_unless($path, 500, 'Document storage failed.');
+            abort_unless($path, 500, __('Document storage failed.'));
             try {
                 Document::query()->create([
                     'documentable_type' => 'credit_application', 'documentable_id' => $requestRecord->id,
-                    'uploaded_by' => $request->user()->id, 'title' => 'Credit application evidence',
+                    'uploaded_by' => $request->user()->id, 'title' => __('Credit application evidence'),
                     'original_name' => mb_substr($file->getClientOriginalName(), 0, 255),
                     'storage_disk' => 'local', 'storage_path' => $path,
                     'mime_type' => $file->getMimeType() ?: 'application/octet-stream',
@@ -72,7 +72,7 @@ class CreditController extends Controller
                 throw $exception;
             }
         }
-        return redirect()->route('account.credit.index')->with('status', 'Credit application submitted for review: '.$requestRecord->application_number);
+        return redirect()->route('account.credit.index')->with('status', __('Credit application submitted for review: ').$requestRecord->application_number);
     }
 
     public function show(Request $request, CreditContract $contract): View
@@ -97,11 +97,11 @@ class CreditController extends Controller
         if ($request->hasFile('file')) {
             $file = $request->file('file');
             $path = $file->store('documents/credit/'.date('Y/m'), 'local');
-            abort_unless($path, 500, 'Document storage failed.');
+            abort_unless($path, 500, __('Document storage failed.'));
             try {
                 Document::query()->create([
                     'documentable_type' => 'credit_transaction', 'documentable_id' => $transaction->id,
-                    'uploaded_by' => $request->user()->id, 'title' => 'Installment payment evidence',
+                    'uploaded_by' => $request->user()->id, 'title' => __('Installment payment evidence'),
                     'original_name' => mb_substr($file->getClientOriginalName(), 0, 255),
                     'storage_disk' => 'local', 'storage_path' => $path,
                     'mime_type' => $file->getMimeType() ?: 'application/octet-stream',
@@ -114,6 +114,6 @@ class CreditController extends Controller
                 throw $exception;
             }
         }
-        return back()->with('status', 'Payment evidence submitted. The payment remains pending verification until reviewed by finance.');
+        return back()->with('status', __('Payment evidence submitted. The payment remains pending verification until reviewed by finance.'));
     }
 }

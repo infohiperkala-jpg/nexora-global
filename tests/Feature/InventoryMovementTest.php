@@ -6,6 +6,9 @@ namespace Tests\Feature;
 
 use App\Models\InventoryMovement;
 use App\Models\Product;
+use App\Models\ProductVariant;
+use App\Models\Warehouse;
+use App\Models\WarehouseStock;
 use App\Models\Store;
 use App\Models\User;
 use App\Services\Inventory\InventoryMovementService;
@@ -74,6 +77,58 @@ class InventoryMovementTest extends TestCase
         $this->assertSame($first->id, $second->id);
         $this->assertSame(8, $product->fresh()->stock_quantity);
         $this->assertDatabaseCount('inventory_movements', 1);
+    }
+
+
+    public function test_manual_stock_adjustment_cannot_go_below_unreserved_warehouse_allocations(): void
+    {
+        $product = $this->product(10);
+        $warehouse = Warehouse::query()->create([
+            'store_id' => $product->store_id, 'code' => 'MAIN', 'name' => 'Main Warehouse',
+            'is_default' => true, 'is_active' => true, 'timezone' => 'UTC',
+        ]);
+        WarehouseStock::query()->create([
+            'warehouse_id' => $warehouse->id, 'product_id' => $product->id,
+            'stock_key' => 'product:'.$product->id, 'quantity' => 8, 'reserved_quantity' => 3,
+        ]);
+
+        try {
+            app(InventoryMovementService::class)->setStock($product, 4, 1, 'Invalid reduction');
+            $this->fail('Expected warehouse allocation validation to reject the reduction.');
+        } catch (ValidationException $exception) {
+            $this->assertArrayHasKey('stock_quantity', $exception->errors());
+        }
+
+        $this->assertSame(10, $product->fresh()->stock_quantity);
+        $this->assertDatabaseCount('inventory_movements', 0);
+    }
+
+    public function test_variant_stock_adjustment_respects_unreserved_warehouse_allocations(): void
+    {
+        $product = $this->product(10);
+        $variant = ProductVariant::query()->create([
+            'product_id' => $product->id, 'sku' => 'INV-VAR', 'name' => 'Variant',
+            'options' => ['size' => 'M'], 'stock_quantity' => 6, 'price_adjustment' => 0, 'is_active' => true,
+        ]);
+        $warehouse = Warehouse::query()->create([
+            'store_id' => $product->store_id, 'code' => 'VAR', 'name' => 'Variant Warehouse',
+            'is_default' => true, 'is_active' => true, 'timezone' => 'UTC',
+        ]);
+        WarehouseStock::query()->create([
+            'warehouse_id' => $warehouse->id, 'product_id' => $product->id,
+            'product_variant_id' => $variant->id, 'stock_key' => 'variant:'.$variant->id,
+            'quantity' => 5, 'reserved_quantity' => 2,
+        ]);
+
+        try {
+            app(InventoryMovementService::class)->setVariantStock($product, $variant, 2, 1, 'Invalid variant reduction');
+            $this->fail('Expected variant warehouse allocation validation to reject the reduction.');
+        } catch (ValidationException $exception) {
+            $this->assertArrayHasKey('stock_quantity', $exception->errors());
+        }
+
+        $this->assertSame(6, $variant->fresh()->stock_quantity);
+        $this->assertSame(10, $product->fresh()->stock_quantity);
     }
 
     public function test_movement_cannot_make_stock_negative(): void

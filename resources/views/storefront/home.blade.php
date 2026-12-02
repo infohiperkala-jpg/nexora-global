@@ -109,6 +109,23 @@
 @media(max-width:760px){.nx-masthead{grid-template-columns:1fr auto}.nx-tools{gap:10px}.nx-nav{justify-content:flex-start}.nx-hero{min-height:410px}.nx-hero-copy{width:75%;margin-inline-start:0;padding:26px 20px}.nx-hero-aside{display:none}.nx-service-strip{grid-template-columns:repeat(2,minmax(0,1fr))}.nx-home-promo-band{grid-template-columns:1fr 1fr}.nx-promo-stats{grid-column:1/-1;grid-row:2;grid-template-columns:repeat(3,1fr)}.nx-promo-stats>div{grid-template-columns:1fr;justify-items:center;text-align:center}.nx-promo-stats i{grid-row:auto}.nx-products{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){.nx-home{padding-inline:12px!important}.nx-topline{margin-inline:-12px;padding-inline:12px}.nx-masthead{padding-block:12px}.nx-logo{font-size:19px}.nx-logo-mark{width:36px;height:32px}.nx-tools a{font-size:10px}.nx-nav{margin-inline:-12px;padding-inline:12px}.nx-hero{margin-inline:-12px;min-height:390px}.nx-hero-copy{width:100%;padding:24px 18px}.nx-hero h1{font-size:34px}.nx-hero p{font-size:12px}.nx-home-promo-band{gap:8px}.nx-promo-tile{min-height:155px;padding:14px}.nx-promo-tile strong{font-size:17px}.nx-promo-tile small{font-size:10px}.nx-promo-stats{gap:5px}.nx-promo-stats>div{padding:8px 4px}.nx-promo-stats i{width:30px;height:30px;font-size:17px}.nx-promo-stats strong{font-size:12px}.nx-promo-stats span{font-size:9px}.nx-category-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.nx-category{min-height:100px}.nx-product-image{height:155px}.nx-promo-stack{grid-template-columns:1fr 1fr}}
 
+
+/* Reference four: side promotions, four featured products and newsletter rail */
+.nx-home-promo-band{display:none!important}
+.nx-feature-layout{grid-template-columns:minmax(170px,220px) minmax(0,1fr) minmax(170px,220px);gap:16px;align-items:stretch}
+.nx-promo-stack{grid-column:1;grid-row:1;grid-template-rows:1fr 1fr;gap:12px}
+.nx-feature-products{grid-column:2;min-width:0}
+.nx-products{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.nx-product-image{height:clamp(150px,14vw,205px)}
+.nx-promo-headphones{background:linear-gradient(135deg,#102c62,#7b39d4)}
+.nx-promo-vendors{background:linear-gradient(135deg,#087d9e,#102e67)}
+.nx-newsletter-card{grid-column:3;grid-row:1;min-width:0;border-radius:16px;padding:22px;background:linear-gradient(155deg,#071a3b,#102f70);color:#fff;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:12px;text-align:start}
+.nx-newsletter-icon{width:48px;height:48px;display:grid;place-items:center;border-radius:14px;background:#155eef;color:#fff;font-size:26px}
+.nx-newsletter-card h3{margin:0;font-size:19px;font-weight:900}
+.nx-newsletter-card p{margin:0;color:#d4e4ff;font-size:12px;line-height:2}
+.nx-newsletter-card a{margin-top:5px;padding:10px 16px;border-radius:999px;background:#155eef;color:#fff;font-size:12px;font-weight:800}
+@media(max-width:1100px){.nx-feature-layout{grid-template-columns:190px minmax(0,1fr)}.nx-promo-stack{grid-column:1;grid-row:1}.nx-feature-products{grid-column:2}.nx-newsletter-card{grid-column:1/-1;grid-row:2;min-height:145px}}
+@media(max-width:760px){.nx-feature-layout{grid-template-columns:1fr}.nx-promo-stack{grid-column:1;grid-row:auto;grid-template-columns:1fr 1fr;grid-template-rows:auto}.nx-feature-products,.nx-newsletter-card{grid-column:1;grid-row:auto}.nx-products{grid-template-columns:repeat(2,minmax(0,1fr))}.nx-newsletter-card{min-height:180px}}
 </style>
 @endpush
 
@@ -181,11 +198,7 @@
     </section>
 
 
-    <section class="nx-home-promo-band" aria-label="{{ __('پیشنهادهای ویژه نکساورا') }}">
-        <a class="nx-promo-tile nx-promo-building" href="{{ route('catalog.index') }}"><span class="nx-promo-eyebrow">NEXORA GLOBAL</span><strong>{{ __('تجارت هوشمند، آینده روشن') }}</strong><small>{{ __('مرزهای تجارت را با نکساورا کنار بزنید') }}</small><b>{{ __('اطلاعات بیشتر') }} ←</b></a>
-        <div class="nx-promo-stats"><div><i>◎</i><strong>۵۰+</strong><span>{{ __('کشور تحت پوشش') }}</span></div><div><i>♙</i><strong>۲M+</strong><span>{{ __('مشتری و کاربر') }}</span></div><div><i>♧</i><strong>۱۰K+</strong><span>{{ __('فروشنده و شریک') }}</span></div></div>
-        <a class="nx-promo-tile nx-promo-products" href="{{ route('catalog.index') }}"><span class="nx-promo-eyebrow">{{ __('پیشنهاد ویژه') }}</span><strong>{{ __('تا ۷۰٪ تخفیف') }}</strong><small>{{ __('فرصت استثنایی خرید هوشمند') }}</small><b>{{ __('مشاهده پیشنهادها') }} ←</b></a>
-    </section>
+
 
     <section class="nx-home-section">
         <div class="nx-section-head"><h2>{{ __('دسته‌بندی‌های محبوب') }}</h2><a href="{{ route('catalog.index') }}">{{ __('مشاهده همه دسته‌ها') }} ←</a></div>
@@ -249,13 +262,25 @@
     </section>
 
     <section class="nx-home-section">
+        <div class="nx-section-head"><h2>{{ __('دسته‌بندی‌های محبوب') }}</h2><a href="{{ route('catalog.index') }}">{{ __('مشاهده همه دسته‌ها') }} ←</a></div>
+        @if($categories->isNotEmpty())
+            <div class="nx-category-grid">
+                @foreach($categories as $category)
+                    <a class="nx-category" href="{{ route('catalog.index', ['category' => $category->id]) }}">
+                        <strong>{{ $category->localized_name }}</strong><span class="nx-category-symbol">{{ ['💻','🎧','📱','⌚','☕','👟','🎮','🧸','📷','👜','⚽','🌿'][$loop->index % 12] }}</span>
+                    </a>
+                @endforeach
+            </div>
+        @else
+            <div class="nx-empty">{{ __('دسته‌بندی‌ها پس از فعال‌سازی توسط مدیر بازار در این بخش نمایش داده می‌شوند.') }}</div>
+        @endif
+    </section>
+
+    <section class="nx-home-section">
         <div class="nx-section-head"><h2>{{ __('برندهای معتبر جهانی') }}</h2></div>
         <div class="nx-brand-row"><span>SAMSUNG</span><span></span><span>mi</span><span>ASUS</span><span>HUAWEI</span><span>SONY</span><span>DELL</span><span>LG</span></div>
     </section>
 
-    <section class="nx-newsletter">
-        <div><h2>{{ __('همراه بازار جهانی نکساورا باشید') }}</h2><p>{{ __('برای اطلاع از محصولات و فرصت‌های تازه، بازار را دنبال کنید.') }}</p></div>
-        <a href="{{ route('catalog.index') }}">{{ __('اکنون خرید کنید') }} ←</a>
-    </section>
+
 </main>
 @endsection

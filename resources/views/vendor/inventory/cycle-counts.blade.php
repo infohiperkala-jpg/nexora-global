@@ -1,6 +1,6 @@
 <!doctype html>
-<html lang="{{ str_replace("_", "-", app()->getLocale()) }}" dir="{{ in_array(substr(app()->getLocale(), 0, 2), ["fa", "ar", "he", "ur"], true) ? "rtl" : "ltr" }}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>انبارگردانی دوره‌ای · NEXORA GLOBAL</title><link rel="stylesheet" href="{{ asset('css/vendor/cycle-counts.css') }}"></head>
-<body><header><strong>NEXORA GLOBAL / پنل فروشنده</strong><a href="{{ route('vendor.warehouses.index') }}">← انبارها</a></header><main>
+<html lang="{{ str_replace("_", "-", app()->getLocale()) }}" dir="{{ in_array(substr(app()->getLocale(), 0, 2), ["fa", "ar", "he", "ur"], true) ? "rtl" : "ltr" }}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>انبارگردانی دوره‌ای · NEXORA GLOBAL</title><link rel="stylesheet" href="{{ asset('css/vendor/cycle-counts.css') }}"><link rel="stylesheet" href="{{ asset('css/nexora-theme.css') }}"><link rel="stylesheet" href="{{ asset('css/nexora-admin.css') }}"></head>
+<body><header><strong>NEXORA GLOBAL / پنل فروشنده</strong><a href="{{ route('vendor.warehouses.index') }}">← انبارها</a><button type="button" class="nx-theme-toggle" data-theme-toggle>تغییر پوسته</button></header><main>
 <h1>انبارگردانی دوره‌ای</h1><p class="muted">موجودی فیزیکی را ثبت کنید، اختلاف‌ها را بررسی کنید و سپس تعدیل کنترل‌شده را برای موجودی انبار و موجودی کلی محصول/تنوع اعمال کنید.</p>
 @if(session('status'))<p class="notice">{{ session('status') }}</p>@endif
 @if($errors->any())<div class="error"><ul>@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>@endif
@@ -19,4 +19,4 @@
 </tbody></table></div>
 @if($count->status === 'draft')<form method="post" action="{{ route('vendor.warehouses.cycle-counts.complete',$count) }}" onsubmit="return confirm('این انبارگردانی تکمیل و همه اختلاف‌های موجودی ثبت شود؟')">@csrf<button class="complete" @if($count->lines->isEmpty()) disabled @endif>بررسی و تکمیل انبارگردانی</button></form>@endif
 </article>@empty<p>هنوز انبارگردانی‌ای ایجاد نشده است.</p>@endforelse
-</section></main></body></html>
+</section></main><script src="{{ asset('js/nexora-theme.js') }}" defer></script></body></html>

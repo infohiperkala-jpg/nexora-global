@@ -76,3 +76,11 @@ body>header{background:#071a39!important;color:#fff!important}
 button{background:#155eef!important;color:#fff!important;border-radius:999px!important}
 .status{background:color-mix(in srgb,var(--nx-admin-accent) 12%,var(--nx-admin-surface))!important}
 .nx-theme-toggle{border-color:#ffffff65!important;color:#fff!important}
+
+.admin-shortcuts{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin:22px 0 28px}
+.admin-shortcut{display:flex;align-items:center;min-height:54px;padding:12px 15px;border:1px solid var(--nx-admin-line);border-radius:13px;background:var(--nx-admin-surface);color:var(--nx-admin-ink)!important;text-decoration:none!important;font-size:13px;font-weight:700;box-shadow:0 6px 20px rgba(20,49,105,.035)}
+.admin-shortcut:after{content:"↗";margin-inline-start:auto;color:var(--nx-admin-accent);font-size:16px}
+.admin-shortcut:hover{border-color:var(--nx-admin-accent);background:var(--nx-admin-bg);opacity:1}
+body>header .theme-toggle{border-color:#ffffff60!important;background:transparent!important;color:#fff!important}
+.card{background:var(--nx-admin-surface)!important;color:var(--nx-admin-ink)!important;border:1px solid var(--nx-admin-line)!important;border-radius:16px!important;padding:clamp(18px,2.4vw,28px)!important;box-shadow:var(--nx-admin-shadow)}
+.card .number{font-size:clamp(28px,4vw,40px);color:var(--nx-admin-accent)}

@@ -121,7 +121,7 @@
                                     $swatchColor = $variantColor ? ($colorMap[mb_strtolower($variantColor)] ?? '#9ca3af') : null;
                                 @endphp
                                 <label class="variant-option">
-                                    <input type="radio" name="product_variant_id" value="{{ $variant->id }}" required data-variant-radio data-variant-price="{{ number_format((float) $variant->price_adjustment, 2, '.', '') }}" @checked($loop->first)>
+                                    <input type="radio" name="product_variant_id" value="{{ $variant->id }}" required data-variant-radio data-variant-price="{{ number_format((float) $variant->price_adjustment, 2, '.', '') }}">
                                     <span class="variant-option-content">
                                         @if($variantColor)
                                             <span class="variant-swatch" style="--variant-swatch: {{ $swatchColor }}" aria-hidden="true"></span>
@@ -150,7 +150,7 @@
                                 <input type="hidden" name="product_id" value="{{ $product->id }}">
                                 <input type="hidden" name="currency" value="{{ $price->currency_code }}">
                                 @if($product->variants->isNotEmpty())
-                                    <input type="hidden" name="product_variant_id" value="{{ $product->variants->where('is_active', true)->firstWhere(fn($variant) => !$product->track_inventory || $variant->stock_quantity > 0)?->id }}">
+                                    <input type="hidden" name="product_variant_id" value="">
                                 @endif
                                 <label class="product-field">تعداد
                                     <input type="number" name="quantity" min="{{ $price->minimum_order_quantity }}" step="{{ $price->quantity_step }}" value="{{ $price->minimum_order_quantity }}" required>
@@ -201,9 +201,7 @@ document.addEventListener("click", function (event) {
 document.addEventListener("change", function(event){
     const radio=event.target.closest("[data-variant-radio]");
     if(!radio)return;
-    const form=radio.closest("form");
-    const hidden=form && form.querySelector('input[type="hidden"][name="product_variant_id"]');
-    if(hidden) hidden.value=radio.value;
+    document.querySelectorAll('.product-purchase-form input[type="hidden"][name="product_variant_id"]').forEach((hidden)=>hidden.value=radio.value);
 });
 document.addEventListener("submit", function(event){
     const form=event.target;

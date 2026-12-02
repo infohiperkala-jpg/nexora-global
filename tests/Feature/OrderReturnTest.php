@@ -113,6 +113,30 @@ class OrderReturnTest extends TestCase
         ]);
     }
 
+    public function test_direct_scrap_return_records_inventory_audit_without_creating_saleable_stock(): void
+    {
+        [$order, $item, $buyer, $admin] = $this->createDeliveredOrder();
+        $product = \\App\\Models\\Product::create([
+            'store_id' => $item->store_id, 'name' => 'Scrapped return', 'slug' => 'scrapped-'.Str::lower(Str::random(8)),
+            'product_type' => 'physical', 'condition' => 'new', 'stock_quantity' => 0, 'track_inventory' => true,
+            'status' => 'active', 'visibility' => 'public', 'published_at' => now(),
+        ]);
+        $item->update(['product_id' => $product->id]);
+
+        $service = app(OrderReturnService::class);
+        $return = $service->create($order, $item, $buyer, '1.000', 'damaged', null);
+        $service->review($return, $admin->id, 'approve', 'Approved');
+        $service->confirmItemReceived($return->fresh(), $admin->id, 'Item is unsalvageable', 'scrap');
+
+        $this->assertSame('scrap', $return->fresh()->inventory_disposition);
+        $this->assertSame(0, $product->fresh()->stock_quantity);
+        $this->assertDatabaseHas('inventory_movements', [
+            'product_id' => $product->id, 'movement_type' => 'return_scrapped',
+            'reference_type' => OrderReturnRequest::class, 'reference_id' => $return->id, 'quantity_change' => 0,
+        ]);
+        $this->assertDatabaseCount('warehouse_stocks', 0);
+    }
+
     public function test_quarantined_return_is_recorded_physically_but_not_added_to_saleable_stock(): void
     {
         [$order, $item, $buyer, $admin] = $this->createDeliveredOrder();

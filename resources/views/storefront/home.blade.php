@@ -187,6 +187,30 @@
  .nx-feature-products>.nx-section-head h2{font-size:19px}
  .nx-product-image{height:150px}
 }
+
+/* Theme parity and contrast fixes for the reference-led storefront header. */
+:root[data-theme="dark"] .nx-logo{color:var(--nx-ink)}
+:root[data-theme="dark"] .nx-search{background:var(--nx-surface-2);border-color:var(--nx-line);box-shadow:none}
+:root[data-theme="dark"] .nx-nav{background:var(--nx-surface);border-color:var(--nx-line);color:var(--nx-ink)}
+:root[data-theme="dark"] .nx-category:nth-child(n){background:var(--nx-surface)}
+:root[data-theme="dark"] .nx-product-image{background:var(--nx-surface-2)}
+:root[data-theme="dark"] .nx-brand-row{background:var(--nx-surface-2);border-color:var(--nx-line)}
+:root[data-theme="dark"] .nx-service{background:var(--nx-surface);border-color:var(--nx-line)}
+.nx-tools .theme-toggle{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:7px 10px}
+.nx-tools .theme-toggle [data-theme-label]{font-size:11px}
+@media(max-width:760px){
+ .nx-masthead{grid-template-columns:minmax(0,1fr) auto;gap:10px}
+ .nx-tools{flex-wrap:wrap;justify-content:flex-end}
+ .nx-tools .theme-toggle [data-theme-label]{display:none}
+ .nx-nav{gap:18px}
+}
+@media(max-width:420px){
+ .nx-topline-group{gap:8px}
+ .nx-topline-group>span:last-child{display:none}
+ .nx-tools{gap:8px}
+ .nx-tools .theme-toggle{min-width:36px;padding:7px;justify-content:center}
+}
+
 </style>
 @endpush
 
@@ -211,7 +235,7 @@
             @else
                 <a href="{{ route('cart.index') }}">🛒 <span>{{ __('سبد خرید') }}</span></a>
             @endauth
-            <button class="theme-toggle" type="button" data-theme-toggle aria-pressed="false">◐</button>
+            <button class="theme-toggle" type="button" data-theme-toggle aria-pressed="false" aria-label="{{ __('تغییر پوسته') }}"><span aria-hidden="true">◐</span><span data-theme-label>{{ __('حالت تیره') }}</span></button>
         </div>
     </div>
 
@@ -219,7 +243,12 @@
         <a href="{{ route('home') }}">{{ __('صفحه اصلی') }}</a>
         <a href="{{ route('catalog.index') }}">{{ __('فروشگاه') }}</a>
         <a href="{{ route('catalog.index') }}">{{ __('دسته‌بندی‌ها') }}</a>
-        @foreach($headerMenus as $item)<a href="{{ $item->url }}">{{ $item->label }}</a>@endforeach
+        @foreach($headerMenus as $item)
+            <a href="{{ $item->url }}">{{ $item->label }}</a>
+            @foreach($allMenus->get('header', collect())->where('parent_id', $item->id) as $child)
+                <a href="{{ $child->url }}">{{ $child->label }}</a>
+            @endforeach
+        @endforeach
         <a href="{{ route('register') }}">{{ __('فروشندگان') }}</a>
         <a href="{{ route('catalog.index') }}">{{ __('پیشنهادهای ویژه') }}</a>
     </nav>

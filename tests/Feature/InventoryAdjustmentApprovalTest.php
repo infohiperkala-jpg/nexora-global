@@ -205,6 +205,40 @@ class InventoryAdjustmentApprovalTest extends TestCase
         $this->assertDatabaseCount('warehouse_stock_movements', 0);
     }
 
+    public function test_adjustment_is_blocked_when_physical_stock_changed_after_last_valuation(): void
+    {
+        $data = $this->fixture();
+        $data['stock']->forceFill(['quantity' => 6])->save();
+        $data['request']->forceFill(['expected_quantity' => 6, 'requested_quantity' => 7])->save();
+        WarehouseStockMovement::create([
+            'warehouse_id' => $data['warehouse']->id,
+            'product_id' => $data['product']->id,
+            'movement_type' => 'manual_adjustment',
+            'quantity_change' => 1,
+            'reserved_change' => 0,
+            'quantity_before' => 5,
+            'quantity_after' => 6,
+            'reserved_before' => 1,
+            'reserved_after' => 1,
+            'quarantine_change' => 0,
+            'quarantine_before' => 1,
+            'quarantine_after' => 1,
+            'actor_user_id' => $data['user']->id,
+            'note' => 'Physical movement after valuation snapshot',
+        ]);
+
+        try {
+            app(InventoryAdjustmentApprovalService::class)->approve($data['request'], $data['user']->id);
+            $this->fail('Stale valuation must block accounting approval.');
+        } catch (ValidationException $exception) {
+            $this->assertArrayHasKey('valuation', $exception->errors());
+        }
+
+        $this->assertSame('pending', $data['request']->fresh()->status);
+        $this->assertSame(6, (int) $data['stock']->fresh()->quantity);
+        $this->assertDatabaseCount('inventory_adjustment_valuations', 0);
+    }
+
     public function test_stale_stock_snapshot_cannot_be_approved(): void
     {
         $data = $this->fixture();

@@ -67,3 +67,12 @@ main .panel>h2{display:flex;align-items:center;justify-content:space-between;gap
 
 /* Variant editor: custom attributes, warehouse balances and inventory audit trail. */
 .variant-extra-options{display:grid;gap:10px;margin:16px 0;padding:14px;border:1px dashed var(--nx-border,#ccd3dc);border-radius:12px}.variant-extra-option{display:grid;grid-template-columns:minmax(120px,1fr) minmax(140px,2fr) auto;gap:8px;align-items:center}.button-secondary{background:var(--nx-surface-soft,#e9edf2)!important;color:var(--nx-text,#26313f)!important;border:1px solid var(--nx-border,#ccd3dc)!important}.variant-warehouse-balance,.variant-movement{padding:7px 0;border-bottom:1px solid var(--nx-border,#e3e7ed)}.variant-warehouse-balance:last-child,.variant-movement:last-child{border-bottom:0}.variant-warehouse-balance small,.variant-movement small{display:block;white-space:normal;line-height:1.6}.variant-movement strong{font-variant-numeric:tabular-nums}@media(max-width:700px){.variant-extra-option{grid-template-columns:1fr}.variant-extra-option button{justify-self:start}}
+
+/* Back-office surfaces share the Nexora blue identity */
+:root{--nx-admin-bg:#f3f6fc;--nx-admin-surface:#fff;--nx-admin-ink:#101d35;--nx-admin-muted:#68758e;--nx-admin-line:#e0e6f1;--nx-admin-accent:#155eef;--nx-admin-shadow:0 14px 36px rgba(20,49,105,.07)}
+html[data-theme="dark"]{--nx-admin-bg:#071326;--nx-admin-surface:#0d1d37;--nx-admin-ink:#edf4ff;--nx-admin-muted:#a8bad7;--nx-admin-line:#263b5d;--nx-admin-accent:#60a5fa;--nx-admin-shadow:0 16px 42px rgba(0,0,0,.24)}
+body>header{background:#071a39!important;color:#fff!important}
+.panel{border-radius:16px!important}
+button{background:#155eef!important;color:#fff!important;border-radius:999px!important}
+.status{background:color-mix(in srgb,var(--nx-admin-accent) 12%,var(--nx-admin-surface))!important}
+.nx-theme-toggle{border-color:#ffffff65!important;color:#fff!important}

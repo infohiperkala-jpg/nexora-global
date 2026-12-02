@@ -17,5 +17,5 @@
 <p><label><input style="width:auto" type="checkbox" name="is_required" value="1" @checked($field->is_required)> اجباری</label> <label><input style="width:auto" type="checkbox" name="is_filterable" value="1" @checked($field->is_filterable)> Filterable</label> <label><input style="width:auto" type="checkbox" name="is_visible" value="1" @checked($field->is_visible)> قابل مشاهده</label></p>
 <button class="btn">ذخیره field</button></form>
 <form method="post" action="{{ route('admin.categories.attributes.destroy',[$category,$field]) }}" onsubmit="return confirm('حذف this field definition?')">@csrf @method('DELETE')<button style="border:0;background:none;color:#a22;cursor:pointer">حذف field</button></form>
-@empty<p class="muted">خیر custom fields defined for this category yet.</p>@endforelse
+@empty<p class="muted">هنوز فیلد سفارشی برای این دسته‌بندی تعریف نشده است.</p>@endforelse
 </section></main></body></html>

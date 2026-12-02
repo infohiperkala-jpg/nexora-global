@@ -33,6 +33,7 @@
 <form method="post" action="{{ route('admin.inventory-adjustments.reject',$adjustment) }}">@csrf<label>علت رد <textarea name="review_note" minlength="5" maxlength="3000" required></textarea></label><button type="submit">رد درخواست</button></form>
 </div>
 @else
+@if($adjustment->accountingJournal)<small style="display:block">سند حسابداری: {{ $adjustment->accountingJournal->journal_number }} ({{ $adjustment->accountingJournal->status === 'draft' ? 'پیش‌نویس؛ نیازمند ثبت قطعی' : $adjustment->accountingJournal->status }}) · <a href="{{ route('admin.accounting.index') }}">دفتر حسابداری</a></small>@endif
 {{ $adjustment->review_note ?: '—' }}<small class="adjust-muted" style="display:block">{{ $adjustment->reviewed_at?->format('Y-m-d H:i') }}</small>
 @endif
 </td>

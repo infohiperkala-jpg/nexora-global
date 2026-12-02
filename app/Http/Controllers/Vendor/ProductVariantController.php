@@ -30,10 +30,11 @@ class ProductVariantController extends Controller
             'sku' => ['required', 'string', 'max:100', Rule::unique('product_variants', 'sku')->where('product_id', $product->id)],
             'name' => ['required', 'string', 'max:190'],
             'options' => ['required', 'array', 'min:1', 'max:20'],
-            'options.*' => ['required', 'string', 'max:100'],
+            'options.*' => ['nullable', 'string', 'max:100'],
             'stock_quantity' => ['required', 'integer', 'min:0'],
             'price_adjustment' => ['nullable', 'numeric', 'between:-999999999,999999999'],
         ]);
+        $data['options'] = $this->normalizeOptions($data['options'] ?? []);
 
         DB::transaction(function () use ($request, $product, $data): void {
             $locked = Product::query()->lockForUpdate()->findOrFail($product->id);
@@ -95,6 +96,8 @@ class ProductVariantController extends Controller
             'stock_note' => ['nullable', 'string', 'max:255'],
             'is_active' => ['required', 'boolean'],
         ]);
+        $data['options'] = $this->normalizeOptions($data['options'] ?? []);
+
         DB::transaction(function () use ($request, $product, $variant, $data, $inventory): void {
         $stockTarget = (int) $data['stock_quantity'];
         if ($stockTarget !== (int) $variant->stock_quantity && trim((string) ($data['stock_note'] ?? '')) === '') {
@@ -111,6 +114,25 @@ class ProductVariantController extends Controller
         });
 
         return back()->with('status', 'Product variant updated.');
+    }
+
+    private function normalizeOptions(array $options): array
+    {
+        $normalized = [];
+        foreach ($options as $key => $value) {
+            if (! is_string($value) || trim($value) === '') {
+                continue;
+            }
+            $normalized[$key] = trim($value);
+        }
+
+        if ($normalized === []) {
+            throw \\Illuminate\\Validation\\ValidationException::withMessages([
+                'options' => 'At least one product option, such as color, size, or model, is required.',
+            ]);
+        }
+
+        return $normalized;
     }
 
     private function assertOwnsProduct(Request $request, Product $product): void

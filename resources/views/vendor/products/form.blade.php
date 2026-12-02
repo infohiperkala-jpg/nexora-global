@@ -84,7 +84,7 @@ body{font-family:system-ui,sans-serif;background:#f4f6f9;color:#182230;margin:0}
 <textarea id="attributes_json" name="attributes_json" placeholder='{"color":"Black","material":"Aluminium","warranty_months":12}'>{{ old('attributes_json', '') }}</textarea>
 <p class="muted">دسته‌بندی-specific fields above are validated against the administrator's field definitions. This JSON box is for additional key/value specifications.</p>
 <label for="images">محصول images (JPG, PNG, WebP; up to 8 files, 4 MB each)</label><input id="images" type="file" name="images[]" accept=".jpg,.jpeg,.png,.webp" multiple>
-@if($product->exists && $product->images->isخیرtEmpty())<p class="muted">Existing images are retained. نوly uploaded images are added.</p>@endif
+@if($product->exists && $product->images->isNotEmpty())<p class="muted">تصاویر قبلی حفظ می‌شوند و تصاویر بارگذاری‌شده جدید به آن‌ها افزوده می‌شوند.</p>@endif
 </section>
 <button class="btn" type="submit">{{ $mode === 'create' ? 'ارسال محصول برای بررسی' : 'ذخیره and resubmit for review' }}</button>
 <a href="{{ route('vendor.products.index') }}">انصراف</a>
@@ -105,7 +105,7 @@ body{font-family:system-ui,sans-serif;background:#f4f6f9;color:#182230;margin:0}
  let nextIndex=document.querySelectorAll('#prices .price-row').length;
  document.getElementById('add-price').addEventListener('click',function(){
   if(document.querySelectorAll('#prices .price-row').length>=10){alert('Maximum 10 currencies per product.');return;}
-  const row=document.createElement('div');row.classنام='price-row';
+  const row=document.createElement('div');row.className='price-row';
   row.innerHTML='<div><label>ارز (استاندارد ISO)</label><input list="active-currencies" name="prices['+nextIndex+'][currency_code]" maxlength="3" pattern="[A-Z]{3}" required placeholder="EUR"></div><div><label>قیمت *</label><input type="number" step="0.000001" min="0.000001" name="prices['+nextIndex+'][amount]" required></div><div><label>قیمت مقایسه‌ای</label><input type="number" step="0.000001" min="0.000001" name="prices['+nextIndex+'][compare_at_amount]"></div><button type="button" class="btn">حذف</button>';
   row.querySelector('button').addEventListener('click',()=>row.remove());
   document.getElementById('prices').appendChild(row);nextIndex++;

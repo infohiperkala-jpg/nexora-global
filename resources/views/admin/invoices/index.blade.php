@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="fa" dir="rtl">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>فاکتورها | NEXORA GLOBAL</title><link rel="stylesheet" href="{{ asset('css/admin/invoices.css') }}"></head>
-<body><header><strong>NEXORA GLOBAL / اسناد فروش</strong><a href="{{ route('admin.dashboard') }}">مدیریت</a></header><main>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>فاکتورها | NEXORA GLOBAL</title><link rel="stylesheet" href="{{ asset('css/admin/invoices.css') }}"><link rel="stylesheet" href="{{ asset('css/nexora-theme.css') }}"><link rel="stylesheet" href="{{ asset('css/nexora-admin.css') }}"></head>
+<body><header><strong>NEXORA GLOBAL / اسناد فروش</strong><span><a href="{{ route('admin.dashboard') }}">مدیریت</a> <button class="theme-toggle" type="button" data-theme-toggle aria-pressed="false"><span data-theme-label>حالت تیره</span></button></span></header><main>
 <h1>پیش‌فاکتور و فاکتور فروش</h1>
 <p class="muted">اسناد صادرشده قفل می‌شوند؛ اصلاح سند صادرشده از مسیر ابطال مستند انجام می‌شود. مالیات به‌صورت خودکار حدس زده نمی‌شود.</p>
 @if(session('status'))<p class="status">{{ session('status') }}</p>@endif
@@ -35,4 +35,4 @@
 @if($invoice->status === 'draft')<form method="post" action="{{ route('admin.invoices.issue', $invoice) }}">@csrf<button>صدور سند</button></form>@elseif($invoice->status === 'issued')<form method="post" action="{{ route('admin.invoices.void', $invoice) }}">@csrf<label>دلیل ابطال<input name="reason" minlength="5" required></label><button class="danger">ابطال با سابقه</button></form>@else{{ $invoice->void_reason ?? '—' }}@endif
 </td></tr>@empty<tr><td colspan="8">سندی ثبت نشده است.</td></tr>@endforelse
 </tbody></table></section>
-</main></body></html>
+</main><script src="{{ asset('js/nexora-theme.js') }}" defer></script></body></html>

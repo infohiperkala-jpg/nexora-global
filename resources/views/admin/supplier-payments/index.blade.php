@@ -11,7 +11,7 @@
 <label>مبلغ پرداخت<input name="amount" type="number" min="0.000000001" step="0.000000001" required></label>
 <label>ارز فاکتور<input name="currency_code" maxlength="3" placeholder="USD" required></label>
 <label>نرخ تبدیل ثبت‌شده در فاکتور<input name="exchange_rate_to_base" type="number" min="0.000000000001" step="0.000000000001" required></label>
-<label>تاریخ پرداخت<input name="payment_date" type="date" value="{{ now()->toتاریخString() }}" required></label>
+<label>تاریخ پرداخت<input name="payment_date" type="date" value="{{ now()->toDateString() }}" required></label>
 <label>روش پرداخت<select name="payment_method"><option value="bank_transfer">انتقال بانکی</option><option value="cash">نقدی</option><option value="cheque">چک</option><option value="other">سایر</option></select></label>
 <label>شماره پیگیری / مرجع پرداخت<input name="payment_reference" maxlength="100" required></label>
 <button type="submit">ثبت و قطعی‌کردن پرداخت</button></form></section>

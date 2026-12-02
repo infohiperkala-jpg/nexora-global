@@ -61,3 +61,6 @@ main .panel>h2{display:flex;align-items:center;justify-content:space-between;gap
 .pagination{display:flex;gap:7px;flex-wrap:wrap;margin-top:20px}
 .pagination a,.pagination span{display:inline-flex;align-items:center;justify-content:center;min-width:36px;padding:7px 11px;border:1px solid var(--nx-admin-line);border-radius:8px;text-decoration:none}
 @media(max-width:760px){.record{grid-template-columns:1fr 1fr;align-items:start}.record>a{grid-column:1/-1}}
+
+/* Order item variant snapshot for warehouse and support teams. */
+.panel td .muted,.panel td small{display:block;margin-top:3px;white-space:normal}

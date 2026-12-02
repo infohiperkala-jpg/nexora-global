@@ -42,7 +42,7 @@ class LocaleCurrencyController extends Controller
         Cache::forget('nexora.active_locales');
         Cache::forget('nexora.default_locale');
 
-        return back()->with('status', 'Language added. Translation content must still be supplied for each language.');
+        return back()->with('status', 'زبان افزوده شد. محتوای ترجمه برای هر زبان باید جداگانه وارد شود.');
     }
 
     public function updateLocale(Request $request, PlatformLocale $locale): RedirectResponse
@@ -67,7 +67,7 @@ class LocaleCurrencyController extends Controller
         Cache::forget('nexora.active_locales');
         Cache::forget('nexora.default_locale');
 
-        return back()->with('status', 'Language settings updated.');
+        return back()->with('status', 'تنظیمات زبان به‌روزرسانی شد.');
     }
 
     public function storeCurrency(Request $request): RedirectResponse
@@ -89,7 +89,7 @@ class LocaleCurrencyController extends Controller
             $this->audit($request, 'currency.created', $currency);
         });
 
-        return back()->with('status', 'Currency added. Exchange rates are manual and are not represented as live market rates.');
+        return back()->with('status', 'ارز افزوده شد. نرخ‌های تبدیل به‌صورت دستی وارد می‌شوند و نرخ زنده بازار محسوب نمی‌شوند.');
     }
 
     public function updateCurrency(Request $request, PlatformCurrency $currency): RedirectResponse
@@ -115,7 +115,7 @@ class LocaleCurrencyController extends Controller
             $this->audit($request, 'currency.updated', $currency);
         });
 
-        return back()->with('status', 'Currency settings updated.');
+        return back()->with('status', 'تنظیمات ارز به‌روزرسانی شد.');
     }
 
     private function audit(Request $request, string $action, object $subject): void
